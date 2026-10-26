@@ -1,4 +1,3 @@
-
 package com.group11.qaryati.village;
 
 import java.util.List;
@@ -8,6 +7,5 @@ public record VillagePageResponse(
         int page,
         int size,
         long totalElements,
-        int totalPages
-) {
+        int totalPages) {
 }
