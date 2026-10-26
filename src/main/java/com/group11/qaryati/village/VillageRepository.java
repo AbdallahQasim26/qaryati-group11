@@ -1,4 +1,3 @@
-
 package com.group11.qaryati.village;
 
 import org.springframework.data.domain.Page;
@@ -24,6 +23,5 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
     Page<Village> searchVillages(
             @Param("name") String name,
             @Param("governorate") String governorate,
-            Pageable pageable
-    );
+            Pageable pageable);
 }

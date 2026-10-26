@@ -1,4 +1,3 @@
-
 package com.group11.qaryati.village;
 
 import java.util.List;
@@ -27,56 +26,39 @@ public class VillageService {
     }
 
     public VillageResponse getVillageById(Long id) {
-        Village village = villageRepository.findById(id)
+        return villageRepository.findById(id)
+                .map(this::toResponse)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Village not found"
-                ));
-
-        return toResponse(village);
+                        HttpStatus.NOT_FOUND, "Village not found"));
     }
 
     public VillagePageResponse searchVillages(
-            String name,
-            String governorate,
-            int page,
-            int size,
-            String sortBy
-    ) {
+            String name, String governorate, int page, int size, String sortBy) {
 
-        if (page < 0 || size < 1 || size > 100) {
+        if (page < 0 || size < 1 || size > 50) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Invalid page or size"
-            );
+                    HttpStatus.BAD_REQUEST, "Invalid page or size");
         }
 
-        if (!List.of("id", "nameAr", "nameEn", "governorate")
-                .contains(sortBy)) {
+        if (!List.of("id", "nameAr", "nameEn", "governorate").contains(sortBy)) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Invalid sort field"
-            );
+                    HttpStatus.BAD_REQUEST, "Invalid sort field");
         }
 
         PageRequest pageable = PageRequest.of(
-                page,
-                size,
-                Sort.by(sortBy).ascending()
-        );
+                page, size, Sort.by(sortBy).ascending());
 
-        Page<VillageResponse> results = villageRepository
-                .searchVillages(
-                        name == null ? "" : name.trim(),
-                        governorate == null ? "" : governorate.trim(),
-                        pageable
-                )
-                .map(this::toResponse);
+        Page<VillageResponse> results = villageRepository.searchVillages(
+                name == null ? "" : name.trim(),
+                governorate == null ? "" : governorate.trim(),
+                pageable).map(this::toResponse);
 
         return new VillagePageResponse(
                 results.getContent(),
                 results.getNumber(),
                 results.getSize(),
                 results.getTotalElements(),
-                results.getTotalPages()
-        );
+                results.getTotalPages());
     }
 
     private VillageResponse toResponse(Village village) {
@@ -84,7 +66,6 @@ public class VillageService {
                 village.getId(),
                 village.getNameAr(),
                 village.getNameEn(),
-                village.getGovernorate()
-        );
+                village.getGovernorate());
     }
 }

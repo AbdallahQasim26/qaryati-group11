@@ -1,4 +1,3 @@
-
 package com.group11.qaryati.village;
 
 import java.util.List;
@@ -25,22 +24,17 @@ public class VillageController {
     }
 
     @GetMapping("/{id}")
-    public VillageResponse getVillageById(
-            @PathVariable Long id) {
-
+    public VillageResponse getVillageById(@PathVariable("id") Long id) {
         return villageService.getVillageById(id);
     }
 
     @GetMapping("/search")
     public VillagePageResponse searchVillages(
-            @RequestParam(defaultValue = "") String name,
-            @RequestParam(defaultValue = "") String governorate,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(defaultValue = "nameAr") String sortBy) {
-
-        return villageService.searchVillages(
-                name, governorate, page, size, sortBy
-        );
+            @RequestParam(name = "name", defaultValue = "") String name,
+            @RequestParam(name = "governorate", defaultValue = "") String governorate,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "6") int size,
+            @RequestParam(name = "sortBy", defaultValue = "nameAr") String sortBy) {
+        return villageService.searchVillages(name, governorate, page, size, sortBy);
     }
 }
