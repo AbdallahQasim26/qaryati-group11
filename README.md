@@ -4,7 +4,7 @@ Group 11, Section 11. An Arabic-first, RTL knowledge platform for browsing Pales
 
 ## Stack and structure
 
-Java 21, Spring Boot **4.1.1** (the actual Maven parent), Maven Wrapper 3.10.0, PostgreSQL 18, Spring Data JPA/Hibernate, Flyway, Spring Security and plain HTML/CSS/JavaScript. No new runtime dependency is required by the improvements.
+Java 25, Spring Boot **4.1.1** (the actual Maven parent), Maven Wrapper 3.10.0, PostgreSQL 18, Spring Data JPA/Hibernate, Flyway, Spring Security and plain HTML/CSS/JavaScript. No new runtime dependency is required by the improvements.
 
 | Path | Responsibility |
 | --- | --- |
@@ -19,7 +19,7 @@ Java 21, Spring Boot **4.1.1** (the actual Maven parent), Maven Wrapper 3.10.0, 
 
 ## Local setup and VS Code
 
-1. Install JDK 21, PostgreSQL 18 (including its command-line tools), and VS Code's Java Extension Pack. The Maven Wrapper downloads Maven; a separate Maven installation is unnecessary.
+1. Install JDK 25, PostgreSQL 18 (including its command-line tools), and VS Code's Java Extension Pack. The Maven Wrapper downloads Maven; a separate Maven installation is unnecessary.
 2. In pgAdmin 4, create **qaryati_test_db** on your **local** PostgreSQL server if it does not exist. Give your local application user access to that database. Keep existing databases and tables.
 3. Copy `.env.example` to `.env` only if `.env` does not already exist. Enter your local connection values privately. `.env` and `.env.*` are ignored; `.env.example` contains placeholders and is tracked. Never paste secrets into issues, screenshots or documentation.
 4. Open this workspace in VS Code. Select **Run Qaryati** in Run and Debug and press F5. The existing local `.vscode/launch.json` launches `com.group11.qaryati.QaryatiApplication`, reads `${workspaceFolder}/.env`, and supplies `--server.port=8081`. It is currently untracked; review it before deciding to share it with the team.
