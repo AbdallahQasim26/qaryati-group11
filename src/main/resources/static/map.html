@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قريتي | خريطة القرى الفلسطينية</title>
+<link rel="stylesheet" href="/css/vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="/css/vendor/maplibre/maplibre-gl.css">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/map.css">
+</head>
+<body>
+<header>
+ <h1>خريطة القرى الفلسطينية</h1>
+ <nav aria-label="التنقل الرئيسي"><a href="/">دليل القرى</a><a href="/map.html" aria-current="page">استكشف الخريطة</a><a href="/review.html">الحساب والمساهمات</a></nav>
+</header>
+<main class="map-page">
+ <form id="filters" class="map-filters" role="search">
+  <div class="field field-search"><label for="search">اسم القرية</label><input id="search" type="search" placeholder="ابحث عن قرية..." autocomplete="off"></div>
+  <div class="field"><label for="governorate">المحافظة</label><select id="governorate"><option value="">كل المحافظات</option></select></div>
+  <button id="resetFilters" type="button" class="secondary">مسح البحث</button>
+ </form>
+ <div class="map-status"><p id="status" role="status" aria-live="polite">جارٍ تحميل القرى…</p><button id="retry" type="button" hidden>إعادة المحاولة</button></div>
+ <div class="view-toggle" role="group" aria-label="طريقة العرض">
+  <button id="viewMap" type="button" aria-pressed="true">الخريطة</button>
+  <button id="viewList" type="button" aria-pressed="false">القائمة</button>
+ </div>
+ <div id="layout" class="map-layout" data-view="map">
+  <div class="map-frame">
+   <div id="map" role="region" aria-label="خريطة تفاعلية للقرى. استخدم مفتاح Tab للتنقل بين العلامات ومفتاح Enter لفتحها."></div>
+   <p id="tileNotice" class="tile-notice" role="alert" hidden>تعذر تحميل صور الخريطة. ما زالت العلامات والقائمة تعملان، تحقق من اتصالك بالإنترنت.</p>
+  </div>
+  <div class="map-side">
+   <section id="details" class="side-card" aria-labelledby="detailName" hidden>
+    <h2 id="detailName"></h2>
+    <dl id="detailFacts"></dl>
+    <p id="detailLocation"></p>
+    <p><a id="detailProfile" class="action-link" href="/">الملف الكامل للقرية</a></p>
+    <div id="nearbySection" hidden>
+     <div class="nearby-heading">
+      <h3>القرى القريبة</h3>
+      <label>ضمن <select id="radius">
+       <option value="5">5 كم</option><option value="10">10 كم</option><option value="20" selected>20 كم</option><option value="50">50 كم</option><option value="100">100 كم</option>
+      </select></label>
+     </div>
+     <p id="nearbyStatus" class="muted" role="status" aria-live="polite"></p>
+     <button id="nearbyRetry" type="button" hidden>إعادة المحاولة</button>
+     <ul id="nearbyList" class="village-list"></ul>
+    </div>
+   </section>
+   <section id="listSection" class="side-card" aria-labelledby="listHeading">
+    <h2 id="listHeading">القرى</h2>
+    <ul id="villageList" class="village-list" aria-busy="true"></ul>
+   </section>
+  </div>
+ </div>
+</main>
+<script src="/js/vendor/leaflet/leaflet.js" defer></script>
+<script src="/js/vendor/maplibre/maplibre-gl.js" defer></script>
+<script src="/js/vendor/maplibre/leaflet-maplibre-gl.js" defer></script>
+<script src="/js/map-hidden-places.js" defer></script>
+<script src="/js/map.js" defer></script>
+</body>
+</html>

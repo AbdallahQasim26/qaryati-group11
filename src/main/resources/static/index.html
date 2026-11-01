@@ -39,7 +39,7 @@
 <header>
     <h1>قريتي</h1>
     <p>منصة للتعرّف على القرى الفلسطينية</p>
-    <nav aria-label="التنقل الرئيسي"><a href="/review.html" style="color:white;display:inline-block;margin-top:14px">الحساب والمساهمات</a></nav>
+    <nav aria-label="التنقل الرئيسي"><a href="/map.html" style="color:white;display:inline-block;margin-top:14px;margin-inline-end:20px">استكشف الخريطة</a><a href="/review.html" style="color:white;display:inline-block;margin-top:14px">الحساب والمساهمات</a></nav>
 </header>
 <main>
     <form class="filters" id="searchForm">
@@ -135,7 +135,11 @@
                 profile.href = '/village.html?id=' + encodeURIComponent(village.id);
                 profile.textContent = 'الملف الكامل';
                 profile.style.marginInlineStart = '12px';
-                card.append(title, english, gov, button, profile);
+                const onMap = document.createElement('a');
+                onMap.href = '/map.html?village=' + encodeURIComponent(village.id);
+                onMap.textContent = 'على الخريطة';
+                onMap.style.marginInlineStart = '12px';
+                card.append(title, english, gov, button, profile, onMap);
                 cards.append(card);
             }
         } catch (error) {

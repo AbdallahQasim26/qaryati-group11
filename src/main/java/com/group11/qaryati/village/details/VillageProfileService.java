@@ -20,11 +20,13 @@ public class VillageProfileService {
     private final LandmarkRepository landmarks;
     private final VillageReferenceRepository references;
     private final org.springframework.jdbc.core.JdbcTemplate jdbc;
+    private final com.group11.qaryati.village.map.VillageMapService map;
 
     public VillageProfileService(VillageRepository villages, VillageNameRepository names,
             PopulationRecordRepository population, HistoryEventRepository history,
             LandmarkRepository landmarks, VillageReferenceRepository references,
-            org.springframework.jdbc.core.JdbcTemplate jdbc) {
+            org.springframework.jdbc.core.JdbcTemplate jdbc,
+            com.group11.qaryati.village.map.VillageMapService map) {
         this.villages = villages;
         this.names = names;
         this.population = population;
@@ -32,6 +34,7 @@ public class VillageProfileService {
         this.landmarks = landmarks;
         this.references = references;
         this.jdbc = jdbc;
+        this.map = map;
     }
 
     private Village requireVillage(Long villageId) {
@@ -61,7 +64,8 @@ public class VillageProfileService {
                         rs.getString("facility_name"), rs.getString("facility_type"),
                         rs.getString("description"), rs.getString("title"), rs.getString("url")), villageId),
                 jdbc.queryForObject("SELECT md5(to_jsonb(v)::text) FROM villages v WHERE id = ?",
-                        String.class, villageId));
+                        String.class, villageId),
+                map.getLocationSource(villageId).orElse(null));
     }
 
     public List<VillageProfileResponse.NameItem> getNames(Long villageId) {

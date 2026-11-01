@@ -43,7 +43,7 @@ public class SecurityConfig {
             .logout(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/village.html", "/review.html",
+                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/village.html", "/review.html", "/map.html",
                         "/favicon.ico", "/css/**", "/js/**", "/api/v1/villages/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/register",
                         "/api/v1/auth/login").permitAll()

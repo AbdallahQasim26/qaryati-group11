@@ -1,0 +1,22 @@
+{
+  "include": {
+    "פסגת זאב מזרח": "Pisgat Ze'ev, East Jerusalem settlement; this OSM node has no Wikidata link",
+    "פסגת זאב מרכז": "Pisgat Ze'ev, East Jerusalem settlement; this OSM node has no Wikidata link",
+    "פסגת זאב מערב": "Pisgat Ze'ev, East Jerusalem settlement; this OSM node has no Wikidata link",
+    "פסגת זאב צפון": "Pisgat Ze'ev, East Jerusalem settlement; this OSM node has no Wikidata link",
+    "קרית קמניץ": "Part of Neve Yaakov, East Jerusalem settlement; this OSM node has no Wikidata link",
+    "רמת שלמה": "Ramat Shlomo, East Jerusalem settlement; OSM places it inside the Israel relation",
+    "רמות א'": "Part of Ramot, East Jerusalem settlement; this OSM node has no Wikidata link",
+    "רמות ב'": "Part of Ramot, East Jerusalem settlement; this OSM node has no Wikidata link",
+    "גבעת המבתר": "Givat HaMivtar, East Jerusalem settlement; OSM places it inside the Israel relation",
+    "צמרת הבירה": "Zameret HaBira, built 1972 next to French Hill among the post-1967 'Bariach' neighbourhoods of north-east Jerusalem (he.wikipedia)"
+  },
+  "exclude": {
+    "קריית לוזה": "Kiryat Luza, Samaritan village on Mount Gerizim",
+    "בית אנור": "Beit 'Einun area of Hebron governorate, inside the Palestinian relation",
+    "איספיי אל תחתא": "Isfey al-Tahta, Palestinian hamlet in Masafer Yatta",
+    "אום אל בוטום": "Umm al-Butm, Arabic place name; not confirmed as a settlement",
+    "דיר פאזא": "Arabic place name; not confirmed as a settlement",
+    "בקר": "Inside the Palestinian relation; not confirmed as a settlement"
+  }
+}

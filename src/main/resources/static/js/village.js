@@ -7,7 +7,7 @@ function sourceLink(parent, title, url) {
         const parsed = new URL(url);
         if (['https:', 'http:'].includes(parsed.protocol)) {
             const link = element('a', title);
-            link.href = parsed.href; link.target = '_blank'; link.rel = 'noopener noreferrer';
+            link.dir = 'auto'; link.href = parsed.href; link.target = '_blank'; link.rel = 'noopener noreferrer';
             line.replaceChildren(document.createTextNode('المصدر: '), link);
         }
     } catch { /* An absent or unsafe citation remains plain text. */ }
@@ -35,6 +35,15 @@ async function loadProfile() {
             ['وصف الموقع', data.locationDescription], ['أصل التسمية', data.nameOrigin],
             ['خط العرض', data.latitude], ['خط الطول', data.longitude]]) {
             summary.append(element('dt', label), element('dd', value ?? 'غير متوفر'));
+        }
+        const locationInfo = document.getElementById('locationInfo');
+        if (data.latitude != null && data.longitude != null) {
+            const onMap = element('a', 'عرض القرية على الخريطة');
+            onMap.href = '/map.html?village=' + encodeURIComponent(data.id);
+            const line = element('p'); line.append(onMap); locationInfo.append(line);
+            if (data.locationSource) sourceLink(locationInfo, data.locationSource.title, data.locationSource.url);
+        } else {
+            const none = element('p', 'لم يتوفر موقع موثق لهذه القرية على الخريطة بعد.'); none.className = 'empty'; locationInfo.append(none);
         }
         const kinds = {CURRENT:'حالي',FORMER:'سابق',ALTERNATIVE:'بديل',TRANSLITERATION:'كتابة صوتية'};
         section('أسماء القرية', data.names, (node, item) => node.append(element('p', `${item.name} — ${kinds[item.nameKind] || item.nameKind}`)));

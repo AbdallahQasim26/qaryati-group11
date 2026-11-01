@@ -76,9 +76,9 @@ class QaryatiApplicationTests {
         properties.add("logging.level.org.hibernate", () -> "WARN");
     }
 
-    @Test void contextUsesOnlyCustomAuthenticationAndSixMigrations() {
+    @Test void contextUsesOnlyCustomAuthenticationAndSevenMigrations() {
         assertThat(context.getBeansOfType(UserDetailsService.class)).isEmpty();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND version IS NOT NULL", Integer.class)).isEqualTo(6);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND version IS NOT NULL", Integer.class)).isEqualTo(7);
     }
 
     @Test void fiveVillagesAndRelationalProfileRemainPublic() throws Exception {
@@ -228,7 +228,11 @@ class QaryatiApplicationTests {
 
     @Test void realHttpServerServesPublicPagesAndRejectsUnauthenticatedMutations() throws Exception {
         try (var client = java.net.http.HttpClient.newHttpClient()) {
-            for (String path : List.of("/", "/review.html", "/village.html?id=1", "/js/review.js", "/css/site.css", "/api/v1/villages")) {
+            for (String path : List.of("/", "/review.html", "/village.html?id=1", "/js/review.js", "/css/site.css", "/api/v1/villages",
+                    "/map.html", "/js/map.js", "/js/map-hidden-places.js", "/css/map.css", "/js/vendor/leaflet/leaflet.js", "/css/vendor/leaflet/leaflet.css",
+                    "/js/vendor/maplibre/maplibre-gl.js", "/js/vendor/maplibre/leaflet-maplibre-gl.js",
+                    "/js/vendor/maplibre/mapbox-gl-rtl-text.js", "/css/vendor/maplibre/maplibre-gl.css",
+                    "/css/vendor/leaflet/images/marker-icon.png", "/api/v1/villages/map", "/api/v1/villages/1/nearby")) {
                 var response = client.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create("http://127.0.0.1:" + serverPort + path)).GET().build(), java.net.http.HttpResponse.BodyHandlers.discarding());
                 assertThat(response.statusCode()).as(path).isEqualTo(200);
             }
