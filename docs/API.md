@@ -5,7 +5,8 @@ All paths below start with `/api/v1`. JSON request/response bodies use English i
 | Method and path | Access | Behavior |
 | --- | --- | --- |
 | GET `/villages` | Public | Existing compatibility list |
-| GET `/villages/search?name=&governorate=&page=0&size=6&sortBy=nameAr` | Public | Arabic/English substring search, exact case-insensitive governorate, page size 1–50 |
+| GET `/villages/search?name=&governorate=&page=0&size=6&sortBy=nameAr` | Public | Arabic/English substring search that treats أ/إ/آ/ا, ى/ي and ة/ه as equal and `%` and `_` as plain text, exact case-insensitive governorate, page size 1–50 |
+| GET `/statistics/overview` | Public | Read-only totals of recorded data (see below) |
 | GET `/villages/{id}` | Public | Basic village DTO; missing village 404 |
 | GET `/villages/map?name=&governorate=` | Public | All matching villages as lightweight map DTOs, including those without coordinates (see below) |
 | GET `/villages/{id}/nearby?radiusKm=20` | Public | Located villages within the radius, nearest first; radius above 0 and up to 200 km, otherwise 400; missing village 404 |
@@ -25,6 +26,25 @@ All paths below start with `/api/v1`. JSON request/response bodies use English i
 | PATCH `/admin/users/{id}/role` | ADMIN | `{role:"VISITOR" or "EDITOR" or "VERIFIER" or "ADMIN"}`; audit and revoke target sessions |
 
 Search `sortBy` accepts `id`, `nameAr`, `nameEn`, `governorate`; ordering is ascending with an ID tie-breaker. Page indexes start at zero. The compatibility `/villages` route returns all records; prefer `/search` for larger datasets.
+
+### Statistics
+
+`/statistics/overview` describes the records in this database, not all Palestinian villages. `locatedVillages` requires both coordinates. `sources` counts every row of `sources`. `governorates` is sorted by village count, then name. `populationTrendVillages` lists only villages with records from at least two different years, and the records themselves come from `/villages/{id}/population`.
+
+```json
+{
+  "totalVillages": 5,
+  "locatedVillages": 5,
+  "villagesWithHistory": 0,
+  "villagesWithPopulation": 0,
+  "historyEvents": 0,
+  "populationRecords": 0,
+  "landmarks": 0,
+  "sources": 5,
+  "governorates": [{ "governorate": "Nablus", "villages": 2, "locatedVillages": 2 }],
+  "populationTrendVillages": []
+}
+```
 
 ### Map and nearby villages
 
