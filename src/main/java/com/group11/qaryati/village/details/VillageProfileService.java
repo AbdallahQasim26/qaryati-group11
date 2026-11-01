@@ -1,0 +1,117 @@
+package com.group11.qaryati.village.details;
+
+import com.group11.qaryati.source.Source;
+import com.group11.qaryati.village.Village;
+import com.group11.qaryati.village.VillageRepository;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+@Service
+@Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+public class VillageProfileService {
+    private final VillageRepository villages;
+    private final VillageNameRepository names;
+    private final PopulationRecordRepository population;
+    private final HistoryEventRepository history;
+    private final LandmarkRepository landmarks;
+    private final VillageReferenceRepository references;
+    private final org.springframework.jdbc.core.JdbcTemplate jdbc;
+
+    public VillageProfileService(VillageRepository villages, VillageNameRepository names,
+            PopulationRecordRepository population, HistoryEventRepository history,
+            LandmarkRepository landmarks, VillageReferenceRepository references,
+            org.springframework.jdbc.core.JdbcTemplate jdbc) {
+        this.villages = villages;
+        this.names = names;
+        this.population = population;
+        this.history = history;
+        this.landmarks = landmarks;
+        this.references = references;
+        this.jdbc = jdbc;
+    }
+
+    private Village requireVillage(Long villageId) {
+        return villages.findById(villageId).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "Village not found"));
+    }
+
+    public VillageProfileResponse getProfile(Long villageId) {
+        Village village = requireVillage(villageId);
+        return new VillageProfileResponse(
+                village.getId(), village.getNameAr(), village.getNameEn(),
+                village.getGovernorate(), getNames(villageId), getPopulation(villageId),
+                getHistory(villageId), getLandmarks(villageId), getSources(villageId),
+                village.getLatitude(), village.getLongitude(), village.getLocationDescription(),
+                village.getNameOrigin(), jdbc.query("""
+                    SELECT a.id, a.item_name, a.description, s.title, s.url
+                    FROM village_agriculture a LEFT JOIN sources s ON s.id = a.source_id
+                    WHERE a.village_id = ? ORDER BY a.id
+                    """, (rs, i) -> new VillageProfileResponse.AgricultureItem(rs.getLong("id"),
+                        rs.getString("item_name"), rs.getString("description"),
+                        rs.getString("title"), rs.getString("url")), villageId),
+                jdbc.query("""
+                    SELECT f.id, f.facility_name, f.facility_type, f.description, s.title, s.url
+                    FROM village_facilities f LEFT JOIN sources s ON s.id = f.source_id
+                    WHERE f.village_id = ? ORDER BY f.id
+                    """, (rs, i) -> new VillageProfileResponse.FacilityItem(rs.getLong("id"),
+                        rs.getString("facility_name"), rs.getString("facility_type"),
+                        rs.getString("description"), rs.getString("title"), rs.getString("url")), villageId),
+                jdbc.queryForObject("SELECT md5(to_jsonb(v)::text) FROM villages v WHERE id = ?",
+                        String.class, villageId));
+    }
+
+    public List<VillageProfileResponse.NameItem> getNames(Long villageId) {
+        requireVillage(villageId);
+        return names.findByVillage_IdOrderByIdAsc(villageId).stream()
+                .map(n -> new VillageProfileResponse.NameItem(
+                        n.getId(), n.getName(), n.getLanguageCode(), n.getNameKind()))
+                .toList();
+    }
+
+    public List<VillageProfileResponse.PopulationItem> getPopulation(Long villageId) {
+        requireVillage(villageId);
+        return population.findByVillage_IdOrderByReferenceYearDescIdDesc(villageId).stream()
+                .map(this::toPopulation).toList();
+    }
+
+    public Optional<VillageProfileResponse.PopulationItem> getLatestPopulation(Long villageId) {
+        requireVillage(villageId);
+        return population.findLatest(villageId).map(this::toPopulation);
+    }
+
+    public List<VillageProfileResponse.HistoryItem> getHistory(Long villageId) {
+        requireVillage(villageId);
+        return history.findByVillage_IdOrderByIdDesc(villageId).stream()
+                .map(h -> new VillageProfileResponse.HistoryItem(h.getId(), h.getEventYear(),
+                        h.getTitle(), h.getDescription(), h.getSource().getTitle(),
+                        h.getSource().getUrl())).toList();
+    }
+
+    public List<VillageProfileResponse.LandmarkItem> getLandmarks(Long villageId) {
+        requireVillage(villageId);
+        return landmarks.findByVillage_IdOrderByIdAsc(villageId).stream()
+                .map(l -> new VillageProfileResponse.LandmarkItem(l.getId(), l.getName(),
+                        l.getCategory(), l.getDescription(),
+                        l.getSource() == null ? null : l.getSource().getTitle(),
+                        l.getSource() == null ? null : l.getSource().getUrl())).toList();
+    }
+
+    public List<VillageProfileResponse.SourceItem> getSources(Long villageId) {
+        requireVillage(villageId);
+        return references.findByVillage_IdOrderByIdAsc(villageId).stream()
+                .map(r -> {
+                    Source s = r.getSource();
+                    return new VillageProfileResponse.SourceItem(s.getId(), s.getTitle(),
+                            s.getPublisher(), s.getUrl(), r.getReferenceNote());
+                }).toList();
+    }
+
+    private VillageProfileResponse.PopulationItem toPopulation(PopulationRecord r) {
+        return new VillageProfileResponse.PopulationItem(r.getId(), r.getPopulationCount(),
+                r.getReferenceYear(), r.getSource().getTitle(), r.getSource().getUrl(), r.getNotes());
+    }
+}

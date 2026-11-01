@@ -46,7 +46,7 @@ public class VillageService {
         }
 
         PageRequest pageable = PageRequest.of(
-                page, size, Sort.by(sortBy).ascending());
+                page, size, Sort.by(sortBy).ascending().and(Sort.by("id")));
 
         Page<VillageResponse> results = villageRepository.searchVillages(
                 name == null ? "" : name.trim(),

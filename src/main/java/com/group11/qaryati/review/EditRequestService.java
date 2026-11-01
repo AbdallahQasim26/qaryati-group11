@@ -1,0 +1,280 @@
+package com.group11.qaryati.review;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.List;
+import java.util.Locale;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.stereotype.Service;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import com.group11.qaryati.auth.ApiPrincipal;
+import com.group11.qaryati.review.EditDtos.RequestItem;
+import com.group11.qaryati.review.EditDtos.SubmitRequest;
+import com.group11.qaryati.review.EditDtos.VillageDraft;
+
+@Service
+public class EditRequestService {
+    private final JdbcTemplate jdbc;
+
+    public EditRequestService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('EDITOR','ADMIN')")
+    public Long submit(SubmitRequest body, ApiPrincipal editor) {
+        requireCurrentRole(editor, "EDITOR", "ADMIN");
+        String type = body.changeType().trim().toUpperCase(Locale.ROOT);
+        if (!type.equals("CREATE") && !type.equals("UPDATE")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Only CREATE and UPDATE are supported for now");
+        }
+        if (type.equals("CREATE") && (body.villageId() != null || body.baseHash() != null)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "CREATE cannot have villageId or baseHash");
+        }
+        if (type.equals("UPDATE") && body.villageId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "UPDATE requires villageId");
+        }
+        String baseHash = null;
+        if (type.equals("UPDATE")) {
+            var hashes = jdbc.queryForList(
+                    "SELECT md5(to_jsonb(v)::text) FROM villages v WHERE id = ? FOR SHARE",
+                    String.class, body.villageId());
+            if (hashes.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Village not found");
+            baseHash = hashes.get(0);
+            if (body.baseHash() != null && !body.baseHash().equals(baseHash)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Village changed before the proposal was submitted");
+            }
+        }
+        VillageDraft d = body.draft();
+        return jdbc.queryForObject("""
+                INSERT INTO edit_requests(village_id, editor_id, change_type, base_hash, proposed_data)
+                VALUES (?, ?, ?, ?, jsonb_build_object(
+                    'nameAr', CAST(? AS TEXT), 'nameEn', CAST(? AS TEXT), 'governorate', CAST(? AS TEXT),
+                    'latitude', CAST(? AS NUMERIC), 'longitude', CAST(? AS NUMERIC),
+                    'locationDescription', CAST(? AS TEXT), 'nameOrigin', CAST(? AS TEXT)))
+                RETURNING id
+                """, Long.class, body.villageId(), editor.id(), type, baseHash,
+                d.nameAr().trim(), d.nameEn(), d.governorate().trim(),
+                d.latitude(), d.longitude(), d.locationDescription(), d.nameOrigin());
+    }
+
+    public List<RequestItem> mine(Long editorId, int page, int size) {
+        validatePage(page, size);
+        return jdbc.query(QUERY + " WHERE r.editor_id = ? ORDER BY r.id DESC LIMIT ? OFFSET ?",
+                REQUEST_MAPPER, editorId, size, (long) page * size);
+    }
+
+    @PreAuthorize("hasAnyRole('VERIFIER','ADMIN')")
+    public List<RequestItem> pending(int page, int size) {
+        validatePage(page, size);
+        return jdbc.query(QUERY + " WHERE r.status = 'PENDING' ORDER BY r.id LIMIT ? OFFSET ?",
+                REQUEST_MAPPER, size, (long) page * size);
+    }
+
+    private void validatePage(int page, int size) {
+        if (page < 0 || size < 1 || size > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid page or size (1-100)");
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public EditDtos.RequestDetail detail(Long id, ApiPrincipal principal) {
+        var items = jdbc.query(QUERY + " WHERE r.id = ?", REQUEST_MAPPER, id);
+        if (items.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Request not found");
+        var item = items.get(0);
+        if (!item.editorId().equals(principal.id())
+                && !List.of("VERIFIER", "ADMIN").contains(principal.role())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
+        }
+        VillageDraft proposed = jdbc.queryForObject("""
+                SELECT proposed_data ->> 'nameAr' AS name_ar, proposed_data ->> 'nameEn' AS name_en,
+                    proposed_data ->> 'governorate' AS governorate,
+                    CAST(proposed_data ->> 'latitude' AS NUMERIC) AS latitude,
+                    CAST(proposed_data ->> 'longitude' AS NUMERIC) AS longitude,
+                    proposed_data ->> 'locationDescription' AS location_description,
+                    proposed_data ->> 'nameOrigin' AS name_origin
+                FROM edit_requests WHERE id = ?
+                """, DRAFT_MAPPER, id);
+        var current = item.villageId() == null ? List.<VillageDraft>of() : jdbc.query(
+                "SELECT * FROM villages WHERE id = ?", DRAFT_MAPPER, item.villageId());
+        boolean conflict = false;
+        if ("UPDATE".equals(item.changeType()) && "PENDING".equals(item.status())) {
+            conflict = current.isEmpty() || Boolean.TRUE.equals(jdbc.queryForObject("""
+                    SELECT r.base_hash IS DISTINCT FROM md5(to_jsonb(v)::text)
+                    FROM edit_requests r JOIN villages v ON v.id = r.village_id WHERE r.id = ?
+                    """, Boolean.class, id));
+        }
+        return new EditDtos.RequestDetail(item, proposed, current.isEmpty() ? null : current.get(0), conflict);
+    }
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('VERIFIER','ADMIN')")
+    public RequestItem review(Long requestId, String decisionInput,
+            String comment, ApiPrincipal reviewer) {
+        requireCurrentRole(reviewer, "VERIFIER", "ADMIN");
+        String decision = decisionInput.trim().toUpperCase(Locale.ROOT);
+        if (!decision.equals("APPROVED") && !decision.equals("REJECTED")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid decision");
+        }
+        if (decision.equals("REJECTED") && (comment == null || comment.isBlank())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Rejection requires a reason");
+        }
+        List<LockedRequest> found = jdbc.query("""
+                SELECT id, village_id, editor_id, change_type, status, base_hash,
+                       proposed_data ->> 'nameAr' AS name_ar,
+                       proposed_data ->> 'nameEn' AS name_en,
+                       proposed_data ->> 'governorate' AS governorate,
+                       proposed_data ->> 'latitude' AS latitude,
+                       proposed_data ->> 'longitude' AS longitude,
+                       proposed_data ->> 'locationDescription' AS location_description,
+                       proposed_data ->> 'nameOrigin' AS name_origin
+                FROM edit_requests WHERE id = ? FOR UPDATE
+                """, (rs, i) -> new LockedRequest(rs.getLong("id"),
+                rs.getObject("village_id", Long.class), rs.getLong("editor_id"),
+                rs.getString("change_type"), rs.getString("status"),
+                rs.getString("base_hash"), rs.getString("name_ar"), rs.getString("name_en"),
+                rs.getString("governorate"), rs.getString("latitude"),
+                rs.getString("longitude"), rs.getString("location_description"),
+                rs.getString("name_origin")), requestId);
+        if (found.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Request not found");
+        }
+        LockedRequest r = found.get(0);
+        if (!r.status().equals("PENDING")) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Request already reviewed");
+        }
+        if (r.editorId().equals(reviewer.id())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "You cannot review your own request");
+        }
+        Long villageId = r.villageId();
+        if (decision.equals("APPROVED")) {
+            if (r.type().equals("UPDATE")) {
+                // Different proposals can target the same village. Lock that row before
+                // comparing its snapshot, so only one concurrent approval can publish.
+                var hashes = jdbc.queryForList(
+                        "SELECT md5(to_jsonb(v)::text) FROM villages v WHERE id = ? FOR UPDATE",
+                        String.class, villageId);
+                String currentHash = hashes.isEmpty() ? null : hashes.get(0);
+                if (currentHash == null || !currentHash.equals(r.baseHash())) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT,
+                            "Village changed after the request was submitted");
+                }
+            }
+            if (r.type().equals("CREATE")) {
+                villageId = jdbc.queryForObject("""
+                    INSERT INTO villages(name_ar, name_en, governorate, latitude,
+                                         longitude, location_description, name_origin)
+                    VALUES (?, ?, ?, CAST(? AS NUMERIC), CAST(? AS NUMERIC), ?, ?)
+                    RETURNING id
+                    """, Long.class, r.nameAr(), r.nameEn(), r.governorate(),
+                    r.latitude(), r.longitude(), r.locationDescription(), r.nameOrigin());
+                jdbc.update("UPDATE edit_requests SET village_id = ? WHERE id = ?",
+                        villageId, r.id());
+            } else if (r.type().equals("UPDATE")) {
+                int updated = jdbc.update("""
+                    UPDATE villages
+                    SET name_ar = ?, name_en = ?, governorate = ?,
+                        latitude = CAST(? AS NUMERIC), longitude = CAST(? AS NUMERIC),
+                        location_description = ?, name_origin = ?
+                    WHERE id = ?
+                    """, r.nameAr(), r.nameEn(), r.governorate(),
+                    r.latitude(), r.longitude(), r.locationDescription(),
+                    r.nameOrigin(), villageId);
+                if (updated != 1) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Village no longer exists");
+                }
+            } else {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported type");
+            }
+            updateVillageNames(villageId, r.nameAr(), r.nameEn());
+        }
+        jdbc.update("UPDATE edit_requests SET status = ? WHERE id = ?", decision, r.id());
+        jdbc.update("""
+                INSERT INTO edit_reviews(request_id, reviewer_id, decision, comment)
+                VALUES (?, ?, ?, ?)
+                """, r.id(), reviewer.id(), decision, comment);
+        return jdbc.query(QUERY + " WHERE r.id = ?", REQUEST_MAPPER, r.id()).get(0);
+    }
+
+    private void updateVillageNames(Long villageId, String arabicName, String englishName) {
+        // Keep the old Arabic name as a former name when a change is approved.
+        jdbc.update("""
+                INSERT INTO village_names(village_id, name, language_code, name_kind)
+                SELECT village_id, name, 'ar', 'FORMER'
+                FROM village_names
+                WHERE village_id = ? AND language_code = 'ar'
+                  AND name_kind = 'CURRENT' AND name <> ?
+                ON CONFLICT DO NOTHING
+                """, villageId, arabicName);
+        jdbc.update("""
+                DELETE FROM village_names
+                WHERE village_id = ? AND language_code = 'ar' AND name_kind = 'CURRENT'
+                """, villageId);
+        jdbc.update("""
+                INSERT INTO village_names(village_id, name, language_code, name_kind)
+                VALUES (?, ?, 'ar', 'CURRENT') ON CONFLICT DO NOTHING
+                """, villageId, arabicName);
+        if (englishName != null && !englishName.isBlank()) {
+            jdbc.update("""
+                INSERT INTO village_names(village_id, name, language_code, name_kind)
+                VALUES (?, ?, 'en', 'TRANSLITERATION') ON CONFLICT DO NOTHING
+                """, villageId, englishName.trim());
+        }
+    }
+
+    private void requireCurrentRole(ApiPrincipal principal, String... allowed) {
+        // Hold the role stable until this transaction finishes. Authentication may
+        // have happened before a concurrent administrator revoked the permission.
+        var roles = jdbc.queryForList("SELECT role FROM app_users WHERE id = ? FOR SHARE",
+                String.class, principal.id());
+        if (roles.isEmpty() || !List.of(allowed).contains(roles.get(0))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
+        }
+    }
+
+    private record LockedRequest(Long id, Long villageId, Long editorId,
+            String type, String status, String baseHash, String nameAr, String nameEn,
+            String governorate, String latitude, String longitude,
+            String locationDescription, String nameOrigin) { }
+
+    private static final String QUERY = """
+            SELECT r.id, r.village_id, r.editor_id, u.display_name AS editor_name,
+                   r.change_type, r.status, r.created_at,
+                   r.proposed_data ->> 'nameAr' AS proposed_name,
+                   rv.decision, rv.comment, rv.reviewed_at, rv.reviewer_id,
+                   reviewer.display_name AS reviewer_name
+            FROM edit_requests r
+            JOIN app_users u ON u.id = r.editor_id
+            LEFT JOIN edit_reviews rv ON rv.request_id = r.id
+            LEFT JOIN app_users reviewer ON reviewer.id = rv.reviewer_id
+            """;
+
+    private static final RowMapper<VillageDraft> DRAFT_MAPPER = (rs, i) -> new VillageDraft(
+            rs.getString("name_ar"), rs.getString("name_en"), rs.getString("governorate"),
+            rs.getBigDecimal("latitude"), rs.getBigDecimal("longitude"),
+            rs.getString("location_description"), rs.getString("name_origin"));
+
+    private static final RowMapper<RequestItem> REQUEST_MAPPER = new RowMapper<>() {
+        @Override
+        public RequestItem mapRow(ResultSet rs, int rowNum) throws SQLException {
+            java.sql.Timestamp reviewed = rs.getTimestamp("reviewed_at");
+            return new RequestItem(rs.getLong("id"), rs.getObject("village_id", Long.class),
+                    rs.getLong("editor_id"), rs.getString("editor_name"),
+                    rs.getString("change_type"), rs.getString("status"),
+                    rs.getString("proposed_name"),
+                    rs.getObject("created_at", java.time.OffsetDateTime.class),
+                    rs.getString("decision"), rs.getString("comment"),
+                    reviewed == null ? null : reviewed.toInstant().atOffset(java.time.ZoneOffset.UTC),
+                    rs.getObject("reviewer_id", Long.class), rs.getString("reviewer_name"));
+        }
+    };
+}

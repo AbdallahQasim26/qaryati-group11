@@ -50,4 +50,9 @@ public class Village {
     public String getGovernorate() {
         return governorate;
     }
+
+    public BigDecimal getLatitude() { return latitude; }
+    public BigDecimal getLongitude() { return longitude; }
+    public String getLocationDescription() { return locationDescription; }
+    public String getNameOrigin() { return nameOrigin; }
 }
