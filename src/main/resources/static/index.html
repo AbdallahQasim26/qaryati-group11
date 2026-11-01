@@ -39,6 +39,7 @@
 <header>
     <h1>قريتي</h1>
     <p>منصة للتعرّف على القرى الفلسطينية</p>
+    <nav aria-label="التنقل الرئيسي"><a href="/review.html" style="color:white;display:inline-block;margin-top:14px">الحساب والمساهمات</a></nav>
 </header>
 <main>
     <form class="filters" id="searchForm">
@@ -66,9 +67,9 @@
     <div id="cards" class="cards"></div>
 
     <div class="pages">
-        <button id="previous" type="button">السابق</button>
+        <button id="previous" type="button" disabled>السابق</button>
         <span id="pageInfo"></span>
-        <button id="next" type="button">التالي</button>
+        <button id="next" type="button" disabled>التالي</button>
     </div>
 
     <section id="details" hidden>
@@ -89,8 +90,15 @@
     const details = document.getElementById('details');
     let page = 0;
     const size = 6;
+    let searchController;
 
     async function loadVillages() {
+        searchController?.abort();
+        const controller = new AbortController();
+        searchController = controller;
+        previous.disabled = true;
+        next.disabled = true;
+        cards.setAttribute('aria-busy', 'true');
         cards.replaceChildren();
         details.hidden = true;
         message.textContent = 'جاري تحميل القرى...';
@@ -102,7 +110,7 @@
             size: String(size)
         });
         try {
-            const response = await fetch('/api/v1/villages/search?' + params);
+            const response = await fetch('/api/v1/villages/search?' + params, {signal: controller.signal});
             if (!response.ok) throw new Error('تعذر جلب القرى من السيرفر');
             const data = await response.json();
             count.textContent = data.totalElements + ' قرية';
@@ -123,15 +131,22 @@
                 const button = document.createElement('button');
                 button.textContent = 'عرض التفاصيل';
                 button.addEventListener('click', () => showVillage(village.id));
-                card.append(title, english, gov, button);
+                const profile = document.createElement('a');
+                profile.href = '/village.html?id=' + encodeURIComponent(village.id);
+                profile.textContent = 'الملف الكامل';
+                profile.style.marginInlineStart = '12px';
+                card.append(title, english, gov, button, profile);
                 cards.append(card);
             }
         } catch (error) {
+            if (error.name === 'AbortError') return;
             message.textContent = error.message;
             count.textContent = '';
             pageInfo.textContent = '';
             previous.disabled = true;
             next.disabled = true;
+        } finally {
+            if (searchController === controller) cards.setAttribute('aria-busy', 'false');
         }
     }
 
