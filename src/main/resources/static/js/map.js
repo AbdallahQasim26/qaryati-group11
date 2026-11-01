@@ -1,0 +1,426 @@
+'use strict';
+const byId = id => document.getElementById(id);
+const element = (tag, text, className) => {
+    const node = document.createElement(tag);
+    node.textContent = text ?? '';
+    if (className) node.className = className;
+    return node;
+};
+const GOVERNORATES = {Nablus:'نابلس',Jenin:'جنين',Bethlehem:'بيت لحم',Salfit:'سلفيت',Hebron:'الخليل',Jerusalem:'القدس',Ramallah:'رام الله والبيرة',Tulkarm:'طولكرم',Qalqilya:'قلقيلية',Tubas:'طوباس',Jericho:'أريحا',Gaza:'غزة'};
+const governorateLabel = name => GOVERNORATES[name] || name;
+// Western digits, matching the coordinates and the radius options.
+const distanceFormat = new Intl.NumberFormat('ar-u-nu-latn', {maximumFractionDigits: 1});
+const SEARCH_DELAY_MS = 250;
+// Only frames the region before markers exist. It is never presented as a village location.
+const INITIAL_VIEW = {center: [31.9, 35.2], zoom: 8};
+const FOCUS_ZOOM = 12;
+const BASEMAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
+const BASEMAP_ATTRIBUTION = '<a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
+// label_state: OSM's region label here is a contested political name.
+// POIs and minor streets: tiles cannot tell which ones lie inside a settlement, and a village map does not need them.
+const HIDDEN_LABEL_LAYERS = ['label_state', 'poi_r20', 'poi_r7', 'poi_r1', 'poi_transit', 'highway-name-path', 'highway-name-minor'];
+
+const state = {villages: new Map(), markers: new Map(), selectedId: null, nearbyIds: [], listRequest: null, nearbyRequest: null, governoratesLoaded: false, pendingFit: false};
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const layout = byId('layout');
+const status = byId('status');
+
+const map = window.L ? L.map('map', {keyboard: true}).setView(INITIAL_VIEW.center, INITIAL_VIEW.zoom) : null;
+const markerLayer = map ? L.layerGroup().addTo(map) : null;
+let radiusCircle = null;
+let baseLayer = null;
+
+/** Labels come from OSM's Arabic names. name:latin is the fallback, so raw local names never show. */
+function useArabicLabels(style) {
+    for (const layer of style.layers) {
+        // HIDDEN_PLACE_NAMES comes from js/map-hidden-places.js. Tiles have no settlement tag to filter on.
+        if (layer['source-layer'] === 'place') {
+            layer.filter = ['all', layer.filter ?? true, ['match', ['get', 'name'], HIDDEN_PLACE_NAMES, false, true]];
+        }
+        const text = layer.layout?.['text-field'];
+        if (!text || !JSON.stringify(text).includes('name')) continue;
+        layer.layout['text-field'] = ['coalesce', ['get', 'name:ar'], ['get', 'name:latin']];
+        // Letter spacing would break the joined Arabic letters apart.
+        layer.layout['text-letter-spacing'] = 0;
+        if (HIDDEN_LABEL_LAYERS.includes(layer.id)) layer.layout.visibility = 'none';
+    }
+    return style;
+}
+
+async function addBaseMap() {
+    const notice = byId('tileNotice');
+    try {
+        const response = await fetch(BASEMAP_STYLE_URL);
+        if (!response.ok) throw Error('Base map style unavailable');
+        const style = useArabicLabels(await response.json());
+        await maplibregl.setRTLTextPlugin(new URL('/js/vendor/maplibre/mapbox-gl-rtl-text.js', location.href).href, true);
+        baseLayer = L.maplibreGL({style, attribution: BASEMAP_ATTRIBUTION}).addTo(map);
+        let failed = false;
+        const baseMap = baseLayer.getMaplibreMap();
+        baseMap.on('error', () => { failed = true; notice.hidden = false; });
+        baseMap.on('movestart', () => { failed = false; });
+        baseMap.on('idle', () => { notice.hidden = !failed; });
+    } catch {
+        // Covers an unreachable style and browsers without WebGL. Markers and the list keep working.
+        notice.hidden = false;
+    }
+}
+
+if (map) addBaseMap();
+else byId('map').append(element('p', 'تعذر تشغيل الخريطة. يمكنك استخدام قائمة القرى.', 'tile-notice'));
+
+async function fetchJson(url, signal) {
+    let response;
+    try {
+        response = await fetch(url, {signal});
+    } catch (error) {
+        if (error.name === 'AbortError') throw error;
+        throw Error('تعذر الاتصال بالخادم. تحقق من اتصالك ثم حاول مرة أخرى.');
+    }
+    if (!response.ok) throw Error('حدث خطأ في الخادم أثناء جلب البيانات. حاول مرة أخرى.');
+    return response.json();
+}
+
+function setStatus(text, isError = false) {
+    status.textContent = text;
+    status.classList.toggle('error', isError);
+    byId('retry').hidden = !isError;
+}
+
+function hasVisibleMap() {
+    return Boolean(map) && byId('map').clientWidth > 0;
+}
+
+function fitMarkers() {
+    if (!map || !state.markers.size) return;
+    if (!hasVisibleMap()) { state.pendingFit = true; return; }
+    state.pendingFit = false;
+    const bounds = L.latLngBounds([...state.markers.values()].map(marker => marker.getLatLng()));
+    map.fitBounds(bounds, {padding: [40, 40], maxZoom: FOCUS_ZOOM, animate: !reducedMotion});
+}
+
+function setView(view) {
+    layout.dataset.view = view;
+    byId('viewMap').setAttribute('aria-pressed', String(view === 'map'));
+    byId('viewList').setAttribute('aria-pressed', String(view === 'list'));
+    if (view === 'map' && map) {
+        map.invalidateSize({pan: false});
+        if (state.pendingFit) fitMarkers();
+    }
+}
+
+function popupContent(village) {
+    const node = element('div');
+    node.append(element('h3', village.nameAr));
+    if (village.nameEn) {
+        const english = element('p', village.nameEn);
+        english.dir = 'ltr';
+        english.style.textAlign = 'right';
+        node.append(english);
+    }
+    node.append(element('p', 'المحافظة: ' + governorateLabel(village.governorate)));
+    const link = element('a', 'الملف الكامل للقرية', 'action-link');
+    link.href = village.profileUrl;
+    node.append(link);
+    return node;
+}
+
+function renderMarkers(villages) {
+    state.markers.clear();
+    if (!map) return;
+    markerLayer.clearLayers();
+    for (const village of villages) {
+        if (!village.locationAvailable) continue;
+        const marker = L.marker([village.latitude, village.longitude], {title: village.nameAr, alt: 'موقع ' + village.nameAr});
+        // A DOM node keeps names out of Leaflet's HTML popup path.
+        marker.bindPopup(() => popupContent(village));
+        // popupopen also covers opening a marker with the Enter key, which is not a click.
+        marker.on('popupopen', () => { if (state.selectedId !== village.id) selectVillage(village.id, {focus: false}); });
+        marker.addTo(markerLayer);
+        state.markers.set(village.id, marker);
+    }
+}
+
+function renderList(villages) {
+    const list = byId('villageList');
+    list.replaceChildren();
+    for (const village of villages) {
+        const button = element('button', '', 'village-item');
+        button.type = 'button';
+        button.dataset.id = village.id;
+        button.append(element('span', village.nameAr));
+        const hint = village.locationAvailable
+            ? element('small', governorateLabel(village.governorate))
+            : element('small', 'الموقع غير متوفر', 'no-location');
+        button.append(hint);
+        button.addEventListener('click', () => selectVillage(village.id));
+        const item = element('li');
+        item.append(button);
+        list.append(item);
+    }
+}
+
+function renderGovernorates(governorates) {
+    if (state.governoratesLoaded) return;
+    state.governoratesLoaded = true;
+    const select = byId('governorate');
+    for (const name of governorates) {
+        const option = element('option', governorateLabel(name));
+        option.value = name;
+        select.append(option);
+    }
+}
+
+function statusSummary(data) {
+    if (!data.total) return 'لا توجد قرى مطابقة لبحثك.';
+    const missing = data.total - data.locatedCount;
+    if (!missing) return `عدد القرى على الخريطة: ${data.total}.`;
+    if (!data.locatedCount) return `عدد القرى: ${data.total}، ولا يتوفر موقع موثق لأي منها بعد.`;
+    return `عدد القرى: ${data.total}، منها ${data.locatedCount} على الخريطة و${missing} بلا موقع موثق بعد (في القائمة فقط).`;
+}
+
+async function loadVillages() {
+    state.listRequest?.abort();
+    const request = new AbortController();
+    state.listRequest = request;
+    const list = byId('villageList');
+    list.setAttribute('aria-busy', 'true');
+    setStatus('جارٍ تحميل القرى…');
+    const params = new URLSearchParams({name: byId('search').value.trim(), governorate: byId('governorate').value});
+    try {
+        const data = await fetchJson('/api/v1/villages/map?' + params, request.signal);
+        renderGovernorates(data.governorates);
+        state.villages = new Map(data.villages.map(village => [village.id, village]));
+        renderMarkers(data.villages);
+        renderList(data.villages);
+        setStatus(statusSummary(data));
+        fitMarkers();
+        if (state.selectedId !== null) {
+            if (state.villages.has(state.selectedId)) markSelection();
+            else clearSelection();
+        }
+        return true;
+    } catch (error) {
+        if (error.name === 'AbortError') return false;
+        // Previous results stay usable; the message and retry button explain the failure.
+        setStatus(error.message, true);
+        return false;
+    } finally {
+        if (state.listRequest === request) list.setAttribute('aria-busy', 'false');
+    }
+}
+
+function setMarkerClass(className, ids) {
+    for (const [id, marker] of state.markers) {
+        marker.getElement()?.classList.toggle(className, ids.includes(id));
+    }
+}
+
+function markSelection() {
+    document.querySelectorAll('#villageList .village-item').forEach(button => {
+        if (Number(button.dataset.id) === state.selectedId) button.setAttribute('aria-current', 'true');
+        else button.removeAttribute('aria-current');
+    });
+    setMarkerClass('is-selected', [state.selectedId]);
+    setMarkerClass('is-nearby', state.nearbyIds);
+    state.markers.forEach((marker, id) => marker.setZIndexOffset(id === state.selectedId ? 1000 : 0));
+}
+
+function clearNearbyDrawing() {
+    if (radiusCircle) radiusCircle.remove();
+    radiusCircle = null;
+    state.nearbyIds = [];
+    setMarkerClass('is-nearby', []);
+}
+
+function clearSelection() {
+    state.selectedId = null;
+    state.nearbyRequest?.abort();
+    clearNearbyDrawing();
+    byId('details').hidden = true;
+    markSelection();
+    map?.closePopup();
+    history.replaceState(null, '', '/map.html');
+}
+
+function safeHttpUrl(url) {
+    try {
+        const parsed = new URL(url);
+        return ['https:', 'http:'].includes(parsed.protocol) ? parsed.href : null;
+    } catch {
+        return null;
+    }
+}
+
+function renderLocation(village) {
+    const location = byId('detailLocation');
+    location.replaceChildren();
+    if (!village.locationAvailable) {
+        location.textContent = 'لم يتوفر موقع موثق لهذه القرية بعد، لذلك لا تظهر على الخريطة ولا يمكن حساب القرى القريبة منها.';
+        return;
+    }
+    const facts = byId('detailFacts');
+    const coordinate = value => {
+        const node = element('dd');
+        node.append(element('span', Number(value).toFixed(6), 'ltr-value'));
+        return node;
+    };
+    facts.append(element('dt', 'خط العرض'), coordinate(village.latitude), element('dt', 'خط الطول'), coordinate(village.longitude));
+    location.className = 'location-note';
+    const source = village.locationSource;
+    if (!source) {
+        location.textContent = 'لم يُسجَّل مصدر لهذه الإحداثيات.';
+        return;
+    }
+    location.append('مصدر الموقع: ');
+    const url = safeHttpUrl(source.url);
+    if (url) {
+        const link = element('a', source.title);
+        link.dir = 'auto';
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        location.append(link);
+    } else {
+        location.append(source.title);
+    }
+    if (source.retrievedOn) {
+        location.append(element('br'), 'تاريخ الاسترجاع: ', element('span', source.retrievedOn, 'ltr-value'));
+    }
+    location.append(element('br'), 'تمثل الإحداثيات نقطة مركز القرية، لا حدودها.');
+}
+
+function renderDetails(village) {
+    byId('detailName').textContent = village.nameAr;
+    const facts = byId('detailFacts');
+    facts.replaceChildren();
+    if (village.nameEn) {
+        const english = element('dd');
+        english.append(element('span', village.nameEn, 'ltr-value'));
+        facts.append(element('dt', 'الاسم الإنجليزي'), english);
+    }
+    facts.append(element('dt', 'المحافظة'), element('dd', governorateLabel(village.governorate)));
+    byId('detailLocation').className = '';
+    renderLocation(village);
+    byId('detailProfile').href = village.profileUrl;
+    byId('nearbySection').hidden = !village.locationAvailable;
+    byId('details').hidden = false;
+}
+
+function selectVillage(id, {focus = true} = {}) {
+    const village = state.villages.get(id);
+    if (!village) return;
+    state.selectedId = id;
+    state.nearbyRequest?.abort();
+    clearNearbyDrawing();
+    renderDetails(village);
+    markSelection();
+    history.replaceState(null, '', '/map.html?village=' + encodeURIComponent(id));
+    if (village.locationAvailable) {
+        if (focus) {
+            // Animating from a container that was just hidden can leave the popup away from its marker.
+            const wasVisible = hasVisibleMap();
+            setView('map');
+            const marker = state.markers.get(id);
+            if (marker) {
+                map.setView(marker.getLatLng(), Math.max(map.getZoom(), FOCUS_ZOOM), {animate: wasVisible && !reducedMotion});
+                marker.openPopup();
+            }
+        }
+        loadNearby(village);
+    } else {
+        map?.closePopup();
+    }
+}
+
+/** Opens a village that the active search may be hiding, such as a nearby result. */
+async function openVillage(id) {
+    if (!state.villages.has(id)) {
+        byId('search').value = '';
+        byId('governorate').value = '';
+        if (!await loadVillages()) return;
+    }
+    selectVillage(id);
+    byId('details').scrollIntoView({block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth'});
+}
+
+function drawRadius(village, radiusKm, fit) {
+    if (!map) return;
+    if (radiusCircle) radiusCircle.remove();
+    radiusCircle = L.circle([village.latitude, village.longitude], {radius: radiusKm * 1000, interactive: false, color: '#125a47', weight: 1.5, fillOpacity: .06}).addTo(map);
+    if (fit && hasVisibleMap()) map.fitBounds(radiusCircle.getBounds(), {animate: !reducedMotion});
+}
+
+async function loadNearby(village, {fit = false} = {}) {
+    state.nearbyRequest?.abort();
+    const request = new AbortController();
+    state.nearbyRequest = request;
+    const list = byId('nearbyList');
+    const message = byId('nearbyStatus');
+    const radiusKm = Number(byId('radius').value);
+    list.replaceChildren();
+    byId('nearbyRetry').hidden = true;
+    message.textContent = 'جارٍ البحث عن القرى القريبة…';
+    drawRadius(village, radiusKm, fit);
+    try {
+        const url = `/api/v1/villages/${encodeURIComponent(village.id)}/nearby?radiusKm=${radiusKm}`;
+        const data = await fetchJson(url, request.signal);
+        if (state.selectedId !== village.id) return;
+        message.textContent = data.villages.length
+            ? 'مرتبة من الأقرب إلى الأبعد (مسافة خط مستقيم).'
+            : `لا توجد قرى بمواقع موثقة ضمن ${distanceFormat.format(radiusKm)} كم.`;
+        for (const nearby of data.villages) {
+            const button = element('button', '', 'village-item');
+            button.type = 'button';
+            button.append(element('span', nearby.nameAr), element('small', distanceFormat.format(nearby.distanceKm) + ' كم'));
+            button.addEventListener('click', () => openVillage(nearby.id));
+            const item = element('li');
+            item.append(button);
+            list.append(item);
+        }
+        state.nearbyIds = data.villages.map(nearby => nearby.id);
+        setMarkerClass('is-nearby', state.nearbyIds);
+    } catch (error) {
+        if (error.name === 'AbortError') return;
+        message.textContent = error.message;
+        byId('nearbyRetry').hidden = false;
+    }
+}
+
+let searchTimer;
+byId('search').addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(loadVillages, SEARCH_DELAY_MS);
+});
+byId('filters').addEventListener('submit', event => {
+    event.preventDefault();
+    clearTimeout(searchTimer);
+    loadVillages();
+});
+byId('governorate').addEventListener('change', loadVillages);
+byId('resetFilters').addEventListener('click', () => {
+    clearTimeout(searchTimer);
+    byId('search').value = '';
+    byId('governorate').value = '';
+    loadVillages();
+});
+byId('retry').addEventListener('click', loadVillages);
+byId('viewMap').addEventListener('click', () => setView('map'));
+byId('viewList').addEventListener('click', () => setView('list'));
+byId('radius').addEventListener('change', () => {
+    const village = state.villages.get(state.selectedId);
+    if (village?.locationAvailable) loadNearby(village, {fit: true});
+});
+byId('nearbyRetry').addEventListener('click', () => {
+    const village = state.villages.get(state.selectedId);
+    if (village?.locationAvailable) loadNearby(village);
+});
+
+async function start() {
+    const requested = new URLSearchParams(location.search).get('village');
+    if (!await loadVillages() || requested === null) return;
+    const id = /^[1-9]\d*$/.test(requested) ? Number(requested) : null;
+    if (id !== null && state.villages.has(id)) selectVillage(id);
+    else setStatus('القرية المطلوبة غير موجودة. يمكنك اختيار قرية من القائمة.');
+}
+start();

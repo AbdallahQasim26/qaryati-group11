@@ -14,7 +14,8 @@ public record VillageProfileResponse(
         List<SourceItem> sources,
         java.math.BigDecimal latitude, java.math.BigDecimal longitude,
         String locationDescription, String nameOrigin,
-        List<AgricultureItem> agriculture, List<FacilityItem> facilities, String revision) {
+        List<AgricultureItem> agriculture, List<FacilityItem> facilities, String revision,
+        com.group11.qaryati.village.map.VillageMapDtos.LocationSource locationSource) {
 
     public record AgricultureItem(Long id, String itemName, String description,
                                   String sourceTitle, String sourceUrl) { }
