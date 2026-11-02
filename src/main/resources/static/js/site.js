@@ -105,10 +105,11 @@ window.Qaryati = (() => {
             let node = document.getElementById('favoriteStorageStatus');
             if (!node) {
                 node = element('p', '', 'notice'); node.id = 'favoriteStorageStatus'; node.setAttribute('role', 'status');
-                (document.querySelector('main') || document.body).append(node);
+                (document.querySelector('main') || document.body).prepend(node);
             }
             node.textContent = text;
         }
+        function clearStorageNotice() { document.getElementById('favoriteStorageStatus')?.remove(); }
         function read() {
             try {
                 const stored = localStorage.getItem(FAVORITES_KEY);
@@ -130,7 +131,7 @@ window.Qaryati = (() => {
                 localStorage.setItem(FAVORITES_KEY, JSON.stringify(list.map(item => String(item.id))));
                 memory = list;
                 persistent = true;
-                storageNotice('تم تحديث المفضلة في هذا المتصفح فقط. لا تتزامن مع الحساب.');
+                clearStorageNotice();
             } catch {
                 persistent = false;
                 memory = list;
@@ -191,12 +192,12 @@ window.Qaryati = (() => {
         const card = element('article', '', 'card village-card');
         card.append(element('h3', village.nameAr));
         if (village.nameEn) {
-            const english = element('p', village.nameEn);
+            const english = element('p', village.nameEn, 'english');
             english.dir = 'ltr';
             english.style.textAlign = 'right';
             card.append(english);
         }
-        card.append(element('p', 'المحافظة: ' + governorateLabel(village.governorate)));
+        card.append(element('span', 'محافظة ' + governorateLabel(village.governorate), 'governorate-tag'));
         const actions = element('div', '', 'actions');
         const link = (text, href, className) => {
             const anchor = element('a', text, className);
@@ -206,7 +207,8 @@ window.Qaryati = (() => {
         };
         const id = encodeURIComponent(village.id);
         link('الملف الكامل', '/village.html?id=' + id, 'btn');
-        link('على الخريطة', '/map.html?village=' + id);
+        // Search results do not say whether a location exists, so only a known absence hides this link.
+        if (village.locationAvailable !== false) link('على الخريطة', '/map.html?village=' + id);
         link('مقارنة', '/compare.html?a=' + id);
         actions.append(favoriteButton(village));
         card.append(actions);
@@ -245,54 +247,164 @@ window.Qaryati = (() => {
         if (v.badInput) return 'أدخل رقمًا صحيحًا.';
         return '';
     }
+    /** Shows each problem under its field, tied to it for screen readers, instead of a browser bubble. */
     function arabicValidation(form) {
         for (const input of form.querySelectorAll('input, select, textarea')) {
-            input.addEventListener('invalid', () => input.setCustomValidity(fieldMessage(input)));
-            input.addEventListener('input', () => input.setCustomValidity(''));
-            input.addEventListener('change', () => input.setCustomValidity(''));
+            const clear = () => {
+                input.setCustomValidity('');
+                input.classList.remove('has-error');
+                input.removeAttribute('aria-invalid');
+                input.removeAttribute('aria-describedby');
+                input.parentElement.querySelector(':scope > .field-error[data-for="' + input.name + '"]')?.remove();
+            };
+            input.addEventListener('invalid', event => {
+                event.preventDefault();
+                clear();
+                const text = fieldMessage(input);
+                input.setCustomValidity(text);
+                input.classList.add('has-error');
+                input.setAttribute('aria-invalid', 'true');
+                const error = element('p', text, 'field-error');
+                error.dataset.for = input.name;
+                error.id = (form.id || 'form') + '-' + input.name + '-error';
+                input.setAttribute('aria-describedby', error.id);
+                input.after(error);
+                // Blocking the bubble also blocks the browser's move to the first bad field.
+                if (form.querySelector(':invalid') === input) input.focus();
+            });
+            input.addEventListener('input', clear);
+            input.addEventListener('change', clear);
         }
     }
 
+    /* ---------- Recently viewed: this browser only ---------- */
+    const RECENT_KEY = 'qaryati.recent.v1';
+    const MAX_RECENT = 6;
+    const recent = {
+        list() {
+            try {
+                const stored = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]');
+                return validFavorites(stored).filter(item => item.nameAr).slice(0, MAX_RECENT);
+            } catch {
+                return [];
+            }
+        },
+        add(village) {
+            const list = [{id: village.id, nameAr: village.nameAr}, ...this.list().filter(item => item.id !== village.id)].slice(0, MAX_RECENT);
+            try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch { /* A convenience only. */ }
+        },
+        clear() {
+            try { localStorage.removeItem(RECENT_KEY); } catch { /* Nothing was stored. */ }
+        },
+    };
+    /** Fills a section with links to recent villages, or hides it when there are none. */
+    function renderRecent(section) {
+        const list = section.querySelector('ul');
+        const items = recent.list();
+        section.hidden = !items.length;
+        list.replaceChildren(...items.map(item => {
+            const row = element('li');
+            const anchor = element('a', item.nameAr);
+            anchor.href = '/village.html?id=' + encodeURIComponent(item.id);
+            row.append(anchor);
+            return row;
+        }));
+    }
+
+    /* ---------- Search suggestions from real records ---------- */
+    let suggestionNames;
+    function attachSuggestions(input) {
+        const listId = input.id + '-suggestions';
+        const datalist = element('datalist');
+        datalist.id = listId;
+        input.after(datalist);
+        input.setAttribute('list', listId);
+        input.addEventListener('focus', async () => {
+            suggestionNames ??= fetchJson('/api/v1/villages/map')
+                .then(data => [...new Set(data.villages.flatMap(village => [village.nameAr, village.nameEn]).filter(Boolean))])
+                .catch(() => { suggestionNames = undefined; return []; });
+            const names = await suggestionNames;
+            if (datalist.options.length) return;
+            datalist.replaceChildren(...names.map(name => { const option = element('option'); option.value = name; return option; }));
+        }, {once: false});
+    }
+
     /* ---------- Session across pages ---------- */
-    // sessionStorage: this tab only, gone when it closes. The role only chooses which links to show;
-    // the backend authorizes every request whatever is stored here.
-    const TOKEN_KEY = 'qaryati.token';
-    const ROLE_KEY = 'qaryati.role';
+    // The login itself is an HttpOnly cookie that scripts cannot read. Only the name and role are kept
+    // here, to draw the header without a flash, and the server's answer replaces them on every page.
+    const ACCOUNT_KEY = 'qaryati.account';
     const ROLES = ['VISITOR', 'EDITOR', 'VERIFIER', 'ADMIN'];
-    function readStored(key) {
+    const ROLE_LABELS = {VISITOR: 'زائر', EDITOR: 'محرر', VERIFIER: 'مدقق', ADMIN: 'مسؤول'};
+    function cachedAccount() {
         try {
-            return sessionStorage.getItem(key);
+            const stored = JSON.parse(sessionStorage.getItem(ACCOUNT_KEY));
+            return ROLES.includes(stored?.role) ? {displayName: String(stored.displayName ?? ''), role: stored.role} : null;
         } catch {
             return null;
         }
     }
-    function writeStored(key, value) {
-        try {
-            if (value) sessionStorage.setItem(key, value);
-            else sessionStorage.removeItem(key);
-        } catch { /* Without storage the session simply lasts until this page is left. */ }
-    }
-    let role = readStored(TOKEN_KEY) && ROLES.includes(readStored(ROLE_KEY)) ? readStored(ROLE_KEY) : null;
-    const session = {
-        token: () => readStored(TOKEN_KEY),
-        save(token, nextRole) {
-            role = ROLES.includes(nextRole) ? nextRole : null;
-            writeStored(TOKEN_KEY, token);
-            writeStored(ROLE_KEY, role);
+    let account = cachedAccount();
+    const auth = (() => {
+        // Tokens written by the previous version of this site.
+        try { sessionStorage.removeItem('qaryati.token'); sessionStorage.removeItem('qaryati.role'); } catch { /* Nothing was stored. */ }
+        function set(user) {
+            account = user ? {displayName: user.displayName, role: user.role} : null;
+            try {
+                if (account) sessionStorage.setItem(ACCOUNT_KEY, JSON.stringify(account));
+                else sessionStorage.removeItem(ACCOUNT_KEY);
+            } catch { /* The header is simply redrawn after the next check. */ }
             renderNav();
-        },
-        clear() { this.save(null, null); },
-    };
+            renderAccount();
+            document.dispatchEvent(new CustomEvent('qaryati:auth', {detail: {user}}));
+        }
+        /** The server decides. A network failure keeps what is on screen until the next check. */
+        async function refresh() {
+            try {
+                const response = await fetch('/api/v1/auth/session', {cache: 'no-store'});
+                if (!response.ok) return {known: false, user: null};
+                const data = await response.json();
+                const user = data.authenticated ? data.user : null;
+                set(user);
+                return {known: true, user};
+            } catch {
+                return {known: false, user: null};
+            }
+        }
+        async function logout() {
+            let response;
+            try {
+                response = await fetch('/api/v1/auth/logout', {method: 'POST', headers: {'X-Qaryati-Request': '1'}, cache: 'no-store'});
+            } catch {
+                throw Error('تعذر الاتصال بالخادم، لذلك ما زلت مسجل الدخول. حاول تسجيل الخروج مجددًا.');
+            }
+            // 401 means the session had already ended.
+            if (!response.ok && response.status !== 401) throw Error('تعذر تسجيل الخروج. حاول مرة أخرى.');
+            set(null);
+        }
+        return {set, refresh, logout, cached: () => account, ready: null, csrfHeaders: {'X-Qaryati-Request': '1'}};
+    })();
 
-    /** Keeps the links honest on public pages if the session expired or the role changed elsewhere. */
-    async function refreshRole() {
-        const token = session.token();
-        if (!token) return;
-        try {
-            const response = await fetch('/api/v1/auth/me', {headers: {Authorization: 'Bearer ' + token}, cache: 'no-store'});
-            if (response.status === 401) session.clear();
-            else if (response.ok) session.save(token, (await response.json()).role);
-        } catch { /* Offline: keep the current links. The next page checks again. */ }
+    const accountBox = element('div', '', 'account-box');
+    function renderAccount() {
+        if (!account) {
+            const signIn = element('a', 'تسجيل الدخول', 'btn outline');
+            signIn.href = '/review.html#loginForm';
+            const signUp = element('a', 'إنشاء حساب');
+            signUp.href = '/review.html#registerForm';
+            accountBox.replaceChildren(signIn, signUp);
+            return;
+        }
+        const name = element('a', '', 'account-name');
+        name.href = '/review.html#accountSection';
+        name.append(element('strong', account.displayName), element('span', ROLE_LABELS[account.role]));
+        const out = element('button', 'خروج', 'outline');
+        out.type = 'button';
+        out.id = 'headerLogout';
+        out.addEventListener('click', async () => {
+            out.disabled = true;
+            try { await auth.logout(); toast('تم تسجيل الخروج.'); } catch (error) { toast(error.message); out.disabled = false; }
+        });
+        accountBox.replaceChildren(name, out);
     }
 
     /* ---------- Header and footer ---------- */
@@ -322,7 +434,7 @@ window.Qaryati = (() => {
     function renderNav() {
         const list = element('ul');
         for (const item of NAV_ITEMS) {
-            if (item.roles && !item.roles.includes(role)) continue;
+            if (item.roles && !item.roles.includes(account?.role)) continue;
             const link = element('a', item.label);
             link.href = item.href;
             link.dataset.navPage = ({'/':'home','/villages.html':'discover','/map.html':'map','/compare.html':'compare','/favorites.html':'favorites','/statistics.html':'statistics','/review.html#accountSection':'account','/review.html#editorSection':'editor','/review.html#reviewSection':'review','/review.html#adminSection':'admin'})[item.href];
@@ -347,6 +459,7 @@ window.Qaryati = (() => {
             const form = element('form', '', 'site-search');
             form.action = '/villages.html';
             form.setAttribute('role', 'search');
+            form.setAttribute('aria-label', 'البحث في دليل القرى');
             const input = element('input');
             input.type = 'search';
             input.name = 'name';
@@ -356,6 +469,7 @@ window.Qaryati = (() => {
             form.append(input, element('button', 'بحث'));
             inner.append(form);
         }
+        inner.append(accountBox);
         const toggle = element('button', 'القائمة', 'menu-toggle nav-toggle');
         toggle.type = 'button';
         toggle.setAttribute('aria-expanded', 'false');
@@ -376,15 +490,24 @@ window.Qaryati = (() => {
     }
     function buildFooter() {
         const footer = element('footer', '', 'site-footer');
-        footer.append(element('p', 'قريتي: منصة القرى الفلسطينية'), element('p', 'مشروع جامعي - Group 11'));
+        const inner = element('div', '', 'site-footer-inner');
+        const about = element('div');
+        about.append(element('strong', 'قريتي'), element('p', 'منصة معرفية عن القرى الفلسطينية، كل معلومة فيها تُراجع قبل نشرها وتُعرض مع مصدرها.'));
+        const note = element('div');
+        note.append(element('p', 'مشروع جامعي - Group 11'), element('p', 'بيانات الخريطة: OpenStreetMap وOpenFreeMap وOpenMapTiles.'));
+        inner.append(about, note);
+        footer.append(inner);
         document.body.append(footer);
     }
 
     buildHeader();
     renderNav();
+    renderAccount();
     addEventListener('hashchange', renderNav);
-    // review.js restores and checks the session itself.
-    if (location.pathname !== '/review.html') refreshRole();
+    auth.ready = auth.refresh();
+    // A page restored by the back button, or a tab returned to, may show a login that has since ended.
+    addEventListener('pageshow', event => { if (event.persisted) auth.refresh(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') auth.refresh(); });
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelector('main')?.setAttribute('tabindex', '-1');
         buildFooter();
@@ -393,5 +516,5 @@ window.Qaryati = (() => {
     const link = (text, href, className) => { const node = element('a', text, className); node.href = href; return node; };
     const sourceLink = (parent, title, url) => { if (title) parent.append(sourceNode(title, url)); };
     return {element, el:element, MISSING, missing:MISSING, governorateLabel, formatNumber, safeHttpUrl, sourceNode, sourceLink, link,
-        fetchJson, json:fetchJson, showState, toast, favorites, favoriteButton, villageCard, confirmAction, arabicValidation, session};
+        fetchJson, json:fetchJson, showState, toast, favorites, favoriteButton, villageCard, confirmAction, arabicValidation, auth, recent, renderRecent, attachSuggestions};
 })();

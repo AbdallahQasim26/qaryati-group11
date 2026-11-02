@@ -1,0 +1,46 @@
+package com.group11.qaryati.auth;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.Optional;
+
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
+import org.springframework.stereotype.Component;
+
+/** The browser's login: the same server-side session as a bearer token, out of reach of page scripts. */
+@Component
+public class SessionCookies {
+    static final String NAME = "qaryati_session";
+    // Pages are public static files, so only API requests need the session.
+    private static final String PATH = "/api";
+
+    public Optional<String> read(HttpServletRequest request) {
+        Cookie[] cookies = request.getCookies();
+        if (cookies == null) return Optional.empty();
+        return Arrays.stream(cookies).filter(cookie -> NAME.equals(cookie.getName()))
+                .map(Cookie::getValue).findFirst();
+    }
+
+    public void write(HttpServletRequest request, HttpServletResponse response, String token, Instant expires) {
+        add(response, build(request, token, Duration.between(Instant.now(), expires)));
+    }
+
+    public void clear(HttpServletRequest request, HttpServletResponse response) {
+        add(response, build(request, "", Duration.ZERO));
+    }
+
+    private ResponseCookie build(HttpServletRequest request, String value, Duration maxAge) {
+        // Secure follows the request, so the cookie still works on local HTTP during development.
+        return ResponseCookie.from(NAME, value).httpOnly(true).secure(request.isSecure())
+                .sameSite("Strict").path(PATH).maxAge(maxAge).build();
+    }
+
+    private void add(HttpServletResponse response, ResponseCookie cookie) {
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+    }
+}

@@ -1,6 +1,6 @@
 # API reference
 
-All paths below start with `/api/v1`. JSON request/response bodies use English identifiers. Send authenticated requests with `Authorization: Bearer <accessToken>`. Never put tokens in URLs. Public GETs do not require authentication.
+All paths below start with `/api/v1`. JSON request/response bodies use English identifiers. Send authenticated requests with `Authorization: Bearer <accessToken>`, or from the website with the `qaryati_session` cookie that login sets. With the cookie, POST, PATCH, PUT and DELETE also need the header `X-Qaryati-Request: 1` and a same-host `Origin` when one is sent, otherwise they return 403. An invalid bearer token never falls back to the cookie. Never put tokens in URLs. Public GETs do not require authentication.
 
 | Method and path | Access | Behavior |
 | --- | --- | --- |
@@ -14,9 +14,10 @@ All paths below start with `/api/v1`. JSON request/response bodies use English i
 | GET `/villages/{id}/population/latest` | Public | Latest population; 204 if absent, 404 for missing village |
 | GET `/statistics/overview` | Public | Current database counts, villages by governorate, population records and unique villages by year (definitions below) |
 | POST `/auth/register` | Public | `{email, displayName, password}` → 201 VISITOR user DTO; duplicate email 409 |
-| POST `/auth/login` | Public | `{email, password}` → `{tokenType, accessToken, expiresAt, user}` |
+| POST `/auth/login` | Public | `{email, password}` → `{tokenType, accessToken, expiresAt, user}`, and sets the HttpOnly session cookie |
+| GET `/auth/session` | Public | `{authenticated, user}`, with `user` null for visitors; always 200, so pages can ask without an error. An invalid cookie is cleared |
 | GET `/auth/me` | Authenticated | Current user DTO, never a password hash |
-| POST `/auth/logout` | Authenticated | Revoke current token → 204 |
+| POST `/auth/logout` | Authenticated | Revoke the bearer token or the cookie session → 204; a cookie session also clears the cookie |
 | POST `/edit-requests` | EDITOR, ADMIN | Draft → 201 `{id,status:"PENDING"}` |
 | GET `/edit-requests/mine?page=0&size=50` | Authenticated | Own request summaries, reviewer and decision; size 1–100 |
 | GET `/edit-requests/pending?page=0&size=50` | VERIFIER, ADMIN | Pending request summaries; size 1–100 |

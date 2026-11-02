@@ -11,7 +11,7 @@
 <main id="main">
  <div class="page-title"><h1>استكشف القرى</h1><p>ابحث بالاسم العربي أو الإنجليزي، أو صفِّ القرى حسب المحافظة.</p></div>
  <form class="filters" id="searchForm" role="search">
-  <div class="field field-search"><label for="name">اسم القرية</label><input id="name" type="search" placeholder="مثال: بتير أو Battir" autocomplete="off"></div>
+  <div class="field field-search"><label for="name">اسم القرية</label><input id="name" type="search" placeholder="مثال: بتير أو Battir" autocomplete="off" maxlength="180"></div>
   <div class="field"><label for="governorate">المحافظة</label><select id="governorate"><option value="">كل المحافظات</option></select></div>
   <div class="field"><label for="sortBy">الترتيب</label><select id="sortBy">
    <option value="nameAr">الاسم العربي</option>
@@ -21,6 +21,12 @@
   <button type="submit">بحث</button>
   <button id="clear" type="button" class="secondary">مسح</button>
  </form>
+ <ul id="activeFilters" class="chips" aria-label="عوامل التصفية النشطة" hidden></ul>
+ <p id="filterMessage" class="field-hint" role="status"></p>
+ <section id="recent" aria-labelledby="recentHeading" hidden>
+  <h2 id="recentHeading" class="section-heading">شاهدتها مؤخرًا</h2>
+  <ul class="recent-list"></ul>
+ </section>
  <div class="results-heading">
   <h2 id="resultsHeading" tabindex="-1">القرى</h2>
   <span id="count" role="status" aria-live="polite"></span>
@@ -28,9 +34,9 @@
  <div id="state"></div>
  <div id="cards" class="village-cards" aria-busy="true"></div>
  <div class="pages" id="pages" hidden>
-  <button id="previous" type="button" disabled>السابق</button>
+  <button id="previous" type="button" class="secondary" disabled>السابق</button>
   <span id="pageInfo"></span>
-  <button id="next" type="button" disabled>التالي</button>
+  <button id="next" type="button" class="secondary" disabled>التالي</button>
  </div>
 </main>
 <script src="/js/villages.js" defer></script>

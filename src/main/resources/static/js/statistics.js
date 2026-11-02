@@ -4,7 +4,7 @@
     const SVG = 'http://www.w3.org/2000/svg';
     let trendRequest;
     const $ = id => document.getElementById(id);
-    const number = n => Number(n).toLocaleString('ar');
+    const number = formatNumber;
     function bars(id, items, denominator) {
         const chart = $(id); chart.replaceChildren();
         if (!items.length) { chart.append(el('p', 'لا توجد سجلات متاحة حاليًا.', 'empty')); return; }
@@ -159,13 +159,11 @@ function renderLocationBar(data) {
             const data = await json('/api/v1/statistics/overview', {cache:'no-store'});
             $('metrics').replaceChildren();
             for (const [field, label] of [['totalVillages','قرية مسجلة'],['villagesWithCoordinates','قرية بإحداثيات كاملة'],['villagesWithHistory','قرية لها أحداث تاريخية'],['villagesWithPopulationRecords','قرية لها سجلات سكان'],['populationRecords','سجل سكان'],['historicalEvents','حدث تاريخي'],['landmarks','معلم مسجل'],['sources','مصدر في فهرس المصادر'],['villageSourceReferences','رابط مرجعي بين قرية ومصدر']]) {
-                const metric = el('div', '', 'metric'); metric.dataset.metric = field; metric.append(el('strong', number(data[field])), el('span', label)); $('metrics').append(metric);
+                const metric = el('div', '', 'metric'); metric.dataset.metric = field; if (field === 'totalVillages') metric.classList.add('is-primary'); metric.append(el('strong', number(data[field])), el('span', label)); $('metrics').append(metric);
             }
             bars('governorateChart', data.villagesByGovernorate.map(item => ({label:governorateLabel(item.governorate),value:item.villages,href:'/villages.html?governorate=' + encodeURIComponent(item.governorate)})));
             $('governorateTable').replaceChildren(table(['المحافظة','عدد القرى','منها بإحداثيات كاملة'],data.governorates.map(item => [governorateLabel(item.governorate),formatNumber(item.villages),formatNumber(item.locatedVillages)])));
             renderLocationBar(data);
-            const covered = data.villagesWithCoordinates, total = data.totalVillages;
-            bars('coverageChart', [{label:'بإحداثيات كاملة',value:covered,note:total ? number(Math.round(covered / total * 100)) + '٪ من القرى المسجلة' : 'لا توجد قرى مسجلة.'},{label:'دون إحداثيات كاملة',value:total-covered}], total);
             bars('populationChart', data.populationByYear.map(item => ({label:'سنة ' + item.year,value:item.records,note:number(item.villages) + ' قرية فريدة'})));
             $('updated').textContent = 'آخر جلب للبيانات: ' + new Date().toLocaleString('ar');
             renderTrendControls(data);

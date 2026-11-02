@@ -2,14 +2,15 @@
 
 ## Connected website milestone
 
-Start at <http://localhost:8081/>. The Arabic RTL homepage provides village discovery and a shared responsive navigation menu across all pages. Existing `/village.html?id=…`, `/map.html?village=…`, and `/review.html` links remain supported. No frontend framework or cloud hosting is required.
+Start at <http://localhost:8081/>. The Arabic RTL homepage introduces the platform, previews villages and links to every feature through a shared responsive navigation menu. Existing `/village.html?id=…`, `/map.html?village=…`, and `/review.html` links remain supported. No frontend framework or cloud hosting is required.
 
 | Feature | Page and implementation |
 | --- | --- |
-| Homepage and search | `static/index.html`, `static/js/home.js`; Arabic/English partial names, Arabic spelling variants, live governorate options, sorting, result counts, pagination, clear filters and retry |
+| Homepage | `static/index.html`, `static/js/home.js`; hero search, database figures, a preview of villages, recently viewed villages and links to each feature |
+| Village directory | `static/villages.html`, `static/js/villages.js`; Arabic/English partial names, Arabic spelling variants, suggestions from real names, governorate filter, sorting, counts, pagination, removable filter chips and retry |
 | Shared navigation and UI | `static/js/site.js`, `static/css/site.css`; mobile menu, keyboard focus, skip link, role-aware review/admin links |
 | Village comparison | `static/compare.html`, `static/js/compare.js`; select two different villages, reset/change selection, profile/map links, optional `?first={id}&second={id}` deep link |
-| Favorites | `static/favorites.html`, `static/js/favorites.js`, `static/js/favorite-store.js`; add/remove from cards and profiles, persisted local preferences and unavailable-record handling |
+| Favorites | `static/favorites.html`, `static/js/favorites.js` and the store in `static/js/site.js`; add/remove from cards and profiles, persisted local preferences and unavailable-record handling |
 | Statistics | `static/statistics.html`, `static/js/statistics.js`; current database counts, governorate/coordinate coverage charts and population records by year |
 | Historical timeline | Existing `static/js/village.js`; dated events sorted oldest first, undated events last, citations and expandable long descriptions |
 
@@ -17,7 +18,7 @@ Paths in this table are relative to `src/main/resources/`. All content comes fro
 
 Favorites save only public village IDs under `localStorage['qaryati.favorites.v1']`. They are specific to the browser and origin (hostname and port), are not account-synchronized, and disappear when browser data is cleared. Malformed/blocked storage produces feedback; failed writes are not reported as saved. Unavailable IDs remain removable. No preferences table or migration was added.
 
-The account, edit, review, and administration interfaces remain on `/review.html`, with navigation anchors for each section. Review/admin navigation follows the authenticated role on that page; backend role checks remain authoritative. Authentication retains the newer per-tab sessionStorage behavior from main: login survives navigation and refresh, while the backend validates the token and role. Closing the tab or logging out ends the browser session. Tokens are never stored with favorites. Visitors who follow **اقتراح تعديل** receive the login and role explanation.
+The account, edit, review, and administration interfaces remain on `/review.html`, with navigation anchors for each section. Review/admin navigation follows the role the server reports on every page; backend role checks remain authoritative. Sessions are described under **Sessions** below. Visitors who follow **اقتراح تعديل** receive the login and role explanation.
 
 ### Statistics definitions
 
@@ -57,7 +58,7 @@ node scripts/verify-local.mjs
 
 It never submits account or village-data writes. Screenshots are written to `target/local-browser-results/`; isolated-suite screenshots are under `target/browser-results/`. The normal local server is left running. Keep the test-only driver under ignored `target/browser-qa/`; no runtime frontend dependency is added.
 
-Before integration with main, the feature branch was verified on **2026-11-02** with **68 Java tests**, **41 browser checks**, and **9 local application checks**. These are historical results for the pre-merge version. Current merge verification is recorded in `docs/MERGE_RESOLUTION_PR10.md` and covers both branches, including V8 and persistent tab sessions.
+Before integration with main, the feature branch was verified on **2026-11-02** with **68 Java tests**, **41 browser checks**, and **9 local application checks**. These are historical results for the pre-merge version. Merge verification is recorded in `docs/MERGE_RESOLUTION_PR10.md`. It predates the cookie session and design system described below.
 
 ```powershell
 $env:QARYATI_BROWSER_REAL_TILES = '1'
@@ -88,7 +89,9 @@ Run the application and open <http://localhost:8081/>. Every feature is reachabl
 
 Each village card and profile links to the profile, the map, the comparison and the favorites button.
 
-**Sessions.** The bearer token is kept in `sessionStorage`, so a login survives moving between pages and refreshing, but only in that tab, and it ends when the tab closes or on logout. This was a deliberate change from keeping it in `review.html` memory, which logged users out on every page change. The cost is that a script running on the page could read the token, so server text is rendered through `textContent`, and all scripts are served by this application. The stored role only chooses which navigation links to show and is rechecked against `/auth/me` on each page. The backend authorizes every request, and a token rejected with 401 clears the session.
+**Design system.** `css/site.css` starts with CSS custom properties for color, type, spacing, radii, shadows, widths and focus, and every component is built from them: header, navigation, footer, buttons, forms, cards, filter chips, stat tiles, charts, tables, timeline, and loading, empty and error states. `css/map.css` adds only what the map needs. Headings use Noto Naskh Arabic and text uses IBM Plex Sans Arabic, both under the SIL Open Font License and served from `css/vendor/fonts` with their licences, so no font server is needed; Tahoma and Arial are the fallback. The only ornament is the cross-stitch band at the top of each page. Shared behaviour lives in `js/site.js`: header, session, favorites, recently viewed, suggestions, village cards, confirmation dialog and inline form errors.
+
+**Sessions.** Logging in sets the cookie `qaryati_session`, holding the same server-side session as a bearer token (a random value stored only as a hash in `auth_sessions`, valid for 12 hours). It is `HttpOnly`, so page scripts cannot read it; `SameSite=Strict`; limited to `/api`; and `Secure` when the request is HTTPS, so it still works on local HTTP. A login therefore survives page changes, refreshes and new tabs in that browser until it expires or the user logs out, and logout deletes the session on the server. `js/site.js` asks `GET /api/v1/auth/session` on every page and when a tab becomes visible, and draws the account box and role links from the answer. Only the display name and role are cached in `sessionStorage` to avoid a flash; they grant nothing and are replaced by the server's answer. Requests that change data with the cookie must send the `X-Qaryati-Request` header and, when the browser sends `Origin`, come from the same host, otherwise they return 403. A cross-site page cannot add that header without a CORS preflight, which this application never approves. Bearer clients are unchanged and need no extra header. Because the cookie is unreadable, a logout that cannot reach the server stays logged in and says so.
 
 **Village data.** Migration `V8__documented_village_records.sql` adds population, history, landmark and agriculture records for the five seed villages, read on 2026-11-02 from pinned Wikipedia revisions. Those pages attribute the figures to the original censuses named in each record's notes, so treat Wikipedia as the citation trail rather than the primary source. Beit Furik has no landmark and no village has facilities yet, because the pages did not document them clearly; those sections stay empty rather than being filled with guesses. V8 touches only related tables, so pending edit proposals stay valid, and it skips a village whose name or governorate has changed.
 
@@ -153,15 +156,15 @@ Open <http://localhost:8081/>. Flyway applies V7 on startup to whichever databas
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-local.ps1 -PostgresBin 'C:\Program Files\PostgreSQL\16\bin'
 ```
 
-Browser checks also need Node.js on `PATH`, Microsoft Edge, and the Playwright driver in the ignored `target/` folder. `-BrowserTests` blocks all external requests, so it also tests base map failure. Set `QARYATI_BROWSER_REAL_TILES=1` to add a check against the real base map, including that no Hebrew label is rendered.
+Browser checks also need Node.js on `PATH`, Microsoft Edge, and the Playwright driver in the ignored `target/` folder. `-BrowserTests` blocks all external requests, so it also tests base map failure. Set `QARYATI_BROWSER_REAL_TILES=1` to add a check against the real base map, including that no Hebrew label is rendered, and `QARYATI_BROWSER_CHANNEL=chrome` to use Chrome. With `axe-core` installed as below, every page is also audited at 390, 768 and 1440 pixels wide against WCAG 2.2 AA rules, and the run fails on any finding. An automated audit finds only part of what a person would, so it does not replace testing with a screen reader.
 
 ```powershell
 New-Item -ItemType Directory -Force target\browser-qa
 Push-Location target\browser-qa
 $env:PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = '1'
-npm install playwright --no-audit --no-fund --ignore-scripts
+npm install playwright axe-core --no-audit --no-fund --ignore-scripts
 Pop-Location
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-local.ps1 -BrowserTests
 ```
 
-Screenshots are written to `target/browser-results/`.
+Screenshots are written to `target/browser-results/`, with one per page and width under `design/`.

@@ -146,13 +146,13 @@ export async function milestoneChecks({base, api, newPage, check, until, results
     await check('statistics reflect the live API and empty data charts', async () => {
         const data = await api('/api/v1/statistics/overview'); await page.goto(base + '/statistics.html');
         await page.locator('#dashboard').waitFor({state:'visible'});
-        assert.equal(await page.locator('[data-metric=totalVillages] strong').textContent(), await page.evaluate(n => Number(n).toLocaleString('ar'), data.totalVillages));
+        assert.equal(await page.locator('[data-metric=totalVillages] strong').textContent(), String(data.totalVillages));
         assert.equal(await page.locator('#governorateChart .bar-fill').count(), data.villagesByGovernorate.length);
         assert.equal(await page.locator('#populationChart .bar-fill').count(), data.populationByYear.length);
         const empty = Object.fromEntries(Object.keys(data).map(key => [key, Array.isArray(data[key]) ? [] : 0]));
         await page.route('**/api/v1/statistics/overview', route => route.fulfill({json:empty}));
-        await page.locator('#refresh').click(); const zero = await page.evaluate(() => Number(0).toLocaleString('ar'));
-        await until(async () => (await page.locator('[data-metric=totalVillages] strong').textContent()) === zero, 'Zero statistics');
+        await page.locator('#refresh').click();
+        await until(async () => (await page.locator('[data-metric=totalVillages] strong').textContent()) === '0', 'Zero statistics');
         assert.equal(await page.locator('.bar-fill').evaluateAll(nodes => nodes.every(n => !n.style.width.includes('NaN'))), true);
         const populated = {...data,populationRecords:3,villagesWithPopulationRecords:2,populationByYear:[{year:2000,records:2,villages:1},{year:2010,records:1,villages:1}]};
         await page.unroute('**/api/v1/statistics/overview');
@@ -191,18 +191,20 @@ export async function milestoneChecks({base, api, newPage, check, until, results
         await page.unroute(pattern);
     });
     await check('search keeps a governorate loading error visible while results succeed', async () => {
-        const pattern = '**/api/v1/villages/map'; await page.route(pattern, route => route.abort());
-        await page.goto(base); await page.locator('#cards .card').first().waitFor();
+        const pattern = '**/api/v1/statistics/overview'; await page.route(pattern, route => route.abort());
+        await page.goto(base + '/villages.html'); await page.locator('#cards .card').first().waitFor();
         await until(async () => (await page.locator('#filterMessage').textContent()).includes('تعذر تحميل'), 'Governorate loading feedback');
-        assert.equal(await page.locator('#cards .card').count(), villages.length); await page.unroute(pattern);
+        assert.equal(await page.locator('#cards .card').count(), Math.min(6, villages.length)); await page.unroute(pattern);
     });
     await check('clear search restores counts and homepage mobile layout', async () => {
-        await page.goto(base); await page.locator('#cards .card').first().waitFor();
+        await page.goto(base + '/villages.html'); await page.locator('#cards .card').first().waitFor();
         await page.locator('#name').fill('no-such-village'); await page.locator('#searchForm button[type=submit]').click();
-        await until(async () => (await page.locator('#message').textContent()).includes('لا توجد قرى'), 'Search empty state');
+        await until(async () => (await page.locator('#state').textContent()).includes('لا توجد قرى'), 'Search empty state');
         assert.equal(await page.locator('#cards .card').count(), 0);
-        await page.locator('#clearFilters').click(); await until(async () => await page.locator('#cards .card').count() === villages.length, 'Clear filters');
+        await page.locator('#clear').click(); await until(async () => await page.locator('#cards .card').count() === Math.min(6, villages.length), 'Clear filters');
         assert.ok((await page.locator('#count').textContent()).includes(String(villages.length)));
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await page.goto(base); await page.locator('#cards .card').first().waitFor();
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         await page.screenshot({path:join(results,'home-mobile.png'),fullPage:true});
     });

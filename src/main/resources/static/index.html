@@ -1,43 +1,57 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>قريتي | القرى الفلسطينية</title>
-    <link rel="stylesheet" href="/css/site.css">
-    <script src="/js/favorite-store.js" defer></script>
-    <script src="/js/home.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قريتي | منصة القرى الفلسطينية</title>
+<meta name="description" content="قريتي منصة معرفية عن القرى الفلسطينية: أسماؤها ومواقعها وتاريخها وسكانها، مع مصادر معروضة.">
+<link rel="stylesheet" href="/css/site.css">
+<script src="/js/home.js" defer></script>
 </head>
 <body data-page="home">
 <script src="/js/site.js"></script>
 <main id="main">
-    <section class="hero" aria-labelledby="welcome">
-        <div><p class="eyebrow">حكاية المكان تبدأ من قرية</p><h1 id="welcome">اكتشف القرى الفلسطينية</h1>
-        <p>تعرّف على القرى ومواقعها، قارن المعلومات الموثقة، واحتفظ بالأماكن التي تهمك.</p>
-        <form class="hero-search" action="/villages.html" role="search"><label class="visually-hidden" for="heroSearch">اسم القرية</label><input id="heroSearch" name="name" type="search" placeholder="ابحث باسم القرية بالعربية أو الإنجليزية"><button>بحث</button></form><div class="actions"><a class="button" href="#discover">استكشف القرى</a><a class="button secondary" href="/map.html">استكشف الخريطة</a></div></div>
-        <div class="feature-links" aria-label="اكتشف المزيد">
-            <a href="/compare.html"><strong>مقارنة القرى</strong><span>معلومات قريتين جنبًا إلى جنب</span></a>
-            <a href="/favorites.html"><strong>القرى المفضلة</strong><span>قائمتك المحفوظة في هذا المتصفح</span></a>
-            <a href="/statistics.html"><strong>إحصائيات القرى</strong><span>نظرة على سجلات قريتي الحالية</span></a>
-        </div>
-    </section>
-    <section id="summary" aria-labelledby="summaryHeading" hidden><h2 id="summaryHeading">إحصائيات البيانات المسجلة في منصة قريتي</h2><dl id="summaryTiles" class="tiles"></dl></section>
-    <p class="actions"><a class="btn outline" href="/villages.html">افتح دليل القرى والبحث المتقدم</a><a href="/review.html#editorSection">اقتراح تعديل</a></p>
-    <section id="discover" aria-labelledby="discoverHeading">
-        <div class="heading"><h2 id="discoverHeading">دليل القرى</h2><span id="count" class="muted" aria-live="polite"></span></div>
-        <form class="filters card" id="searchForm" role="search">
-            <div class="field field-search"><label for="name">اسم القرية</label><input id="name" type="search" placeholder="ابحث بالعربية أو الإنجليزية" maxlength="180"></div>
-            <div class="field"><label for="governorate">المحافظة</label><select id="governorate"><option value="">كل المحافظات</option></select></div>
-            <div class="field"><label for="sortBy">ترتيب النتائج</label><select id="sortBy"><option value="nameAr">الاسم بالعربي</option><option value="nameEn">الاسم بالإنجليزي</option><option value="governorate">المحافظة</option></select></div>
-            <div class="actions"><button type="submit">بحث</button><button id="clearFilters" type="button" class="secondary">مسح الفلاتر</button></div>
-        </form>
-        <p id="filterMessage" class="muted" role="status"></p>
-        <p id="message" role="status" aria-live="polite"></p><button id="retry" type="button" hidden>إعادة المحاولة</button>
-        <div id="cards" class="cards" aria-busy="true"></div>
-        <div class="pages"><button id="previous" type="button" disabled>السابق</button><span id="pageInfo"></span><button id="next" type="button" disabled>التالي</button></div>
-        <section id="details" class="card" hidden><h2 id="detailName"></h2><p id="detailInfo"></p><button id="closeDetails" type="button">إغلاق</button></section>
-    </section>
-</main>
+ <section class="hero" aria-labelledby="welcome">
+  <div>
+   <p class="eyebrow">منصة معرفية عن القرى الفلسطينية</p>
+   <h1 id="welcome">لكل قرية ذاكرة، ولكل معلومة مصدر</h1>
+   <p class="hero-lead">تعرّف على أسماء القرى ومواقعها وتاريخها وسكانها، وقارن بينها، مع مصدر معروض لما تقرؤه.</p>
+   <form class="hero-search" action="/villages.html" role="search">
+    <label class="visually-hidden" for="heroSearch">اسم القرية بالعربية أو الإنجليزية</label>
+    <input id="heroSearch" name="name" type="search" placeholder="ابحث باسم القرية بالعربية أو الإنجليزية" autocomplete="off">
+    <button>بحث</button>
+   </form>
+   <div class="actions"><a class="btn" href="/villages.html">استكشف القرى</a><a class="btn secondary" href="/map.html">افتح الخريطة</a></div>
+  </div>
+  <section id="summary" class="hero-figures" aria-labelledby="summaryHeading" hidden>
+   <h2 id="summaryHeading">المسجل في قريتي حتى الآن</h2>
+   <dl id="summaryTiles" class="tiles"></dl>
+   <p>أرقام قاعدة بيانات المنصة، لا كل القرى الفلسطينية.</p>
+  </section>
+ </section>
 
+ <section id="recent" aria-labelledby="recentHeading" hidden>
+  <h2 id="recentHeading" class="section-heading">شاهدتها مؤخرًا</h2>
+  <ul class="recent-list"></ul>
+ </section>
+
+ <section id="discover" aria-labelledby="discoverHeading">
+  <div class="heading"><h2 id="discoverHeading">من دليل القرى</h2><span><span id="count" class="muted"></span> · <a href="/villages.html">كل القرى والبحث المتقدم</a></span></div>
+  <div id="state"></div>
+  <div id="cards" class="cards" aria-busy="true"></div>
+ </section>
+
+ <section aria-labelledby="featuresHeading">
+  <h2 id="featuresHeading" class="section-heading">ماذا يمكنك أن تفعل؟</h2>
+  <div class="feature-grid">
+   <a class="feature" href="/map.html"><h3>خريطة القرى</h3><p>شاهد المواقع الموثقة والقرى القريبة من كل قرية.</p></a>
+   <a class="feature" href="/compare.html"><h3>مقارنة القرى</h3><p>ضع قريتين جنبًا إلى جنب، مع سنة كل رقم ومصدره.</p></a>
+   <a class="feature" href="/favorites.html"><h3>المفضلة</h3><p>احفظ القرى التي تهمك في هذا المتصفح.</p></a>
+   <a class="feature" href="/statistics.html"><h3>الإحصائيات</h3><p>اطّلع على ما تغطيه بيانات المنصة وما ينقصها.</p></a>
+   <a class="feature" href="/review.html#editorSection"><h3>اقتراح تعديل</h3><p>أضف معلومة موثقة أو صحّحها، ويراجعها مدقق قبل نشرها.</p></a>
+   <a class="feature" href="/review.html#accountSection"><h3>حسابي</h3><p>سجّل الدخول وتابع طلباتك وقرارات مراجعتها.</p></a>
+  </div>
+ </section>
+</main>
 </body>
 </html>

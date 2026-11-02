@@ -33,6 +33,8 @@ public final class AuthDtos {
         @Override public String toString() { return "LoginResponse[token redacted]"; }
     }
 
+    public record SessionResponse(boolean authenticated, UserResponse user) { }
+
     public record ChangeRoleRequest(@NotBlank String role) { }
 
     public record UserPageResponse(java.util.List<UserResponse> content, int number, int size,

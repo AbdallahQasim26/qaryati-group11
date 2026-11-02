@@ -1,5 +1,5 @@
 'use strict';
-let accessToken = null; // Also kept in this tab's sessionStorage by Qaryati.session, so pages share the login.
+// The login is an HttpOnly cookie, so this page never holds a token. `current` is what the server last confirmed.
 let current = null;
 let loadedVillageId = null;
 let loadedRevision = null;
@@ -34,18 +34,20 @@ for (const input of document.querySelectorAll('textarea')) input.maxLength = 100
 for (const option of $('roleForm').elements.role.options) option.textContent = roles[option.value];
 
 function resetSession() {
-    accessToken = null; current = null;
-    Qaryati.session.clear();
+    current = null;
+    Qaryati.auth.set(null);
+    clearAccountData();
+    showSections();
+}
+function clearAccountData() {
     $('editForm').reset(); $('roleForm').reset(); changeType();
     for (const key of Object.keys(pages)) pages[key] = 0;
     for (const id of ['mineList','pendingList','userList']) $(id).replaceChildren();
-    showSections();
 }
 async function api(path, method = 'GET', body = null) {
-    const requestToken = accessToken;
-    const headers = {Accept:'application/json'};
+    const requestUser = current?.id;
+    const headers = {Accept:'application/json', ...Qaryati.auth.csrfHeaders};
     if (body !== null) headers['Content-Type'] = 'application/json';
-    if (accessToken) headers.Authorization = 'Bearer ' + accessToken;
     let response;
     try {
         response = await fetch(path, {method, headers, cache:'no-store', body:body === null ? undefined : JSON.stringify(body)});
@@ -53,9 +55,9 @@ async function api(path, method = 'GET', body = null) {
         throw Error('تعذر الاتصال بالخادم. تحقق من اتصالك ثم حاول مرة أخرى.');
     }
     const data = response.status === 204 ? {} : await response.json().catch(() => ({}));
-    if (requestToken && requestToken !== accessToken) throw Error('تغيرت الجلسة. أعد تنفيذ الإجراء بعد تسجيل الدخول.');
+    if (requestUser && requestUser !== current?.id) throw Error('تغيرت الجلسة. أعد تنفيذ الإجراء بعد تسجيل الدخول.');
     if (!response.ok) {
-        if (response.status === 401 && accessToken) { resetSession(); throw Error('انتهت الجلسة أو تغيرت صلاحياتك. سجل الدخول مجددًا.'); }
+        if (response.status === 401 && current) { resetSession(); throw Error('انتهت الجلسة أو تغيرت صلاحياتك. سجل الدخول مجددًا.'); }
         if (data.message === 'You cannot review your own request') throw Error('لا يمكنك مراجعة طلبك الشخصي.');
         if (response.status === 403) throw Error('لا تملك صلاحية تنفيذ هذا الإجراء.');
         const field = /^draft\.(\w+):/.exec(data.message ?? '')?.[1];
@@ -120,13 +122,19 @@ async function openRequestedVillage() {
 }
 function showSections() {
     const role = current?.role;
-    $('currentUser').textContent = current ? `${current.displayName} — ${roles[role]} — رقم الحساب: ${current.id}` : 'غير مسجل الدخول';
+    $('currentUser').textContent = current ? `${current.displayName} — ${roles[role]} — رقم الحساب: ${current.id}` : '';
     $('roleDescription').textContent = ({VISITOR:'يمكنك تصفح القرى. تحتاج إلى صلاحية محرر لإرسال المساهمات.',EDITOR:'يمكنك إرسال مقترحات ومتابعة نتائج مراجعتها.',VERIFIER:'يمكنك مقارنة المقترحات بالمعلومات المنشورة واتخاذ قرار موثق.',ADMIN:'يمكنك إدارة الصلاحيات ومراجعة المساهمات، مع منع مراجعة طلباتك الشخصية.'})[role] || '';
-    $('registerForm').hidden = !!current; $('loginForm').hidden = !!current; $('logout').hidden = !current;
+    // The cached account avoids a flash of the login forms while the server is being asked.
+    const loggedIn = Boolean(current || Qaryati.auth.cached());
+    $('registerForm').hidden = loggedIn; $('loginForm').hidden = loggedIn;
+    $('accountSummary').hidden = !current;
     $('editorSection').hidden = !EDITORS.includes(role);
     $('mineSection').hidden = !current;
     $('reviewSection').hidden = !REVIEWERS.includes(role);
     $('adminSection').hidden = role !== 'ADMIN';
+    const tabs = [['accountSection','حسابي'],['editorSection','اقتراح تعديل'],['mineSection','طلباتي'],['reviewSection','مراجعة الطلبات'],['adminSection','الصلاحيات']].filter(([id]) => !$(id).hidden);
+    $('accountTabs').hidden = !current;
+    $('accountTabs').replaceChildren(...tabs.map(([id, label]) => { const row = node('li'); const link = node('a', label); link.href = '#' + id; row.append(link); return row; }));
     revealRequestedSection();
 }
 $('registerForm').addEventListener('submit', event => {
@@ -138,8 +146,8 @@ $('registerForm').addEventListener('submit', event => {
 $('loginForm').addEventListener('submit', event => {
     event.preventDefault(); busy(event.submitter, async () => {
         const result = await api('/api/v1/auth/login', 'POST', values(event.target));
-        accessToken = result.accessToken; current = result.user;
-        Qaryati.session.save(accessToken, current.role);
+        current = result.user;
+        Qaryati.auth.set(current);
         event.target.reset(); msg('تم تسجيل الدخول بنجاح.', 'success');
         await enterSession();
     });
@@ -150,30 +158,28 @@ async function enterSession() {
     if (REVIEWERS.includes(current?.role)) await loadRequests('pending');
     if (EDITORS.includes(current?.role)) { await loadVillageChoices(); await openRequestedVillage(); }
 }
-/** Continues a login from another page. A token the server no longer accepts ends the session in api(). */
-async function restoreSession() {
-    accessToken = Qaryati.session.token();
-    if (!accessToken) return;
-    msg('جارٍ استعادة جلستك…');
-    try {
-        current = await api('/api/v1/auth/me');
-        Qaryati.session.save(accessToken, current.role);
+/** Follows the server's view of the session, including a logout from the header or another tab. */
+async function syncSession(user) {
+    if (!user && current) {
+        current = null; clearAccountData(); showSections();
+        msg('تم تسجيل الخروج.');
+    } else if (user && (user.id !== current?.id || user.role !== current?.role)) {
+        current = user;
         msg('أنت مسجل الدخول.', 'success');
-        await enterSession();
-    } catch (error) {
-        // Offline: stay logged out on screen, and keep the token so the next load can try again.
-        if (!current) accessToken = null;
-        msg(error.message, 'error');
+        try { await enterSession(); } catch (error) { msg(error.message, 'error'); }
+    } else if (!user) {
+        showSections();
     }
 }
-$('logout').addEventListener('click', event => busy(event.target, async () => {
-    try {
-        if (accessToken) await api('/api/v1/auth/logout', 'POST');
-    } catch {
-        resetSession(); msg('تم مسح الجلسة من هذه الصفحة. تعذر الاتصال بالخادم لإلغائها؛ ستنتهي صلاحيتها تلقائيًا.'); return;
-    }
-    resetSession(); msg('تم تسجيل الخروج.');
-}));
+document.addEventListener('qaryati:auth', event => syncSession(event.detail.user));
+async function restoreSession() {
+    const {known, user} = await Qaryati.auth.ready;
+    if (!known) { showSections(); msg('تعذر الاتصال بالخادم للتحقق من جلستك. أعد تحميل الصفحة للمحاولة مجددًا.', 'error'); return; }
+    await syncSession(user);
+    if (!user) msg('سجّل الدخول أو أنشئ حسابًا للبدء.');
+}
+// The cookie can only be removed by the server, so a failed request must not claim a logout.
+$('logout').addEventListener('click', event => busy(event.target, () => Qaryati.auth.logout()));
 const edit = $('editForm');
 function changeType() {
     loadedVillageId = null; loadedRevision = null;
@@ -208,6 +214,7 @@ function requestSummary(request) {
     const badge = node('span', statuses[request.status] || request.status); badge.className = 'badge status-' + request.status;
     item.append(node('h3', `#${request.id} — ${types[request.changeType] || request.changeType} — ${request.proposedName}`), badge,
         node('p', `المرسل: ${request.editorName} — ${date(request.createdAt)}`));
+    if (request.villageId) { const line = node('p'); const link = node('a', 'الملف المنشور لهذه القرية'); link.href = '/village.html?id=' + encodeURIComponent(request.villageId); line.append(link); item.append(line); }
     if (request.reviewedAt) item.append(node('p', `المراجع: ${request.reviewerName} — ${date(request.reviewedAt)}`));
     if (request.reviewComment) item.append(node('p', 'ملاحظة المراجعة: ' + request.reviewComment));
     return item;

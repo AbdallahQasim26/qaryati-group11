@@ -22,7 +22,29 @@ function rememberSearch() {
     if ($('sortBy').value !== 'nameAr') params.set('sortBy', $('sortBy').value);
     if (page > 0) params.set('page', String(page + 1));
     const query = params.toString();
-    history.replaceState(null, '', '/villages.html' + (query ? '?' + query : ''));
+    const address = '/villages.html' + (query ? '?' + query : '');
+    history.replaceState(null, '', address);
+    // Lets a village profile offer a way back to these results.
+    try { sessionStorage.setItem('qaryati.lastSearch', address); } catch { /* The link then opens the full directory. */ }
+    renderActiveFilters();
+}
+
+function renderActiveFilters() {
+    const chip = (text, clear) => {
+        const button = element('button', text, 'chip');
+        button.type = 'button';
+        button.setAttribute('aria-label', 'إزالة عامل التصفية: ' + text);
+        button.append(element('span', '×'));
+        button.addEventListener('click', () => { clear(); restart(); $('name').focus(); });
+        const row = element('li');
+        row.append(button);
+        return row;
+    };
+    const chips = [];
+    if ($('name').value.trim()) chips.push(chip('الاسم: ' + $('name').value.trim(), () => { $('name').value = ''; }));
+    if ($('governorate').value) chips.push(chip('المحافظة: ' + governorateLabel($('governorate').value), () => { $('governorate').value = ''; }));
+    $('activeFilters').replaceChildren(...chips);
+    $('activeFilters').hidden = !chips.length;
 }
 
 async function loadVillages({moveFocus = false} = {}) {
@@ -89,6 +111,9 @@ $('next').addEventListener('click', () => { page++; loadVillages({moveFocus: tru
     const governorate = url.get('governorate');
     if (governorate) { addGovernorate(governorate); $('governorate').value = governorate; }
     // The list of options is not worth blocking results for, so these two run side by side.
-    fetchJson('/api/v1/statistics/overview').then(data => data.governorates.map(item => item.governorate).sort().forEach(addGovernorate)).catch(() => {});
+    fetchJson('/api/v1/statistics/overview').then(data => data.governorates.map(item => item.governorate).sort().forEach(addGovernorate))
+        .catch(() => { $('filterMessage').textContent = 'تعذر تحميل خيارات المحافظات. يمكنك البحث بالاسم أو إعادة تحميل الصفحة.'; });
+    Qaryati.attachSuggestions($('name'));
+    Qaryati.renderRecent($('recent'));
     loadVillages();
 })();

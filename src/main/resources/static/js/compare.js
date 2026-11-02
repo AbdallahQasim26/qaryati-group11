@@ -54,6 +54,7 @@
             const th = el('th'); th.scope = 'col'; const actions = el('div', '', 'actions');
             actions.append(link('الملف الكامل', '/village.html?id=' + encodeURIComponent(village.id), 'button'));
             if (village.latitude != null && village.longitude != null) actions.append(link('على الخريطة', '/map.html?village=' + encodeURIComponent(village.id), 'button secondary'));
+            else actions.append(el('span', 'لا يوجد موقع موثق', 'muted'));
             th.append(el('h2', village.nameAr), actions); row.append(th);
         }
         head.append(row); table.append(head); const body = el('tbody');
@@ -61,17 +62,20 @@
             ['الاسم العربي', (cell, v) => cell.append(el('p', text(v.nameAr)))],
             ['الاسم الإنجليزي', (cell, v) => { const p = el('p', text(v.nameEn)); p.dir = 'auto'; cell.append(p); }],
             ['المحافظة', (cell, v) => cell.append(el('p', governorateLabel(v.governorate)))],
-            ['الأسماء البديلة', (cell, v) => records(cell, v.names?.filter(n => n.nameKind !== 'CURRENT'), (node, n) => node.append(el('p', n.name)))],
+            ['الأسماء البديلة', (cell, v) => records(cell, v.names?.filter(n => n.nameKind !== 'CURRENT' && n.name !== v.nameAr && n.name !== v.nameEn), (node, n) => node.append(el('p', n.name)))],
             ['الموقع الجغرافي', (cell, v) => {
-                cell.append(el('p', text(v.locationDescription)));
-                if (v.latitude != null && v.longitude != null) {
-                    const p = el('p', `${v.latitude}, ${v.longitude}`); p.dir = 'ltr'; cell.append(p);
+                const located = v.latitude != null && v.longitude != null;
+                if (v.locationDescription) cell.append(el('p', v.locationDescription));
+                if (located) {
+                    const p = el('p', `${v.latitude}, ${v.longitude}`); p.dir = 'ltr'; p.style.textAlign = 'right'; cell.append(p);
                     if (v.locationSource) sourceLink(cell, v.locationSource.title, v.locationSource.url);
                     else cell.append(el('p', 'لا يوجد مصدر مسجل للإحداثيات.', 'muted'));
-                } else cell.append(el('p', missing, 'empty'));
+                } else if (!v.locationDescription) cell.append(el('p', missing, 'empty'));
             }],
             ['السكان حسب السنة', (cell, v) => records(cell, v.population, (node, item) => {
-                node.append(el('h3', `سنة ${item.referenceYear}: ${Qaryati.formatNumber(item.populationCount)} نسمة`));
+                const heading = el('h3', ` ${Qaryati.formatNumber(item.populationCount)} نسمة`);
+                heading.prepend(el('span', 'سنة ' + item.referenceYear, 'year-chip'));
+                node.append(heading);
                 if (item.notes) node.append(el('p', item.notes)); sourceLink(node, item.sourceTitle, item.sourceUrl);
             })],
             ['المعلومات التاريخية', (cell, v) => records(cell, [...(v.history || [])].sort((a,b) => (a.eventYear ?? Infinity) - (b.eventYear ?? Infinity)), (node, item) => {
@@ -87,7 +91,14 @@
             for (const profile of profiles) { const cell = el('td'); render(cell, profile); tr.append(cell); }
             body.append(tr);
         }
-        table.append(body); $('comparison').replaceChildren(table); $('comparison').hidden = false;
+        table.append(body);
+        // CSS grid on small screens would otherwise drop the table semantics.
+        for (const group of [head, body]) group.setAttribute('role', 'rowgroup');
+        for (const line of table.querySelectorAll('tr')) line.setAttribute('role', 'row');
+        for (const cell of table.querySelectorAll('thead th')) cell.setAttribute('role', 'columnheader');
+        for (const cell of table.querySelectorAll('tbody th')) cell.setAttribute('role', 'rowheader');
+        for (const cell of table.querySelectorAll('td')) cell.setAttribute('role', 'cell');
+        $('comparison').replaceChildren(table); $('comparison').hidden = false;
         const latest = profile => [...(profile.population || [])].sort((a,b) => b.referenceYear-a.referenceYear)[0];
         const a = latest(profiles[0]), b = latest(profiles[1]);
         $('yearNote').hidden = !(a && b && a.referenceYear !== b.referenceYear);

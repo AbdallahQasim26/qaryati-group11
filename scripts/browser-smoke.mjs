@@ -24,7 +24,7 @@ if (!/^jdbc:postgresql:\/\/127\.0\.0\.1:\d+\/qaryati_test_db$/.test(database)
 }
 if (!existsSync(driver)) throw Error('Install the optional Playwright driver under target/browser-qa first.');
 const {chromium} = await import(pathToFileURL(driver).href);
-const results = join(workspace, 'target/browser-results'); mkdirSync(results, {recursive:true});
+const results = join(workspace, 'target/browser-results'); mkdirSync(join(results, 'design'), {recursive:true});
 const reservation = createServer(); reservation.listen(0, '127.0.0.1'); await once(reservation, 'listening');
 const port = reservation.address().port; await new Promise(resolve => reservation.close(resolve));
 const base = 'http://127.0.0.1:' + port;
@@ -70,10 +70,10 @@ async function newPage({allowTiles = false} = {}) {
         const path = new URL(response.url()).pathname;
         const expected = (phase === 'missing profiles' && path.endsWith('/999999/profile') && response.status() === 404)
             || (phase === 'map API and network failures' && path === '/api/v1/villages/map' && response.status() === 500)
-            || (phase === 'role revocation and draft clearing' && path === '/api/v1/edit-requests/mine' && response.status() === 401)
+            || (['role revocation and draft clearing', 'session expiry on the server returns the page to logged out'].includes(phase) && path === '/api/v1/edit-requests/mine' && response.status() === 401)
             || (phase === 'invalid login feedback' && path === '/api/v1/auth/login' && response.status() === 401)
             || (phase === 'page failure states and retry' && response.status() === 500)
-            || (phase === 'navigation follows the role, which never grants access' && ['/api/v1/admin/users', '/api/v1/auth/me'].includes(path) && response.status() === 401);
+            || (phase === 'navigation follows the role, which never grants access' && path === '/api/v1/admin/users' && response.status() === 401);
         if (!expected) unexpectedResponses.push({phase,path,status:response.status()});
     });
     return page;
@@ -117,6 +117,30 @@ async function setRole(page, id, role) {
 }
 const noOverflow = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
 const navLabels = page => page.locator('#siteNav a').allTextContents();
+const axePath = join(workspace, 'target/browser-qa/node_modules/axe-core/axe.min.js');
+const WIDTHS = [[390,844],[768,1024],[1440,900]];
+const accessibilityProblems = [];
+/** Screenshots a page at each width, refuses sideways scrolling, and runs axe-core when it is installed. */
+async function audit(page, path, name, ready) {
+    for (const [width, height] of WIDTHS) {
+        await page.setViewportSize({width,height});
+        await page.goto(base + path);
+        await ready();
+        await page.evaluate(() => document.fonts.ready);
+        await pause(250);
+        assert.ok(await noOverflow(page), 'Horizontal overflow on ' + path + ' at ' + width);
+        assert.equal(await page.locator('h1').count(), 1, 'One main heading on ' + path);
+        await page.screenshot({path:join(results,'design',name + '-' + width + '.png'),fullPage:true});
+        if (!existsSync(axePath)) continue;
+        await page.addScriptTag({path:axePath});
+        const found = await page.evaluate(async () => {
+            const report = await axe.run(document, {runOnly:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']});
+            return report.violations.map(item => item.id + ' [' + item.impact + ']: ' + item.nodes.slice(0,3).map(node => node.target.join(' ')).join(' | '));
+        });
+        accessibilityProblems.push(...found.map(problem => path + ' @' + width + ': ' + problem));
+    }
+    await page.setViewportSize({width:1280,height:900});
+}
 async function submit(page, name) {
     await page.locator('#editForm [name=nameAr]').fill(name);
     await page.locator('#editForm [name=nameEn]').fill('Synthetic browser fixture');
@@ -460,6 +484,66 @@ try {
         await sitePage.goto(base); await sitePage.keyboard.press('Tab');
         assert.equal(await sitePage.evaluate(() => document.activeElement.className), 'skip-link');
     });
+    await check('discovery connects filters, suggestions, recent villages and the way back', async () => {
+        const page = await newPage();
+        await page.goto(base + '/villages.html?name=' + encodeURIComponent('ب') + '&governorate=Nablus');
+        await page.locator('#activeFilters .chip').nth(1).waitFor();
+        await page.locator('#activeFilters .chip').filter({hasText:'المحافظة'}).click();
+        await until(async () => await page.locator('#activeFilters .chip').count() === 1 && !page.url().includes('governorate'), 'Removing a filter chip');
+        await page.locator('#name').focus();
+        await until(async () => await page.locator('#name-suggestions option').count() >= 10, 'Suggestions from real records');
+        assert.ok(await page.locator('#name-suggestions option[value="Battir"]').count());
+        const card = page.locator('.village-card', {hasText:'بتير'});
+        await card.getByRole('link', {name:/الملف الكامل/}).click();
+        await page.locator('#profile').waitFor({state:'visible'});
+        assert.equal(await page.locator('#backToResults').textContent(), 'العودة إلى نتائج البحث');
+        await page.locator('#backToResults').click();
+        await until(async () => await page.locator('#name').inputValue() === 'ب', 'Back to the same results');
+        await page.goto(base); await page.locator('#recent li').first().waitFor();
+        assert.ok((await page.locator('#recent').textContent()).includes('بتير'));
+        await page.evaluate(() => localStorage.setItem('qaryati.recent.v1', '{bad'));
+        await page.reload(); await page.locator('#cards .card').first().waitFor();
+        assert.equal(await page.locator('#recent').isVisible(), false);
+        await page.goto(base + '/map.html?village=1'); await page.locator('#detailFavorite .favorite-button').click();
+        assert.equal(await page.locator('#detailFavorite .favorite-button').getAttribute('aria-pressed'), 'true');
+        await page.context().close();
+    });
+    await check('profile sections, year labels and role-based edit link', async () => {
+        const page = await newPage();
+        const villages = await api('/api/v1/villages');
+        await page.goto(base + '/village.html?id=' + villages.find(village => village.nameEn === 'Battir').id);
+        await page.locator('#profile').waitFor({state:'visible'});
+        assert.equal(await page.locator('.population-row .population-year').first().textContent(), '2017');
+        assert.ok((await page.locator('#profileFacts').textContent()).includes('سنة 2017'));
+        for (const id of ['identity','location','historyTimeline','population','names','landmarks','agriculture','facilities','references']) {
+            assert.equal(await page.locator('#sectionNav a[href="#' + id + '"]').count(), 1, 'Section link for ' + id);
+            assert.equal(await page.locator('#' + id).count(), 1, 'Section ' + id);
+        }
+        assert.ok(await page.getByRole('link', {name:'عرض القرية على الخريطة'}).isVisible());
+        assert.ok(await page.getByRole('link', {name:'اقترح تعديلًا'}).isVisible());
+        const noLocation = await api('/api/v1/villages/1/profile');
+        await page.route('**/api/v1/villages/1/profile', route => route.fulfill({json:{...noLocation,latitude:null,longitude:null,locationSource:null}}));
+        await page.goto(base + '/village.html?id=1'); await page.locator('#profile').waitFor({state:'visible'});
+        assert.equal(await page.getByRole('link', {name:'عرض القرية على الخريطة'}).count(), 0);
+        assert.ok((await page.locator('#locationInfo').textContent()).includes('لا يُقدَّر'));
+        await page.context().close();
+    });
+    await check('every public page at phone, tablet and desktop widths', async () => {
+        const page = await newPage();
+        const villages = await api('/api/v1/villages');
+        const id = name => villages.find(village => village.nameEn === name).id;
+        await audit(page, '/', 'home', () => page.locator('#cards .card').first().waitFor());
+        await audit(page, '/villages.html?name=' + encodeURIComponent('ب'), 'villages', () => page.locator('.village-card').first().waitFor());
+        await audit(page, '/village.html?id=' + id('Battir'), 'village', () => page.locator('#profile').waitFor({state:'visible'}));
+        await audit(page, '/map.html?village=' + id('Sebastia'), 'map', () => page.locator('.leaflet-popup-content').waitFor());
+        await audit(page, '/compare.html?first=' + id('Battir') + '&second=' + id('Burqin'), 'compare', () => page.locator('#comparison table').waitFor());
+        await page.evaluate(ids => localStorage.setItem('qaryati.favorites.v1', JSON.stringify(ids)), [String(id('Battir')), String(id('Burqin'))]);
+        await audit(page, '/favorites.html', 'favorites', () => page.locator('#favorites .card').first().waitFor());
+        await audit(page, '/statistics.html', 'statistics', () => page.locator('.trend-chart').waitFor());
+        await audit(page, '/review.html', 'account', () => page.locator('#loginForm').waitFor({state:'visible'}));
+        await page.context().close();
+        assert.deepEqual(accessibilityProblems, []);
+    });
     const mapPage = await newPage();
     const markers = mapPage.locator('.leaflet-marker-icon');
     const mapStatus = () => mapPage.locator('#status').textContent();
@@ -712,7 +796,6 @@ try {
         assert.equal(await has(editorPage, 'مراجعة الطلبات'), false); assert.equal(await has(editorPage, 'الإدارة'), false);
         assert.ok(await has(verifierPage, 'مراجعة الطلبات')); assert.equal(await has(verifierPage, 'الإدارة'), false);
         assert.ok(await has(adminPage, 'مراجعة الطلبات')); assert.ok(await has(adminPage, 'الإدارة'));
-        // Same-page links must not lose the in-memory session.
         await adminPage.locator('#siteNav').getByRole('link', {name:'الإدارة'}).click();
         assert.ok(await adminPage.locator('#adminSection').isVisible());
         assert.equal(await adminPage.locator('#loginForm').isVisible(), false);
@@ -720,24 +803,37 @@ try {
         await until(() => visitorPage.locator('#accessNotice').isVisible(), 'Denied section explained');
         assert.equal(await visitorPage.locator('#adminSection').isVisible(), false);
         await visitorPage.evaluate(() => { location.hash = ''; });
-        // A forged role grants nothing: alone it is ignored, and with a false token the server clears it.
+        // A forged account grants nothing: the server's answer replaces it, and a forged cookie is refused.
         const forged = await newPage();
         await forged.goto(base + '/statistics.html');
-        await forged.evaluate(() => sessionStorage.setItem('qaryati.role', 'ADMIN'));
+        await forged.evaluate(() => sessionStorage.setItem('qaryati.account', JSON.stringify({displayName:'Forged',role:'ADMIN'})));
         await forged.reload();
+        await until(async () => !(await has(forged, 'الإدارة')) && await forged.evaluate(() => sessionStorage.getItem('qaryati.account') === null), 'Forged account cleared');
+        await forged.context().addCookies([{name:'qaryati_session',value:'A'.repeat(43),domain:'127.0.0.1',path:'/api'}]);
+        await forged.reload();
+        await until(async () => (await forged.context().cookies()).every(cookie => cookie.name !== 'qaryati_session'), 'Forged cookie cleared by the server');
         assert.equal(await has(forged, 'الإدارة'), false);
-        await forged.evaluate(() => sessionStorage.setItem('qaryati.token', 'forged-token'));
-        await forged.reload();
-        await until(async () => !(await has(forged, 'الإدارة')) && await forged.evaluate(() => sessionStorage.getItem('qaryati.token') === null), 'Forged session cleared');
         const denied = await forged.evaluate(async () => (await fetch('/api/v1/admin/users')).status);
         assert.equal(denied, 401);
         await forged.goto(base + '/review.html#adminSection');
+        await forged.locator('#loginForm').waitFor({state:'visible'});
         assert.equal(await forged.locator('#adminSection').isVisible(), false);
-        assert.ok(await forged.locator('#loginForm').isVisible());
         await forged.context().close();
     });
-    await check('login survives page changes and refresh in its own tab only', async () => {
-        await verifierPage.goto(base + '/statistics.html');
+    await check('login stays out of reach of scripts and storage', async () => {
+        const cookie = (await verifierPage.context().cookies()).find(item => item.name === 'qaryati_session');
+        assert.equal(cookie.httpOnly, true); assert.equal(cookie.sameSite, 'Strict'); assert.equal(cookie.path, '/api');
+        assert.equal(await verifierPage.evaluate(() => document.cookie.includes('qaryati_session')), false);
+        const stored = await verifierPage.evaluate(() => JSON.stringify({...localStorage, ...sessionStorage}));
+        assert.ok(!stored.includes(cookie.value), 'The session token must not be in browser storage');
+        assert.ok(!verifierPage.url().includes(cookie.value));
+    });
+    await check('login survives every page, refresh and a new tab, and the header shows it', async () => {
+        for (const path of ['/', '/map.html', '/village.html?id=1', '/compare.html', '/favorites.html', '/villages.html', '/statistics.html']) {
+            await verifierPage.goto(base + path);
+            await until(async () => (await verifierPage.locator('.account-name').textContent().catch(() => '')).includes('مستخدم اختبار verifier'), 'Account shown on ' + path);
+            assert.equal(await verifierPage.locator('.account-box').getByRole('link', {name:'تسجيل الدخول'}).count(), 0);
+        }
         assert.ok((await navLabels(verifierPage)).includes('مراجعة الطلبات'));
         await verifierPage.locator('#siteNav').getByRole('link', {name:'مراجعة الطلبات'}).click();
         await verifierPage.locator('#reviewSection').waitFor({state:'visible'});
@@ -746,9 +842,15 @@ try {
         await verifierPage.locator('#reviewSection').waitFor({state:'visible'});
         const otherTab = await verifierPage.context().newPage();
         await otherTab.goto(base + '/review.html');
-        assert.ok(await otherTab.locator('#loginForm').isVisible());
-        assert.equal((await navLabels(otherTab)).includes('مراجعة الطلبات'), false);
+        await otherTab.locator('#reviewSection').waitFor({state:'visible'});
+        assert.ok((await navLabels(otherTab)).includes('مراجعة الطلبات'));
         await otherTab.close();
+        // Other browsers and anonymous visitors see none of it.
+        const stranger = await newPage();
+        await stranger.goto(base + '/statistics.html');
+        await stranger.locator('.account-box').getByRole('link', {name:'تسجيل الدخول'}).waitFor();
+        assert.equal((await navLabels(stranger)).includes('مراجعة الطلبات'), false);
+        await stranger.context().close();
     });
     let approved;
     await check('editor pending proposal and verifier publication', async () => {
@@ -782,6 +884,9 @@ try {
         await name.fill('');
         await editorPage.locator('#editForm > button').click();
         assert.equal(await name.evaluate(input => input.validationMessage), 'هذا الحقل مطلوب.');
+        assert.equal(await editorPage.locator('#editForm [data-for=nameAr]').textContent(), 'هذا الحقل مطلوب.');
+        assert.equal(await name.getAttribute('aria-invalid'), 'true');
+        assert.equal(await editorPage.evaluate(() => document.activeElement.name), 'nameAr');
         await name.fill('قرية اختبار معدلة');
         await editorPage.locator('#editForm [name=longitude]').fill('');
         await editorPage.locator('#editForm > button').click();
@@ -827,16 +932,59 @@ try {
         assert.equal(await editorPage.locator('#editForm [name=nameAr]').inputValue(), '');
         assert.equal(await editorPage.locator('#editorSection').isVisible(), false);
     });
-    await check('offline logout clears the local session', async () => {
+    await check('a failed logout says so, and a real one ends the session everywhere', async () => {
         await visitorPage.route('**/api/v1/auth/logout', route => route.abort());
+        await visitorPage.locator('#logout').click();
+        await until(async () => (await visitorPage.locator('#message').textContent()).includes('ما زلت مسجل الدخول'), 'Failed logout is honest');
+        assert.ok(await visitorPage.locator('#mineSection').isVisible());
+        await visitorPage.unroute('**/api/v1/auth/logout');
+        const otherTab = await visitorPage.context().newPage();
+        await otherTab.goto(base + '/statistics.html'); await otherTab.locator('.account-name').waitFor();
         await visitorPage.locator('#logout').click(); await visitorPage.locator('#loginForm').waitFor({state:'visible'});
         assert.equal(await visitorPage.locator('#mineSection').isVisible(), false);
+        assert.equal((await visitorPage.context().cookies()).some(cookie => cookie.name === 'qaryati_session'), false);
+        await visitorPage.reload(); await visitorPage.locator('#loginForm').waitFor({state:'visible'});
+        await otherTab.reload(); await otherTab.locator('.account-box').getByRole('link', {name:'تسجيل الدخول'}).waitFor();
+        await otherTab.close();
+    });
+    await check('session expiry on the server returns the page to logged out', async () => {
+        const page = await newPage();
+        await login(page, visitor.email);
+        await page.context().clearCookies();
+        await page.locator('#reloadMine').click();
+        await page.locator('#loginForm').waitFor({state:'visible'});
+        assert.ok((await page.locator('#message').textContent()).includes('انتهت الجلسة'));
+        await page.goto(base + '/statistics.html');
+        await page.locator('.account-box').getByRole('link', {name:'تسجيل الدخول'}).waitFor();
+        await page.context().close();
+    });
+    await check('registration, header logout and login again work end to end', async () => {
+        const page = await newPage();
+        const fresh = await register(page, 'journey');
+        await login(page, fresh.email);
+        await page.goto(base); await page.locator('.account-name').waitFor();
+        await page.locator('#headerLogout').click();
+        await page.locator('.account-box').getByRole('link', {name:'تسجيل الدخول'}).waitFor();
+        await page.locator('.account-box').getByRole('link', {name:'تسجيل الدخول'}).click();
+        await page.locator('#loginForm').waitFor({state:'visible'});
+        await page.context().close();
     });
     await check('invalid login feedback', async () => {
         await visitorPage.locator('#loginForm [name=email]').fill(visitor.email);
         await visitorPage.locator('#loginForm [name=password]').fill('incorrect-test-password');
         await visitorPage.locator('#loginForm button').click();
         await until(async () => (await visitorPage.locator('#message').textContent()).includes('غير صحيحة'), 'Invalid login feedback');
+    });
+    await check('the edit link hides from accounts that cannot edit', async () => {
+        await verifierPage.goto(base + '/village.html?id=1'); await verifierPage.locator('#profile').waitFor({state:'visible'});
+        await until(async () => await verifierPage.getByRole('link', {name:'اقترح تعديلًا'}).isHidden(), 'Verifier has no edit link');
+    });
+    await check('account and review pages at phone, tablet and desktop widths', async () => {
+        const reviewer = await newPage();
+        await login(reviewer, adminEmail);
+        await audit(reviewer, '/review.html#reviewSection', 'review-admin', () => reviewer.locator('#reviewSection').waitFor({state:'visible'}));
+        await reviewer.context().close();
+        assert.deepEqual(accessibilityProblems, []);
     });
     await check('browser runtime and resource checks', async () => {
         assert.deepEqual(runtimeErrors, []); assert.deepEqual(unexpectedConsole, []); assert.deepEqual(unexpectedResponses, []);
