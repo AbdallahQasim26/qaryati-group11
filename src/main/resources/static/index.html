@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>قريتي | منصة القرى الفلسطينية</title>
+<title>قريتي | منصة المدن والبلدات والقرى الفلسطينية</title>
 <meta name="description" content="قريتي منصة معرفية عن القرى الفلسطينية: أسماؤها ومواقعها وتاريخها وسكانها، مع مصادر معروضة.">
 <link rel="stylesheet" href="/css/site.css">
 <script src="/js/home.js" defer></script>
@@ -15,18 +15,19 @@
   <div>
    <p class="eyebrow">منصة معرفية عن القرى الفلسطينية</p>
    <h1 id="welcome">لكل قرية ذاكرة، ولكل معلومة مصدر</h1>
-   <p class="hero-lead">تعرّف على أسماء القرى ومواقعها وتاريخها وسكانها، وقارن بينها، مع مصدر معروض لما تقرؤه.</p>
+   <p class="hero-lead">تعرّف على أسماء المدن والبلدات والقرى ومواقعها وتاريخها وسكانها، وقارن بينها، مع مصدر معروض لما تقرؤه.</p>
    <form class="hero-search" action="/villages.html" role="search">
     <label class="visually-hidden" for="heroSearch">اسم القرية بالعربية أو الإنجليزية</label>
     <input id="heroSearch" name="name" type="search" placeholder="ابحث باسم القرية بالعربية أو الإنجليزية" autocomplete="off">
     <button>بحث</button>
    </form>
-   <div class="actions"><a class="btn" href="/villages.html">استكشف القرى</a><a class="btn secondary" href="/map.html">افتح الخريطة</a></div>
+   <div class="actions"><a class="btn" href="/villages.html">استكشف المدن والقرى</a><a class="btn secondary" href="/map.html">افتح الخريطة</a></div>
+   <nav class="chips" aria-label="اكتشف حسب نوع التجمع"><a class="chip" href="/villages.html?localityType=CITY">المدن</a><a class="chip" href="/villages.html?localityType=TOWN">البلدات</a><a class="chip" href="/villages.html?localityType=VILLAGE">القرى</a><a class="chip" href="/villages.html?historicalStatus=DEPOPULATED">القرى المهجّرة</a></nav>
   </div>
   <section id="summary" class="hero-figures" aria-labelledby="summaryHeading" hidden>
    <h2 id="summaryHeading">المسجل في قريتي حتى الآن</h2>
    <dl id="summaryTiles" class="tiles"></dl>
-   <p>أرقام قاعدة بيانات المنصة، لا كل القرى الفلسطينية.</p>
+   <p>أرقام قاعدة بيانات المنصة، وتغطية جزئية للتجمعات الفلسطينية.</p>
   </section>
  </section>
 

@@ -101,7 +101,7 @@ async function loadTrend() {
         const records = await fetchJson(`/api/v1/villages/${encodeURIComponent($('trendVillage').value)}/population`, {signal: request.signal});
         const distinctYears = new Set(records.map(item => item.referenceYear)).size;
         if (distinctYears < 2) {
-            $('trendStatus').textContent = 'لم يعد لهذه القرية سجلات من سنتين مختلفتين، لذلك لا يُعرض اتجاه.';
+            $('trendStatus').textContent = 'لم يعد لهذا التجمع سجلات من سنتين مختلفتين، لذلك لا يُعرض اتجاه.';
             return;
         }
         $('trendStatus').textContent = '';
@@ -158,13 +158,18 @@ function renderLocationBar(data) {
         try {
             const data = await json('/api/v1/statistics/overview', {cache:'no-store'});
             $('metrics').replaceChildren();
-            for (const [field, label] of [['totalVillages','قرية مسجلة'],['villagesWithCoordinates','قرية بإحداثيات كاملة'],['villagesWithHistory','قرية لها أحداث تاريخية'],['villagesWithPopulationRecords','قرية لها سجلات سكان'],['populationRecords','سجل سكان'],['historicalEvents','حدث تاريخي'],['landmarks','معلم مسجل'],['sources','مصدر في فهرس المصادر'],['villageSourceReferences','رابط مرجعي بين قرية ومصدر']]) {
+            for (const [field, label] of [['totalVillages','تجمع مسجلة'],['villagesWithCoordinates','تجمع بإحداثيات كاملة'],['villagesWithHistory','تجمع لها أحداث تاريخية'],['villagesWithPopulationRecords','تجمع لها سجلات سكان'],['populationRecords','سجل سكان'],['historicalEvents','حدث تاريخي'],['landmarks','معلم مسجل'],['sources','مصدر في فهرس المصادر'],['villageSourceReferences','رابط مرجعي بين تجمع ومصدر']]) {
                 const metric = el('div', '', 'metric'); metric.dataset.metric = field; if (field === 'totalVillages') metric.classList.add('is-primary'); metric.append(el('strong', number(data[field])), el('span', label)); $('metrics').append(metric);
             }
-            bars('governorateChart', data.villagesByGovernorate.map(item => ({label:governorateLabel(item.governorate),value:item.villages,href:'/villages.html?governorate=' + encodeURIComponent(item.governorate)})));
-            $('governorateTable').replaceChildren(table(['المحافظة','عدد القرى','منها بإحداثيات كاملة'],data.governorates.map(item => [governorateLabel(item.governorate),formatNumber(item.villages),formatNumber(item.locatedVillages)])));
+            bars('typeChart',(data.localityTypes || []).map(item=>({label:Qaryati.localityTypeLabel(item.value),value:item.count,href:item.value==='UNKNOWN'?undefined:'/villages.html?localityType='+item.value})));
+            bars('statusChart',(data.historicalStatuses || []).map(item=>({label:Qaryati.historicalStatusLabel(item.value),value:item.count,href:'/villages.html?historicalStatus='+item.value})));
+            $('verifiedCoordinates').textContent=data.verifiedCoordinates==null?'مؤشر التحقق من الإحداثيات غير متاح حاليًا.':'تجمعات بإحداثيات مرتبطة بمصدر تحقق: '+formatNumber(data.verifiedCoordinates);
+            bars('historicalDistrictChart',(data.historicalDistricts || []).map(item=>({label:'قضاء تاريخي: '+governorateLabel(item.governorate),value:item.villages,href:'/villages.html?historicalDistrict='+encodeURIComponent(item.governorate)})));
+            $('populationSourceTable').replaceChildren(table(['السنة','طريقة العد','المصدر','السجلات','التجمعات الفريدة'],(data.populationBySource || []).map(item=>[String(item.year),Qaryati.populationTypeLabel(item.observationType),Qaryati.sourceNode(item.sourceTitle,item.sourceUrl),formatNumber(item.records),formatNumber(item.localities)])));
+            bars('governorateChart', data.villagesByGovernorate.filter(item=>item.governorate).map(item => ({label:governorateLabel(item.governorate),value:item.villages,href:'/villages.html?governorate=' + encodeURIComponent(item.governorate)})));
+            $('governorateTable').replaceChildren(table(['المحافظة','عدد التجمعات','منها بإحداثيات كاملة'],data.governorates.map(item => [governorateLabel(item.governorate),formatNumber(item.villages),formatNumber(item.locatedVillages)])));
             renderLocationBar(data);
-            bars('populationChart', data.populationByYear.map(item => ({label:'سنة ' + item.year,value:item.records,note:number(item.villages) + ' قرية فريدة'})));
+            bars('populationChart', data.populationByYear.map(item => ({label:'سنة ' + item.year,value:item.records,note:number(item.villages) + ' تجمع فريدة'})));
             $('updated').textContent = 'آخر جلب للبيانات: ' + new Date().toLocaleString('ar');
             renderTrendControls(data);
             $('message').textContent = ''; $('dashboard').hidden = false;

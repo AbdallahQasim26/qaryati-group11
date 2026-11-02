@@ -65,15 +65,19 @@ public class VillageProfileService {
                         rs.getString("description"), rs.getString("title"), rs.getString("url")), villageId),
                 jdbc.queryForObject("SELECT md5(to_jsonb(v)::text) FROM villages v WHERE id = ?",
                         String.class, villageId),
-                map.getLocationSource(villageId).orElse(null));
+                map.getLocationSource(villageId).orElse(null), village.getLocalityType(),
+                village.getHistoricalStatus(), village.getHistoricalDistrict(), village.getVerifiedOn(),
+                jdbc.query("SELECT e.provider,e.external_id,s.title,s.url FROM locality_external_ids e JOIN sources s ON s.id=e.source_id WHERE e.village_id=? ORDER BY e.provider",
+                    (rs,i) -> new VillageProfileResponse.ExternalId(rs.getString(1),rs.getString(2),rs.getString(3),rs.getString(4)),villageId),
+                jdbc.query("SELECT s.title,s.url,c.title AS classification_title,c.url AS classification_url FROM locality_metadata m JOIN sources s ON s.id=m.identity_source_id LEFT JOIN sources c ON c.id=m.classification_source_id WHERE m.village_id=?",
+                    (rs,i)->new VillageProfileResponse.LocalitySources(new VillageProfileResponse.FactSource(rs.getString(1),rs.getString(2)),
+                        rs.getString(3)==null?null:new VillageProfileResponse.FactSource(rs.getString(3),rs.getString(4))),villageId).stream().findFirst().orElse(null));
     }
 
     public List<VillageProfileResponse.NameItem> getNames(Long villageId) {
         requireVillage(villageId);
-        return names.findByVillage_IdOrderByIdAsc(villageId).stream()
-                .map(n -> new VillageProfileResponse.NameItem(
-                        n.getId(), n.getName(), n.getLanguageCode(), n.getNameKind()))
-                .toList();
+        return jdbc.query("SELECT n.id,n.name,n.language_code,n.name_kind,s.title,s.url FROM village_names n LEFT JOIN sources s ON s.id=n.source_id WHERE village_id=? ORDER BY n.id",
+                (rs,i)->new VillageProfileResponse.NameItem(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getString(5),rs.getString(6)),villageId);
     }
 
     public List<VillageProfileResponse.PopulationItem> getPopulation(Long villageId) {
@@ -116,6 +120,6 @@ public class VillageProfileService {
 
     private VillageProfileResponse.PopulationItem toPopulation(PopulationRecord r) {
         return new VillageProfileResponse.PopulationItem(r.getId(), r.getPopulationCount(),
-                r.getReferenceYear(), r.getSource().getTitle(), r.getSource().getUrl(), r.getNotes());
+                r.getReferenceYear(), r.getSource().getTitle(), r.getSource().getUrl(), r.getNotes(), r.getObservationType());
     }
 }

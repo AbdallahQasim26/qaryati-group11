@@ -1,5 +1,21 @@
 # Qaryati — Palestinian Villages Knowledge Platform
 
+## Palestinian localities data expansion
+
+Cities, towns, villages and documented historical localities use the existing premium Arabic RTL pages and village URLs. V9 adds source-backed classification/identifiers without changing the village row hash used by pending proposals. Authentication cookies, CSRF headers, role checks and favorite IDs are preserved.
+
+The reviewed starter JSON contains **38 identities** (18 cities, 8 towns, 9 villages, 3 unclassified), including two depopulated villages. Against the original five records it proposes **33 additions and 5 matches**. It is prepared data, not an automatic development-database import. There are 28 new sourced coordinate pairs and one independently checked 2017 census observation; unresolved facts stay absent. Normal startup does not import this file.
+
+Preview without database writes:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\import-localities.ps1
+```
+
+See [source inventory](docs/DATA_SOURCES.md), [import guide and explicit apply](docs/DATA_IMPORT_GUIDE.md), [model](docs/LOCALITY_DATA_MODEL.md), [V8 claim audit](docs/V8_DATA_AUDIT.md), and [actual import/test report](docs/DATA_IMPORT_REPORT.md). Apply requires the exact reviewed SHA-256. The script accepts only loopback PostgreSQL and never contacts Neon. It does not modify accounts or review history.
+
+Directory/map filters add locality type, historical status and historical district. Profiles expose names, classification, per-name/fact sources, population method/year and coordinate verification. Historical profiles retain their historical district instead of an invented governorate. A documented historical record with no current governorate can be edited/reviewed without filling that field; current records and new proposals still require a governorate. Maps/comparison/favorites support all types with bounded queries and direct-ID resolution.
+
 ## Connected website milestone
 
 Start at <http://localhost:8081/>. The Arabic RTL homepage introduces the platform, previews villages and links to every feature through a shared responsive navigation menu. Existing `/village.html?id=…`, `/map.html?village=…`, and `/review.html` links remain supported. No frontend framework or cloud hosting is required.
@@ -22,7 +38,7 @@ The account, edit, review, and administration interfaces remain on `/review.html
 
 ### Statistics definitions
 
-`GET /api/v1/statistics/overview` is a public, read-only endpoint implemented in `src/main/java/com/group11/qaryati/statistics/{StatisticsController,StatisticsService,StatisticsOverview}.java`. It uses four SQL aggregate queries inside a consistent read-only snapshot, rather than loading every village profile or multiplying rows through joins.
+`GET /api/v1/statistics/overview` is a public, read-only endpoint implemented in `src/main/java/com/group11/qaryati/statistics/{StatisticsController,StatisticsService,StatisticsOverview}.java`. It uses SQL aggregate queries inside a consistent read-only snapshot, rather than loading every village profile or multiplying rows through joins.
 
 - Village totals count `villages` rows. Coordinate coverage requires **both** coordinates, including valid zero values; it does not imply that a citation is present.
 - Population coverage counts distinct village IDs. Population records count every stored record, including multiple sources for the same village/year.
@@ -134,7 +150,7 @@ Each village card and profile links to the profile, the map, the comparison and 
 
 These points are each place's mapped centre, not a surveyed boundary.
 
-**Missing coordinates.** A village without both coordinates stays in the list and search results, labelled as having no documented location. It gets no marker and no distance, and nothing is estimated. Locations added through the review workflow appear on the map with a note that no source is recorded.
+**Missing coordinates.** A locality without both coordinates stays in the list/search with no guessed point. Leaflet markers require a matching verified source. Coordinates changed through review remain recorded but need separate source verification before a marker is shown. Legacy API location-availability fields still describe coordinate completeness; the verified count is separate.
 
 **Distances.** Great-circle (straight-line) Haversine distance using a mean Earth radius of 6371.0088 km, calculated in Java in `GeoDistance`. PostGIS is not needed at this data size. Road distance will be longer.
 
@@ -146,7 +162,7 @@ Create `.env` from `.env.example`, then:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-local.ps1
 ```
 
-Open <http://localhost:8081/>. Flyway applies V7 on startup to whichever database `DB_URL` names, including a shared one, so check `.env` first.
+Open <http://localhost:8081/>. The local runner checks `.env` for a loopback development database. Flyway installs pending schema migrations through V9 on application startup; it does not import the starter JSON. Review the separate importer preview/apply instructions before adding data. If port 8081 already has your running application, the test runner preserves it and uses a disposable application on another port.
 
 ### Test
 

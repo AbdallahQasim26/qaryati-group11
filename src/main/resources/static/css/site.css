@@ -388,3 +388,8 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (forced-colors: active) {
     .bar-fill, .segment, .timeline li::before { forced-color-adjust: none; }
 }
+:root { --locality-marker-color: var(--forest, #174d3c); }
+.locality-classification { color: var(--ink, #193d31); font-size: .9rem; }
+.locality-marker { display: grid; place-items: center; width: 30px; height: 36px; border-radius: 12px 12px 12px 0; border: 2px solid #fff; background: #174d3c; color: #fff; font-weight: 700; box-shadow: 0 2px 5px #0004; }
+.locality-marker.historical { background: #8c412d; }
+.locality-cluster { display: grid; place-items: center; width: 44px; height: 44px; border: 3px solid #fff; border-radius: 50%; background: var(--forest-deep); color: #fff; font-weight: 700; box-shadow: 0 0 0 3px #174d3c44; }

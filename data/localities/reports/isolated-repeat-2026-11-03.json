@@ -1,0 +1,292 @@
+{
+  "datasetSha256" : "a1b84e094ca1631c326882465a32b50d1f342956e74cc61e0eb30d8912cfde61",
+  "applied" : true,
+  "schemaReady" : true,
+  "processed" : 38,
+  "newLocalities" : 0,
+  "matchedLocalities" : 38,
+  "updatedRecords" : 0,
+  "skippedRecords" : 38,
+  "ambiguousMatches" : 0,
+  "validationErrors" : 0,
+  "populationRecords" : 0,
+  "geographicRecords" : 0,
+  "sourceReferences" : 0,
+  "types" : {
+    "CITY" : 18,
+    "TOWN" : 8,
+    "UNKNOWN" : 3,
+    "VILLAGE" : 9
+  },
+  "statuses" : {
+    "CURRENT" : 36,
+    "DEPOPULATED" : 2
+  },
+  "rows" : [ {
+    "key" : "Q158119",
+    "nameAr" : "رام الله",
+    "action" : "SKIP",
+    "existingId" : 93,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q214178",
+    "nameAr" : "نابلس",
+    "action" : "SKIP",
+    "existingId" : 94,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q168225",
+    "nameAr" : "الخليل",
+    "action" : "SKIP",
+    "existingId" : 95,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q374748",
+    "nameAr" : "جنين",
+    "action" : "SKIP",
+    "existingId" : 96,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q985531",
+    "nameAr" : "طولكرم",
+    "action" : "SKIP",
+    "existingId" : 97,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q623159",
+    "nameAr" : "قلقيلية",
+    "action" : "SKIP",
+    "existingId" : 98,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q1972013",
+    "nameAr" : "سلفيت",
+    "action" : "SKIP",
+    "existingId" : 99,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q5687",
+    "nameAr" : "أريحا",
+    "action" : "SKIP",
+    "existingId" : 100,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q5776",
+    "nameAr" : "بيت لحم",
+    "action" : "SKIP",
+    "existingId" : 101,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q275919",
+    "nameAr" : "طوباس",
+    "action" : "SKIP",
+    "existingId" : 102,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q311326",
+    "nameAr" : "البيرة",
+    "action" : "SKIP",
+    "existingId" : 103,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q803984",
+    "nameAr" : "بيت جالا",
+    "action" : "SKIP",
+    "existingId" : 104,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q803990",
+    "nameAr" : "بيت ساحور",
+    "action" : "SKIP",
+    "existingId" : 105,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q212381",
+    "nameAr" : "بيرزيت",
+    "action" : "SKIP",
+    "existingId" : 106,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q246590",
+    "nameAr" : "أبو ديس",
+    "action" : "SKIP",
+    "existingId" : 107,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2181579",
+    "nameAr" : "العيزرية",
+    "action" : "SKIP",
+    "existingId" : 108,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q528941",
+    "nameAr" : "بيتونيا",
+    "action" : "SKIP",
+    "existingId" : 109,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2435966",
+    "nameAr" : "دورا",
+    "action" : "SKIP",
+    "existingId" : 110,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2282208",
+    "nameAr" : "يطا",
+    "action" : "SKIP",
+    "existingId" : 111,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2574933",
+    "nameAr" : "حلحول",
+    "action" : "SKIP",
+    "existingId" : 112,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2701952",
+    "nameAr" : "عنبتا",
+    "action" : "SKIP",
+    "existingId" : 113,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q246369",
+    "nameAr" : "بيت فوريك",
+    "action" : "SKIP",
+    "existingId" : 3,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q286871",
+    "nameAr" : "برقين",
+    "action" : "SKIP",
+    "existingId" : 1,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q5252508",
+    "nameAr" : "دير استيا",
+    "action" : "SKIP",
+    "existingId" : 2,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2915285",
+    "nameAr" : "بتير",
+    "action" : "SKIP",
+    "existingId" : 4,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2918480",
+    "nameAr" : "سبسطية",
+    "action" : "SKIP",
+    "existingId" : 5,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2896954",
+    "nameAr" : "وادي فوكين",
+    "action" : "SKIP",
+    "existingId" : 114,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q5349589",
+    "nameAr" : "عين قينيا",
+    "action" : "SKIP",
+    "existingId" : 115,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2898916",
+    "nameAr" : "بيتين",
+    "action" : "SKIP",
+    "existingId" : 116,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2821768",
+    "nameAr" : "عابود",
+    "action" : "SKIP",
+    "existingId" : 117,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q931667",
+    "nameAr" : "الطيبة، رام الله",
+    "action" : "SKIP",
+    "existingId" : 118,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q7266899",
+    "nameAr" : "قريوت",
+    "action" : "SKIP",
+    "existingId" : 119,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2896916",
+    "nameAr" : "بورين",
+    "action" : "SKIP",
+    "existingId" : 120,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q5252533",
+    "nameAr" : "دير الحطب",
+    "action" : "SKIP",
+    "existingId" : 121,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2760852",
+    "nameAr" : "دوما (فلسطين)",
+    "action" : "SKIP",
+    "existingId" : 122,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2905293",
+    "nameAr" : "عورتا",
+    "action" : "SKIP",
+    "existingId" : 123,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2599091",
+    "nameAr" : "لفتا",
+    "action" : "SKIP",
+    "existingId" : 124,
+    "changes" : [ ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2915678",
+    "nameAr" : "إقرث",
+    "action" : "SKIP",
+    "existingId" : 125,
+    "changes" : [ ],
+    "issues" : [ ]
+  } ]
+}

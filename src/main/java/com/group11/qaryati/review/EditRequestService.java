@@ -54,6 +54,13 @@ public class EditRequestService {
             }
         }
         VillageDraft d = body.draft();
+        String governorate=d.governorate()==null?null:d.governorate().trim();
+        if (governorate==null || governorate.isEmpty()) {
+            if (!type.equals("UPDATE") || !historicalWithoutGovernorate(body.villageId())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Governorate is required for current localities and new proposals");
+            }
+            governorate=null;
+        }
         return jdbc.queryForObject("""
                 INSERT INTO edit_requests(village_id, editor_id, change_type, base_hash, proposed_data)
                 VALUES (?, ?, ?, ?, jsonb_build_object(
@@ -62,7 +69,7 @@ public class EditRequestService {
                     'locationDescription', CAST(? AS TEXT), 'nameOrigin', CAST(? AS TEXT)))
                 RETURNING id
                 """, Long.class, body.villageId(), editor.id(), type, baseHash,
-                d.nameAr().trim(), d.nameEn(), d.governorate().trim(),
+                d.nameAr().trim(), d.nameEn(), governorate,
                 d.latitude(), d.longitude(), d.locationDescription(), d.nameOrigin());
     }
 
@@ -157,6 +164,10 @@ public class EditRequestService {
         }
         Long villageId = r.villageId();
         if (decision.equals("APPROVED")) {
+            if ((r.governorate()==null || r.governorate().isBlank())
+                    && (!r.type().equals("UPDATE") || !historicalWithoutGovernorate(villageId))) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Missing governorate without a documented historical locality");
+            }
             if (r.type().equals("UPDATE")) {
                 // Different proposals can target the same village. Lock that row before
                 // comparing its snapshot, so only one concurrent approval can publish.
@@ -203,6 +214,14 @@ public class EditRequestService {
                 VALUES (?, ?, ?, ?)
                 """, r.id(), reviewer.id(), decision, comment);
         return jdbc.query(QUERY + " WHERE r.id = ?", REQUEST_MAPPER, r.id()).get(0);
+    }
+
+    private boolean historicalWithoutGovernorate(Long villageId) {
+        return villageId!=null && Boolean.TRUE.equals(jdbc.queryForObject("""
+            SELECT EXISTS(SELECT 1 FROM villages v JOIN locality_metadata m ON m.village_id=v.id
+              WHERE v.id=? AND v.governorate IS NULL AND m.historical_district IS NOT NULL
+                AND m.historical_status IN ('HISTORICAL','DEPOPULATED','DESTROYED'))
+            """,Boolean.class,villageId));
     }
 
     private void updateVillageNames(Long villageId, String arabicName, String englishName) {

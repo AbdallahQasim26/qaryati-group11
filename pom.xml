@@ -95,4 +95,11 @@
         </plugins>
     </build>
 
+    <profiles>
+        <!-- Keep command-line QA/import classes separate from IDE incremental output. -->
+        <profile>
+            <id>locality-tools</id>
+            <build><directory>${project.basedir}/target/locality-build</directory></build>
+        </profile>
+    </profiles>
 </project>

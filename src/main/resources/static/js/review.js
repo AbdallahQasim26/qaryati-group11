@@ -63,9 +63,9 @@ async function api(path, method = 'GET', body = null) {
         const field = /^draft\.(\w+):/.exec(data.message ?? '')?.[1];
         if (fields[field]) throw Error(`تحقق من قيمة الحقل: ${fields[field]}.`);
         const errors = {'Rejection requires a reason':'يجب كتابة سبب الرفض.','Request already reviewed':'تمت مراجعة هذا الطلب سابقًا.',
-            'Village no longer exists':'لم تعد هذه القرية موجودة.','Village not found':'القرية غير موجودة.','Request not found':'الطلب غير موجود.',
-            'Village changed after the request was submitted':'تغيرت بيانات القرية بعد إرسال الطلب. ارفض الطلب مع توضيح السبب واطلب اقتراحًا محدثًا.',
-            'Village changed before the proposal was submitted':'تغيرت بيانات القرية أثناء التحرير. حمّل البيانات الحالية ثم أعد التعديل.',
+            'Village no longer exists':'لم تعد هذا التجمع موجودة.','Village not found':'التجمع غير موجودة.','Request not found':'الطلب غير موجود.',
+            'Village changed after the request was submitted':'تغيرت بيانات التجمع بعد إرسال الطلب. ارفض الطلب مع توضيح السبب واطلب اقتراحًا محدثًا.',
+            'Village changed before the proposal was submitted':'تغيرت بيانات التجمع أثناء التحرير. حمّل البيانات الحالية ثم أعد التعديل.',
             'Invalid email or password':'البريد الإلكتروني أو كلمة المرور غير صحيحة.','Email already registered':'هذا البريد مسجل مسبقًا.',
             'Cannot remove your own admin role':'لا يمكنك إزالة صلاحية المسؤول عن حسابك.',
             'Password must have at least 12 characters and at most 72 UTF-8 bytes':'كلمة المرور يجب أن تحتوي على 12 حرفًا على الأقل وألا تتجاوز 72 بايت.'};
@@ -102,14 +102,17 @@ async function loadVillageChoices() {
         option.value = village.id; select.append(option);
     }
     select.value = chosen;
-    const known = [...new Set(villages.map(village => village.governorate))].sort();
+    const known = [...new Set(villages.map(village => village.governorate).filter(Boolean))].sort();
     $('governorateOptions').replaceChildren(...known.map(name => { const option = node('option'); option.value = name; return option; }));
 }
 async function loadSelectedVillage() {
     const id = Number(edit.elements.villageId.value);
-    if (!Number.isSafeInteger(id) || id < 1) throw Error('اختر القرية أولًا.');
+    if (!Number.isSafeInteger(id) || id < 1) throw Error('اختر التجمع أولًا.');
     const profile = await api(`/api/v1/villages/${id}/profile`);
     for (const field of Object.keys(fields)) edit.elements[field].value = profile[field] ?? '';
+    const historical=profile.governorate==null && ['HISTORICAL','DEPOPULATED','DESTROYED'].includes(profile.historicalStatus);
+    edit.elements.governorate.required=!historical;
+    edit.elements.governorate.placeholder=historical?'لا تُنسب لهذا التجمع محافظة حالية؛ يُعرض قضاؤه التاريخي في الملف.':'';
     loadedVillageId = id; loadedRevision = profile.revision;
     msg(`تم تحميل بيانات ${profile.nameAr}. عدّل الحقول ثم أرسل الطلب.`);
 }
@@ -117,13 +120,17 @@ async function loadSelectedVillage() {
 async function openRequestedVillage() {
     if (!requestedVillage || !EDITORS.includes(current?.role)) return;
     edit.elements.changeType.value = 'UPDATE'; changeType();
+    if (/^[1-9]\d*$/.test(requestedVillage) && ![...edit.elements.villageId.options].some(o=>o.value===requestedVillage)) {
+        const locality=await api('/api/v1/villages/'+encodeURIComponent(requestedVillage));
+        const option=node('option',locality.nameAr);option.value=requestedVillage;edit.elements.villageId.append(option);
+    }
     edit.elements.villageId.value = requestedVillage;
     if (edit.elements.villageId.value === requestedVillage) await loadSelectedVillage();
 }
 function showSections() {
     const role = current?.role;
     $('currentUser').textContent = current ? `${current.displayName} — ${roles[role]} — رقم الحساب: ${current.id}` : '';
-    $('roleDescription').textContent = ({VISITOR:'يمكنك تصفح القرى. تحتاج إلى صلاحية محرر لإرسال المساهمات.',EDITOR:'يمكنك إرسال مقترحات ومتابعة نتائج مراجعتها.',VERIFIER:'يمكنك مقارنة المقترحات بالمعلومات المنشورة واتخاذ قرار موثق.',ADMIN:'يمكنك إدارة الصلاحيات ومراجعة المساهمات، مع منع مراجعة طلباتك الشخصية.'})[role] || '';
+    $('roleDescription').textContent = ({VISITOR:'يمكنك تصفح التجمعات. تحتاج إلى صلاحية محرر لإرسال المساهمات.',EDITOR:'يمكنك إرسال مقترحات ومتابعة نتائج مراجعتها.',VERIFIER:'يمكنك مقارنة المقترحات بالمعلومات المنشورة واتخاذ قرار موثق.',ADMIN:'يمكنك إدارة الصلاحيات ومراجعة المساهمات، مع منع مراجعة طلباتك الشخصية.'})[role] || '';
     // The cached account avoids a flash of the login forms while the server is being asked.
     const loggedIn = Boolean(current || Qaryati.auth.cached());
     $('registerForm').hidden = loggedIn; $('loginForm').hidden = loggedIn;
@@ -183,6 +190,7 @@ $('logout').addEventListener('click', event => busy(event.target, () => Qaryati.
 const edit = $('editForm');
 function changeType() {
     loadedVillageId = null; loadedRevision = null;
+    edit.elements.governorate.required=true; edit.elements.governorate.placeholder='';
     const update = edit.elements.changeType.value === 'UPDATE';
     edit.elements.villageId.disabled = !update; edit.elements.villageId.required = update;
     $('loadVillage').hidden = !update;
@@ -200,7 +208,7 @@ $('loadVillage').addEventListener('click', event => busy(event.target, loadSelec
 edit.addEventListener('submit', event => {
     event.preventDefault(); busy(event.submitter, async () => {
         const data = values(edit); const update = data.changeType === 'UPDATE';
-        if (update && loadedVillageId !== Number(data.villageId)) throw Error('اختر القرية وانتظر تحميل بياناتها الحالية قبل إرسال التعديل.');
+        if (update && loadedVillageId !== Number(data.villageId)) throw Error('اختر التجمع وانتظر تحميل بياناتها الحالية قبل إرسال التعديل.');
         const draft = Object.fromEntries(Object.keys(fields).map(key => [key, data[key]?.trim() || null]));
         if ((draft.latitude === null) !== (draft.longitude === null)) throw Error('أدخل خطي العرض والطول معًا، أو اترك الاثنين فارغين.');
         for (const key of ['latitude','longitude']) draft[key] = draft[key] === null ? null : Number(draft[key]);
@@ -214,7 +222,7 @@ function requestSummary(request) {
     const badge = node('span', statuses[request.status] || request.status); badge.className = 'badge status-' + request.status;
     item.append(node('h3', `#${request.id} — ${types[request.changeType] || request.changeType} — ${request.proposedName}`), badge,
         node('p', `المرسل: ${request.editorName} — ${date(request.createdAt)}`));
-    if (request.villageId) { const line = node('p'); const link = node('a', 'الملف المنشور لهذه القرية'); link.href = '/village.html?id=' + encodeURIComponent(request.villageId); line.append(link); item.append(line); }
+    if (request.villageId) { const line = node('p'); const link = node('a', 'الملف المنشور لهذا التجمع'); link.href = '/village.html?id=' + encodeURIComponent(request.villageId); line.append(link); item.append(line); }
     if (request.reviewedAt) item.append(node('p', `المراجع: ${request.reviewerName} — ${date(request.reviewedAt)}`));
     if (request.reviewComment) item.append(node('p', 'ملاحظة المراجعة: ' + request.reviewComment));
     return item;
@@ -233,7 +241,7 @@ async function displayDetail(id, container, reviewable) {
         if (detail.current && String(detail.current[key] ?? '') !== String(detail.proposed[key] ?? '')) {
             row.className = 'changed'; const tag = node('span', 'تغيّر في هذا الطلب'); tag.className = 'changed-tag'; proposed.append(tag);
         }
-        row.append(th, node('td', detail.current ? detail.current[key] ?? 'غير متوفر' : 'قرية جديدة'), proposed); body.append(row);
+        row.append(th, node('td', detail.current ? detail.current[key] ?? 'غير متوفر' : 'تجمع جديدة'), proposed); body.append(row);
     }
     table.append(body); const wrapper = node('div'); wrapper.className = 'table-scroll'; wrapper.append(table); container.append(wrapper);
     if (detail.conflict) { const warning = node('p', 'تغيرت البيانات المنشورة منذ إرسال الطلب. الموافقة ممنوعة؛ يمكنك رفضه مع بيان السبب.'); warning.className = 'notice'; container.append(warning); }

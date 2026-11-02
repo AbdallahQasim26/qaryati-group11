@@ -17,11 +17,11 @@
     async function loadChoices() {
         choicesLoaded = false; $('compareNow').disabled = true; $('retry').hidden = true;
         $('firstVillage').disabled = true; $('secondVillage').disabled = true;
-        $('message').textContent = 'جارٍ تحميل خيارات القرى…'; $('message').classList.remove('error');
+        $('message').textContent = 'جارٍ تحميل خيارات التجمعات…'; $('message').classList.remove('error');
         try {
             const data = await json('/api/v1/villages/map');
             for (const id of ['firstVillage', 'secondVillage']) {
-                $(id).replaceChildren(el('option', id === 'firstVillage' ? 'اختر القرية الأولى' : 'اختر القرية الثانية')); $(id).firstChild.value = '';
+                $(id).replaceChildren(el('option', id === 'firstVillage' ? 'اختر التجمع الأول' : 'اختر التجمع الثاني')); $(id).firstChild.value = '';
                 for (const village of [...data.villages].sort((a,b) => a.nameAr.localeCompare(b.nameAr, 'ar'))) {
                     const option = el('option', `${village.nameAr} — ${governorateLabel(village.governorate)}${village.nameEn ? ' — ' + village.nameEn : ''}`);
                     option.value = String(village.id); $(id).append(option);
@@ -31,13 +31,38 @@
             choicesLoaded = data.villages.length > 0; $('compareNow').disabled = !choicesLoaded;
             const params = new URLSearchParams(location.search);
             for (const [key, id] of [['first','firstVillage'],['second','secondVillage']]) {
-                const value = params.get(key) ?? params.get(key === 'first' ? 'a' : 'b'); if (value && [...$(id).options].some(o => o.value === value)) $(id).value = value;
+                const value = params.get(key) ?? params.get(key === 'first' ? 'a' : 'b');
+                if (value && /^[1-9]\d*$/.test(value)) {
+                    if (![...$(id).options].some(o => o.value === value)) {
+                        const item=await json('/api/v1/villages/'+encodeURIComponent(value));
+                        const option=el('option',item.nameAr+' — '+Qaryati.regionLabel(item)); option.value=value; $(id).append(option);
+                    }
+                    $(id).value=value;
+                }
             }
             syncSelectors();
-            $('message').textContent = data.villages.length ? 'اختر قريتين مختلفتين لبدء المقارنة.' : 'لا توجد قرى مسجلة للمقارنة حاليًا.';
+            $('message').textContent = data.villages.length ? 'اختر تجمعين مختلفين لبدء المقارنة.' : 'لا توجد تجمعات مسجلة للمقارنة حاليًا.';
             if ($('firstVillage').value && $('secondVillage').value) compare();
         } catch (error) { $('message').textContent = error.message; $('message').classList.add('error'); $('retry').hidden = false; }
     }
+    let choiceTimer, choiceRequest;
+    $('compareSearch').addEventListener('input',()=>{
+        clearTimeout(choiceTimer); choiceRequest?.abort();
+        choiceTimer=setTimeout(async()=>{
+            const request=new AbortController(); choiceRequest=request;
+            try {
+                const data=await json('/api/v1/villages/search?'+new URLSearchParams({name:$('compareSearch').value,size:'50'}),{signal:request.signal});
+                for (const id of ['firstVillage','secondVillage']) {
+                    const selected=$(id).selectedOptions[0]?.cloneNode(true),value=$(id).value;
+                    const empty=el('option','اختر التجمع'); empty.value=''; $(id).replaceChildren(empty);
+                    for (const item of data.villages) { const option=el('option',item.nameAr+' — '+Qaryati.regionLabel(item)); option.value=String(item.id); $(id).append(option); }
+                    if (value && ![...$(id).options].some(o=>o.value===value)) $(id).append(selected);
+                    $(id).value=value;
+                }
+                syncSelectors();
+            } catch(error) { if(error.name!=='AbortError') $('message').textContent=error.message; }
+        },300);
+    });
     function records(cell, items, render) {
         if (!items?.length) { cell.append(el('p', missing, 'empty')); return; }
         for (const item of items) { const article = el('article'); render(article, item); cell.append(article); }
@@ -48,7 +73,7 @@
         else parent.append(el('p', value, 'description'));
     }
     function renderComparison(profiles) {
-        const table = el('table', '', 'compare-table'); table.setAttribute('role','table'); table.append(el('caption', 'مقارنة المعلومات المسجلة للقرى المختارة'));
+        const table = el('table', '', 'compare-table'); table.setAttribute('role','table'); table.append(el('caption', 'مقارنة المعلومات المسجلة للتجمعات المختارة'));
         const head = el('thead'), row = el('tr'), field = el('th', 'المعلومات'); field.scope = 'col'; row.append(field);
         for (const village of profiles) {
             const th = el('th'); th.scope = 'col'; const actions = el('div', '', 'actions');
@@ -60,6 +85,9 @@
         head.append(row); table.append(head); const body = el('tbody');
         const fields = [
             ['الاسم العربي', (cell, v) => cell.append(el('p', text(v.nameAr)))],
+            ['نوع التجمع', (cell,v) => cell.append(el('p',Qaryati.localityTypeLabel(v.localityType)))],
+            ['الحالة التاريخية', (cell,v) => cell.append(el('p',Qaryati.historicalStatusLabel(v.historicalStatus)))],
+            ['القضاء التاريخي', (cell,v) => cell.append(el('p',text(v.historicalDistrict)))],
             ['الاسم الإنجليزي', (cell, v) => { const p = el('p', text(v.nameEn)); p.dir = 'auto'; cell.append(p); }],
             ['المحافظة', (cell, v) => cell.append(el('p', governorateLabel(v.governorate)))],
             ['الأسماء البديلة', (cell, v) => records(cell, v.names?.filter(n => n.nameKind !== 'CURRENT' && n.name !== v.nameAr && n.name !== v.nameEn), (node, n) => node.append(el('p', n.name)))],
@@ -76,6 +104,7 @@
                 const heading = el('h3', ` ${Qaryati.formatNumber(item.populationCount)} نسمة`);
                 heading.prepend(el('span', 'سنة ' + item.referenceYear, 'year-chip'));
                 node.append(heading);
+                node.append(el('p',Qaryati.populationTypeLabel(item.observationType)));
                 if (item.notes) node.append(el('p', item.notes)); sourceLink(node, item.sourceTitle, item.sourceUrl);
             })],
             ['المعلومات التاريخية', (cell, v) => records(cell, [...(v.history || [])].sort((a,b) => (a.eventYear ?? Infinity) - (b.eventYear ?? Infinity)), (node, item) => {
@@ -107,8 +136,8 @@
     async function compare() {
         resetResult();
         const first = $('firstVillage').value, second = $('secondVillage').value;
-        if (!first || !second) { $('message').textContent = 'اختر القرية الأولى والقرية الثانية.'; return; }
-        if (first === second) { $('message').textContent = 'لا يمكن مقارنة القرية بنفسها. اختر قريتين مختلفتين.'; $('message').classList.add('error'); return; }
+        if (!first || !second) { $('message').textContent = 'اختر التجمع الأول والتجمع الثاني.'; return; }
+        if (first === second) { $('message').textContent = 'لا يمكن مقارنة التجمع بنفسه. اختر تجمعين مختلفين.'; $('message').classList.add('error'); return; }
         const request = new AbortController(); controller = request;
         $('compareNow').disabled = true; $('comparison').setAttribute('aria-busy', 'true'); $('message').textContent = 'جارٍ تحميل المقارنة…';
         try {
@@ -122,6 +151,6 @@
     }
     $('compareForm').addEventListener('submit', event => { event.preventDefault(); compare(); });
     for (const id of ['firstVillage', 'secondVillage']) $(id).addEventListener('change', () => { syncSelectors(); resetResult(); $('message').textContent = 'اضغط قارن الآن لعرض الاختيار الجديد.'; });
-    $('resetCompare').addEventListener('click', () => { resetResult(); $('firstVillage').value = ''; $('secondVillage').value = ''; syncSelectors(); $('message').textContent = 'اختر قريتين مختلفتين لبدء المقارنة.'; history.replaceState(null, '', '/compare.html'); });
+    $('resetCompare').addEventListener('click', () => { resetResult(); $('firstVillage').value = ''; $('secondVillage').value = ''; syncSelectors(); $('message').textContent = 'اختر تجمعين مختلفين لبدء المقارنة.'; history.replaceState(null, '', '/compare.html'); });
     $('retry').addEventListener('click', loadChoices); loadChoices();
 })();

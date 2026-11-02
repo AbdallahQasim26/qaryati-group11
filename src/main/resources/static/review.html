@@ -38,8 +38,8 @@
   <h2>اقتراح تعديل</h2>
   <p class="notice">لا يُنشر اقتراحك فورًا: يبقى قيد المراجعة حتى يوافق عليه مدقق. أضف فقط ما له مصدر موثوق.</p>
   <form id="editForm">
-    <div class="grid"><div><label>نوع الطلب</label><select name="changeType"><option value="CREATE">إضافة قرية جديدة</option><option value="UPDATE">تعديل قرية موجودة</option></select></div>
-    <div><label>القرية المراد تعديلها <span class="required">(مطلوب للتعديل)</span></label><select name="villageId" disabled><option value="">اختر قرية…</option></select><button type="button" id="loadVillage" class="text-button" hidden>إعادة تحميل بيانات القرية</button></div></div>
+    <div class="grid"><div><label>نوع الطلب</label><select name="changeType"><option value="CREATE">إضافة تجمع جديدة</option><option value="UPDATE">تعديل تجمع موجودة</option></select></div>
+    <div><label>التجمع المراد تعديلها <span class="required">(مطلوب للتعديل)</span></label><select name="villageId" disabled><option value="">اختر تجمع…</option></select><button type="button" id="loadVillage" class="text-button" hidden>إعادة تحميل بيانات التجمع</button></div></div>
     <div class="grid"><div><label>الاسم العربي <span class="required">(مطلوب)</span></label><input name="nameAr" required maxlength="150"></div>
     <div><label>الاسم الإنجليزي</label><input name="nameEn" maxlength="150" dir="ltr"></div>
     <div><label>المحافظة (بالإنجليزية) <span class="required">(مطلوب)</span></label><input name="governorate" required maxlength="100" dir="ltr" list="governorateOptions"><datalist id="governorateOptions"></datalist></div></div>
@@ -47,7 +47,7 @@
     <label>أصل التسمية (إذا توفر مصدر موثوق)</label><textarea name="nameOrigin"></textarea>
     <div class="grid"><div><label>خط العرض (اختياري)</label><input name="latitude" type="number" step="0.000001" min="-90" max="90" dir="ltr"></div>
     <div><label>خط الطول (اختياري)</label><input name="longitude" type="number" step="0.000001" min="-180" max="180" dir="ltr"></div></div>
-    <p class="field-hint">تظهر القرية على الخريطة فقط عند إدخال خطي العرض والطول معًا.</p>
+    <p class="field-hint">تظهر التجمع على الخريطة فقط عند إدخال خطي العرض والطول معًا.</p>
     <button>إرسال للمراجعة</button>
   </form>
  </section>

@@ -126,6 +126,7 @@ class StatisticsContractTests {
                     .andExpect(jsonPath("$.totalElements").value(0));
         }
         village("Synthetic 100%_!", "Test", null, null);
+        village("Synthetic 100 ordinary", "Test", null, null);
         mvc.perform(get("/api/v1/villages/search").param("name", "100%_!")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(1));
     }

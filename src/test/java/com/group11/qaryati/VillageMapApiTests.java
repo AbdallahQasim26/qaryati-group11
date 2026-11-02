@@ -164,7 +164,7 @@ class VillageMapApiTests {
                 .andReturn().getResponse().getContentAsString();
         Map<String, Object> village = JsonPath.read(body, "$.villages[0]");
         assertThat(village).containsOnlyKeys("id", "nameAr", "nameEn", "governorate", "locationAvailable",
-                "latitude", "longitude", "profileUrl", "locationSource");
+                "latitude", "longitude", "profileUrl", "locationSource", "localityType", "historicalStatus", "historicalDistrict");
         assertThat(body).doesNotContain("Synthetic internal text", "Synthetic origin");
     }
 

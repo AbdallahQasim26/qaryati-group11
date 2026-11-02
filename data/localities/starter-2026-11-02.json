@@ -1,0 +1,1859 @@
+{
+  "schemaVersion": 1,
+  "title": "Qaryati curated starter, 2026-11-02; partial coverage",
+  "sources": [
+    {
+      "key": "Q158119",
+      "title": "Wikidata Q158119, revision 2557690000",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q158119&oldid=2557690000",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q214178",
+      "title": "Wikidata Q214178, revision 2545469540",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q214178&oldid=2545469540",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q168225",
+      "title": "Wikidata Q168225, revision 2531785343",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q168225&oldid=2531785343",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q374748",
+      "title": "Wikidata Q374748, revision 2564017893",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q374748&oldid=2564017893",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q985531",
+      "title": "Wikidata Q985531, revision 2546945611",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q985531&oldid=2546945611",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q623159",
+      "title": "Wikidata Q623159, revision 2555332586",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q623159&oldid=2555332586",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q1972013",
+      "title": "Wikidata Q1972013, revision 2530464086",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1972013&oldid=2530464086",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q5687",
+      "title": "Wikidata Q5687, revision 2562837576",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q5687&oldid=2562837576",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q5776",
+      "title": "Wikidata Q5776, revision 2562615019",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q5776&oldid=2562615019",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q275919",
+      "title": "Wikidata Q275919, revision 2546946986",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q275919&oldid=2546946986",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q311326",
+      "title": "Wikidata Q311326, revision 2549990437",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q311326&oldid=2549990437",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q803984",
+      "title": "Wikidata Q803984, revision 2514774722",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q803984&oldid=2514774722",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q803990",
+      "title": "Wikidata Q803990, revision 2535377970",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q803990&oldid=2535377970",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q212381",
+      "title": "Wikidata Q212381, revision 2560664672",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q212381&oldid=2560664672",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q246590",
+      "title": "Wikidata Q246590, revision 2502879282",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q246590&oldid=2502879282",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q2181579",
+      "title": "Wikidata Q2181579, revision 2502878610",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2181579&oldid=2502878610",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q528941",
+      "title": "Wikidata Q528941, revision 2502229266",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q528941&oldid=2502229266",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q2435966",
+      "title": "Wikidata Q2435966, revision 2563279623",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2435966&oldid=2563279623",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q2282208",
+      "title": "Wikidata Q2282208, revision 2530468630",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2282208&oldid=2530468630",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q2574933",
+      "title": "Wikidata Q2574933, revision 2564010153",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2574933&oldid=2564010153",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q2701952",
+      "title": "Wikidata Q2701952, revision 2527254498",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2701952&oldid=2527254498",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q246369",
+      "title": "Wikidata Q246369, revision 2530471987",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q246369&oldid=2530471987",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q286871",
+      "title": "Wikidata Q286871, revision 2527254909",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q286871&oldid=2527254909",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q5252508",
+      "title": "Wikidata Q5252508, revision 2527258022",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q5252508&oldid=2527258022",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q2915285",
+      "title": "Wikidata Q2915285, revision 2527255072",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2915285&oldid=2527255072",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q2918480",
+      "title": "Wikidata Q2918480, revision 2550544331",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2918480&oldid=2550544331",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q2896954",
+      "title": "Wikidata Q2896954, revision 2503404711",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2896954&oldid=2503404711",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q5349589",
+      "title": "Wikidata Q5349589, revision 2502147445",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q5349589&oldid=2502147445",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q2898916",
+      "title": "Wikidata Q2898916, revision 2519762546",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2898916&oldid=2519762546",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q2821768",
+      "title": "Wikidata Q2821768, revision 2549827406",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2821768&oldid=2549827406",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q931667",
+      "title": "Wikidata Q931667, revision 2562155424",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q931667&oldid=2562155424",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q7266899",
+      "title": "Wikidata Q7266899, revision 2500619507",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q7266899&oldid=2500619507",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q2896916",
+      "title": "Wikidata Q2896916, revision 2512351975",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2896916&oldid=2512351975",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q5252533",
+      "title": "Wikidata Q5252533, revision 2500051868",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q5252533&oldid=2500051868",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q2760852",
+      "title": "Wikidata Q2760852, revision 2535686376",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2760852&oldid=2535686376",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q2905293",
+      "title": "Wikidata Q2905293, revision 2527255027",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2905293&oldid=2527255027",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "Q2599091",
+      "title": "Wikidata Q2599091, revision 2549826567",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2599091&oldid=2549826567",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    },
+    {
+      "key": "palquest-lifta",
+      "title": "PalQuest: Lifta — Occupation and Depopulation",
+      "publisher": "Institute for Palestine Studies",
+      "url": "https://www.palquest.org/en/place/17085/lifta",
+      "retrievedOn": "2026-11-02",
+      "license": "Citation only; original factual summary; no source prose reproduced"
+    },
+    {
+      "key": "Q2915678",
+      "title": "Wikidata Q2915678, revision 2510050867",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2915678&oldid=2510050867",
+      "retrievedOn": "2026-11-02",
+      "license": "CC0-1.0"
+    }
+  ],
+  "localities": [
+    {
+      "key": "Q158119",
+      "nameAr": "رام الله",
+      "nameEn": "Ramallah",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q158119",
+      "classificationSource": "Q158119",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q158119",
+          "source": "Q158119"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "مدينة رام الله",
+          "language": "ar",
+          "source": "Q158119"
+        }
+      ],
+      "coordinates": {
+        "latitude": 31.896944,
+        "longitude": 35.201667,
+        "source": "Q158119",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q214178",
+      "nameAr": "نابلس",
+      "nameEn": "Nablus",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q214178",
+      "classificationSource": "Q214178",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q214178",
+          "source": "Q214178"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "مدينة نابلس",
+          "language": "ar",
+          "source": "Q214178"
+        },
+        {
+          "name": "Nabulus",
+          "language": "en",
+          "source": "Q214178"
+        },
+        {
+          "name": "Shechem",
+          "language": "en",
+          "source": "Q214178"
+        },
+        {
+          "name": "Neapolis",
+          "language": "en",
+          "source": "Q214178"
+        },
+        {
+          "name": "Mint of Neapolis",
+          "language": "en",
+          "source": "Q214178"
+        }
+      ],
+      "coordinates": null,
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q168225",
+      "nameAr": "الخليل",
+      "nameEn": "Hebron",
+      "governorate": "Hebron",
+      "historicalDistrict": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q168225",
+      "classificationSource": "Q168225",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q168225",
+          "source": "Q168225"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "حبرون",
+          "language": "ar",
+          "source": "Q168225"
+        },
+        {
+          "name": "هيبرون",
+          "language": "ar",
+          "source": "Q168225"
+        },
+        {
+          "name": "Hevron",
+          "language": "en",
+          "source": "Q168225"
+        },
+        {
+          "name": "Al-Khalil",
+          "language": "en",
+          "source": "Q168225"
+        },
+        {
+          "name": "Al Khalil",
+          "language": "en",
+          "source": "Q168225"
+        },
+        {
+          "name": "AlKhalil",
+          "language": "en",
+          "source": "Q168225"
+        }
+      ],
+      "coordinates": {
+        "latitude": 31.535,
+        "longitude": 35.098611,
+        "source": "Q168225",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q374748",
+      "nameAr": "جنين",
+      "nameEn": "Jenin",
+      "governorate": "Jenin",
+      "historicalDistrict": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q374748",
+      "classificationSource": "Q374748",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q374748",
+          "source": "Q374748"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "مدينة جنين",
+          "language": "ar",
+          "source": "Q374748"
+        },
+        {
+          "name": "Ginai",
+          "language": "en",
+          "source": "Q374748"
+        },
+        {
+          "name": "Ginaia",
+          "language": "en",
+          "source": "Q374748"
+        },
+        {
+          "name": "Gema",
+          "language": "en",
+          "source": "Q374748"
+        },
+        {
+          "name": "Jenine",
+          "language": "en",
+          "source": "Q374748"
+        },
+        {
+          "name": "Janin",
+          "language": "en",
+          "source": "Q374748"
+        },
+        {
+          "name": "Janine",
+          "language": "en",
+          "source": "Q374748"
+        }
+      ],
+      "coordinates": {
+        "latitude": 32.461111,
+        "longitude": 35.3,
+        "source": "Q374748",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q985531",
+      "nameAr": "طولكرم",
+      "nameEn": "Tulkarm",
+      "governorate": "Tulkarm",
+      "historicalDistrict": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q985531",
+      "classificationSource": "Q985531",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q985531",
+          "source": "Q985531"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "طول كرم",
+          "language": "ar",
+          "source": "Q985531"
+        },
+        {
+          "name": "Tulkarem",
+          "language": "en",
+          "source": "Q985531"
+        }
+      ],
+      "coordinates": {
+        "latitude": 32.311111,
+        "longitude": 35.030833,
+        "source": "Q985531",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q623159",
+      "nameAr": "قلقيلية",
+      "nameEn": "Qalqilya",
+      "governorate": "Qalqilya",
+      "historicalDistrict": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q623159",
+      "classificationSource": "Q623159",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q623159",
+          "source": "Q623159"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "قلقيليه",
+          "language": "ar",
+          "source": "Q623159"
+        },
+        {
+          "name": "قلقيلي",
+          "language": "ar",
+          "source": "Q623159"
+        }
+      ],
+      "coordinates": {
+        "latitude": 32.190378,
+        "longitude": 34.968508,
+        "source": "Q623159",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q1972013",
+      "nameAr": "سلفيت",
+      "nameEn": "Salfit",
+      "governorate": "Salfit",
+      "historicalDistrict": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q1972013",
+      "classificationSource": "Q1972013",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1972013",
+          "source": "Q1972013"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "بلدة سلفيت",
+          "language": "ar",
+          "source": "Q1972013"
+        },
+        {
+          "name": "مدينة سلفيت",
+          "language": "ar",
+          "source": "Q1972013"
+        },
+        {
+          "name": "Salfeet",
+          "language": "en",
+          "source": "Q1972013"
+        }
+      ],
+      "coordinates": {
+        "latitude": 32.081944,
+        "longitude": 35.182222,
+        "source": "Q1972013",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q5687",
+      "nameAr": "أريحا",
+      "nameEn": "Jericho",
+      "governorate": "Jericho",
+      "historicalDistrict": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q5687",
+      "classificationSource": "Q5687",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q5687",
+          "source": "Q5687"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "مدينة القمر",
+          "language": "ar",
+          "source": "Q5687"
+        },
+        {
+          "name": "Moon city",
+          "language": "en",
+          "source": "Q5687"
+        },
+        {
+          "name": "Ariha",
+          "language": "en",
+          "source": "Q5687"
+        }
+      ],
+      "coordinates": {
+        "latitude": 31.856111,
+        "longitude": 35.463056,
+        "source": "Q5687",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q5776",
+      "nameAr": "بيت لحم",
+      "nameEn": "Bethlehem",
+      "governorate": "Bethlehem",
+      "historicalDistrict": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q5776",
+      "classificationSource": "Q5776",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q5776",
+          "source": "Q5776"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "Beit Lahm",
+          "language": "en",
+          "source": "Q5776"
+        }
+      ],
+      "coordinates": {
+        "latitude": 31.704444,
+        "longitude": 35.206111,
+        "source": "Q5776",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q275919",
+      "nameAr": "طوباس",
+      "nameEn": "Tubas",
+      "governorate": "Tubas",
+      "historicalDistrict": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q275919",
+      "classificationSource": "Q275919",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q275919",
+          "source": "Q275919"
+        }
+      ],
+      "aliases": [],
+      "coordinates": {
+        "latitude": 32.322222,
+        "longitude": 35.368611,
+        "source": "Q275919",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q311326",
+      "nameAr": "البيرة",
+      "nameEn": "Al-Bireh",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q311326",
+      "classificationSource": "Q311326",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q311326",
+          "source": "Q311326"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "البيره",
+          "language": "ar",
+          "source": "Q311326"
+        },
+        {
+          "name": "Al Bīrah",
+          "language": "en",
+          "source": "Q311326"
+        }
+      ],
+      "coordinates": {
+        "latitude": 31.905142,
+        "longitude": 35.214958,
+        "source": "Q311326",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q803984",
+      "nameAr": "بيت جالا",
+      "nameEn": "Beit Yala",
+      "governorate": "Bethlehem",
+      "historicalDistrict": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q803984",
+      "classificationSource": "Q803984",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q803984",
+          "source": "Q803984"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "بيت جالا، بيت لحم",
+          "language": "ar",
+          "source": "Q803984"
+        }
+      ],
+      "coordinates": {
+        "latitude": 31.715833,
+        "longitude": 35.1875,
+        "source": "Q803984",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q803990",
+      "nameAr": "بيت ساحور",
+      "nameEn": "Beit Sahour",
+      "governorate": "Bethlehem",
+      "historicalDistrict": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q803990",
+      "classificationSource": "Q803990",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q803990",
+          "source": "Q803990"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "بيت ساحور، بيت لحم",
+          "language": "ar",
+          "source": "Q803990"
+        }
+      ],
+      "coordinates": {
+        "latitude": 31.7,
+        "longitude": 35.216667,
+        "source": "Q803990",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q212381",
+      "nameAr": "بيرزيت",
+      "nameEn": "Birzeit",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q212381",
+      "classificationSource": "Q212381",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q212381",
+          "source": "Q212381"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "Bir Zeit",
+          "language": "en",
+          "source": "Q212381"
+        },
+        {
+          "name": "Bi'r az Zayt",
+          "language": "en",
+          "source": "Q212381"
+        },
+        {
+          "name": "Az Zayt",
+          "language": "en",
+          "source": "Q212381"
+        },
+        {
+          "name": "Bi'r Zayt",
+          "language": "en",
+          "source": "Q212381"
+        }
+      ],
+      "coordinates": {
+        "latitude": 31.972222,
+        "longitude": 35.195556,
+        "source": "Q212381",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q246590",
+      "nameAr": "أبو ديس",
+      "nameEn": "Abu Dis",
+      "governorate": "Jerusalem",
+      "historicalDistrict": null,
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q246590",
+      "classificationSource": "Q246590",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q246590",
+          "source": "Q246590"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "ابوديس",
+          "language": "ar",
+          "source": "Q246590"
+        },
+        {
+          "name": "بلدة أبوديس",
+          "language": "ar",
+          "source": "Q246590"
+        },
+        {
+          "name": "أبوديس",
+          "language": "ar",
+          "source": "Q246590"
+        },
+        {
+          "name": "ابو ديس",
+          "language": "ar",
+          "source": "Q246590"
+        }
+      ],
+      "coordinates": {
+        "latitude": 31.7625,
+        "longitude": 35.265833,
+        "source": "Q246590",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q2181579",
+      "nameAr": "العيزرية",
+      "nameEn": "al-Eizariya",
+      "governorate": "Jerusalem",
+      "historicalDistrict": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q2181579",
+      "classificationSource": "Q2181579",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2181579",
+          "source": "Q2181579"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "عيزرية",
+          "language": "ar",
+          "source": "Q2181579"
+        },
+        {
+          "name": "العيزريه",
+          "language": "ar",
+          "source": "Q2181579"
+        },
+        {
+          "name": "بيت عنيا",
+          "language": "ar",
+          "source": "Q2181579"
+        },
+        {
+          "name": "بيت البؤس",
+          "language": "ar",
+          "source": "Q2181579"
+        },
+        {
+          "name": "بيت التمور",
+          "language": "ar",
+          "source": "Q2181579"
+        },
+        {
+          "name": "Bethany",
+          "language": "en",
+          "source": "Q2181579"
+        },
+        {
+          "name": "Al ‘Ayzarīyah",
+          "language": "en",
+          "source": "Q2181579"
+        },
+        {
+          "name": "Al 'Eizariya",
+          "language": "en",
+          "source": "Q2181579"
+        }
+      ],
+      "coordinates": {
+        "latitude": 31.77,
+        "longitude": 35.264444,
+        "source": "Q2181579",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q528941",
+      "nameAr": "بيتونيا",
+      "nameEn": "Beitunia",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q528941",
+      "classificationSource": "Q528941",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q528941",
+          "source": "Q528941"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "Bitunya",
+          "language": "en",
+          "source": "Q528941"
+        },
+        {
+          "name": "Beituniya",
+          "language": "en",
+          "source": "Q528941"
+        },
+        {
+          "name": "Baytuniya",
+          "language": "en",
+          "source": "Q528941"
+        },
+        {
+          "name": "Bituniya",
+          "language": "en",
+          "source": "Q528941"
+        },
+        {
+          "name": "Betounia",
+          "language": "en",
+          "source": "Q528941"
+        },
+        {
+          "name": "Beitunya",
+          "language": "en",
+          "source": "Q528941"
+        }
+      ],
+      "coordinates": {
+        "latitude": 31.888956,
+        "longitude": 35.167533,
+        "source": "Q528941",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q2435966",
+      "nameAr": "دورا",
+      "nameEn": "Dura, Hebron",
+      "governorate": "Hebron",
+      "historicalDistrict": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q2435966",
+      "classificationSource": "Q2435966",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2435966",
+          "source": "Q2435966"
+        }
+      ],
+      "aliases": [],
+      "coordinates": {
+        "latitude": 31.506792,
+        "longitude": 35.027717,
+        "source": "Q2435966",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q2282208",
+      "nameAr": "يطا",
+      "nameEn": "Yatta",
+      "governorate": "Hebron",
+      "historicalDistrict": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q2282208",
+      "classificationSource": "Q2282208",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2282208",
+          "source": "Q2282208"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "مدينة يطا",
+          "language": "ar",
+          "source": "Q2282208"
+        },
+        {
+          "name": "Yehuda",
+          "language": "en",
+          "source": "Q2282208"
+        },
+        {
+          "name": "Juttah",
+          "language": "en",
+          "source": "Q2282208"
+        },
+        {
+          "name": "Juda / Jude",
+          "language": "en",
+          "source": "Q2282208"
+        },
+        {
+          "name": "Yutta",
+          "language": "en",
+          "source": "Q2282208"
+        }
+      ],
+      "coordinates": {
+        "latitude": 31.447778,
+        "longitude": 35.09,
+        "source": "Q2282208",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q2574933",
+      "nameAr": "حلحول",
+      "nameEn": "Halhul",
+      "governorate": "Hebron",
+      "historicalDistrict": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q2574933",
+      "classificationSource": "Q2574933",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2574933",
+          "source": "Q2574933"
+        }
+      ],
+      "aliases": [],
+      "coordinates": {
+        "latitude": 31.578889,
+        "longitude": 35.099167,
+        "source": "Q2574933",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q2701952",
+      "nameAr": "عنبتا",
+      "nameEn": "Anabta",
+      "governorate": "Tulkarm",
+      "historicalDistrict": null,
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q2701952",
+      "classificationSource": "Q2701952",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2701952",
+          "source": "Q2701952"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "قرية عنبتا",
+          "language": "ar",
+          "source": "Q2701952"
+        }
+      ],
+      "coordinates": {
+        "latitude": 32.307167,
+        "longitude": 35.116944,
+        "source": "Q2701952",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q246369",
+      "nameAr": "بيت فوريك",
+      "nameEn": "Beit Furik",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q246369",
+      "classificationSource": "Q246369",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q246369",
+          "source": "Q246369"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "بلدية بيت فوريك",
+          "language": "ar",
+          "source": "Q246369"
+        }
+      ],
+      "coordinates": null,
+      "population": [
+        {
+          "count": 13477,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "Q246369",
+          "notes": "تعداد 2017، وليس عدد السكان الحالي. بيان ويكي بيانات المرتبط بنتائج PCBS الأولية؛ طوبق مع ملخص النتائج النهائية PCBS، جدول 29، ص120: https://www.pcbs.gov.ps/Downloads/book2383.pdf"
+        }
+      ],
+      "history": []
+    },
+    {
+      "key": "Q286871",
+      "nameAr": "برقين",
+      "nameEn": "Burqin",
+      "governorate": "Jenin",
+      "historicalDistrict": null,
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q286871",
+      "classificationSource": "Q286871",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q286871",
+          "source": "Q286871"
+        }
+      ],
+      "aliases": [],
+      "coordinates": null,
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q5252508",
+      "nameAr": "دير استيا",
+      "nameEn": "Deir Istiya",
+      "governorate": "Salfit",
+      "historicalDistrict": null,
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q5252508",
+      "classificationSource": "Q5252508",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q5252508",
+          "source": "Q5252508"
+        }
+      ],
+      "aliases": [],
+      "coordinates": null,
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q2915285",
+      "nameAr": "بتير",
+      "nameEn": "Battir",
+      "governorate": "Bethlehem",
+      "historicalDistrict": null,
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q2915285",
+      "classificationSource": "Q2915285",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2915285",
+          "source": "Q2915285"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "Bittir",
+          "language": "en",
+          "source": "Q2915285"
+        }
+      ],
+      "coordinates": null,
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q2918480",
+      "nameAr": "سبسطية",
+      "nameEn": "Sebastia",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "localityType": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q2918480",
+      "classificationSource": "Q2918480",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2918480",
+          "source": "Q2918480"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "سبسطية‎",
+          "language": "ar",
+          "source": "Q2918480"
+        }
+      ],
+      "coordinates": null,
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q2896954",
+      "nameAr": "وادي فوكين",
+      "nameEn": "Wadi Fukin",
+      "governorate": "Bethlehem",
+      "historicalDistrict": null,
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q2896954",
+      "classificationSource": "Q2896954",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2896954",
+          "source": "Q2896954"
+        }
+      ],
+      "aliases": [],
+      "coordinates": {
+        "latitude": 31.706667,
+        "longitude": 35.103889,
+        "source": "Q2896954",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q5349589",
+      "nameAr": "عين قينيا",
+      "nameEn": "Ein Qiniya",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q5349589",
+      "classificationSource": "Q5349589",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q5349589",
+          "source": "Q5349589"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "'Ein Qiniya",
+          "language": "en",
+          "source": "Q5349589"
+        }
+      ],
+      "coordinates": {
+        "latitude": 31.927,
+        "longitude": 35.149,
+        "source": "Q5349589",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q2898916",
+      "nameAr": "بيتين",
+      "nameEn": "Beitin",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "localityType": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q2898916",
+      "classificationSource": "Q2898916",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2898916",
+          "source": "Q2898916"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "Baytīn",
+          "language": "en",
+          "source": "Q2898916"
+        },
+        {
+          "name": "Beitîn",
+          "language": "en",
+          "source": "Q2898916"
+        },
+        {
+          "name": "Baytin",
+          "language": "en",
+          "source": "Q2898916"
+        },
+        {
+          "name": "Bitayn",
+          "language": "en",
+          "source": "Q2898916"
+        },
+        {
+          "name": "Bethel",
+          "language": "en",
+          "source": "Q2898916"
+        },
+        {
+          "name": "Beth-el",
+          "language": "en",
+          "source": "Q2898916"
+        }
+      ],
+      "coordinates": null,
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q2821768",
+      "nameAr": "عابود",
+      "nameEn": "Aboud",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q2821768",
+      "classificationSource": "Q2821768",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2821768",
+          "source": "Q2821768"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "‘Ābūd",
+          "language": "en",
+          "source": "Q2821768"
+        }
+      ],
+      "coordinates": null,
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q931667",
+      "nameAr": "الطيبة، رام الله",
+      "nameEn": "Taybeh, Ramallah",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q931667",
+      "classificationSource": "Q931667",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q931667",
+          "source": "Q931667"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "طيبة (رام الله)",
+          "language": "ar",
+          "source": "Q931667"
+        },
+        {
+          "name": "الطيبة",
+          "language": "ar",
+          "source": "Q931667"
+        },
+        {
+          "name": "At Tayba",
+          "language": "en",
+          "source": "Q931667"
+        }
+      ],
+      "coordinates": {
+        "latitude": 31.954444,
+        "longitude": 35.300278,
+        "source": "Q931667",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q7266899",
+      "nameAr": "قريوت",
+      "nameEn": "Qaryut",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q7266899",
+      "classificationSource": "Q7266899",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q7266899",
+          "source": "Q7266899"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "قرية قريوت",
+          "language": "ar",
+          "source": "Q7266899"
+        }
+      ],
+      "coordinates": {
+        "latitude": 32.070928,
+        "longitude": 35.294011,
+        "source": "Q7266899",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q2896916",
+      "nameAr": "بورين",
+      "nameEn": "Burin",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "localityType": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q2896916",
+      "classificationSource": "Q2896916",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2896916",
+          "source": "Q2896916"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "Būrīn",
+          "language": "en",
+          "source": "Q2896916"
+        }
+      ],
+      "coordinates": null,
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q5252533",
+      "nameAr": "دير الحطب",
+      "nameEn": "Deir al-Hatab",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q5252533",
+      "classificationSource": "Q5252533",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q5252533",
+          "source": "Q5252533"
+        }
+      ],
+      "aliases": [],
+      "coordinates": {
+        "latitude": 32.217089,
+        "longitude": 35.320803,
+        "source": "Q5252533",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q2760852",
+      "nameAr": "دوما (فلسطين)",
+      "nameEn": "Duma, Nablus",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q2760852",
+      "classificationSource": "Q2760852",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2760852",
+          "source": "Q2760852"
+        }
+      ],
+      "aliases": [],
+      "coordinates": {
+        "latitude": 32.0575,
+        "longitude": 35.367222,
+        "source": "Q2760852",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q2905293",
+      "nameAr": "عورتا",
+      "nameEn": "Awarta",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q2905293",
+      "classificationSource": "Q2905293",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2905293",
+          "source": "Q2905293"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "A’warta",
+          "language": "en",
+          "source": "Q2905293"
+        }
+      ],
+      "coordinates": {
+        "latitude": 32.161444,
+        "longitude": 35.286392,
+        "source": "Q2905293",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    },
+    {
+      "key": "Q2599091",
+      "nameAr": "لفتا",
+      "nameEn": "Lifta",
+      "governorate": null,
+      "historicalDistrict": "Jerusalem",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q2599091",
+      "classificationSource": "palquest-lifta",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2599091",
+          "source": "Q2599091"
+        }
+      ],
+      "aliases": [],
+      "coordinates": null,
+      "population": [],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير سكان لفتا",
+          "description": "توثق بالكوست تهجير سكان لفتا خلال أحداث 1947–1948، وتصف بقاء مبانٍ من القرية.",
+          "source": "palquest-lifta"
+        }
+      ]
+    },
+    {
+      "key": "Q2915678",
+      "nameAr": "إقرث",
+      "nameEn": "Iqrit",
+      "governorate": null,
+      "historicalDistrict": "Acre",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-02",
+      "identitySource": "Q2915678",
+      "classificationSource": "Q2915678",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2915678",
+          "source": "Q2915678"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "إقرت (فلسطين)",
+          "language": "ar",
+          "source": "Q2915678"
+        },
+        {
+          "name": "أقرت",
+          "language": "ar",
+          "source": "Q2915678"
+        },
+        {
+          "name": "Iqreet",
+          "language": "en",
+          "source": "Q2915678"
+        },
+        {
+          "name": "Akrith",
+          "language": "en",
+          "source": "Q2915678"
+        },
+        {
+          "name": "Açref",
+          "language": "en",
+          "source": "Q2915678"
+        },
+        {
+          "name": "Ikrit",
+          "language": "en",
+          "source": "Q2915678"
+        }
+      ],
+      "coordinates": {
+        "latitude": 33.075556,
+        "longitude": 35.275278,
+        "source": "Q2915678",
+        "verified": true,
+        "kind": "HISTORICAL",
+        "note": "Single non-deprecated Earth P625 statement checked against the locality identity and region; rounded to six decimals. Source verification, not a field survey. Precision retained in bundled evidence."
+      },
+      "population": [],
+      "history": []
+    }
+  ]
+}

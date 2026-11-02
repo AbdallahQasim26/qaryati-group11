@@ -25,6 +25,6 @@ Push-Location $workspace
 try {
     $appArguments = '--server.port=8081 --debug=false'
     if ($DisableBootstrap) { $appArguments += ' --app.bootstrap.enabled=false' }
-    & .\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=$appArguments"
+    & .\mvnw.cmd -Plocality-tools spring-boot:run "-Dspring-boot.run.arguments=$appArguments"
     if ($LASTEXITCODE -ne 0) { throw 'Spring Boot exited with an error.' }
 } finally { Pop-Location }

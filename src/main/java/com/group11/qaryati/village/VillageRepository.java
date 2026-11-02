@@ -8,13 +8,25 @@ import org.springframework.data.repository.query.Param;
 
 public interface VillageRepository extends JpaRepository<Village, Long> {
 
+    @Override
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths="locality")
+    java.util.Optional<Village> findById(Long id);
+
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths="locality")
+    java.util.List<Village> findTop1000ByOrderByIdAsc();
+
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths="locality")
     @Query("""
-        SELECT v FROM Village v
+        SELECT v FROM Village v LEFT JOIN v.locality l
         WHERE (
             :name = ''
-            OR translate(LOWER(v.nameAr), 'أإآىة', 'ااايه') LIKE translate(LOWER(:pattern), 'أإآىة', 'ااايه') ESCAPE '!'
-            OR translate(LOWER(v.nameEn), 'أإآىة', 'ااايه') LIKE translate(LOWER(:pattern), 'أإآىة', 'ااايه') ESCAPE '!'
+            OR cast(function('qaryati_search_normalize',v.nameAr) AS String) LIKE :pattern ESCAPE '!'
+            OR cast(function('qaryati_search_normalize',v.nameEn) AS String) LIKE :pattern ESCAPE '!'
+            OR EXISTS (SELECT n.id FROM VillageName n WHERE n.village.id=v.id AND cast(function('qaryati_search_normalize',n.name) AS String) LIKE :pattern ESCAPE '!')
         )
+        AND (:localityType = '' OR l.localityType = :localityType)
+        AND (:historicalStatus = '' OR coalesce(l.historicalStatus,'UNKNOWN') = :historicalStatus)
+        AND (:historicalDistrict = '' OR LOWER(l.historicalDistrict) = LOWER(:historicalDistrict))
         AND (
             :governorate = ''
             OR LOWER(v.governorate) = LOWER(:governorate)
@@ -24,5 +36,8 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
             @Param("name") String name,
             @Param("pattern") String pattern,
             @Param("governorate") String governorate,
+            @Param("localityType") String localityType,
+            @Param("historicalStatus") String historicalStatus,
+            @Param("historicalDistrict") String historicalDistrict,
             Pageable pageable);
 }

@@ -27,6 +27,10 @@ public class PopulationRecord {
 
     private String notes;
 
+    @Column(name="observation_type")
+    private String observationType;
+    public String getObservationType() { return observationType; }
+
     public Long getId() { return id; }
     public Long getPopulationCount() { return populationCount; }
     public Integer getReferenceYear() { return referenceYear; }

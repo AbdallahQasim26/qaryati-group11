@@ -19,6 +19,7 @@ function rememberSearch() {
     const params = new URLSearchParams();
     if ($('name').value.trim()) params.set('name', $('name').value.trim());
     if ($('governorate').value) params.set('governorate', $('governorate').value);
+    for (const key of ['localityType','historicalStatus','historicalDistrict']) if ($(key).value) params.set(key,$(key).value);
     if ($('sortBy').value !== 'nameAr') params.set('sortBy', $('sortBy').value);
     if (page > 0) params.set('page', String(page + 1));
     const query = params.toString();
@@ -43,6 +44,7 @@ function renderActiveFilters() {
     const chips = [];
     if ($('name').value.trim()) chips.push(chip('الاسم: ' + $('name').value.trim(), () => { $('name').value = ''; }));
     if ($('governorate').value) chips.push(chip('المحافظة: ' + governorateLabel($('governorate').value), () => { $('governorate').value = ''; }));
+    for (const [key,label] of [['localityType','النوع'],['historicalStatus','الحالة'],['historicalDistrict','القضاء التاريخي']]) if ($(key).value) chips.push(chip(label+': '+$(key).selectedOptions[0].textContent,()=>{$(key).value='';}));
     $('activeFilters').replaceChildren(...chips);
     $('activeFilters').hidden = !chips.length;
 }
@@ -56,19 +58,20 @@ async function loadVillages({moveFocus = false} = {}) {
     $('next').disabled = true;
     $('cards').setAttribute('aria-busy', 'true');
     $('count').textContent = '';
-    showState($('state'), 'loading', 'جارٍ تحميل القرى…');
+    showState($('state'), 'loading', 'جارٍ تحميل التجمعات…');
     rememberSearch();
     const params = new URLSearchParams({name: $('name').value.trim(), governorate: $('governorate').value, sortBy: $('sortBy').value, page: String(page), size: String(PAGE_SIZE)});
+    for (const key of ['localityType','historicalStatus','historicalDistrict']) params.set(key,$(key).value);
     try {
         const data = await fetchJson('/api/v1/villages/search?' + params, {signal: controller.signal});
         // A page number from an old link can lie beyond the results.
         if (!data.villages.length && data.totalElements > 0) { page = 0; return loadVillages(); }
         $('state').replaceChildren();
         $('cards').replaceChildren(...data.villages.map(villageCard));
-        $('count').textContent = data.totalElements === 1 ? 'قرية واحدة' : formatNumber(data.totalElements) + ' قرى';
+        $('count').textContent = data.totalElements === 1 ? 'تجمع واحد' : formatNumber(data.totalElements) + ' تجمعات';
         if (!data.totalElements) {
             $('count').textContent = 'لا توجد نتائج';
-            showState($('state'), 'empty', 'لا توجد قرى مطابقة لبحثك. جرّب اسمًا آخر أو امسح عوامل التصفية.');
+            showState($('state'), 'empty', 'لا توجد تجمعات مطابقة لبحثك. جرّب اسمًا آخر أو امسح عوامل التصفية.');
         }
         $('pages').hidden = data.totalPages < 2;
         $('pageInfo').textContent = `صفحة ${formatNumber(data.page + 1)} من ${formatNumber(Math.max(data.totalPages, 1))}`;
@@ -91,10 +94,12 @@ $('searchForm').addEventListener('submit', event => { event.preventDefault(); re
 $('name').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(restart, SEARCH_DELAY_MS); });
 $('governorate').addEventListener('change', restart);
 $('sortBy').addEventListener('change', restart);
+for (const key of ['localityType','historicalStatus','historicalDistrict']) $(key).addEventListener('change',restart);
 $('clear').addEventListener('click', () => {
     $('name').value = '';
     $('governorate').value = '';
     $('sortBy').value = 'nameAr';
+    for (const key of ['localityType','historicalStatus','historicalDistrict']) $(key).value='';
     restart();
     $('name').focus();
 });
@@ -109,9 +114,17 @@ $('next').addEventListener('click', () => { page++; loadVillages({moveFocus: tru
     const requestedPage = Number(url.get('page'));
     if (Number.isSafeInteger(requestedPage) && requestedPage > 0) page = requestedPage - 1;
     const governorate = url.get('governorate');
+    for (const key of ['localityType','historicalStatus']) if ([...$(key).options].some(o=>o.value===url.get(key))) $(key).value=url.get(key);
+    const district=url.get('historicalDistrict');
+    if (district) { const option=element('option',governorateLabel(district)); option.value=district; $('historicalDistrict').append(option); $('historicalDistrict').value=district; }
     if (governorate) { addGovernorate(governorate); $('governorate').value = governorate; }
     // The list of options is not worth blocking results for, so these two run side by side.
-    fetchJson('/api/v1/statistics/overview').then(data => data.governorates.map(item => item.governorate).sort().forEach(addGovernorate))
+    fetchJson('/api/v1/statistics/overview').then(data => {
+        data.governorates.map(item => item.governorate).filter(Boolean).sort().forEach(addGovernorate);
+        for (const item of data.historicalDistricts || []) if (![...$('historicalDistrict').options].some(o=>o.value===item.governorate)) {
+            const option=element('option',governorateLabel(item.governorate)); option.value=item.governorate; $('historicalDistrict').append(option);
+        }
+    })
         .catch(() => { $('filterMessage').textContent = 'تعذر تحميل خيارات المحافظات. يمكنك البحث بالاسم أو إعادة تحميل الصفحة.'; });
     Qaryati.attachSuggestions($('name'));
     Qaryati.renderRecent($('recent'));
