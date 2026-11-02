@@ -76,9 +76,9 @@ class QaryatiApplicationTests {
         properties.add("logging.level.org.hibernate", () -> "WARN");
     }
 
-    @Test void contextUsesOnlyCustomAuthenticationAndSevenMigrations() {
+    @Test void contextUsesOnlyCustomAuthenticationAndEightMigrations() {
         assertThat(context.getBeansOfType(UserDetailsService.class)).isEmpty();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND version IS NOT NULL", Integer.class)).isEqualTo(7);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND version IS NOT NULL", Integer.class)).isEqualTo(8);
     }
 
     @Test void fiveVillagesAndRelationalProfileRemainPublic() throws Exception {
@@ -87,8 +87,25 @@ class QaryatiApplicationTests {
         mvc.perform(get("/api/v1/villages/" + sebastia + "/profile")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.nameEn").value("Sebastia"))
                 .andExpect(jsonPath("$.names.length()").value(2))
-                .andExpect(jsonPath("$.population").isEmpty()).andExpect(jsonPath("$.agriculture").isEmpty());
-        mvc.perform(get("/api/v1/villages/1/population/latest")).andExpect(status().isNoContent());
+                .andExpect(jsonPath("$.population[0].referenceYear").value(2017))
+                .andExpect(jsonPath("$.population[0].populationCount").value(3205))
+                .andExpect(jsonPath("$.agriculture").isEmpty()).andExpect(jsonPath("$.facilities").isEmpty());
+        mvc.perform(get("/api/v1/villages/" + sebastia + "/population/latest")).andExpect(status().isOk())
+                .andExpect(jsonPath("$.referenceYear").value(2017));
+        long empty = jdbc.queryForObject("INSERT INTO villages(name_ar,governorate) VALUES ('Synthetic empty','Test') RETURNING id", Long.class);
+        mvc.perform(get("/api/v1/villages/" + empty + "/population/latest")).andExpect(status().isNoContent());
+    }
+
+    @Test void documentedRecordsAreAllCited() throws Exception {
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM village_population p JOIN sources s ON s.id = p.source_id
+                WHERE s.url LIKE 'https://en.wikipedia.org/w/index.php?title=%&oldid=%' AND p.notes IS NOT NULL
+                """, Integer.class)).isEqualTo(23);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM village_history_events h JOIN sources s ON s.id = h.source_id WHERE s.url LIKE '%wikipedia%'", Integer.class)).isEqualTo(13);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM village_landmarks WHERE source_id IS NULL", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM village_agriculture WHERE source_id IS NULL", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM village_sources", Integer.class)).isEqualTo(5);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM village_history_events WHERE event_year IS NULL", Integer.class)).isEqualTo(1);
     }
 
     @Test void arabicEnglishSearchGovernorateAndPaginationWork() throws Exception {
@@ -102,7 +119,7 @@ class QaryatiApplicationTests {
     }
 
     @Test void populatedRelationalProfileIncludesSourcesAndOptionalSourceRelationships() throws Exception {
-        long village = jdbc.queryForObject("SELECT id FROM villages WHERE name_en='Sebastia'", Long.class);
+        long village = jdbc.queryForObject("INSERT INTO villages(name_ar,governorate) VALUES ('Synthetic profile','Test') RETURNING id", Long.class);
         long source = jdbc.queryForObject("INSERT INTO sources(title,url) VALUES ('Synthetic test source','https://example.invalid/source') RETURNING id", Long.class);
         jdbc.update("INSERT INTO village_population(village_id,population_count,reference_year,source_id) VALUES (?,123,2000,?)", village, source);
         jdbc.update("INSERT INTO village_history_events(village_id,title,source_id) VALUES (?,'Synthetic history fixture',?)", village, source);
@@ -229,6 +246,8 @@ class QaryatiApplicationTests {
     @Test void realHttpServerServesPublicPagesAndRejectsUnauthenticatedMutations() throws Exception {
         try (var client = java.net.http.HttpClient.newHttpClient()) {
             for (String path : List.of("/", "/review.html", "/village.html?id=1", "/js/review.js", "/css/site.css", "/api/v1/villages",
+                    "/villages.html", "/compare.html", "/favorites.html", "/statistics.html", "/js/site.js", "/js/home.js", "/js/villages.js",
+                    "/js/compare.js", "/js/favorites.js", "/js/statistics.js", "/js/village.js", "/api/v1/statistics/overview",
                     "/map.html", "/js/map.js", "/js/map-hidden-places.js", "/css/map.css", "/js/vendor/leaflet/leaflet.js", "/css/vendor/leaflet/leaflet.css",
                     "/js/vendor/maplibre/maplibre-gl.js", "/js/vendor/maplibre/leaflet-maplibre-gl.js",
                     "/js/vendor/maplibre/mapbox-gl-rtl-text.js", "/css/vendor/maplibre/maplibre-gl.css",

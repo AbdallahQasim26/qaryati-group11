@@ -1,0 +1,94 @@
+'use strict';
+const {element, formatNumber, governorateLabel, fetchJson, showState, villageCard} = Qaryati;
+const $ = id => document.getElementById(id);
+const PAGE_SIZE = 6;
+const SEARCH_DELAY_MS = 300;
+let page = 0;
+let searchController;
+let searchTimer;
+
+function addGovernorate(name) {
+    if ([...$('governorate').options].some(option => option.value === name)) return;
+    const option = element('option', governorateLabel(name));
+    option.value = name;
+    $('governorate').append(option);
+}
+
+/** Keeps the search in the address, so the back button and shared links return to the same results. */
+function rememberSearch() {
+    const params = new URLSearchParams();
+    if ($('name').value.trim()) params.set('name', $('name').value.trim());
+    if ($('governorate').value) params.set('governorate', $('governorate').value);
+    if ($('sortBy').value !== 'nameAr') params.set('sortBy', $('sortBy').value);
+    if (page > 0) params.set('page', String(page + 1));
+    const query = params.toString();
+    history.replaceState(null, '', '/villages.html' + (query ? '?' + query : ''));
+}
+
+async function loadVillages({moveFocus = false} = {}) {
+    clearTimeout(searchTimer);
+    searchController?.abort();
+    const controller = new AbortController();
+    searchController = controller;
+    $('previous').disabled = true;
+    $('next').disabled = true;
+    $('cards').setAttribute('aria-busy', 'true');
+    $('count').textContent = '';
+    showState($('state'), 'loading', 'جارٍ تحميل القرى…');
+    rememberSearch();
+    const params = new URLSearchParams({name: $('name').value.trim(), governorate: $('governorate').value, sortBy: $('sortBy').value, page: String(page), size: String(PAGE_SIZE)});
+    try {
+        const data = await fetchJson('/api/v1/villages/search?' + params, {signal: controller.signal});
+        // A page number from an old link can lie beyond the results.
+        if (!data.villages.length && data.totalElements > 0) { page = 0; return loadVillages(); }
+        $('state').replaceChildren();
+        $('cards').replaceChildren(...data.villages.map(villageCard));
+        $('count').textContent = data.totalElements === 1 ? 'قرية واحدة' : formatNumber(data.totalElements) + ' قرى';
+        if (!data.totalElements) {
+            $('count').textContent = 'لا توجد نتائج';
+            showState($('state'), 'empty', 'لا توجد قرى مطابقة لبحثك. جرّب اسمًا آخر أو امسح عوامل التصفية.');
+        }
+        $('pages').hidden = data.totalPages < 2;
+        $('pageInfo').textContent = `صفحة ${formatNumber(data.page + 1)} من ${formatNumber(Math.max(data.totalPages, 1))}`;
+        $('previous').disabled = data.page === 0;
+        $('next').disabled = data.page + 1 >= data.totalPages;
+        if (moveFocus) $('resultsHeading').focus();
+    } catch (error) {
+        if (error.name === 'AbortError') return;
+        $('cards').replaceChildren();
+        $('pages').hidden = true;
+        showState($('state'), 'error', error.message, () => loadVillages());
+    } finally {
+        if (searchController === controller) $('cards').setAttribute('aria-busy', 'false');
+    }
+}
+
+function restart() { page = 0; loadVillages(); }
+
+$('searchForm').addEventListener('submit', event => { event.preventDefault(); restart(); });
+$('name').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(restart, SEARCH_DELAY_MS); });
+$('governorate').addEventListener('change', restart);
+$('sortBy').addEventListener('change', restart);
+$('clear').addEventListener('click', () => {
+    $('name').value = '';
+    $('governorate').value = '';
+    $('sortBy').value = 'nameAr';
+    restart();
+    $('name').focus();
+});
+$('previous').addEventListener('click', () => { if (page > 0) { page--; loadVillages({moveFocus: true}); } });
+$('next').addEventListener('click', () => { page++; loadVillages({moveFocus: true}); });
+
+(async () => {
+    const url = new URLSearchParams(location.search);
+    $('name').value = url.get('name') ?? '';
+    const sort = url.get('sortBy');
+    if ([...$('sortBy').options].some(option => option.value === sort)) $('sortBy').value = sort;
+    const requestedPage = Number(url.get('page'));
+    if (Number.isSafeInteger(requestedPage) && requestedPage > 0) page = requestedPage - 1;
+    const governorate = url.get('governorate');
+    if (governorate) { addGovernorate(governorate); $('governorate').value = governorate; }
+    // The list of options is not worth blocking results for, so these two run side by side.
+    fetchJson('/api/v1/statistics/overview').then(data => data.governorates.map(item => item.governorate).sort().forEach(addGovernorate)).catch(() => {});
+    loadVillages();
+})();

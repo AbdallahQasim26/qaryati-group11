@@ -111,6 +111,31 @@ class VillageMapApiTests {
         }
     }
 
+    /** Runs the real V7 to V8 upgrade in its own schema of the disposable cluster. */
+    @Test
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.NOT_SUPPORTED)
+    void documentedRecordsKeepPendingProposalsValidAndSkipChangedVillages() {
+        String schema = "upgrade_fixture";
+        try {
+            upgradeTo(schema, "7");
+            jdbc.update("UPDATE upgrade_fixture.villages SET name_ar='Synthetic renamed' WHERE name_en='Burqin'");
+            long editor = jdbc.queryForObject("INSERT INTO upgrade_fixture.app_users(email,display_name,password_hash,role) VALUES ('upgrade@example.test','Upgrade','not-a-real-hash','EDITOR') RETURNING id", Long.class);
+            long pending = pendingUpdate("Battir", editor);
+
+            upgradeTo(schema, "8");
+
+            assertThat(isStale(pending)).isFalse();
+            assertThat(jdbc.queryForList("""
+                    SELECT DISTINCT v.name_en FROM upgrade_fixture.village_population p
+                    JOIN upgrade_fixture.villages v ON v.id = p.village_id ORDER BY v.name_en
+                    """, String.class)).containsExactly("Battir", "Beit Furik", "Deir Istiya", "Sebastia");
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM upgrade_fixture.sources WHERE title LIKE '%Burqin%'", Integer.class)).isZero();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM upgrade_fixture.village_sources", Integer.class)).isEqualTo(4);
+        } finally {
+            jdbc.execute("DROP SCHEMA IF EXISTS upgrade_fixture CASCADE");
+        }
+    }
+
     private void upgradeTo(String schema, String version) {
         org.flywaydb.core.Flyway.configure().dataSource(jdbc.getDataSource()).schemas(schema)
                 .locations("classpath:db/migration").target(version).load().migrate();

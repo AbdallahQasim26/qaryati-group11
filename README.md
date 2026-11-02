@@ -69,9 +69,42 @@ The real-tile option additionally verifies Arabic labels, attribution, settlemen
 
 Known limits: base map tiles require OpenFreeMap/network availability; the local marker/list fallback remains usable when tiles fail. Missing historical data cannot be displayed until sourced records are added. Population counts from different years must not be interpreted as directly equivalent.
 
+## The website
+
+Run the application and open <http://localhost:8081/>. Every feature is reachable from the shared navigation, which [`js/site.js`](src/main/resources/static/js/site.js) adds to each page together with the header, search box, mobile menu and footer. [`css/site.css`](src/main/resources/static/css/site.css) holds the shared design. There is no frontend server or framework: Spring Boot serves the static pages.
+
+| Navigation | Page | What it does |
+| --- | --- | --- |
+| الرئيسية | `/` | Introduction, search, links to each feature and a summary of recorded data |
+| استكشف القرى | `/villages.html` | Debounced search, governorate filter, sorting and pagination. The search stays in the address, so links and the back button restore it |
+| الخريطة | `/map.html` | Interactive map (below) |
+| مقارنة القرى | `/compare.html` | Two villages side by side (below) |
+| المفضلة | `/favorites.html` | Saved villages (below) |
+| الإحصائيات | `/statistics.html` | Dashboard of recorded data (below) |
+| حسابي | `/review.html#accountSection` | Register, log in, log out |
+| اقتراح تعديل | `/review.html#editorSection` | Proposal form for EDITOR and ADMIN; other visitors see what they need |
+| مراجعة الطلبات | `/review.html#reviewSection` | VERIFIER and ADMIN only |
+| الإدارة | `/review.html#adminSection` | ADMIN only |
+
+Each village card and profile links to the profile, the map, the comparison and the favorites button.
+
+**Sessions.** The bearer token is kept in `sessionStorage`, so a login survives moving between pages and refreshing, but only in that tab, and it ends when the tab closes or on logout. This was a deliberate change from keeping it in `review.html` memory, which logged users out on every page change. The cost is that a script running on the page could read the token, so server text is rendered through `textContent`, and all scripts are served by this application. The stored role only chooses which navigation links to show and is rechecked against `/auth/me` on each page. The backend authorizes every request, and a token rejected with 401 clears the session.
+
+**Village data.** Migration `V8__documented_village_records.sql` adds population, history, landmark and agriculture records for the five seed villages, read on 2026-11-02 from pinned Wikipedia revisions. Those pages attribute the figures to the original censuses named in each record's notes, so treat Wikipedia as the citation trail rather than the primary source. Beit Furik has no landmark and no village has facilities yet, because the pages did not document them clearly; those sections stay empty rather than being filled with guesses. V8 touches only related tables, so pending edit proposals stay valid, and it skips a village whose name or governorate has changed.
+
+**Comparison.** Uses the existing public `/villages` and `/villages/{id}/profile` endpoints, so it has no API of its own. `/compare.html?a=1&b=2` opens a pair directly, and `?a=1` preselects the first village. A village cannot be compared with itself. Missing values read "لا تتوفر معلومات موثقة". When the latest population records come from different years, a note says the numbers cannot be compared directly.
+
+**Favorites.** Stored in this browser's `localStorage` under `qaryati.favorites.v1` as village IDs and Arabic names, with no database table. They do not follow an account or sync between devices, and clearing browser data removes them. Malformed stored data is ignored. If storage is unavailable, favorites last only until the page is left, and the page says so. The page reads current names from the server, and says when a saved village no longer exists.
+
+**Statistics.** `GET /api/v1/statistics/overview` aggregates the database in SQL within one read-only snapshot. The numbers describe the records in Qaryati, not all Palestinian villages, and the page says so. A village counts as located only with both coordinates, as on the map. "Sources" counts the rows of `sources`, including location citations. A population trend is offered only for a village with records from at least two different years, on an axis starting at zero. Charts are plain HTML and SVG with no chart library, and their numbers are also available as tables.
+
+**History timeline.** The village profile sorts `history` events by `eventYear` and can reverse the order. Only a year is stored, so nothing more precise is shown, and negative years read as BC ("ق.م"). Events without a year stay in a separate group at the end, labelled "تاريخ غير محدد", because their position would otherwise imply a date. Long descriptions collapse with a "عرض المزيد" button.
+
+**Search.** `/villages/search` now treats أ/إ/آ/ا, ى/ي and ة/ه as equal and `%` and `_` as plain text, matching the map.
+
 ## Interactive village map
 
-`/map.html` (Arabic title **خريطة القرى الفلسطينية**, navigation label **استكشف الخريطة**) shows villages as markers on a base map with Arabic labels. Visitors can zoom and pan, search in Arabic or English, filter by governorate, open a popup and the full profile, and discover nearby villages within a chosen radius. Every village card links to the map, as does the profile of any village with a location, and `/map.html?village={id}` opens a village directly.
+`/map.html` (Arabic title **خريطة القرى الفلسطينية**, navigation label **الخريطة**) shows villages as markers on a base map with Arabic labels. Visitors can zoom and pan, search in Arabic or English, filter by governorate, open a popup and the full profile, and discover nearby villages within a chosen radius. Every village card links to the map, as does the profile of any village with a location, and `/map.html?village={id}` opens a village directly.
 
 **How it works.** [`js/map.js`](src/main/resources/static/js/map.js) uses [Leaflet](https://leafletjs.com/) 1.9.4 for markers, popups and controls. The libraries are served from this application under `static/js/vendor` and `static/css/vendor`, each with its licence, and no API key is needed. Only the base map data comes from outside, and no geocoding happens while the page runs. If the base map fails or WebGL is unavailable, a notice appears below the map and the markers and list keep working. The endpoints are in [docs/API.md](docs/API.md).
 
@@ -110,7 +143,7 @@ Create `.env` from `.env.example`, then:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-local.ps1
 ```
 
-Open <http://localhost:8081/map.html>. Flyway applies V7 on startup to whichever database `DB_URL` names, including a shared one, so check `.env` first.
+Open <http://localhost:8081/>. Flyway applies V7 on startup to whichever database `DB_URL` names, including a shared one, so check `.env` first.
 
 ### Test
 
