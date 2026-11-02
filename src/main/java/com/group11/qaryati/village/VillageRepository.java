@@ -12,8 +12,10 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
         SELECT v FROM Village v
         WHERE (
             :name = ''
-            OR LOWER(v.nameAr) LIKE LOWER(CONCAT('%', :name, '%'))
-            OR LOWER(v.nameEn) LIKE LOWER(CONCAT('%', :name, '%'))
+            OR CAST(FUNCTION('translate', LOWER(v.nameAr), 'أإآىة', 'ااايه') AS String)
+                LIKE CAST(FUNCTION('translate', LOWER(CONCAT('%', :name, '%')), 'أإآىة', 'ااايه') AS String) ESCAPE '\\'
+            OR CAST(FUNCTION('translate', LOWER(v.nameEn), 'أإآىة', 'ااايه') AS String)
+                LIKE CAST(FUNCTION('translate', LOWER(CONCAT('%', :name, '%')), 'أإآىة', 'ااايه') AS String) ESCAPE '\\'
         )
         AND (
             :governorate = ''

@@ -6,8 +6,7 @@ const element = (tag, text, className) => {
     if (className) node.className = className;
     return node;
 };
-const GOVERNORATES = {Nablus:'نابلس',Jenin:'جنين',Bethlehem:'بيت لحم',Salfit:'سلفيت',Hebron:'الخليل',Jerusalem:'القدس',Ramallah:'رام الله والبيرة',Tulkarm:'طولكرم',Qalqilya:'قلقيلية',Tubas:'طوباس',Jericho:'أريحا',Gaza:'غزة'};
-const governorateLabel = name => GOVERNORATES[name] || name;
+const {governorateLabel} = Qaryati;
 // Western digits, matching the coordinates and the radius options.
 const distanceFormat = new Intl.NumberFormat('ar-u-nu-latn', {maximumFractionDigits: 1});
 const SEARCH_DELAY_MS = 250;
@@ -303,6 +302,7 @@ function renderDetails(village) {
     byId('detailLocation').className = '';
     renderLocation(village);
     byId('detailProfile').href = village.profileUrl;
+    byId('detailCompare').href = '/compare.html?a=' + encodeURIComponent(village.id);
     byId('nearbySection').hidden = !village.locationAvailable;
     byId('details').hidden = false;
 }

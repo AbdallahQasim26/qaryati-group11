@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قريتي | مقارنة القرى الفلسطينية</title>
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<script src="/js/site.js"></script>
+<main id="main">
+ <div class="page-title"><h1>مقارنة القرى الفلسطينية</h1><p>اختر قريتين مختلفتين لعرض معلوماتهما الموثقة جنبًا إلى جنب.</p></div>
+ <form id="compareForm" class="filters" novalidate>
+  <div class="field"><label for="first">القرية الأولى</label><select id="first"><option value="">اختر قرية…</option></select></div>
+  <div class="field"><label for="second">القرية الثانية</label><select id="second"><option value="">اختر قرية…</option></select></div>
+  <button type="submit" id="compare">قارن</button>
+  <button type="button" id="resetPair" class="secondary">إعادة تعيين</button>
+ </form>
+ <div id="state"></div>
+ <section id="results" aria-labelledby="resultsHeading" hidden>
+  <h2 id="resultsHeading" class="section-heading" tabindex="-1">نتيجة المقارنة</h2>
+  <p id="yearNote" class="notice" hidden></p>
+  <div id="comparison"></div>
+ </section>
+</main>
+<script src="/js/compare.js" defer></script>
+</body>
+</html>
