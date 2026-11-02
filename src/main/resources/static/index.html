@@ -1,40 +1,42 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>قريتي | منصة القرى الفلسطينية</title>
-<link rel="stylesheet" href="/css/site.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>قريتي | القرى الفلسطينية</title>
+    <link rel="stylesheet" href="/css/site.css">
+    <script src="/js/site.js" defer></script>
+    <script src="/js/favorite-store.js" defer></script>
+    <script src="/js/home.js" defer></script>
 </head>
-<body>
-<script src="/js/site.js"></script>
-<main id="main">
- <section class="hero">
-  <h1>تعرّف على القرى الفلسطينية</h1>
-  <p>قريتي منصة لتوثيق القرى الفلسطينية: أسماؤها ومواقعها وتاريخها، مع مصادر معروضة، ومساهمات تُراجَع قبل نشرها.</p>
-  <form class="hero-search" action="/villages.html" role="search">
-   <label class="visually-hidden" for="heroSearch">اسم القرية بالعربية أو الإنجليزية</label>
-   <input id="heroSearch" type="search" name="name" placeholder="ابحث باسم القرية بالعربية أو الإنجليزية">
-   <button>بحث</button>
-  </form>
- </section>
-
- <h2 class="section-heading">ماذا يمكنك أن تفعل؟</h2>
- <div class="feature-grid">
-  <a class="feature" href="/villages.html"><h3>استكشف القرى</h3><p>ابحث وصفِّ حسب المحافظة وافتح ملف كل قرية.</p></a>
-  <a class="feature" href="/map.html"><h3>الخريطة</h3><p>شاهد مواقع القرى واعرف القرى القريبة من كل قرية.</p></a>
-  <a class="feature" href="/compare.html"><h3>مقارنة القرى</h3><p>ضع قريتين جنبًا إلى جنب وقارن معلوماتهما الموثقة.</p></a>
-  <a class="feature" href="/favorites.html"><h3>المفضلة</h3><p>احفظ القرى التي تهمك في هذا المتصفح للعودة إليها.</p></a>
-  <a class="feature" href="/statistics.html"><h3>الإحصائيات</h3><p>اطّلع على أرقام البيانات المسجلة في المنصة.</p></a>
-  <a class="feature" href="/review.html#editorSection"><h3>اقتراح تعديل</h3><p>أضف معلومة موثقة أو صحّحها، ويراجعها مدقق قبل نشرها.</p></a>
- </div>
-
- <section id="summary" aria-labelledby="summaryHeading" hidden>
-  <h2 id="summaryHeading" class="section-heading">إحصائيات البيانات المسجلة في منصة قريتي</h2>
-  <dl id="summaryTiles" class="tiles"></dl>
-  <p class="muted">تصف هذه الأرقام ما سُجّل في المنصة حتى الآن، لا كل القرى الفلسطينية. <a href="/statistics.html">التفاصيل</a></p>
- </section>
+<body data-page="home">
+<header><h1>قريتي</h1><p>منصة المعرفة بالقرى الفلسطينية</p></header>
+<main id="mainContent">
+    <section class="hero" aria-labelledby="welcome">
+        <div><p class="eyebrow">حكاية المكان تبدأ من قرية</p><h2 id="welcome">اكتشف القرى الفلسطينية</h2>
+        <p>تعرّف على القرى ومواقعها، قارن المعلومات الموثقة، واحتفظ بالأماكن التي تهمك.</p>
+        <div class="actions"><a class="button" href="#discover">استكشف القرى</a><a class="button secondary" href="/map.html">استكشف الخريطة</a></div></div>
+        <div class="feature-links" aria-label="اكتشف المزيد">
+            <a href="/compare.html"><strong>مقارنة القرى</strong><span>معلومات قريتين جنبًا إلى جنب</span></a>
+            <a href="/favorites.html"><strong>القرى المفضلة</strong><span>قائمتك المحفوظة في هذا المتصفح</span></a>
+            <a href="/statistics.html"><strong>إحصائيات القرى</strong><span>نظرة على سجلات قريتي الحالية</span></a>
+        </div>
+    </section>
+    <section id="discover" aria-labelledby="discoverHeading">
+        <div class="heading"><h2 id="discoverHeading">دليل القرى</h2><span id="count" class="muted" aria-live="polite"></span></div>
+        <form class="filters card" id="searchForm" role="search">
+            <div class="field field-search"><label for="name">اسم القرية</label><input id="name" type="search" placeholder="ابحث بالعربية أو الإنجليزية" maxlength="180"></div>
+            <div class="field"><label for="governorate">المحافظة</label><select id="governorate"><option value="">كل المحافظات</option></select></div>
+            <div class="field"><label for="sortBy">ترتيب النتائج</label><select id="sortBy"><option value="nameAr">الاسم بالعربي</option><option value="nameEn">الاسم بالإنجليزي</option><option value="governorate">المحافظة</option></select></div>
+            <div class="actions"><button type="submit">بحث</button><button id="clearFilters" type="button" class="secondary">مسح الفلاتر</button></div>
+        </form>
+        <p id="filterMessage" class="muted" role="status"></p>
+        <p id="message" role="status" aria-live="polite"></p><button id="retry" type="button" hidden>إعادة المحاولة</button>
+        <div id="cards" class="cards" aria-busy="true"></div>
+        <div class="pages"><button id="previous" type="button" disabled>السابق</button><span id="pageInfo"></span><button id="next" type="button" disabled>التالي</button></div>
+        <section id="details" class="card" hidden><h2 id="detailName"></h2><p id="detailInfo"></p><button id="closeDetails" type="button">إغلاق</button></section>
+    </section>
 </main>
-<script src="/js/home.js" defer></script>
+<footer>قريتي · منصة معرفة جامعية · Group 11</footer>
 </body>
 </html>

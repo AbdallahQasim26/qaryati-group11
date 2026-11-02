@@ -3,59 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>قريتي | حسابي والمساهمات</title>
+<title>قريتي | إدارة التعديلات</title>
 <link rel="stylesheet" href="/css/site.css">
+<script src="/js/site.js" defer></script>
 </head>
-<body>
-<script src="/js/site.js"></script>
-<main id="main">
- <div class="page-title"><h1>حسابي والمساهمات</h1><p>يقترح المحرر المعلومات، ويراجعها المدقق أو المسؤول قبل نشرها.</p></div>
- <div class="sticky-message" id="message" role="status" aria-live="polite">افتح حسابًا أو سجل الدخول للبدء.</div>
- <p id="accessNotice" class="notice" role="alert" hidden></p>
- <section id="accountSection" class="card" tabindex="-1">
-  <h2>حسابي</h2>
+<body data-page="account">
+<header>
+ <h1>قريتي | إدارة المعلومات</h1>
+ <p>يقترح المحرر المعلومات، ويراجعها المدقق أو المسؤول قبل النشر.</p>
+</header>
+<main>
+ <section class="card" id="accountSection">
+  <h2>حساب المستخدم</h2>
+  <p class="notice">تحتاج إلى صلاحية محرر لاقتراح التعديلات. تُعرض روابط المراجعة والإدارة حسب صلاحيتك بعد الدخول. تبقى جلسة الدخول في هذه الصفحة فقط؛ العودة إليها أو تحديثها يتطلب الدخول مجددًا.</p>
   <div class="grid">
    <form id="registerForm"><h3>حساب زائر جديد</h3>
-     <label>الاسم <span class="required">(مطلوب)</span></label><input name="displayName" required maxlength="120">
-     <label>البريد <span class="required">(مطلوب)</span></label><input name="email" type="email" required>
-     <label>كلمة المرور (12 حرفًا على الأقل) <span class="required">(مطلوب)</span></label><input name="password" type="password" minlength="12" required>
+     <label>الاسم</label><input name="displayName" required maxlength="120">
+     <label>البريد</label><input name="email" type="email" required>
+     <label>كلمة المرور (12 حرفًا على الأقل)</label><input name="password" type="password" minlength="12" required>
      <button>إنشاء حساب</button>
    </form>
    <form id="loginForm"><h3>تسجيل الدخول</h3>
-     <label>البريد <span class="required">(مطلوب)</span></label><input name="email" type="email" required>
-     <label>كلمة المرور <span class="required">(مطلوب)</span></label><input name="password" type="password" required>
+     <label>البريد</label><input name="email" type="email" required>
+     <label>كلمة المرور</label><input name="password" type="password" required>
      <button>دخول</button>
    </form>
   </div>
   <p id="currentUser" class="muted">غير مسجل الدخول</p>
   <p id="roleDescription"></p>
   <button type="button" class="secondary" id="logout" hidden>تسجيل الخروج</button>
-  <p class="field-hint">تبقى مسجل الدخول أثناء تنقلك في الموقع داخل هذا التبويب فقط، وتنتهي الجلسة عند إغلاقه أو عند تسجيل الخروج. سجّل خروجك إذا كان الجهاز مشتركًا.</p>
  </section>
- <section id="editorSection" class="card" tabindex="-1" hidden>
-  <h2>اقتراح تعديل</h2>
-  <p class="muted">لا تُنشر المعلومات قبل موافقة مدقق. الحقول المعلَّمة بكلمة «مطلوب» إلزامية، ولا تضف إلا ما له مصدر موثوق.</p>
+ <section id="editorSection" class="card" hidden>
+  <h2>طلب إضافة أو تعديل قرية</h2>
+  <p class="muted">لا تنشر المعلومات قبل الموافقة. عند التعديل، حمّل بيانات القرية الحالية أولًا للحفاظ على الحقول المتوفرة.</p>
   <form id="editForm">
-    <div class="grid"><div><label>نوع الطلب</label><select name="changeType"><option value="CREATE">إضافة قرية جديدة</option><option value="UPDATE">تعديل قرية موجودة</option></select></div>
-    <div><label>القرية المراد تعديلها <span class="required">(مطلوب للتعديل)</span></label><select name="villageId" disabled><option value="">اختر قرية…</option></select><button type="button" id="loadVillage" class="outline" hidden>إعادة تحميل بيانات القرية</button></div></div>
-    <div class="grid"><div><label>الاسم العربي <span class="required">(مطلوب)</span></label><input name="nameAr" required maxlength="150"></div>
-    <div><label>الاسم الإنجليزي</label><input name="nameEn" maxlength="150" dir="ltr"></div>
-    <div><label>المحافظة (بالإنجليزية) <span class="required">(مطلوب)</span></label><input name="governorate" required maxlength="100" dir="ltr" list="governorateOptions"><datalist id="governorateOptions"></datalist></div></div>
+    <div class="grid"><div><label>نوع الطلب</label><select name="changeType"><option value="CREATE">إضافة قرية</option><option value="UPDATE">تعديل قرية</option></select></div>
+    <div><label>رقم القرية (للتعديل فقط)</label><input type="number" min="1" name="villageId" disabled><button type="button" id="loadVillage" hidden>تحميل بيانات القرية</button></div></div>
+    <div class="grid"><div><label>الاسم العربي</label><input name="nameAr" required maxlength="150"></div>
+    <div><label>الاسم الإنجليزي</label><input name="nameEn" maxlength="150"></div>
+    <div><label>المحافظة (بالإنجليزي حاليًا)</label><input name="governorate" required maxlength="100"></div></div>
     <label>وصف الموقع</label><textarea name="locationDescription"></textarea>
     <label>أصل التسمية (إذا توفر مصدر موثوق)</label><textarea name="nameOrigin"></textarea>
-    <div class="grid"><div><label>خط العرض (اختياري)</label><input name="latitude" type="number" step="0.000001" min="-90" max="90" dir="ltr"></div>
-    <div><label>خط الطول (اختياري)</label><input name="longitude" type="number" step="0.000001" min="-180" max="180" dir="ltr"></div></div>
-    <p class="field-hint">تظهر القرية على الخريطة فقط عند إدخال خطي العرض والطول معًا.</p>
+    <div class="grid"><div><label>خط العرض (اختياري)</label><input name="latitude" type="number" step="0.000001" min="-90" max="90"></div>
+    <div><label>خط الطول (اختياري)</label><input name="longitude" type="number" step="0.000001" min="-180" max="180"></div></div>
     <button>إرسال للمراجعة</button>
   </form>
  </section>
- <section id="mineSection" class="card" tabindex="-1" hidden><h2>طلباتي وقرارات المراجعة</h2><button id="reloadMine" class="outline">تحديث طلباتي</button><div id="mineList"></div><div class="pager"><button id="minePrevious" disabled>السابق</button> <span id="minePage"></span> <button id="mineNext" disabled>التالي</button></div></section>
- <section id="reviewSection" class="card" tabindex="-1" hidden><h2>مراجعة الطلبات المعلقة</h2><button id="reloadPending" class="outline">تحديث القائمة</button><div id="pendingList"></div><div class="pager"><button id="pendingPrevious" disabled>السابق</button> <span id="pendingPage"></span> <button id="pendingNext" disabled>التالي</button></div></section>
- <section id="adminSection" class="card" tabindex="-1" hidden><h2>إدارة الصلاحيات</h2>
-   <form id="roleForm"><div class="grid"><div><label>رقم المستخدم <span class="required">(مطلوب)</span></label><input name="userId" type="number" min="1" required></div>
+ <section id="mineSection" class="card" hidden><h2>طلباتي وقرارات المراجعة</h2><button id="reloadMine">تحديث طلباتي</button><div id="mineList"></div><button id="minePrevious" disabled>السابق</button> <span id="minePage"></span> <button id="mineNext" disabled>التالي</button></section>
+ <section id="reviewSection" class="card" hidden><h2>الطلبات المعلقة</h2><button id="reloadPending">تحديث القائمة</button><div id="pendingList"></div><button id="pendingPrevious" disabled>السابق</button> <span id="pendingPage"></span> <button id="pendingNext" disabled>التالي</button></section>
+ <section id="adminSection" class="card" hidden><h2>إدارة الصلاحيات</h2>
+   <form id="roleForm"><div class="grid"><div><label>رقم المستخدم</label><input name="userId" type="number" min="1" required></div>
    <div><label>الصلاحية</label><select name="role"><option value="VISITOR">VISITOR</option><option value="EDITOR">EDITOR</option><option value="VERIFIER">VERIFIER</option><option value="ADMIN">ADMIN</option></select></div></div>
-   <button>تغيير الصلاحية</button></form><p><button id="reloadUsers" class="outline">عرض المستخدمين</button></p><div id="userList"></div><div class="pager"><button id="usersPrevious" disabled>السابق</button> <span id="usersPage"></span> <button id="usersNext" disabled>التالي</button></div></section>
+   <button>تغيير الصلاحية</button></form><button id="reloadUsers">عرض المستخدمين</button><div id="userList"></div><button id="usersPrevious" disabled>السابق</button> <span id="usersPage"></span> <button id="usersNext" disabled>التالي</button></section>
+ <section class="card"><h2>النتيجة</h2><div class="msg" id="message" role="status" aria-live="polite">افتح حسابًا أو سجل الدخول للبدء.</div></section>
 </main>
 <script src="/js/review.js" defer></script>
-</body>
-</html>
+</body></html>

@@ -9,6 +9,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {once} from 'node:events';
 import {randomBytes} from 'node:crypto';
 import {setTimeout as pause} from 'node:timers/promises';
+import {milestoneChecks} from './milestone-browser-checks.mjs';
 
 const workspace = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const driver = join(workspace, 'target/browser-qa/node_modules/playwright/index.mjs');
@@ -70,9 +71,7 @@ async function newPage({allowTiles = false} = {}) {
         const expected = (phase === 'missing profiles' && path.endsWith('/999999/profile') && response.status() === 404)
             || (phase === 'map API and network failures' && path === '/api/v1/villages/map' && response.status() === 500)
             || (phase === 'role revocation and draft clearing' && path === '/api/v1/edit-requests/mine' && response.status() === 401)
-            || (phase === 'invalid login feedback' && path === '/api/v1/auth/login' && response.status() === 401)
-            || (phase === 'page failure states and retry' && response.status() === 500)
-            || (phase === 'navigation follows the role, which never grants access' && ['/api/v1/admin/users', '/api/v1/auth/me'].includes(path) && response.status() === 401);
+            || (phase === 'invalid login feedback' && path === '/api/v1/auth/login' && response.status() === 401);
         if (!expected) unexpectedResponses.push({phase,path,status:response.status()});
     });
     return page;
@@ -111,11 +110,8 @@ async function setRole(page, id, role) {
     await page.locator('#roleForm [name=userId]').fill(String(id));
     await page.locator('#roleForm [name=role]').selectOption(role);
     const changed = page.waitForResponse(r => r.url().endsWith('/users/' + id + '/role'));
-    await page.locator('#roleForm button').click();
-    await page.locator('.confirm-accept').click(); assert.equal((await changed).status(), 200);
+    await page.locator('#roleForm button').click(); assert.equal((await changed).status(), 200);
 }
-const noOverflow = page => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
-const navLabels = page => page.locator('#siteNav a').allTextContents();
 async function submit(page, name) {
     await page.locator('#editForm [name=nameAr]').fill(name);
     await page.locator('#editForm [name=nameEn]').fill('Synthetic browser fixture');
@@ -139,7 +135,6 @@ async function review(page, id, decision) {
     await item.locator('textarea').fill('سبب أو ملاحظة مراجعة اختبار آلي');
     const saved = page.waitForResponse(r => r.url().endsWith('/edit-requests/' + id + '/review'));
     await item.getByRole('button', {name:decision === 'APPROVED' ? 'موافقة ونشر' : 'رفض مع السبب'}).click();
-    await page.locator('.confirm-accept').click();
     const response = await saved; assert.equal(response.status(), 200);
     assert.equal((await response.json()).status, decision);
 }
@@ -152,21 +147,21 @@ try {
         await pause(200);
     }
     assert.ok(ready, 'Application startup timeout');
-    browser = await chromium.launch({channel:process.env.QARYATI_BROWSER_CHANNEL || 'msedge',headless:true,chromiumSandbox:true});
+    browser = await chromium.launch({channel:'msedge',headless:true,chromiumSandbox:true});
     const publicPage = await newPage();
     await check('public search filters sorting and navigation', async () => {
-        await publicPage.goto(base + '/villages.html'); await until(async () => await publicPage.locator('.village-card').count() === 5, 'Expected five villages');
+        await publicPage.goto(base); await until(async () => await publicPage.locator('#cards .card').count() === 5, 'Expected five villages');
         assert.equal(await publicPage.locator('html').getAttribute('dir'), 'rtl');
         await publicPage.locator('#name').fill('سبسطية'); await publicPage.locator('#searchForm button[type=submit]').click();
-        await until(async () => await publicPage.locator('.village-card').count() === 1, 'Arabic search');
+        await until(async () => await publicPage.locator('#cards .card').count() === 1, 'Arabic search');
         await publicPage.locator('#name').fill('Battir'); await publicPage.locator('#searchForm button[type=submit]').click();
-        await until(async () => (await publicPage.locator('.village-card').textContent()).includes('Battir'), 'English search');
+        await until(async () => (await publicPage.locator('#cards .card').textContent()).includes('Battir'), 'English search');
         await publicPage.locator('#name').fill(''); await publicPage.locator('#governorate').selectOption('Nablus');
-        await publicPage.locator('#searchForm button[type=submit]').click(); await until(async () => await publicPage.locator('.village-card').count() === 2, 'Governorate filter');
+        await publicPage.locator('#searchForm button[type=submit]').click(); await until(async () => await publicPage.locator('#cards .card').count() === 2, 'Governorate filter');
         await publicPage.locator('#governorate').selectOption(''); await publicPage.locator('#sortBy').selectOption('nameEn');
-        await publicPage.locator('#searchForm button[type=submit]').click(); await until(async () => await publicPage.locator('.village-card').count() === 5, 'Reset search');
-        assert.ok((await publicPage.locator('.village-card').first().textContent()).includes('Battir'));
-        await publicPage.locator('.village-card').first().getByRole('link', {name:'الملف الكامل'}).click();
+        await publicPage.locator('#searchForm button[type=submit]').click(); await until(async () => await publicPage.locator('#cards .card').count() === 5, 'Reset search');
+        assert.ok((await publicPage.locator('#cards .card').first().textContent()).includes('Battir'));
+        await publicPage.locator('#cards .card').first().getByRole('link', {name:'الملف الكامل'}).click();
         await publicPage.locator('#profile').waitFor({state:'visible'}); assert.ok((await publicPage.locator('#summary').textContent()).includes('Battir'));
     });
     await check('mobile RTL layout and missing information', async () => {
@@ -192,274 +187,11 @@ try {
         await publicPage.goto(base + '/village.html?id=invalid'); assert.ok((await publicPage.locator('#message').textContent()).includes('غير صالح'));
         await publicPage.goto(base + '/village.html?id=999999'); await until(async () => (await publicPage.locator('#message').textContent()).includes('غير موجودة'), 'Missing village message');
     });
-    const sitePage = await newPage();
-    await check('homepage and navigation reach every feature', async () => {
-        await sitePage.goto(base);
-        assert.equal(await sitePage.locator('h1').count(), 1);
-        assert.deepEqual(await navLabels(sitePage), ['الرئيسية','استكشف القرى','الخريطة','مقارنة القرى','المفضلة','الإحصائيات','حسابي','اقتراح تعديل']);
-        assert.equal(await sitePage.locator('#siteNav a[aria-current=page]').textContent(), 'الرئيسية');
-        await until(() => sitePage.locator('#summaryTiles .tile').first().isVisible(), 'Home statistics');
-        assert.ok((await sitePage.locator('#summaryTiles').textContent()).includes('5'));
-        for (const [label, heading] of [['استكشف القرى','استكشف القرى'],['الخريطة','خريطة القرى الفلسطينية'],['مقارنة القرى','مقارنة القرى الفلسطينية'],['المفضلة','القرى المفضلة'],['الإحصائيات','إحصائيات القرى الفلسطينية'],['حسابي','حسابي والمساهمات'],['اقتراح تعديل','حسابي والمساهمات']]) {
-            await sitePage.goto(base);
-            await sitePage.locator('#siteNav').getByRole('link', {name:label}).click();
-            await until(async () => (await sitePage.locator('h1').textContent()) === heading, 'Navigation to ' + label);
-            assert.equal(await sitePage.locator('#siteNav a[aria-current=page]').textContent(), label);
-            await sitePage.locator('.site-footer').waitFor();
-        }
-        assert.ok((await sitePage.locator('#accessNotice').textContent()).includes('سجل الدخول'));
-        await sitePage.goto(base);
-        await sitePage.locator('#heroSearch').fill('battir'); await sitePage.locator('.hero-search button').click();
-        await sitePage.waitForURL('**/villages.html?name=battir');
-        await until(async () => await sitePage.locator('.village-card').count() === 1, 'Home search results');
-        assert.equal(await sitePage.locator('#name').inputValue(), 'battir');
-        await sitePage.goto(base + '/statistics.html');
-        await sitePage.locator('#siteSearch').fill('برقين'); await sitePage.locator('#siteSearch').press('Enter');
-        await until(async () => (await sitePage.locator('.village-card').first().textContent().catch(() => '')).includes('برقين'), 'Header search');
-    });
-    await check('search is debounced, keeps its state and explains empty results', async () => {
-        const requests = [];
-        const listen = request => { if (request.url().includes('/api/v1/villages/search')) requests.push(request.url()); };
-        sitePage.on('request', listen);
-        await sitePage.goto(base + '/villages.html'); await until(async () => await sitePage.locator('.village-card').count() === 5, 'Full list');
-        requests.length = 0;
-        await sitePage.locator('#name').pressSequentially('دير إستيا', {delay:20});
-        await until(async () => await sitePage.locator('.village-card').count() === 1, 'Debounced search ignores spelling variants');
-        assert.equal(requests.length, 1, 'Each keystroke sent a request');
-        sitePage.off('request', listen);
-        assert.ok(sitePage.url().includes('name='));
-        assert.ok((await sitePage.locator('#count').textContent()).includes('واحدة'));
-        await sitePage.reload(); await until(async () => await sitePage.locator('.village-card').count() === 1, 'Search restored');
-        await sitePage.locator('#name').fill('لا-توجد-قرية');
-        await until(async () => (await sitePage.locator('#state').textContent()).includes('لا توجد قرى مطابقة'), 'Empty search state');
-        await sitePage.locator('#clear').click();
-        await until(async () => await sitePage.locator('.village-card').count() === 5, 'Clear search');
-        await sitePage.locator('.village-card', {hasText:'بتير'}).getByRole('link', {name:/على الخريطة/}).click();
-        await until(async () => (await sitePage.locator('#detailName').textContent()) === 'بتير', 'Card opens map');
-        await sitePage.locator('#detailCompare').click();
-        await until(async () => (await sitePage.locator('#first option:checked').textContent()).includes('بتير'), 'Map opens comparison');
-    });
-    await check('page failure states and retry', async () => {
-        const failing = '**/api/v1/villages/search*';
-        await sitePage.route(failing, route => route.fulfill({status:500,json:{}}));
-        await sitePage.goto(base + '/villages.html');
-        await until(async () => (await sitePage.locator('#state').textContent()).includes('خطأ في الخادم'), 'Search failure');
-        await sitePage.unroute(failing);
-        await sitePage.locator('#state button').click();
-        await until(async () => await sitePage.locator('.village-card').count() === 5, 'Search retry');
-        await sitePage.route('**/api/v1/statistics/overview', route => route.fulfill({status:500,json:{}}));
-        await sitePage.goto(base + '/statistics.html');
-        await until(async () => (await sitePage.locator('#state').textContent()).includes('خطأ في الخادم'), 'Statistics failure');
-        await sitePage.unroute('**/api/v1/statistics/overview');
-        await sitePage.locator('#state button').click();
-        await until(() => sitePage.locator('#dashboard').isVisible(), 'Statistics retry');
-    });
-    await check('comparison uses real records and refuses a village against itself', async () => {
-        const villages = await api('/api/v1/villages');
-        const id = name => String(villages.find(village => village.nameEn === name).id);
-        await sitePage.goto(base + '/compare.html');
-        await sitePage.locator('#first option').nth(5).waitFor({state:'attached'});
-        await sitePage.locator('#compare').click();
-        assert.ok((await sitePage.locator('#state').textContent()).includes('اختر قريتين'));
-        await sitePage.locator('#first').selectOption(id('Battir'));
-        assert.equal(await sitePage.locator(`#second option[value="${id('Battir')}"]`).isDisabled(), true);
-        await sitePage.goto(base + `/compare.html?a=${id('Battir')}&b=${id('Battir')}`);
-        await until(async () => (await sitePage.locator('#state').textContent()).includes('لا يمكن مقارنة القرية بنفسها'), 'Self comparison refused');
-        assert.equal(await sitePage.locator('#results').isVisible(), false, 'Comparison results should be hidden');
-        await sitePage.locator('#second').selectOption(id('Burqin')); await sitePage.locator('#compare').click();
-        await sitePage.locator('.compare-table').waitFor();
-        const text = await sitePage.locator('.compare-table').textContent();
-        for (const expected of ['بتير','Battir','برقين','Burqin','بيت لحم','جنين','31.725431','OpenStreetMap','لا تتوفر معلومات موثقة']) assert.ok(text.includes(expected), 'Missing from comparison: ' + expected);
-        assert.equal(await sitePage.locator('.compare-table thead a[href^="/map.html?village="]').count(), 2);
-        assert.equal(await sitePage.locator('.compare-table thead a[href^="/village.html?id="]').count(), 2);
-        assert.ok(sitePage.url().includes('b=' + id('Burqin')));
-        assert.ok(text.includes('4,696') && text.includes('7,126') && text.includes('2017'), 'Documented population missing');
-        assert.equal(await sitePage.locator('#yearNote').isVisible(), false, 'Both latest records are from 2017');
-        await sitePage.setViewportSize({width:375,height:812}); assert.ok(await noOverflow(sitePage));
-        await sitePage.screenshot({path:join(results,'compare-mobile.png'),fullPage:true});
-        await sitePage.setViewportSize({width:1280,height:900});
-        await sitePage.screenshot({path:join(results,'compare-desktop.png'),fullPage:true});
-        await sitePage.locator('#resetPair').click();
-        assert.equal(await sitePage.locator('#results').isVisible(), false, 'Comparison results should be hidden');
-        assert.equal(await sitePage.locator('#first').inputValue(), '');
-        assert.ok(sitePage.url().endsWith('/compare.html'));
-    });
-    await check('comparison warns when population years differ', async () => {
-        const first = await api('/api/v1/villages/1/profile'), second = await api('/api/v1/villages/2/profile');
-        const record = (year, count) => ({id:year,populationCount:count,referenceYear:year,sourceTitle:'مصدر اختباري',sourceUrl:'javascript:alert(1)',notes:null});
-        first.population = [record(2017, 1000), record(1997, 800)]; second.population = [record(2007, 900)];
-        await sitePage.route('**/api/v1/villages/1/profile', route => route.fulfill({json:first}));
-        await sitePage.route('**/api/v1/villages/2/profile', route => route.fulfill({json:second}));
-        await sitePage.goto(base + '/compare.html?a=1&b=2');
-        await sitePage.locator('.compare-table').waitFor();
-        const note = await sitePage.locator('#yearNote').textContent();
-        assert.ok(note.includes('2017') && note.includes('2007') && !note.includes('1997'));
-        assert.ok((await sitePage.locator('.compare-table').textContent()).includes('1,000'));
-        assert.equal(await sitePage.locator('a[href^="javascript:"]').count(), 0);
-        await sitePage.unroute('**/api/v1/villages/1/profile'); await sitePage.unroute('**/api/v1/villages/2/profile');
-    });
-    await check('favorites persist, stay validated and survive bad storage', async () => {
-        const page = await newPage();
-        const buttons = page.locator('.favorite-button');
-        await page.goto(base + '/favorites.html');
-        assert.ok((await page.locator('#state').textContent()).includes('لم تضف'));
-        await page.goto(base + '/villages.html'); await until(async () => await buttons.count() === 5, 'Favorite buttons');
-        const card = page.locator('.village-card', {hasText:'بتير'});
-        await card.locator('.favorite-button').click();
-        assert.equal(await card.locator('.favorite-button').getAttribute('aria-pressed'), 'true');
-        await page.reload(); await until(async () => await buttons.count() === 5, 'Reloaded buttons');
-        assert.equal(await page.locator('.village-card', {hasText:'بتير'}).locator('.favorite-button').getAttribute('aria-pressed'), 'true');
-        assert.equal(await page.locator('.favorite-button[aria-pressed=true]').count(), 1);
-        const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('qaryati.favorites.v1')));
-        assert.deepEqual(Object.keys(stored[0]).sort(), ['id','nameAr']);
-        await page.locator('#siteNav').getByRole('link', {name:'المفضلة'}).click();
-        await until(async () => await page.locator('.village-card').count() === 1, 'Favorites page');
-        assert.ok((await page.locator('.page-title').textContent()).includes('هذا المتصفح فقط'));
-        await page.locator('.village-card').getByRole('link', {name:/الملف الكامل/}).click();
-        await page.locator('#profile').waitFor({state:'visible'});
-        assert.equal(await page.locator('#actions .favorite-button').getAttribute('aria-pressed'), 'true');
-        await page.locator('#actions .favorite-button').click();
-        assert.equal(await page.locator('#actions .favorite-button').getAttribute('aria-pressed'), 'false');
-        await page.locator('#actions .favorite-button').click();
-        await page.goto(base + '/favorites.html'); await page.locator('.village-card').waitFor();
-        await page.locator('.village-card .favorite-button').click();
-        await until(async () => (await page.locator('#state').textContent()).includes('لم تضف'), 'Removal empties the page');
-        assert.equal(await page.evaluate(() => document.activeElement.id), 'title');
-        for (const bad of ['not json', '{"a":1}', '[{"id":"1"},{"id":-3},null,{"id":1,"nameAr":"<img src=x onerror=\\"globalThis.qaryatiFavXss=true\\">"},{"id":1,"nameAr":"مكرر"}]']) {
-            await page.evaluate(value => localStorage.setItem('qaryati.favorites.v1', value), bad);
-            await page.goto(base + '/favorites.html');
-            await until(async () => (await page.locator('#state').textContent()) !== '' || await page.locator('.village-card').count() > 0, 'Bad storage handled');
-        }
-        await until(async () => await page.locator('.village-card').count() === 1, 'Only the one valid entry survives');
-        assert.equal(await page.locator('.village-card img').count(), 0);
-        await page.evaluate(() => localStorage.setItem('qaryati.favorites.v1', '[{"id":999999,"nameAr":"قرية محفوظة قديمًا"}]'));
-        await page.goto(base + '/favorites.html');
-        await until(async () => (await page.locator('.village-card').textContent().catch(() => '')).includes('لم تعد'), 'Removed village explained');
-        await page.addInitScript(() => { Object.defineProperty(window, 'localStorage', {get() { throw new DOMException('blocked', 'SecurityError'); }}); });
-        await page.goto(base + '/favorites.html');
-        await until(() => page.locator('#storageNotice').isVisible(), 'Unavailable storage notice');
-        await page.goto(base + '/villages.html'); await until(async () => await buttons.count() === 5, 'Cards without storage');
-        await buttons.first().click();
-        assert.equal(await buttons.first().getAttribute('aria-pressed'), 'true');
-        await page.context().close();
-    });
-    await check('statistics match the database and label what they describe', async () => {
-        const data = await api('/api/v1/statistics/overview');
-        assert.equal(data.totalVillages, 5);
-        await sitePage.goto(base + '/statistics.html');
-        await sitePage.locator('#dashboard').waitFor({state:'visible'});
-        assert.ok((await sitePage.locator('.page-title').textContent()).includes('إحصائيات البيانات المسجلة في منصة قريتي'));
-        assert.equal(await sitePage.locator('#tiles .tile').count(), 8);
-        assert.equal(await sitePage.locator('#governorateBars li').count(), data.governorates.length);
-        assert.ok((await sitePage.locator('#governorateBars li').first().textContent()).includes('نابلس'));
-        assert.ok((await sitePage.locator('#locatedLegend').textContent()).includes('5'));
-        assert.equal(await sitePage.locator('.segment').count(), 1);
-        assert.equal(await sitePage.locator('#trendEmpty').isVisible(), false);
-        await sitePage.locator('.trend-chart').waitFor();
-        assert.equal(await sitePage.locator('#trendVillage option').count(), 5);
-        assert.equal(await sitePage.locator('.trend-chart .point').count(), new Set((await api(`/api/v1/villages/${await sitePage.locator('#trendVillage').inputValue()}/population`)).map(item => item.referenceYear)).size);
-        await sitePage.screenshot({path:join(results,'statistics-desktop.png'),fullPage:true});
-        await sitePage.locator('#governorateBars li').first().getByRole('link').click();
-        await until(async () => await sitePage.locator('.village-card').count() === 2, 'Governorate link filters villages');
-        assert.equal(await sitePage.locator('#governorate').inputValue(), 'Nablus');
-    });
-    await check('population trend draws only sufficient dated records', async () => {
-        const data = await api('/api/v1/statistics/overview');
-        await sitePage.route('**/api/v1/statistics/overview', route => route.fulfill({json:{...data,populationTrendVillages:[]}}));
-        await sitePage.goto(base + '/statistics.html');
-        await until(() => sitePage.locator('#trendEmpty').isVisible(), 'No trend when no village has enough records');
-        assert.equal(await sitePage.locator('.trend-chart').count(), 0);
-        await sitePage.unroute('**/api/v1/statistics/overview');
-        data.populationTrendVillages = [{id:1,nameAr:'سبسطية',nameEn:'Sebastia',years:3}];
-        data.locatedVillages = 3;
-        await sitePage.route('**/api/v1/statistics/overview', route => route.fulfill({json:data}));
-        const record = (year, count) => ({id:year,populationCount:count,referenceYear:year,sourceTitle:'مصدر اختباري',sourceUrl:'https://example.invalid/s',notes:null});
-        await sitePage.route('**/api/v1/villages/1/population', route => route.fulfill({json:[record(2017, 3000), record(1997, 2000), record(2007, 2600)]}));
-        await sitePage.goto(base + '/statistics.html');
-        await sitePage.locator('.trend-chart').waitFor();
-        assert.equal(await sitePage.locator('.trend-chart .point').count(), 3);
-        assert.equal(await sitePage.locator('.segment').count(), 2);
-        assert.equal(await sitePage.locator('#trendTable tbody tr').first().locator('td').first().textContent(), '1997');
-        const bottom = await sitePage.locator('.trend-chart .grid-line').first().getAttribute('y1');
-        assert.ok(Number(bottom) > 200, 'The value axis must start at zero');
-        await sitePage.screenshot({path:join(results,'statistics-trend.png'),fullPage:true});
-        await sitePage.setViewportSize({width:375,height:812}); assert.ok(await noOverflow(sitePage));
-        await sitePage.screenshot({path:join(results,'statistics-mobile.png'),fullPage:true});
-        await sitePage.setViewportSize({width:1280,height:900});
-        await sitePage.route('**/api/v1/villages/1/population', route => route.fulfill({json:[record(2017, 3000)]}));
-        await sitePage.goto(base + '/statistics.html');
-        await until(async () => (await sitePage.locator('#trendStatus').textContent()).includes('لا يُعرض'), 'A single record is not a trend');
-        assert.equal(await sitePage.locator('.trend-chart').count(), 0);
-        await sitePage.unroute('**/api/v1/statistics/overview'); await sitePage.unroute('**/api/v1/villages/1/population');
-    });
-    await check('timeline orders documented events without inventing dates', async () => {
-        const sebastia = (await api('/api/v1/villages')).find(village => village.nameEn === 'Sebastia');
-        await sitePage.goto(base + '/village.html?id=' + sebastia.id); await sitePage.locator('.timeline').waitFor();
-        assert.deepEqual(await sitePage.locator('.timeline-year').allTextContents(), ['1517','1596','2026','تاريخ غير محدد']);
-        assert.match(await sitePage.locator('.timeline-source a').first().getAttribute('href'), /^https:\/\/en\.wikipedia\.org\/.*oldid=\d+$/);
-        const profile = await api('/api/v1/villages/1/profile');
-        await sitePage.route('**/api/v1/villages/1/profile', route => route.fulfill({json:{...profile,history:[]}}));
-        await sitePage.goto(base + '/village.html?id=1'); await sitePage.locator('#profile').waitFor({state:'visible'});
-        assert.equal((await sitePage.locator('#timeline').textContent()).trim(), 'لا تتوفر أحداث تاريخية موثقة لهذه القرية حاليًا');
-        assert.equal(await sitePage.locator('#timelineOrder').isVisible(), false);
-        await sitePage.unroute('**/api/v1/villages/1/profile');
-        const long = 'وصف اختباري طويل '.repeat(40);
-        profile.history = [
-            {id:4,eventYear:null,title:'حدث بلا تاريخ',description:null,sourceTitle:'مصدر',sourceUrl:'javascript:alert(1)'},
-            {id:3,eventYear:1948,title:'حدث متأخر',description:long,sourceTitle:'مصدر',sourceUrl:'https://example.invalid/a'},
-            {id:2,eventYear:-30,title:'حدث قديم',description:'قصير',sourceTitle:'مصدر',sourceUrl:'https://example.invalid/b'},
-            {id:1,eventYear:1516,title:'<img src=x onerror="globalThis.qaryatiTimelineXss=true">',description:null,sourceTitle:'مصدر',sourceUrl:null}];
-        await sitePage.route('**/api/v1/villages/1/profile', route => route.fulfill({json:profile}));
-        await sitePage.goto(base + '/village.html?id=1'); await sitePage.locator('.timeline').waitFor();
-        const years = () => sitePage.locator('.timeline-year').allTextContents();
-        assert.deepEqual(await years(), ['30 ق.م','1516','1948','تاريخ غير محدد']);
-        await sitePage.locator('#timelineOrder').click();
-        assert.deepEqual(await years(), ['1948','1516','30 ق.م','تاريخ غير محدد']);
-        await sitePage.locator('#timelineOrder').click();
-        assert.equal(await sitePage.locator('.timeline .more').count(), 1);
-        const clamped = sitePage.locator('.timeline p.clamped');
-        const closed = (await clamped.boundingBox()).height;
-        await sitePage.locator('.timeline .more').click();
-        assert.equal(await sitePage.locator('.timeline .more').getAttribute('aria-expanded'), 'true');
-        assert.ok((await sitePage.locator('.timeline li').nth(2).locator('p').first().boundingBox()).height > closed);
-        assert.equal(await sitePage.locator('.timeline img, .timeline a[href^="javascript:"]').count(), 0);
-        assert.equal(await sitePage.evaluate(() => globalThis.qaryatiTimelineXss), undefined);
-        await sitePage.setViewportSize({width:375,height:812}); assert.ok(await noOverflow(sitePage));
-        await sitePage.screenshot({path:join(results,'timeline-mobile.png'),fullPage:true});
-        await sitePage.setViewportSize({width:1280,height:900});
-        await sitePage.unroute('**/api/v1/villages/1/profile');
-    });
-    await check('mobile menu, keyboard and small screens on every page', async () => {
-        await sitePage.setViewportSize({width:375,height:812});
-        await sitePage.goto(base);
-        const toggle = sitePage.locator('.menu-toggle');
-        assert.equal(await sitePage.locator('#siteNav').isVisible(), false);
-        await toggle.click();
-        assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
-        assert.ok(await sitePage.locator('#siteNav').isVisible());
-        await sitePage.keyboard.press('Escape');
-        assert.equal(await sitePage.locator('#siteNav').isVisible(), false);
-        assert.equal(await sitePage.evaluate(() => document.activeElement.className), 'menu-toggle');
-        for (const [path, name] of [['/','home'],['/villages.html','villages'],['/village.html?id=1','village'],['/compare.html','compare'],['/favorites.html','favorites'],['/statistics.html','statistics'],['/review.html','review'],['/map.html','map']]) {
-            await sitePage.goto(base + path); await pause(300);
-            assert.ok(await noOverflow(sitePage), 'Horizontal overflow on ' + path);
-            assert.equal(await sitePage.locator('h1').count(), 1, 'One heading on ' + path);
-            assert.equal(await sitePage.locator('html').getAttribute('dir'), 'rtl');
-            await sitePage.screenshot({path:join(results,'page-mobile-' + name + '.png'),fullPage:true});
-        }
-        await sitePage.setViewportSize({width:1280,height:900});
-        for (const [path, name] of [['/','home'],['/villages.html','villages']]) {
-            await sitePage.goto(base + path); await pause(300);
-            await sitePage.screenshot({path:join(results,'page-desktop-' + name + '.png'),fullPage:true});
-        }
-        await sitePage.goto(base); await sitePage.keyboard.press('Tab');
-        assert.equal(await sitePage.evaluate(() => document.activeElement.className), 'skip-link');
-    });
     const mapPage = await newPage();
     const markers = mapPage.locator('.leaflet-marker-icon');
     const mapStatus = () => mapPage.locator('#status').textContent();
     await check('map page navigation and five sourced markers', async () => {
-        await mapPage.goto(base); await mapPage.locator('#siteNav').getByRole('link', {name:'الخريطة'}).click();
+        await mapPage.goto(base); await mapPage.getByRole('link', {name:'استكشف الخريطة'}).first().click();
         await mapPage.waitForURL('**/map.html');
         assert.equal(await mapPage.locator('h1').textContent(), 'خريطة القرى الفلسطينية');
         assert.equal(await mapPage.locator('#search').getAttribute('placeholder'), 'ابحث عن قرية...');
@@ -679,6 +411,7 @@ try {
         await tilePage.screenshot({path:join(results,'map-mobile-real-tiles.png'),fullPage:true});
         await tilePage.context().close();
     });
+    await milestoneChecks({base, api, newPage, check, until, results});
     const visitorPage = await newPage(), editorPage = await newPage(), verifierPage = await newPage(), adminPage = await newPage();
     let visitor, editor, verifier;
     await check('registration login and visitor permissions', async () => {
@@ -686,6 +419,8 @@ try {
         assert.equal(await visitorPage.locator('#editorSection').isVisible(), false);
         assert.equal(await visitorPage.locator('#reviewSection').isVisible(), false);
         assert.equal(await visitorPage.locator('#adminSection').isVisible(), false);
+        assert.equal(await visitorPage.locator('[data-nav-page=review]').isVisible(), false);
+        assert.equal(await visitorPage.locator('[data-nav-page=admin]').isVisible(), false);
         editor = await register(editorPage, 'editor'); verifier = await register(verifierPage, 'verifier');
     });
     await check('admin role management and role-specific interfaces', async () => {
@@ -699,50 +434,9 @@ try {
         assert.equal(await editorPage.locator('#reviewSection').isVisible(), false);
         assert.ok(await verifierPage.locator('#reviewSection').isVisible());
         assert.equal(await verifierPage.locator('#editorSection').isVisible(), false);
-    });
-    await check('navigation follows the role, which never grants access', async () => {
-        const has = async (page, label) => (await navLabels(page)).includes(label);
-        assert.equal(await has(visitorPage, 'مراجعة الطلبات'), false); assert.equal(await has(visitorPage, 'الإدارة'), false);
-        assert.equal(await has(editorPage, 'مراجعة الطلبات'), false); assert.equal(await has(editorPage, 'الإدارة'), false);
-        assert.ok(await has(verifierPage, 'مراجعة الطلبات')); assert.equal(await has(verifierPage, 'الإدارة'), false);
-        assert.ok(await has(adminPage, 'مراجعة الطلبات')); assert.ok(await has(adminPage, 'الإدارة'));
-        // Same-page links must not lose the in-memory session.
-        await adminPage.locator('#siteNav').getByRole('link', {name:'الإدارة'}).click();
-        assert.ok(await adminPage.locator('#adminSection').isVisible());
-        assert.equal(await adminPage.locator('#loginForm').isVisible(), false);
-        await visitorPage.evaluate(() => { location.hash = '#adminSection'; });
-        await until(() => visitorPage.locator('#accessNotice').isVisible(), 'Denied section explained');
-        assert.equal(await visitorPage.locator('#adminSection').isVisible(), false);
-        await visitorPage.evaluate(() => { location.hash = ''; });
-        // A forged role grants nothing: alone it is ignored, and with a false token the server clears it.
-        const forged = await newPage();
-        await forged.goto(base + '/statistics.html');
-        await forged.evaluate(() => sessionStorage.setItem('qaryati.role', 'ADMIN'));
-        await forged.reload();
-        assert.equal(await has(forged, 'الإدارة'), false);
-        await forged.evaluate(() => sessionStorage.setItem('qaryati.token', 'forged-token'));
-        await forged.reload();
-        await until(async () => !(await has(forged, 'الإدارة')) && await forged.evaluate(() => sessionStorage.getItem('qaryati.token') === null), 'Forged session cleared');
-        const denied = await forged.evaluate(async () => (await fetch('/api/v1/admin/users')).status);
-        assert.equal(denied, 401);
-        await forged.goto(base + '/review.html#adminSection');
-        assert.equal(await forged.locator('#adminSection').isVisible(), false);
-        assert.ok(await forged.locator('#loginForm').isVisible());
-        await forged.context().close();
-    });
-    await check('login survives page changes and refresh in its own tab only', async () => {
-        await verifierPage.goto(base + '/statistics.html');
-        assert.ok((await navLabels(verifierPage)).includes('مراجعة الطلبات'));
-        await verifierPage.locator('#siteNav').getByRole('link', {name:'مراجعة الطلبات'}).click();
-        await verifierPage.locator('#reviewSection').waitFor({state:'visible'});
-        assert.equal(await verifierPage.locator('#loginForm').isVisible(), false);
-        await verifierPage.reload();
-        await verifierPage.locator('#reviewSection').waitFor({state:'visible'});
-        const otherTab = await verifierPage.context().newPage();
-        await otherTab.goto(base + '/review.html');
-        assert.ok(await otherTab.locator('#loginForm').isVisible());
-        assert.equal((await navLabels(otherTab)).includes('مراجعة الطلبات'), false);
-        await otherTab.close();
+        assert.ok(await adminPage.locator('[data-nav-page=admin]').isVisible());
+        assert.ok(await verifierPage.locator('[data-nav-page=review]').isVisible());
+        assert.equal(await editorPage.locator('[data-nav-page=review]').isVisible(), false);
     });
     let approved;
     await check('editor pending proposal and verifier publication', async () => {
@@ -759,61 +453,17 @@ try {
     });
     await check('admin approval and homepage pagination', async () => {
         const id = await submit(editorPage, 'قرية اختبار آلي ثانية'); await review(adminPage, id, 'APPROVED');
-        await publicPage.goto(base + '/villages.html'); await until(async () => await publicPage.locator('.village-card').count() === 6, 'First page size');
-        await publicPage.locator('#next').click(); await until(async () => await publicPage.locator('.village-card').count() === 1, 'Second page size');
-        await publicPage.locator('#previous').click(); await until(async () => await publicPage.locator('.village-card').count() === 6, 'Return to first page');
+        await publicPage.goto(base); await until(async () => await publicPage.locator('#cards .card').count() === 6, 'First page size');
+        await publicPage.locator('#next').click(); await until(async () => await publicPage.locator('#cards .card').count() === 1, 'Second page size');
+        await publicPage.locator('#previous').click(); await until(async () => await publicPage.locator('#cards .card').count() === 6, 'Return to first page');
     });
     await check('update prefill preserves coordinates and revision', async () => {
         const villages = await api('/api/v1/villages'); const fixture = villages.find(v => v.nameAr === 'قرية اختبار آلي أولى');
         await editorPage.locator('#editForm [name=changeType]').selectOption('UPDATE');
-        await editorPage.locator('#editForm [name=villageId]').selectOption(String(fixture.id));
+        await editorPage.locator('#editForm [name=villageId]').fill(String(fixture.id)); await editorPage.locator('#loadVillage').click();
         await until(async () => await editorPage.locator('#editForm [name=nameAr]').inputValue() === fixture.nameAr, 'Village prefill');
         assert.equal(await editorPage.locator('#editForm [name=latitude]').inputValue(), '31.5');
         assert.equal(await editorPage.locator('#editForm [name=longitude]').inputValue(), '35.25');
-    });
-    await check('editing feedback: validation, statuses, changed fields and duplicate protection', async () => {
-        const name = editorPage.locator('#editForm [name=nameAr]');
-        await name.fill('');
-        await editorPage.locator('#editForm > button').click();
-        assert.equal(await name.evaluate(input => input.validationMessage), 'هذا الحقل مطلوب.');
-        await name.fill('قرية اختبار معدلة');
-        await editorPage.locator('#editForm [name=longitude]').fill('');
-        await editorPage.locator('#editForm > button').click();
-        await until(async () => (await editorPage.locator('#message').textContent()).includes('معًا'), 'Half a coordinate refused');
-        assert.ok((await editorPage.locator('#message').getAttribute('class')).includes('is-error'));
-        await editorPage.locator('#editForm [name=longitude]').fill('35.25');
-        const created = editorPage.waitForResponse(r => r.url().endsWith('/api/v1/edit-requests') && r.request().method() === 'POST');
-        await editorPage.locator('#editForm > button').click();
-        const id = (await (await created).json()).id;
-        await until(async () => (await editorPage.locator('#message').textContent()).includes('تم إرسال الطلب'), 'Submission confirmed');
-        await until(async () => await editorPage.locator('#mineList .badge.status-PENDING').count() > 0, 'Pending badge');
-        assert.ok(await editorPage.locator('#mineList .badge.status-APPROVED').count() > 0);
-        assert.ok(await editorPage.locator('#mineList .badge.status-REJECTED').count() > 0);
-        await verifierPage.locator('#reloadPending').click();
-        const item = verifierPage.locator('#pendingList .item').filter({hasText:'#' + id + ' —'});
-        await item.getByRole('button', {name:'عرض التفاصيل والمقارنة'}).click();
-        await item.locator('table').waitFor();
-        assert.equal(await item.locator('tr.changed').count(), 1);
-        assert.ok((await item.locator('tr.changed').textContent()).includes('الاسم العربي'));
-        const posts = [];
-        verifierPage.on('request', request => { if (request.url().endsWith(`/edit-requests/${id}/review`)) posts.push(request.url()); });
-        await item.getByRole('button', {name:'موافقة ونشر'}).click();
-        await verifierPage.locator('.confirm-cancel').click();
-        await until(() => item.getByRole('button', {name:'موافقة ونشر'}).isEnabled(), 'Cancel re-enables the decision');
-        assert.equal(posts.length, 0, 'Cancelling sent a decision');
-        await item.getByRole('button', {name:'موافقة ونشر'}).click();
-        assert.ok(await item.getByRole('button', {name:'رفض مع السبب'}).isDisabled());
-        await verifierPage.locator('.confirm-accept').click();
-        await until(async () => (await verifierPage.locator('#message').textContent()).includes('تمت الموافقة'), 'Decision confirmed');
-        assert.equal(posts.length, 1);
-    });
-    await check('a village link opens the proposal form on that village', async () => {
-        await editorPage.goto(base + '/village.html?id=1');
-        await editorPage.getByRole('link', {name:'اقترح تعديلًا'}).click();
-        const requested = await api('/api/v1/villages/1');
-        await until(async () => await editorPage.locator('#editForm [name=nameAr]').inputValue() === requested.nameAr, 'Requested village loaded');
-        assert.equal(await editorPage.locator('#editForm [name=villageId]').inputValue(), '1');
-        assert.equal(await editorPage.locator('#accessNotice').isVisible(), false);
     });
     await check('role revocation and draft clearing', async () => {
         await setRole(adminPage, editor.id, 'VISITOR'); await editorPage.locator('#reloadMine').click();

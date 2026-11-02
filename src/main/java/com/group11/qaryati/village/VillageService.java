@@ -48,8 +48,10 @@ public class VillageService {
         PageRequest pageable = PageRequest.of(
                 page, size, Sort.by(sortBy).ascending().and(Sort.by("id")));
 
+        String search = clean(name);
+        String pattern = "%" + search.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
         Page<VillageResponse> results = villageRepository.searchVillages(
-                likePattern(name),
+                search, pattern,
                 clean(governorate),
                 pageable).map(this::toResponse);
 
@@ -61,12 +63,6 @@ public class VillageService {
                 results.getTotalPages());
     }
 
-    /** So that % and _ in a search are plain text, as on the map. */
-    private static String likePattern(String name) {
-        return clean(name).replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
-    }
-
-    /** PostgreSQL rejects NUL in text parameters; it can never match a stored value anyway. */
     private static String clean(String value) {
         return value == null ? "" : value.replace("\u0000", "").trim();
     }

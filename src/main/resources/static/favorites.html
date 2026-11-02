@@ -1,20 +1,11 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>قريتي | القرى المفضلة</title>
-<link rel="stylesheet" href="/css/site.css">
-</head>
-<body>
-<script src="/js/site.js"></script>
-<main id="main">
- <div class="page-title"><h1 id="title" tabindex="-1">القرى المفضلة</h1><p>تُحفظ المفضلة في هذا المتصفح فقط، ولا تنتقل إلى الأجهزة الأخرى أو تتبع حسابك.</p></div>
- <p id="storageNotice" class="notice" role="alert" hidden>التخزين غير متاح في هذا المتصفح، لذلك ستضيع المفضلة عند مغادرة الصفحة.</p>
- <p id="staleNotice" class="notice" hidden>تعذر تحديث بيانات القرى من الخادم، فتظهر هنا الأسماء المحفوظة في متصفحك فقط. <button id="retry" type="button" class="secondary">إعادة المحاولة</button></p>
- <div id="state"></div>
- <div id="cards" class="village-cards"></div>
-</main>
-<script src="/js/favorites.js" defer></script>
-</body>
-</html>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قريتي | القرى المفضلة</title><link rel="stylesheet" href="/css/site.css">
+<script src="/js/site.js" defer></script><script src="/js/favorite-store.js" defer></script><script src="/js/favorites.js" defer></script></head>
+<body data-page="favorites"><header><h1>القرى المفضلة</h1><p>أماكن تهمك، قريبة منك</p></header>
+<main><p class="notice">تُحفظ المفضلة في هذا المتصفح فقط، ولا ترتبط بحسابك أو تتزامن مع أجهزتك. مسح بيانات المتصفح يزيل هذه القائمة.</p>
+<div class="heading"><h2>قائمتي</h2><span id="count" class="muted"></span></div>
+<p id="message" role="status" aria-live="polite">جارٍ تحميل المفضلة…</p><button id="retry" type="button" hidden>إعادة المحاولة</button>
+<div id="favorites" class="cards" aria-busy="true"></div><p><a href="/#discover">استكشف القرى لإضافة قرية إلى المفضلة</a></p>
+</main><footer>قريتي · تفضيلات محلية في متصفحك</footer></body></html>

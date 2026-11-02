@@ -1,3 +1,73 @@
+# Qaryati — Palestinian Villages Knowledge Platform
+
+## Connected website milestone
+
+Start at <http://localhost:8081/>. The Arabic RTL homepage provides village discovery and a shared responsive navigation menu across all pages. Existing `/village.html?id=…`, `/map.html?village=…`, and `/review.html` links remain supported. No frontend framework or cloud hosting is required.
+
+| Feature | Page and implementation |
+| --- | --- |
+| Homepage and search | `static/index.html`, `static/js/home.js`; Arabic/English partial names, Arabic spelling variants, live governorate options, sorting, result counts, pagination, clear filters and retry |
+| Shared navigation and UI | `static/js/site.js`, `static/css/site.css`; mobile menu, keyboard focus, skip link, role-aware review/admin links |
+| Village comparison | `static/compare.html`, `static/js/compare.js`; select two different villages, reset/change selection, profile/map links, optional `?first={id}&second={id}` deep link |
+| Favorites | `static/favorites.html`, `static/js/favorites.js`, `static/js/favorite-store.js`; add/remove from cards and profiles, persisted local preferences and unavailable-record handling |
+| Statistics | `static/statistics.html`, `static/js/statistics.js`; current database counts, governorate/coordinate coverage charts and population records by year |
+| Historical timeline | Existing `static/js/village.js`; dated events sorted oldest first, undated events last, citations and expandable long descriptions |
+
+Paths in this table are relative to `src/main/resources/`. All content comes from the existing APIs. Missing comparison fields explicitly show **لا تتوفر معلومات موثقة**; population records always retain their reference year and citation. The timeline uses the stored event year only; it does not infer dates. Empty history has an explicit empty state.
+
+Favorites save only public village IDs under `localStorage['qaryati.favorites.v1']`. They are specific to the browser and origin (hostname and port), are not account-synchronized, and disappear when browser data is cleared. Malformed/blocked storage produces feedback; failed writes are not reported as saved. Unavailable IDs remain removable. No preferences table or migration was added.
+
+The account, edit, review, and administration interfaces remain on `/review.html`, with navigation anchors for each section. Review/admin navigation follows the authenticated role on that page; backend role checks remain authoritative. Authentication retains the existing in-memory token behavior: reloading or leaving the account page requires another login. Tokens are never stored with favorites. Visitors who follow **اقتراح تعديل** receive the login and role explanation.
+
+### Statistics definitions
+
+`GET /api/v1/statistics/overview` is a public, read-only endpoint implemented in `src/main/java/com/group11/qaryati/statistics/{StatisticsController,StatisticsService,StatisticsOverview}.java`. It uses three SQL aggregate queries inside a consistent read-only snapshot, rather than loading every village profile or multiplying rows through joins.
+
+- Village totals count `villages` rows. Coordinate coverage requires **both** coordinates, including valid zero values; it does not imply that a citation is present.
+- Population coverage counts distinct village IDs. Population records count every stored record, including multiple sources for the same village/year.
+- History and landmarks count their respective stored rows, including undated history.
+- Sources count distinct catalog entries (`sources` rows), including location citations. Village-source references count `village_sources` associations separately; they do not count every usage of a source in every section.
+- Governorate counts group the stored governorate values. Population-year charts show records and distinct villages, **not a sum or estimate of population**. Empty data remains zero/empty.
+
+These figures describe records currently stored in Qaryati, not all Palestinian villages. The initial migration data has no population/history/landmark records; no facts were fabricated to fill those gaps. The comparison and favorites selectors reuse the existing lightweight map dataset. This unpaginated API is suitable for the current dataset; very large catalogs would benefit from searchable paged selectors.
+
+### Local startup and verification
+
+Java 21, the Maven wrapper, and PostgreSQL 18 are the current project configuration. Configure the existing `.env` from `.env.example` without sharing credentials. The local runner accepts only a loopback PostgreSQL URL for `qaryati_test_db` and forces port 8081. To start without creating/updating a bootstrap admin:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-local.ps1 -DisableBootstrap
+```
+
+Open <http://localhost:8081/> and use navigation to reach comparison, favorites, statistics, the map and account. Flyway validates/applies the existing V1–V7 migrations at startup; none were changed for this milestone. If 8081 is occupied, inspect its process before restarting anything. No deployment is needed.
+
+Run the full Java tests and build safely against the identity-checked disposable cluster (never `.env` or Neon):
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-local.ps1
+```
+
+Add `-BrowserTests` after installing the test-only Playwright driver as described below. `scripts/milestone-browser-checks.mjs` extends the existing browser suite with navigation, mobile layouts, comparison validation and citations, favorites persistence/storage failures, actual statistics/zero/error states, chronological/undated timeline fixtures, and clear search. Fixtures for richer history/population are clearly synthetic browser responses and are never written into the developer database. Backend aggregation, empty/partial coordinates, duplicate population sources, public access, and search escaping are covered in `src/test/java/com/group11/qaryati/StatisticsApiTests.java`.
+
+After starting the normal local application, an additional smoke check makes only public GET requests to `http://localhost:8081`, uses a fresh isolated browser context for favorites, and checks real map tiles when available:
+
+```powershell
+node scripts/verify-local.mjs
+```
+
+It never submits account or village-data writes. Screenshots are written to `target/local-browser-results/`; isolated-suite screenshots are under `target/browser-results/`. The normal local server is left running. Keep the test-only driver under ignored `target/browser-qa/`; no runtime frontend dependency is added.
+
+Verified locally on **2026-11-02**: **68 Java tests** (0 failures, 0 errors, 0 skipped), a successful Maven `verify`/packaged JAR build, **41 browser checks** including real OpenFreeMap tiles, and **9 read-only application checks** on port 8081. The normal local startup validated all seven existing migrations and required no migration. The disposable test cluster was stopped after verification.
+
+```powershell
+$env:QARYATI_BROWSER_REAL_TILES = '1'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-local.ps1 -BrowserTests
+node scripts/verify-local.mjs
+```
+
+The real-tile option additionally verifies Arabic labels, attribution, settlement-label filtering, marker popups and nearby navigation. Logs from this run are ignored local artifacts in `target/milestone-verification.log`, `target/milestone-local-startup.log`, and `target/local-browser-verification.log`.
+
+Known limits: base map tiles require OpenFreeMap/network availability; the local marker/list fallback remains usable when tiles fail. Missing historical data cannot be displayed until sourced records are added. Population counts from different years must not be interpreted as directly equivalent.
 
 ## The website
 

@@ -7,14 +7,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/statistics")
 public class StatisticsController {
-    private final StatisticsService service;
+    private final StatisticsService statistics;
 
-    public StatisticsController(StatisticsService service) {
-        this.service = service;
-    }
+    public StatisticsController(StatisticsService statistics) { this.statistics = statistics; }
 
     @GetMapping("/overview")
-    public StatisticsDtos.Overview overview() {
-        return service.getOverview();
-    }
+    public StatisticsOverview overview() { return statistics.overview(); }
 }
