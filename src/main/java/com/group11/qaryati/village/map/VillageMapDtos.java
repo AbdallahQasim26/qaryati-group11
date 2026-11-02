@@ -8,15 +8,16 @@ public final class VillageMapDtos {
     private VillageMapDtos() { }
 
     public record LocationSource(String title, String publisher, String url,
-            LocalDate retrievedOn, String note) { }
+            LocalDate retrievedOn, String note, boolean verified, String kind) { }
 
     /** Latitude and longitude are both null unless locationAvailable is true. */
     public record MapVillage(Long id, String nameAr, String nameEn, String governorate,
             boolean locationAvailable, BigDecimal latitude, BigDecimal longitude,
-            String profileUrl, LocationSource locationSource) { }
+            String profileUrl, LocationSource locationSource,
+            String localityType, String historicalStatus, String historicalDistrict) { }
 
     public record MapResponse(List<MapVillage> villages, int total, int locatedCount,
-            List<String> governorates) { }
+            List<String> governorates, boolean truncated, int offset, int limit) { }
 
     public record NearbyVillage(Long id, String nameAr, String nameEn, String governorate,
             BigDecimal latitude, BigDecimal longitude, String profileUrl, double distanceKm) { }

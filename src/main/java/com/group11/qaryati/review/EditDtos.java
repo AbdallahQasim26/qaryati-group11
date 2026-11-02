@@ -15,7 +15,7 @@ public final class EditDtos {
     public record VillageDraft(
             @NotBlank @Size(max = 150) String nameAr,
             @Size(max = 150) String nameEn,
-            @NotBlank @Size(max = 100) String governorate,
+            @Size(max = 100) String governorate,
             @DecimalMin("-90") @DecimalMax("90") BigDecimal latitude,
             @DecimalMin("-180") @DecimalMax("180") BigDecimal longitude,
             @Size(max = 10000) String locationDescription,

@@ -35,6 +35,15 @@ public class Village {
     @Column(name = "name_origin")
     private String nameOrigin;
 
+    @jakarta.persistence.OneToOne(fetch = jakarta.persistence.FetchType.LAZY)
+    @jakarta.persistence.JoinColumn(name="id", referencedColumnName="village_id", insertable=false, updatable=false)
+    private com.group11.qaryati.locality.LocalityMetadata locality;
+
+    public String getLocalityType() { return locality == null ? null : locality.getLocalityType(); }
+    public String getHistoricalStatus() { return locality == null ? "UNKNOWN" : locality.getHistoricalStatus(); }
+    public String getHistoricalDistrict() { return locality == null ? null : locality.getHistoricalDistrict(); }
+    public java.time.LocalDate getVerifiedOn() { return locality == null ? null : locality.getVerifiedOn(); }
+
     public Long getId() {
         return id;
     }

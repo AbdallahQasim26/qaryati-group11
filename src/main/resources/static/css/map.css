@@ -18,11 +18,11 @@ main.map-page { max-width: 1440px; margin-block: var(--space-3) var(--space-4); 
 .map-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: var(--space-3); align-items: start; }
 .map-frame { position: relative; min-width: 0; }
 /* Leaflet positions its panes with physical offsets, so the map itself must stay LTR. */
-#map { direction: ltr; height: calc(100vh - 345px); min-height: 440px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--sand); font-family: inherit; z-index: 0; box-shadow: var(--shadow); }
+#map { direction: ltr; height: var(--map-available-height, calc(100vh - 345px)); min-height: 280px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--sand); font-family: inherit; z-index: 0; box-shadow: var(--shadow); }
 .map-loading { position: absolute; top: var(--space-3); inset-inline-end: var(--space-3); z-index: 1; margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 0 var(--space-3); font-size: var(--text-sm); pointer-events: none; }
 /* Below the map rather than over it, so it can never cover a marker or popup. */
 .tile-notice { margin: var(--space-2) 0 0; padding: var(--space-2) var(--space-3); background: var(--warning-tint); color: var(--warning-ink); border-inline-start: 4px solid var(--warning-line); border-radius: var(--radius-sm); font-size: var(--text-sm); }
-.map-side { display: flex; flex-direction: column; gap: var(--space-3); max-height: max(440px, calc(100vh - 345px)); overflow-y: auto; }
+.map-side { display: flex; flex-direction: column; gap: var(--space-3); max-height: var(--map-available-height, max(440px, calc(100vh - 345px))); overflow-y: auto; }
 .side-card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-3) var(--space-4); }
 .side-card h2 { margin: 0 0 var(--space-1); font-size: var(--text-lg); }
 .side-card h3 { margin: 0; font-size: var(--text-base); }

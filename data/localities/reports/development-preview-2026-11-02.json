@@ -1,0 +1,292 @@
+{
+  "datasetSha256" : "a1b84e094ca1631c326882465a32b50d1f342956e74cc61e0eb30d8912cfde61",
+  "applied" : false,
+  "schemaReady" : false,
+  "processed" : 38,
+  "newLocalities" : 33,
+  "matchedLocalities" : 5,
+  "updatedRecords" : 5,
+  "skippedRecords" : 0,
+  "ambiguousMatches" : 0,
+  "validationErrors" : 0,
+  "populationRecords" : 1,
+  "geographicRecords" : 28,
+  "sourceReferences" : 39,
+  "types" : {
+    "CITY" : 18,
+    "TOWN" : 8,
+    "UNKNOWN" : 3,
+    "VILLAGE" : 9
+  },
+  "statuses" : {
+    "CURRENT" : 36,
+    "DEPOPULATED" : 2
+  },
+  "rows" : [ {
+    "key" : "Q158119",
+    "nameAr" : "رام الله",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:مدينة رام الله", "name:رام الله", "name:Ramallah", "coordinates", "reference:Q158119" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q214178",
+    "nameAr" : "نابلس",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:مدينة نابلس", "name:Nabulus", "name:Shechem", "name:Neapolis", "name:Mint of Neapolis", "name:نابلس", "name:Nablus", "reference:Q214178" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q168225",
+    "nameAr" : "الخليل",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:حبرون", "name:هيبرون", "name:Hevron", "name:Al-Khalil", "name:Al Khalil", "name:AlKhalil", "name:الخليل", "name:Hebron", "coordinates", "reference:Q168225" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q374748",
+    "nameAr" : "جنين",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:مدينة جنين", "name:Ginai", "name:Ginaia", "name:Gema", "name:Jenine", "name:Janin", "name:Janine", "name:جنين", "name:Jenin", "coordinates", "reference:Q374748" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q985531",
+    "nameAr" : "طولكرم",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:طول كرم", "name:Tulkarem", "name:طولكرم", "name:Tulkarm", "coordinates", "reference:Q985531" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q623159",
+    "nameAr" : "قلقيلية",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:قلقيليه", "name:قلقيلي", "name:قلقيلية", "name:Qalqilya", "coordinates", "reference:Q623159" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q1972013",
+    "nameAr" : "سلفيت",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:بلدة سلفيت", "name:مدينة سلفيت", "name:Salfeet", "name:سلفيت", "name:Salfit", "coordinates", "reference:Q1972013" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q5687",
+    "nameAr" : "أريحا",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:مدينة القمر", "name:Moon city", "name:Ariha", "name:أريحا", "name:Jericho", "coordinates", "reference:Q5687" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q5776",
+    "nameAr" : "بيت لحم",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:Beit Lahm", "name:بيت لحم", "name:Bethlehem", "coordinates", "reference:Q5776" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q275919",
+    "nameAr" : "طوباس",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:طوباس", "name:Tubas", "coordinates", "reference:Q275919" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q311326",
+    "nameAr" : "البيرة",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:البيره", "name:Al Bīrah", "name:البيرة", "name:Al-Bireh", "coordinates", "reference:Q311326" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q803984",
+    "nameAr" : "بيت جالا",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:بيت جالا، بيت لحم", "name:بيت جالا", "name:Beit Yala", "coordinates", "reference:Q803984" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q803990",
+    "nameAr" : "بيت ساحور",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:بيت ساحور، بيت لحم", "name:بيت ساحور", "name:Beit Sahour", "coordinates", "reference:Q803990" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q212381",
+    "nameAr" : "بيرزيت",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:Bir Zeit", "name:Bi'r az Zayt", "name:Az Zayt", "name:Bi'r Zayt", "name:بيرزيت", "name:Birzeit", "coordinates", "reference:Q212381" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q246590",
+    "nameAr" : "أبو ديس",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:ابوديس", "name:بلدة أبوديس", "name:أبوديس", "name:ابو ديس", "name:أبو ديس", "name:Abu Dis", "coordinates", "reference:Q246590" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2181579",
+    "nameAr" : "العيزرية",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:عيزرية", "name:العيزريه", "name:بيت عنيا", "name:بيت البؤس", "name:بيت التمور", "name:Bethany", "name:Al ‘Ayzarīyah", "name:Al 'Eizariya", "name:العيزرية", "name:al-Eizariya", "coordinates", "reference:Q2181579" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q528941",
+    "nameAr" : "بيتونيا",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:Bitunya", "name:Beituniya", "name:Baytuniya", "name:Bituniya", "name:Betounia", "name:Beitunya", "name:بيتونيا", "name:Beitunia", "coordinates", "reference:Q528941" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2435966",
+    "nameAr" : "دورا",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:دورا", "name:Dura, Hebron", "coordinates", "reference:Q2435966" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2282208",
+    "nameAr" : "يطا",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:مدينة يطا", "name:Yehuda", "name:Juttah", "name:Juda / Jude", "name:Yutta", "name:يطا", "name:Yatta", "coordinates", "reference:Q2282208" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2574933",
+    "nameAr" : "حلحول",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:حلحول", "name:Halhul", "coordinates", "reference:Q2574933" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2701952",
+    "nameAr" : "عنبتا",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:قرية عنبتا", "name:عنبتا", "name:Anabta", "coordinates", "reference:Q2701952" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q246369",
+    "nameAr" : "بيت فوريك",
+    "action" : "UPDATE",
+    "existingId" : 3,
+    "changes" : [ "metadata", "external:WIKIDATA", "population:2017:Q246369", "name:بلدية بيت فوريك", "reference:Q246369" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q286871",
+    "nameAr" : "برقين",
+    "action" : "UPDATE",
+    "existingId" : 1,
+    "changes" : [ "metadata", "external:WIKIDATA", "reference:Q286871" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q5252508",
+    "nameAr" : "دير استيا",
+    "action" : "UPDATE",
+    "existingId" : 2,
+    "changes" : [ "metadata", "external:WIKIDATA", "reference:Q5252508" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2915285",
+    "nameAr" : "بتير",
+    "action" : "UPDATE",
+    "existingId" : 4,
+    "changes" : [ "metadata", "external:WIKIDATA", "name:Bittir", "reference:Q2915285" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2918480",
+    "nameAr" : "سبسطية",
+    "action" : "UPDATE",
+    "existingId" : 5,
+    "changes" : [ "metadata", "external:WIKIDATA", "name:سبسطية‎", "reference:Q2918480" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2896954",
+    "nameAr" : "وادي فوكين",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:وادي فوكين", "name:Wadi Fukin", "coordinates", "reference:Q2896954" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q5349589",
+    "nameAr" : "عين قينيا",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:'Ein Qiniya", "name:عين قينيا", "name:Ein Qiniya", "coordinates", "reference:Q5349589" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2898916",
+    "nameAr" : "بيتين",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:Baytīn", "name:Beitîn", "name:Baytin", "name:Bitayn", "name:Bethel", "name:Beth-el", "name:بيتين", "name:Beitin", "reference:Q2898916" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2821768",
+    "nameAr" : "عابود",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:‘Ābūd", "name:عابود", "name:Aboud", "reference:Q2821768" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q931667",
+    "nameAr" : "الطيبة، رام الله",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:طيبة (رام الله)", "name:الطيبة", "name:At Tayba", "name:الطيبة، رام الله", "name:Taybeh, Ramallah", "coordinates", "reference:Q931667" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q7266899",
+    "nameAr" : "قريوت",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:قرية قريوت", "name:قريوت", "name:Qaryut", "coordinates", "reference:Q7266899" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2896916",
+    "nameAr" : "بورين",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:Būrīn", "name:بورين", "name:Burin", "reference:Q2896916" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q5252533",
+    "nameAr" : "دير الحطب",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:دير الحطب", "name:Deir al-Hatab", "coordinates", "reference:Q5252533" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2760852",
+    "nameAr" : "دوما (فلسطين)",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:دوما (فلسطين)", "name:Duma, Nablus", "coordinates", "reference:Q2760852" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2905293",
+    "nameAr" : "عورتا",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:A’warta", "name:عورتا", "name:Awarta", "coordinates", "reference:Q2905293" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2599091",
+    "nameAr" : "لفتا",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:لفتا", "name:Lifta", "history:تهجير سكان لفتا", "reference:Q2599091", "reference:palquest-lifta" ],
+    "issues" : [ ]
+  }, {
+    "key" : "Q2915678",
+    "nameAr" : "إقرث",
+    "action" : "NEW",
+    "existingId" : null,
+    "changes" : [ "locality", "metadata", "external:WIKIDATA", "name:إقرت (فلسطين)", "name:أقرت", "name:Iqreet", "name:Akrith", "name:Açref", "name:Ikrit", "name:إقرث", "name:Iqrit", "coordinates", "reference:Q2915678" ],
+    "issues" : [ ]
+  } ]
+}

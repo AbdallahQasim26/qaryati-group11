@@ -4,10 +4,10 @@ All paths below start with `/api/v1`. JSON request/response bodies use English i
 
 | Method and path | Access | Behavior |
 | --- | --- | --- |
-| GET `/villages` | Public | Existing compatibility list |
+| GET `/villages` | Public | Compatibility array, ordered by ID and capped at 1,000; use `/search` for complete enumeration |
 | GET `/villages/search?name=&governorate=&page=0&size=6&sortBy=nameAr` | Public | Arabic/English substring search that treats أ/إ/آ/ا, ى/ي and ة/ه as equal and `%` and `_` as plain text, exact case-insensitive governorate, page size 1–50 |
 | GET `/villages/{id}` | Public | Basic village DTO; missing village 404 |
-| GET `/villages/map?name=&governorate=` | Public | All matching villages as lightweight map DTOs, including those without coordinates (see below) |
+| GET `/villages/map?name=&governorate=&localityType=&historicalStatus=&historicalDistrict=&limit=1000&offset=0` | Public | Bounded lightweight locality DTOs, including those without coordinates; complete matching counts and truncation flag |
 | GET `/villages/{id}/nearby?radiusKm=20` | Public | Located villages within the radius, nearest first; radius above 0 and up to 200 km, otherwise 400; missing village 404 |
 | GET `/villages/{id}/profile` | Public | Base fields, names, population, history, landmarks, sources, agriculture, facilities, `locationSource` (or null) and a `revision` snapshot identifier |
 | GET `/villages/{id}/names`, `/population`, `/history`, `/landmarks`, `/sources` | Public | Existing section DTO lists |
@@ -30,7 +30,19 @@ Search `sortBy` accepts `id`, `nameAr`, `nameEn`, `governorate`; ordering is asc
 
 Both paginated search and map search treat `%` and `_` literally, trim whitespace/remove NUL, and match Arabic أ/إ/آ/ا, ى/ي and ة/ه equivalently. Search parameters are bound values; sort fields are allowlisted. Governorate matching remains exact and case-insensitive.
 
-### Statistics overview
+### Locality extensions (V9)
+
+All village route names and existing JSON fields remain. A basic/search/map locality adds `localityType` (CITY/TOWN/VILLAGE/HAMLET/OTHER or null), `historicalStatus` (CURRENT/HISTORICAL/DEPOPULATED/DESTROYED/UNKNOWN), and nullable `historicalDistrict`. An absent metadata record returns null type and UNKNOWN status. `governorate` may be null for a historical locality and must not be replaced by its historical district.
+
+`/villages/search` additionally accepts exact `localityType`, `historicalStatus`, and case-insensitive `historicalDistrict`. Unknown enum filter values return 400. Canonical and alternate Arabic/English names are searched with normalized Arabic diacritics/spelling; pagination/sort fields retain their previous contract.
+
+Profiles additionally expose `verifiedOn`, `externalIds: [{provider,value,sourceTitle,sourceUrl}]`, and `localitySources: {identity:{title,url},classification:{title,url}}` (or null). Name items add optional `sourceTitle/sourceUrl`. Population items add `observationType`; legacy values are UNKNOWN until their method is independently established. The count, referenceYear, sourceTitle/sourceUrl and notes remain unchanged. LocationSource adds `verified` and `kind` (CURRENT/HISTORICAL/UNKNOWN).
+
+Statistics additionally expose `localityTypes` and `historicalStatuses` as `{value,count}` groups, `verifiedCoordinates`, `historicalDistricts` as `{governorate,villages}` (the compatibility key governorate here holds the explicitly historical district name), and `populationBySource` as `{year,observationType,sourceTitle,sourceUrl,records,localities}`. The two classification arrays independently partition distinct locality rows; do not add their totals together. Population groups count observations, not people.
+
+No importer/admin mutation endpoint is introduced. Offline import requires the reviewed checksum; see DATA_IMPORT_GUIDE.md.
+
+### Statistics calculation
 
 `GET /statistics/overview` returns a clean public DTO. It accepts no filters or mutations and contains no account data. All counts come from current database records within one read-only repeatable-read transaction. No results are hardcoded.
 
@@ -59,7 +71,7 @@ Empty tables return zero totals and empty grouping arrays. Multiple sources abou
 
 Comparison at `/compare.html` reuses `/villages/map` for choices and `/villages/{id}/profile` for both selected villages; it rejects identical IDs before fetching profiles. It shows all population reference years, missing information, and safe HTTP(S) citations. It supports both `?first={id}&second={id}` and the compatible `?a={id}&b={id}` links. The latest-year warning remains visible when the two latest records differ; all records and descriptions remain available.
 
-Favorites at `/favorites.html` reuse `/villages/map` to resolve public IDs. `qaryati.favorites.v1` stores IDs only in browser localStorage. Legacy arrays of `{id,nameAr}` are also read without losing saved villages; new writes store IDs only. If storage fails, the page explicitly marks temporary in-memory preferences. There is no favorites API, account synchronization, or new database table. Removed/unavailable records can be removed from local preferences.
+Favorites at `/favorites.html` reuse the bounded `/villages/map` list and fetch missing saved IDs directly in bounded groups when that list is truncated. `qaryati.favorites.v1` stores IDs only in browser localStorage. Legacy arrays of `{id,nameAr}` are also read without losing saved villages; new writes store IDs only. If storage fails, the page explicitly marks temporary in-memory preferences. There is no favorites API, account synchronization, or new database table. Removed/unavailable records can be removed from local preferences.
 
 The profile timeline reuses the profile's `history` array (`id`, nullable `eventYear`, `title`, `description`, `sourceTitle`, `sourceUrl`). It sorts dated events ascending with ID tie-breaker and places undated events last. It uses only the stored year, labels undated records explicitly, and supports expanding long descriptions. Dated events can also be reversed; undated entries always remain last. No timeline API or migration is necessary.
 
@@ -67,7 +79,7 @@ The per-village trend fetches `/villages/{id}/population`; the record-count char
 
 ### Map and nearby villages
 
-`/villages/map` is not paginated, because the map needs every marker. `name` is a case-insensitive substring of the Arabic or English name, in which `%` and `_` are plain text. It treats أ/إ/آ/ا, ى/ي and ة/ه as equal. `governorate` is an exact case-insensitive match. `governorates` always lists every governorate, whatever the filters. No match returns 200 with an empty `villages`.
+`/villages/map` accepts limit 1–1,000 (default 1,000), nonnegative offset, and the directory's locality type/status/district filters. `total` and `locatedCount` describe all matches; `villages` contains the requested page; `truncated` indicates more results after that page. `name` searches normalized canonical/alternate names, with literal wildcards and Arabic spelling/diacritic normalization. `governorate` is an exact case-insensitive match. `governorates` always lists every non-null governorate, whatever the filters. No match returns 200 with an empty `villages`. The map UI provides page controls for larger result sets.
 
 ```json
 {
@@ -86,19 +98,24 @@ The per-village trend fetches `/villages/{id}/population`; the record-count char
         "publisher": "OpenStreetMap contributors",
         "url": "https://www.openstreetmap.org/node/432172454",
         "retrievedOn": "2026-11-01",
-        "note": "Linked to Wikidata Q2918480. ..."
+        "note": "Linked to Wikidata Q2918480. ...",
+        "verified": true,
+        "kind": "CURRENT"
       }
     }
   ],
   "total": 1,
   "locatedCount": 1,
-  "governorates": ["Bethlehem", "Jenin", "Nablus", "Salfit"]
+  "governorates": ["Bethlehem", "Jenin", "Nablus", "Salfit"],
+  "truncated": false,
+  "offset": 0,
+  "limit": 1000
 }
 ```
 
 `locationAvailable` is true only when both coordinates exist. Otherwise `latitude` and `longitude` are both null, even if one is stored. `locationSource` is null when no citation matches the published coordinates, for example after a location is changed through the review workflow.
 
-`/villages/{id}/nearby` excludes the village itself and any village without a location. `radiusKm` defaults to 20. Distances are straight-line Haversine values, sorted before being rounded to two decimals. A village without a location returns 200 with `locationAvailable:false` and an empty `villages`, never an estimate.
+`/villages/{id}/nearby` excludes the locality itself and any locality without a coordinate pair. `radiusKm` defaults to 20. Candidates are bounded/filtered in PostgreSQL, with at most 200 returned. Distances are straight-line Haversine values, sorted before being rounded to two decimals. A locality without a location returns 200 with `locationAvailable:false` and an empty `villages`, never an estimate. Coordinate completeness in this legacy API is not an assertion of source verification; the map UI draws only verified points.
 
 ```json
 {
@@ -138,7 +155,7 @@ Proposal format (synthetic example, no historical claims):
 }
 ```
 
-UPDATE is a **complete replacement of base fields**, so first fetch the profile and retain unchanged values. CREATE requires `villageId:null`; UPDATE requires a positive existing ID. Name/governorate are required. Coordinates must be within geographic bounds. Long descriptions are capped at 10,000 characters. Related records are preserved. DELETE is unsupported.
+UPDATE is a **complete replacement of base fields**, so first fetch the profile and retain unchanged values. CREATE requires `villageId:null`; UPDATE requires a positive existing ID. Name is required. Governorate remains required for CREATE/current records; an UPDATE may retain null only for an existing null-governorate locality with a documented historical status and district. The server checks that exception on submission and approval. Coordinates must be within geographic bounds. Long descriptions are capped at 10,000 characters. Related records/classifications are preserved. DELETE is unsupported.
 
 For UPDATE, also send the profile's `revision` as optional top-level `baseHash` (32 lowercase hexadecimal characters). If the published record changed after it was loaded, submission returns **409** without creating a request. The browser always sends it. Older clients omitting this additive field retain the existing snapshot-at-submission behavior, including conflict checks at approval. CREATE must not send `baseHash`. The revision is a change detector, not a security credential.
 

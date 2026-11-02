@@ -1,16 +1,17 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>قريتي | مقارنة القرى الفلسطينية</title><link rel="stylesheet" href="/css/site.css"><script src="/js/compare.js" defer></script></head>
+<title>قريتي | مقارنة التجمعات الفلسطينية</title><link rel="stylesheet" href="/css/site.css"><script src="/js/compare.js" defer></script></head>
 <body data-page="compare"><script src="/js/site.js"></script>
-<main id="main"><div class="page-title"><h1 id="title" tabindex="-1">مقارنة القرى الفلسطينية</h1><p>اختر قريتين مختلفتين لمقارنة المعلومات الموثقة.</p></div>
+<main id="main"><div class="page-title"><h1 id="title" tabindex="-1">مقارنة التجمعات الفلسطينية</h1><p>اختر تجمعين مختلفين لمقارنة المعلومات الموثقة.</p></div>
 <p class="notice">تعرض المقارنة السجلات المتوفرة في قريتي. سجلات السكان من سنوات مختلفة لا تمثل مقارنة مباشرة، وقد تكون المعلومات غير مكتملة.</p>
+<div class="field"><label for="compareSearch">البحث في خيارات المقارنة</label><input id="compareSearch" type="search" placeholder="اسم بالعربية أو الإنجليزية" maxlength="180"><p class="field-hint">تظهر أول 50 نتيجة للبحث؛ تبقى التجمعات المختارة متاحة.</p></div>
 <form id="compareForm" class="card filters">
-<div class="field"><label for="firstVillage">القرية الأولى</label><select id="firstVillage" required disabled><option value="">اختر القرية الأولى</option></select></div>
-<div class="field"><label for="secondVillage">القرية الثانية</label><select id="secondVillage" required disabled><option value="">اختر القرية الثانية</option></select></div>
+<div class="field"><label for="firstVillage">التجمع الأول</label><select id="firstVillage" required disabled><option value="">اختر التجمع الأول</option></select></div>
+<div class="field"><label for="secondVillage">التجمع الثاني</label><select id="secondVillage" required disabled><option value="">اختر التجمع الثاني</option></select></div>
 <div class="actions"><button id="compareNow" type="submit" disabled>قارن الآن</button><button id="resetCompare" type="button" class="secondary">إعادة تعيين</button></div>
 </form>
-<p id="message" role="status" aria-live="polite">جارٍ تحميل خيارات القرى…</p><button id="retry" type="button" hidden>إعادة تحميل القرى</button>
+<p id="message" role="status" aria-live="polite">جارٍ تحميل خيارات التجمعات…</p><button id="retry" type="button" hidden>إعادة تحميل التجمعات</button>
 <p id="yearNote" class="notice" hidden></p>
-<section id="comparison" class="comparison" aria-label="نتيجة مقارنة القرى" hidden></section>
+<section id="comparison" class="comparison" aria-label="نتيجة مقارنة التجمعات" hidden></section>
 </main></body></html>

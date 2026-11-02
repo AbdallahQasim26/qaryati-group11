@@ -76,9 +76,9 @@ class QaryatiApplicationTests {
         properties.add("logging.level.org.hibernate", () -> "WARN");
     }
 
-    @Test void contextUsesOnlyCustomAuthenticationAndEightMigrations() {
+    @Test void contextUsesOnlyCustomAuthenticationAndNineMigrations() {
         assertThat(context.getBeansOfType(UserDetailsService.class)).isEmpty();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND version IS NOT NULL", Integer.class)).isEqualTo(8);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND version IS NOT NULL", Integer.class)).isEqualTo(9);
     }
 
     @Test void fiveVillagesAndRelationalProfileRemainPublic() throws Exception {

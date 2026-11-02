@@ -15,7 +15,13 @@ public record VillageProfileResponse(
         java.math.BigDecimal latitude, java.math.BigDecimal longitude,
         String locationDescription, String nameOrigin,
         List<AgricultureItem> agriculture, List<FacilityItem> facilities, String revision,
-        com.group11.qaryati.village.map.VillageMapDtos.LocationSource locationSource) {
+        com.group11.qaryati.village.map.VillageMapDtos.LocationSource locationSource,
+        String localityType, String historicalStatus, String historicalDistrict,
+        java.time.LocalDate verifiedOn, List<ExternalId> externalIds, LocalitySources localitySources) {
+
+    public record ExternalId(String provider, String value, String sourceTitle, String sourceUrl) { }
+    public record FactSource(String title,String url) { }
+    public record LocalitySources(FactSource identity,FactSource classification) { }
 
     public record AgricultureItem(Long id, String itemName, String description,
                                   String sourceTitle, String sourceUrl) { }
@@ -23,10 +29,11 @@ public record VillageProfileResponse(
     public record FacilityItem(Long id, String facilityName, String facilityType,
                                String description, String sourceTitle, String sourceUrl) { }
 
-    public record NameItem(Long id, String name, String languageCode, String nameKind) { }
+    public record NameItem(Long id, String name, String languageCode, String nameKind,
+                           String sourceTitle,String sourceUrl) { }
 
     public record PopulationItem(Long id, Long populationCount, Integer referenceYear,
-                                 String sourceTitle, String sourceUrl, String notes) { }
+                                 String sourceTitle, String sourceUrl, String notes, String observationType) { }
 
     public record HistoryItem(Long id, Integer eventYear, String title, String description,
                               String sourceTitle, String sourceUrl) { }

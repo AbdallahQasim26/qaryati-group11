@@ -34,7 +34,10 @@ public class VillageController {
             @RequestParam(name = "governorate", defaultValue = "") String governorate,
             @RequestParam(name = "page", defaultValue = "0") int page,
             @RequestParam(name = "size", defaultValue = "6") int size,
-            @RequestParam(name = "sortBy", defaultValue = "nameAr") String sortBy) {
-        return villageService.searchVillages(name, governorate, page, size, sortBy);
+            @RequestParam(name = "sortBy", defaultValue = "nameAr") String sortBy,
+            @RequestParam(name = "localityType", defaultValue = "") String localityType,
+            @RequestParam(name = "historicalStatus", defaultValue = "") String historicalStatus,
+            @RequestParam(name = "historicalDistrict", defaultValue = "") String historicalDistrict) {
+        return villageService.searchVillages(name, governorate, page, size, sortBy, localityType, historicalStatus, historicalDistrict);
     }
 }

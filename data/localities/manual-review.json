@@ -1,0 +1,52 @@
+[
+  {
+    "entity": "Q214178",
+    "fact": "coordinates",
+    "reason": "Multiple non-deprecated P625 statements; coordinates withheld, identity retained."
+  },
+  {
+    "entity": "Q2918480",
+    "fact": "localityType",
+    "reason": "Only a generic settlement classification is available; type is null pending a more specific source."
+  },
+  {
+    "entity": "Q2293751",
+    "name": "الولجة",
+    "reason": "Modern and historical/depopulated classifications share one entity; separate locations require manual research."
+  },
+  {
+    "entity": "Q2898916",
+    "fact": "localityType",
+    "reason": "Only a generic settlement classification is available; type is null pending a more specific source."
+  },
+  {
+    "entity": "Q2898916",
+    "fact": "coordinates",
+    "reason": "Multiple non-deprecated P625 statements; coordinates withheld, identity retained."
+  },
+  {
+    "entity": "Q2821768",
+    "fact": "coordinates",
+    "reason": "Multiple non-deprecated P625 statements; coordinates withheld, identity retained."
+  },
+  {
+    "entity": "Q2896916",
+    "fact": "localityType",
+    "reason": "Only a generic settlement classification is available; type is null pending a more specific source."
+  },
+  {
+    "entity": "Q2896916",
+    "fact": "coordinates",
+    "reason": "Multiple non-deprecated P625 statements; coordinates withheld, identity retained."
+  },
+  {
+    "entity": "Q2599091",
+    "fact": "coordinates",
+    "reason": "The consulted Palestine Open Maps point differs from Wikidata by about 0.3 km. Historical point withheld pending positional review; POM compiled-data reuse rights also unresolved."
+  },
+  {
+    "entity": "Q2599091",
+    "fact": "historical event day",
+    "reason": "PalQura Lifta header/passage gives 1948-12-28; consulted PalQuest account dates the cafe attack 1947-12-28 and depopulation by early 1948. No day-level date imported; 1948 depopulation summary only."
+  }
+]

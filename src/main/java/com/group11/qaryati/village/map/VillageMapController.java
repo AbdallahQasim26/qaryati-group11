@@ -18,8 +18,13 @@ public class VillageMapController {
     @GetMapping("/map")
     public VillageMapDtos.MapResponse map(
             @RequestParam(name = "name", defaultValue = "") String name,
-            @RequestParam(name = "governorate", defaultValue = "") String governorate) {
-        return service.getMapVillages(name, governorate);
+            @RequestParam(name = "governorate", defaultValue = "") String governorate,
+            @RequestParam(name = "localityType", defaultValue = "") String localityType,
+            @RequestParam(name = "historicalStatus", defaultValue = "") String historicalStatus,
+            @RequestParam(name = "historicalDistrict", defaultValue = "") String historicalDistrict,
+            @RequestParam(name = "limit", defaultValue = "1000") int limit,
+            @RequestParam(name = "offset", defaultValue = "0") int offset) {
+        return service.getMapVillages(name, governorate, localityType, historicalStatus, historicalDistrict, limit, offset);
     }
 
     @GetMapping("/{id}/nearby")

@@ -1,7 +1,7 @@
 'use strict';
 const {element, formatNumber, governorateLabel, favoriteButton, sourceNode} = Qaryati;
 const LONG_DESCRIPTION = 240;
-const NO_HISTORY = 'لا تتوفر أحداث تاريخية موثقة لهذه القرية حاليًا';
+const NO_HISTORY = 'لا تتوفر أحداث تاريخية موثقة لهذا التجمع حاليًا';
 
 function sourceLink(parent, title, url) {
     if (!title) return;
@@ -32,7 +32,10 @@ function renderFacts(data) {
         facts.append(group);
     };
     fact('أحدث رقم للسكان', latest ? formatNumber(latest.populationCount) : 'غير متوفر', latest ? 'سنة ' + latest.referenceYear : '');
-    fact('الموقع', located ? 'موثق على الخريطة' : 'غير موثق بعد');
+    fact('نوع التجمع',Qaryati.localityTypeLabel(data.localityType));
+    fact('الحالة التاريخية',Qaryati.historicalStatusLabel(data.historicalStatus));
+    fact('الموقع', located && Qaryati.locationVerified(data) ? 'موثق على الخريطة' : 'غير موثق بعد');
+    if (data.verifiedOn) fact('آخر تحقق من الهوية',data.verifiedOn);
     fact('الأحداث التاريخية', formatNumber(data.history?.length ?? 0));
     fact('المراجع', formatNumber(data.sources?.length ?? 0));
 }
@@ -54,6 +57,7 @@ function renderPopulation(records) {
         const row = element('li', '', 'population-row');
         const body = element('div');
         body.append(element('h3', formatNumber(item.populationCount) + ' نسمة'));
+        body.append(element('p',Qaryati.populationTypeLabel(item.observationType)));
         optionalText(body, item.notes);
         sourceLink(body, item.sourceTitle, item.sourceUrl);
         row.append(element('span', String(item.referenceYear), 'population-year'), body);
@@ -67,13 +71,14 @@ function renderLocation(data) {
     if (data.latitude != null && data.longitude != null) {
         const point = element('p');
         point.append('الإحداثيات: ', element('span', `${data.latitude}, ${data.longitude}`, 'ltr-value'));
-        const onMap = element('a', 'عرض القرية على الخريطة', 'btn secondary');
+        const onMap = element('a', 'عرض التجمع على الخريطة', 'btn secondary');
         onMap.href = '/map.html?village=' + encodeURIComponent(data.id);
         info.append(point, onMap);
+        if (!Qaryati.locationVerified(data)) info.append(element('p','هذه إحداثيات مسجلة تحتاج إلى تحقق من مصدرها قبل عرض علامة على الخريطة.','notice'));
         if (data.locationSource) sourceLink(info, data.locationSource.title, data.locationSource.url);
-        info.append(element('p', 'تمثل الإحداثيات نقطة مركز القرية، لا حدودها.', 'field-hint'));
+        info.append(element('p', 'تمثل الإحداثيات نقطة مركز التجمع، لا حدودها.', 'field-hint'));
     } else {
-        info.append(element('p', 'لم يتوفر موقع موثق لهذه القرية على الخريطة بعد، ولا يُقدَّر لها موقع.', 'empty'));
+        info.append(element('p', 'لم يتوفر موقع موثق لهذا التجمع على الخريطة بعد، ولا يُقدَّر لها موقع.', 'empty'));
     }
 }
 
@@ -141,7 +146,7 @@ function renderActions(data) {
     const located = data.latitude != null && data.longitude != null;
     actions.append(favoriteButton(data));
     if (located) actions.append(link('حدّد موقعها على الخريطة', '/map.html?village=' + id, 'btn outline'));
-    actions.append(link('قارن مع قرية أخرى', '/compare.html?a=' + id, 'btn outline'));
+    actions.append(link('قارن مع تجمع أخرى', '/compare.html?a=' + id, 'btn outline'));
     // Anyone logged out may hold an editor account, so the link hides only from those known not to.
     const propose = link('اقترح تعديلًا', `/review.html?village=${id}#editorSection`, 'btn outline');
     const showPropose = () => {
@@ -158,7 +163,7 @@ function renderBackLink() {
         if (last?.startsWith('/villages.html')) {
             const back = document.getElementById('backToResults');
             back.href = last;
-            back.textContent = last.includes('?') ? 'العودة إلى نتائج البحث' : 'العودة إلى دليل القرى';
+            back.textContent = last.includes('?') ? 'العودة إلى نتائج البحث' : 'العودة إلى دليل التجمعات';
         }
     } catch { /* The link keeps opening the full directory. */ }
 }
@@ -167,27 +172,32 @@ async function loadProfile() {
     const message = document.getElementById('message');
     const fail = text => { const box = element('p', text, 'state error'); message.replaceChildren(box); };
     const id = new URLSearchParams(location.search).get('id');
-    if (!id || !/^[1-9]\d*$/.test(id)) { fail('رقم القرية غير صالح. اختر قرية من دليل القرى.'); return; }
+    if (!id || !/^[1-9]\d*$/.test(id)) { fail('رقم التجمع غير صالح. اختر تجمع من دليل التجمعات.'); return; }
     try {
         const response = await fetch('/api/v1/villages/' + encodeURIComponent(id) + '/profile');
-        if (!response.ok) throw Error(response.status === 404 ? 'القرية غير موجودة.' : 'تعذر تحميل معلومات القرية. حاول مرة أخرى.');
+        if (!response.ok) throw Error(response.status === 404 ? 'التجمع غير موجود.' : 'تعذر تحميل معلومات التجمع. حاول مرة أخرى.');
         const data = await response.json();
         document.title = data.nameAr + ' | قريتي'; document.getElementById('villageName').textContent = data.nameAr;
-        document.getElementById('villageGovernorate').textContent = 'محافظة ' + governorateLabel(data.governorate);
+        document.getElementById('villageGovernorate').textContent = Qaryati.regionLabel(data);
         if (data.nameEn) { const english = document.getElementById('villageEnglish'); english.textContent = data.nameEn; english.hidden = false; }
         Qaryati.recent.add(data);
         renderFacts(data);
+        if (data.localitySources?.classification) {
+            const group=element('div'), definition=element('dd');
+            sourceLink(definition,data.localitySources.classification.title,data.localitySources.classification.url);
+            group.append(element('dt','مصدر التصنيف'),definition); document.getElementById('profileFacts').append(group);
+        }
         renderActions(data);
         document.getElementById('heroDetails').hidden = false;
         const summary = document.getElementById('summary');
-        for (const [label, value] of [['الاسم العربي', data.nameAr], ['الاسم الإنجليزي', data.nameEn], ['المحافظة', governorateLabel(data.governorate)], ['أصل التسمية', data.nameOrigin]]) {
+        for (const [label, value] of [['الاسم العربي', data.nameAr], ['الاسم الإنجليزي', data.nameEn], ['نوع التجمع',Qaryati.localityTypeLabel(data.localityType)], ['الحالة التاريخية',Qaryati.historicalStatusLabel(data.historicalStatus)], ['المنطقة', Qaryati.regionLabel(data)], ['أصل التسمية', data.nameOrigin]]) {
             summary.append(element('dt', label), element('dd', value ?? 'غير متوفر'));
         }
         renderLocation(data);
         renderTimeline(data.history);
         renderPopulation(data.population);
         const kinds = {CURRENT:'حالي',FORMER:'سابق',ALTERNATIVE:'بديل',TRANSLITERATION:'كتابة صوتية'};
-        section('names', 'أسماء القرية', data.names, (node, item) => node.append(element('p', `${item.name} — ${kinds[item.nameKind] || item.nameKind}`)));
+        section('names', 'أسماء التجمع', data.names, (node, item) => { node.append(element('p', `${item.name} — ${kinds[item.nameKind] || item.nameKind}`)); sourceLink(node,item.sourceTitle,item.sourceUrl); });
         section('landmarks', 'المعالم', data.landmarks, (node, item) => {
             node.append(element('h3', item.name), element('span', item.category, 'category')); optionalText(node, item.description); sourceLink(node, item.sourceTitle, item.sourceUrl);
         });

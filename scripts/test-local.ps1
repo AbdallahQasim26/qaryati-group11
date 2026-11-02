@@ -66,9 +66,9 @@ try {
     Push-Location $workspace
     try {
         # Never run clean here: the live disposable database is inside target/.
-        & .\mvnw.cmd verify
+        & .\mvnw.cmd -Plocality-tools verify dependency:build-classpath '-Dmdep.outputFile=target/import-classpath.txt'
         if ($LASTEXITCODE -ne 0) { throw 'Maven verification failed' }
-        $reports = @(Get-ChildItem target\surefire-reports -Filter 'TEST-*.xml' | Where-Object LastWriteTimeUtc -ge $testStarted)
+        $reports = @(Get-ChildItem target\locality-build\surefire-reports -Filter 'TEST-*.xml' | Where-Object LastWriteTimeUtc -ge $testStarted)
         $tests = 0; $failures = 0; $errors = 0; $skipped = 0; $integrationRan = $false
         foreach ($report in $reports) {
             [xml]$result = Get-Content -LiteralPath $report.FullName

@@ -1,0 +1,122 @@
+// Runs after the existing milestone suite, against its already verified disposable cluster.
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
+
+export async function localityChecks({base,api,newPage,check,until,audit,workspace,results,childEnv}) {
+    const file=join(workspace,'data/localities/starter-2026-11-02.json');
+    const bytes=readFileSync(file), dataset=JSON.parse(bytes), hash=createHash('sha256').update(bytes).digest('hex');
+    const classpath=join(workspace,'target/locality-build/classes')+';'+readFileSync(join(workspace,'target/import-classpath.txt'),'utf8').trim();
+    const cli=(name,apply=false)=>{
+        const report=join(results,'localities-'+name+'.json');
+        const result=spawnSync('java',['-cp',classpath,'com.group11.qaryati.locality.LocalityImportCli','--file',file,'--report',report,
+            ...(apply?['--apply','--approve-sha256',hash]:[])],{cwd:workspace,env:childEnv,windowsHide:true,encoding:'utf8',timeout:60000});
+        assert.equal(result.status,0,'Disposable CLI '+name+' failed; inspect report');
+        return JSON.parse(readFileSync(report,'utf8'));
+    };
+    const before=await api('/api/v1/statistics/overview');
+    await check('localities CLI preview has no writes and applies the reviewed batch',async()=>{
+        const preview=cli('preview');assert.equal(preview.applied,false);assert.equal(preview.newLocalities,33);assert.equal(preview.matchedLocalities,5);
+        assert.deepEqual(await api('/api/v1/statistics/overview'),before);
+        const result=cli('applied',true);assert.equal(result.applied,true);assert.equal(result.populationRecords,1);assert.equal(result.geographicRecords,28);
+        const again=cli('repeat',true);assert.equal(again.newLocalities,0);assert.equal(again.updatedRecords,0);assert.equal(again.skippedRecords,38);
+    });
+    const all=(await api('/api/v1/villages/map')).villages;
+    const byEnglish=name=>all.find(r=>r.nameEn===name);
+    const city=byEnglish('Ramallah'),town=byEnglish('Birzeit'),historic=byEnglish('Lifta');
+    assert.ok(city&&town&&historic);
+    const page=await newPage();
+    await check('localities directory city and town filters search and pagination',async()=>{
+        await page.goto(base+'/villages.html?localityType=CITY');
+        await until(async()=>await page.locator('.village-card').count()===6,'City first page');
+        assert.ok((await page.locator('#count').textContent()).includes('18'));
+        assert.ok((await page.locator('.locality-classification').allTextContents()).every(t=>t.includes('مدينة')));
+        await page.locator('#next').click();await until(async()=>(await page.locator('#pageInfo').textContent()).includes('2'),'City second page');
+        await page.locator('#localityType').selectOption('TOWN');await page.locator('#name').fill('Birzeit');
+        await until(async()=>await page.locator('.village-card').count()===1 && (await page.locator('.village-card').textContent()).includes('بيرزيت'),'Town search');
+        await page.locator('#governorate').selectOption('Ramallah and Al-Bireh');
+        await until(async()=>(await page.locator('#activeFilters').textContent()).includes('المحافظة'),'Governorate chip');
+        assert.ok((await page.locator('.locality-classification').textContent()).includes('بلدة'));
+    });
+    await check('localities historical district filter and cited historical profile',async()=>{
+        await page.goto(base+'/villages.html?historicalStatus=DEPOPULATED&historicalDistrict=Jerusalem');
+        await until(async()=>await page.locator('.village-card').count()===1,'Historical district');
+        assert.ok((await page.locator('.village-card').textContent()).includes('لفتا'));
+        await page.locator('.village-card').getByRole('link',{name:'الملف الكامل',exact:false}).click();
+        await page.locator('#profile').waitFor({state:'visible'});
+        assert.ok((await page.locator('#summary').textContent()).includes('مهجّر'));
+        assert.ok((await page.locator('#villageGovernorate').textContent()).includes('قضاء تاريخي'));
+        assert.ok((await page.locator('#timeline').textContent()).includes('1948'));
+        assert.equal(await page.locator('#timeline a[href="https://www.palquest.org/en/place/17085/lifta"]').count(),1);
+        assert.ok(await page.locator('#references a[href*="wikidata.org"]').count()>0);
+    });
+    await check('localities city profile and population source year and method',async()=>{
+        await page.goto(base+'/village.html?id='+city.id);await page.locator('#profile').waitFor({state:'visible'});
+        assert.ok((await page.locator('#summary').textContent()).includes('مدينة'));
+        assert.equal((await page.locator('#summary').textContent()).includes('نوع التجمعقرية'),false);
+        const furik=byEnglish('Beit Furik');await page.goto(base+'/village.html?id='+furik.id);await page.locator('#profile').waitFor({state:'visible'});
+        assert.ok((await page.locator('#populationRecords').textContent()).includes('2017'));
+        assert.ok((await page.locator('#populationRecords').textContent()).includes('تعداد'));
+        assert.ok(await page.locator('#populationRecords a[href*="wikidata.org"]').count()>0);
+    });
+    await check('localities map clusters keyboard genuine coordinates and filters',async()=>{
+        await page.goto(base+'/map.html?village='+city.id);await page.locator('#details').waitFor({state:'visible'});
+        const row=dataset.localities.find(r=>r.nameEn==='Ramallah');
+        const point=all.find(r=>r.id===city.id);assert.equal(point.latitude,row.coordinates.latitude);assert.equal(point.longitude,row.coordinates.longitude);
+        await page.locator('#localityType').selectOption('CITY');
+        await until(async()=>await page.locator('#villageList .village-item').count()===18,'Map city filter');
+        // Clusters represent actual source-backed points, including hidden child markers.
+        await until(async()=>await page.locator('.leaflet-marker-icon [data-locality-count]').evaluateAll(nodes=>nodes.reduce((sum,node)=>sum+Number(node.dataset.localityCount),0))===17,'Seventeen represented city coordinates');
+        assert.ok((await page.locator('#localityLegend').textContent()).includes('مدينة'));
+        const clusters=page.locator('.locality-cluster-icon');
+        assert.ok(await clusters.count()>0,'Nearby city markers are clustered');
+        const zoom=await page.evaluate(()=>map.getZoom());
+        await clusters.first().focus();await clusters.first().press('Enter');
+        await until(async()=>await page.evaluate(()=>map.getZoom())>zoom,'Keyboard opens a cluster');
+        await page.locator('#localityType').selectOption('');await page.locator('#historicalStatus').selectOption('DEPOPULATED');
+        await until(async()=>await page.locator('#villageList .village-item').count()===2,'Historical map filter');
+        assert.equal(await page.locator('.locality-marker.historical').count(),1);
+    });
+    await check('localities real statistics classify each identity once',async()=>{
+        const after=await api('/api/v1/statistics/overview');
+        assert.equal(after.totalVillages,before.totalVillages+33);assert.equal(after.verifiedCoordinates,33);
+        const types=Object.fromEntries(after.localityTypes.map(t=>[t.value,t.count]));
+        assert.equal(types.CITY,18);assert.equal(types.TOWN,8);assert.equal(types.VILLAGE,9);
+        assert.equal(after.localityTypes.reduce((n,t)=>n+t.count,0),after.totalVillages);
+        await page.goto(base+'/statistics.html');await page.locator('#dashboard').waitFor({state:'visible'});
+        assert.ok((await page.locator('#typeChart').textContent()).includes('مدينة'));
+        assert.ok((await page.locator('#populationSourceTable').textContent()).includes('2017'));
+        writeFileSync(join(results,'localities-statistics.json'),JSON.stringify(after,null,2));
+    });
+    await check('localities favorites keep legacy IDs and include a city',async()=>{
+        await page.evaluate(()=>localStorage.setItem('qaryati.favorites.v1','[{"id":1,"nameAr":"محفوظ سابق"}]'));
+        await page.goto(base+'/village.html?id='+city.id);await page.locator('#profile').waitFor({state:'visible'});
+        await page.locator('#actions .favorite-button').click();
+        await page.goto(base+'/favorites.html');await until(async()=>await page.locator('#favorites .card').count()===2,'Legacy plus city favorites');
+        assert.ok((await page.locator('#favorites').textContent()).includes('رام الله'));
+    });
+    await check('localities comparison accepts a city and a town',async()=>{
+        await page.goto(base+'/compare.html?a='+city.id+'&b='+town.id);
+        await page.locator('#comparison table').waitFor({state:'visible'});
+        const text=await page.locator('#comparison').textContent();
+        for(const value of ['رام الله','بيرزيت','مدينة','بلدة','مصدر']) assert.ok(text.includes(value));
+    });
+    await check('localities responsive RTL and accessibility with imported records',async()=>{
+        await audit(page,'/villages.html?localityType=CITY','localities-directory',()=>page.locator('.village-card').first().waitFor());
+        await audit(page,'/village.html?id='+historic.id,'localities-historical',()=>page.locator('#profile').waitFor({state:'visible'}));
+        await audit(page,'/statistics.html','localities-statistics',()=>page.locator('#dashboard').waitFor({state:'visible'}));
+        await audit(page,'/map.html?village='+historic.id,'localities-map',()=>page.locator('#details').waitFor({state:'visible'}));
+        assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
+    });
+    if(process.env.QARYATI_BROWSER_PORT==='8081') await check('localhost 8081 existing application read-only smoke',async()=>{
+        const response=await fetch('http://localhost:8081/api/v1/statistics/overview');assert.equal(response.status,200);
+        const smoke=spawnSync('node',[join(workspace,'scripts/verify-local.mjs')],{cwd:workspace,env:childEnv,windowsHide:true,encoding:'utf8',timeout:120000});
+        writeFileSync(join(results,'localhost-8081-checks.log'),smoke.stdout+'\n'+smoke.stderr);
+        assert.equal(smoke.status,0,'See localhost-8081-checks.log');
+        console.log(smoke.stdout.trim());
+    });
+    console.log('LOCALITIES IMPORT VERIFIED: prepared=38; new=33; matched=5; cities=18; towns=8; villages=9; unknown types=3; depopulated=2; new coordinates=28; new population observations=1. Disposable PostgreSQL only.');
+    await page.context().close();
+}

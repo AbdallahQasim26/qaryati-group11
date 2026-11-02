@@ -8,8 +8,18 @@ window.Qaryati = (() => {
         return node;
     };
     const MISSING = 'لا تتوفر معلومات موثقة';
-    const GOVERNORATES = {Nablus:'نابلس',Jenin:'جنين',Bethlehem:'بيت لحم',Salfit:'سلفيت',Hebron:'الخليل',Jerusalem:'القدس',Ramallah:'رام الله والبيرة',Tulkarm:'طولكرم',Qalqilya:'قلقيلية',Tubas:'طوباس',Jericho:'أريحا',Gaza:'غزة'};
-    const governorateLabel = name => GOVERNORATES[name] || name;
+    const GOVERNORATES = {Nablus:'نابلس',Jenin:'جنين',Bethlehem:'بيت لحم',Salfit:'سلفيت',Hebron:'الخليل',Jerusalem:'القدس',Ramallah:'رام الله والبيرة','Ramallah and Al-Bireh':'رام الله والبيرة',Tulkarm:'طولكرم',Qalqilya:'قلقيلية',Tubas:'طوباس',Jericho:'أريحا',Gaza:'غزة',Acre:'عكا'};
+    const governorateLabel = name => GOVERNORATES[name] || name || 'غير محددة';
+    const localityTypeLabel = type => ({CITY:'مدينة',TOWN:'بلدة',VILLAGE:'قرية',HAMLET:'تجمع صغير',OTHER:'نوع آخر'}[type] || 'النوع غير موثق');
+    const historicalStatusLabel = status => ({CURRENT:'تجمع معاصر',HISTORICAL:'تاريخي',DEPOPULATED:'مهجّر',DESTROYED:'مدمّر',UNKNOWN:'الحالة غير موثقة'}[status] || 'الحالة غير موثقة');
+    const regionLabel = locality => locality.governorate ? 'محافظة ' + governorateLabel(locality.governorate)
+        : locality.historicalDistrict ? 'قضاء تاريخي: ' + governorateLabel(locality.historicalDistrict) : 'المنطقة غير موثقة';
+    const populationTypeLabel = type => ({CENSUS:'تعداد',ESTIMATE:'تقدير',PROJECTION:'إسقاط سكاني'}[type] || 'طريقة العد غير مصنفة');
+    // V8 APIs had no verified flag. Only V7's five documented OSM citations get this
+    // compatibility treatment; an explicit false from V9 always remains unverified.
+    const legacyLocationUrls=new Set(['432172454','431635457','332778921','332784993','333122688'].map(id=>'https://www.openstreetmap.org/node/'+id));
+    const locationVerified=locality=>Boolean(locality?.latitude!=null && locality?.longitude!=null && locality.locationSource &&
+        (locality.locationSource.verified===true || (locality.locationSource.verified===undefined && legacyLocationUrls.has(locality.locationSource.url))));
     // Western digits, matching the coordinates and the map.
     const numberFormat = new Intl.NumberFormat('ar-u-nu-latn', {maximumFractionDigits: 1});
     const formatNumber = value => numberFormat.format(value);
@@ -197,7 +207,9 @@ window.Qaryati = (() => {
             english.style.textAlign = 'right';
             card.append(english);
         }
-        card.append(element('span', 'محافظة ' + governorateLabel(village.governorate), 'governorate-tag'));
+        card.append(element('span', regionLabel(village), 'governorate-tag'));
+        const classification=element('p', localityTypeLabel(village.localityType) + ' · ' + historicalStatusLabel(village.historicalStatus), 'locality-classification');
+        card.append(classification);
         const actions = element('div', '', 'actions');
         const link = (text, href, className) => {
             const anchor = element('a', text, className);
@@ -410,9 +422,9 @@ window.Qaryati = (() => {
     /* ---------- Header and footer ---------- */
     const NAV_ITEMS = [
         {href: '/', label: 'الرئيسية'},
-        {href: '/villages.html', label: 'استكشف القرى'},
-        {href: '/map.html', label: 'خريطة القرى'},
-        {href: '/compare.html', label: 'مقارنة القرى'},
+        {href: '/villages.html', label: 'استكشف التجمعات'},
+        {href: '/map.html', label: 'خريطة التجمعات'},
+        {href: '/compare.html', label: 'مقارنة التجمعات'},
         {href: '/favorites.html', label: 'المفضلة'},
         {href: '/statistics.html', label: 'الإحصائيات'},
         {href: '/review.html#accountSection', label: 'حسابي'},
@@ -453,19 +465,19 @@ window.Qaryati = (() => {
         const inner = element('div', '', 'site-header-inner');
         const brand = element('a', 'قريتي', 'brand');
         brand.href = '/';
-        brand.append(element('small', 'منصة القرى الفلسطينية'));
+        brand.append(element('small', 'منصة التجمعات الفلسطينية'));
         inner.append(brand);
         if (!SEARCHLESS_PAGES.includes(location.pathname)) {
             const form = element('form', '', 'site-search');
             form.action = '/villages.html';
             form.setAttribute('role', 'search');
-            form.setAttribute('aria-label', 'البحث في دليل القرى');
+            form.setAttribute('aria-label', 'البحث في دليل التجمعات');
             const input = element('input');
             input.type = 'search';
             input.name = 'name';
             input.id = 'siteSearch';
-            input.placeholder = 'ابحث عن قرية…';
-            input.setAttribute('aria-label', 'ابحث عن قرية في دليل القرى');
+            input.placeholder = 'ابحث عن تجمع…';
+            input.setAttribute('aria-label', 'ابحث عن تجمع في دليل التجمعات');
             form.append(input, element('button', 'بحث'));
             inner.append(form);
         }
@@ -492,7 +504,7 @@ window.Qaryati = (() => {
         const footer = element('footer', '', 'site-footer');
         const inner = element('div', '', 'site-footer-inner');
         const about = element('div');
-        about.append(element('strong', 'قريتي'), element('p', 'منصة معرفية عن القرى الفلسطينية، كل معلومة فيها تُراجع قبل نشرها وتُعرض مع مصدرها.'));
+        about.append(element('strong', 'قريتي'), element('p', 'منصة معرفية عن التجمعات الفلسطينية، كل معلومة فيها تُراجع قبل نشرها وتُعرض مع مصدرها.'));
         const note = element('div');
         note.append(element('p', 'مشروع جامعي - Group 11'), element('p', 'بيانات الخريطة: OpenStreetMap وOpenFreeMap وOpenMapTiles.'));
         inner.append(about, note);
@@ -515,6 +527,6 @@ window.Qaryati = (() => {
 
     const link = (text, href, className) => { const node = element('a', text, className); node.href = href; return node; };
     const sourceLink = (parent, title, url) => { if (title) parent.append(sourceNode(title, url)); };
-    return {element, el:element, MISSING, missing:MISSING, governorateLabel, formatNumber, safeHttpUrl, sourceNode, sourceLink, link,
+    return {element, el:element, MISSING, missing:MISSING, governorateLabel, localityTypeLabel, historicalStatusLabel, regionLabel, populationTypeLabel, locationVerified, formatNumber, safeHttpUrl, sourceNode, sourceLink, link,
         fetchJson, json:fetchJson, showState, toast, favorites, favoriteButton, villageCard, confirmAction, arabicValidation, auth, recent, renderRecent, attachSuggestions};
 })();

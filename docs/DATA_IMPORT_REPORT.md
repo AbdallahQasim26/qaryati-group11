@@ -1,0 +1,251 @@
+# تقرير دفعة التجمعات الفلسطينية 2026-11-02
+
+## 1. ملخص التنفيذ
+
+أُضيف نموذج للتجمعات المعاصرة والتاريخية، ومستورد JSON قابل لإعادة الاستخدام، ودفعة موثقة من 38 هوية جغرافية، وربط بالبحث والخرائط والملفات والإحصاءات والمفضلة والمقارنة. بقي تصميم قريتي العربي RTL وخطوطه وألوانه وروابطه الأصلية. لا يجري استيراد البيانات عند تشغيل Spring Boot المعتاد.
+
+عند الاستئناف كانت بنية النموذج وV9 والمستورد والدفعة وإسناد المصادر وتكامل API والواجهة والاختبارات موجودة بالفعل. استُعيدت حالة الملفات والمعاينات والاختبارات دون إعادة التنفيذ أو حذف التغييرات. استُكملت معالجة تفاعل مجموعات الخريطة: اختيار المكان يكشف علامته فورًا، ولا يعيد تكبير مؤجل لمنظر قديم بعد تغيير المرشح. ثم أُعيد التحقق الشامل على PostgreSQL معزول وEdge وChrome، وحُدثت معاينة التطوير للقراءة فقط والتقرير النهائي.
+
+## 2. Git
+
+الفرع: `feature/palestinian-localities-data`. نقطة الانطلاق `e73f5b1`؛ تم التأكد من مطابقة main مع GitHub عند البدء. التغييرات غير ملتزمة؛ لم يحدث commit أو push أو merge أو deploy أو إنشاء PR. يوجد 74 مسارًا متغيرًا/مضافًا في Git، منها `.vscode/launch.json` الذي كان موجودًا قبل هذه المهمة ولم يُعدّل. حُفظت حالة الملفات وتهيئتها الموجودة في index عند الاستئناف. القائمة الكاملة في نهاية هذا التقرير.
+
+## 3. PostgreSQL والتطبيق الجاري
+
+نجح الاتصال الفعلي باستعمال إعدادات `.env` إلى `localhost:5432/qaryati_test_db`، بالمستخدم المحلي المكوّن. نجحت المصادقة وصلاحيات القراءة والإضافة والتحديث. لم تُعرض كلمات المرور، ولم تُغيّر الأدوار أو كلمات المرور، ولم يُستخدم Neon.
+
+قاعدة التطوير بقيت عند V8 وبخمسة سجلات؛ لم يُطبّق عليها استيراد أو ترحيل. جُددت المعاينة الفعلية للقراءة فقط بتاريخ 2026-11-03 في `data/localities/reports/development-preview-2026-11-02.json` مع حفظ اسم الملف السابق. أكد استعلام أخير داخل جلسة read-only: عدد السجلات 5، آخر ترحيل 8، وجدول تدقيق المستورد غير موجود. التطبيق الموجود أصلًا على 8081 حُفظ قيد التشغيل؛ اختبارات النسخة الجديدة استعملت تطبيقًا آخر وقواعد مؤقتة. تشمل الواجهة توافقًا مع استشهادات مواقع V7 الخمسة عندما تعمل مع API القديم؛ لا تتجاوز قيمة verified=false الصريحة.
+
+## 4. المصادر التي استُخدمت فعلًا
+
+جرت مراجعة ويكيبيديا العربية، وPalQura، وMawdoo3، وPCBS، وPalestine Open Maps، وPalQuest، وOpenStreetMap، وWikidata. كما روجعت مراجع UNESCO الخاصة بتدقيق V8. تاريخ جلب بيانات الدفعة ومراجعة المصادر: 2026-11-02. الروابط الفعلية وقيود الإتاحة والترخيص في [DATA_SOURCES.md](DATA_SOURCES.md).
+
+المصدر المنظم القابل لإعادة الاستخدام هو بيانات Wikidata تحت CC0، مع نسخ أدلة تتضمن أرقام المراجعات ودقة الإحداثيات ومراجع البيانات. طُوبقت الأرقام السكانية المهمة مع PDF رسمي من PCBS. لم تُنسخ جداول PCBS أو أوصاف PalQura/Mawdoo3 أو مجموعة POM ذات حقوق إعادة استخدام غير محسومة. PalQuest أعاد 403 للطلبات المباشرة، واستُخدم النص المفهرس الذي أتاحته أداة البحث لكتابة ملخص أصلي قصير عن لفتا مع مرجعه.
+
+## 5. الأعداد وفصل البيئات
+
+| البيان | الملف المجهز | تجربة قاعدة نظيفة معزولة | ما أُضيف إلى التطوير |
+| --- | ---: | ---: | ---: |
+| الهويات الممثلة | 38 | 38 | 0؛ ما زالت السجلات الأصلية 5 |
+| سجلات جديدة | 33 | 33 | 0 |
+| مطابقات للسجلات الأصلية | 5 | 5، مع حفظ معرّفاتها | 0 تطبيقات |
+| مدن | 18 | 18 | لم يُطبّق التصنيف |
+| بلدات | 8 | 8 | لم يُطبّق التصنيف |
+| قرى | 9 | 9 | لم يُطبّق التصنيف |
+| نوع غير موثق | 3 | 3 | لم يُطبّق التصنيف |
+| تجمعات مهجّرة | 2 | 2، ضمن القرى التسع | 0 |
+| أزواج إحداثيات جديدة | 28 | 28، والمجموع 33 مع المواقع الأصلية | 0 |
+| ملاحظة سكان جديدة | 1 | 1؛ المجموع 24 مع سجلات V8 | 0 |
+| حدث تاريخي جديد | 1 | 1، عن لفتا بسنة 1948 فقط | 0 |
+| روابط مصدر جديدة | 39 | 39 | 0 |
+| أخطاء تحقق أو صفوف مرفوضة داخل الدفعة | 0 | 0 | لا يوجد تطبيق |
+
+تغطي الدفعة 11 محافظة معاصرة وعينة تاريخية، ولا تمثل جميع التجمعات الفلسطينية. بعض اختبارات المتصفح تنشئ سجلين اصطناعيين إضافيين في قاعدتها المؤقتة؛ لذلك لا يُخلط مجموع تلك القاعدة بعد الاختبارات مع 38 سجلًا حقيقيًا في الدفعة.
+
+المراجعة اليدوية: هوية واحدة مستبعدة مؤقتًا، هي الولجة؛ و9 مسائل حقائق على سجلات محتفظ بها: ثلاثة أنواع، وخمسة مواقع، ويوم حدث تاريخي واحد. المجموع 10 بنود في `manual-review.json`، وليس 10 تجمعات مرفوضة. لم تُحوّل نتائج بحث مفقودة لعنوانَي Bani Zeid وDeir Ghassana إلى سجلات موثقة.
+
+## 6. تغييرات قاعدة البيانات
+
+ترحيل جديد فقط: `V9__locality_classification_and_imports.sql`. لم تُعدّل V1–V8.
+
+- جداول `locality_metadata` و`locality_external_ids` و`source_metadata` و`locality_import_runs`.
+- مصدر اختياري للاسم؛ وطريقة الملاحظة السكانية؛ وعلامة التحقق ونوع الموقع المعاصر/التاريخي.
+- السماح بمحافظة null للتجمع التاريخي؛ دون تغيير قيم السجلات القائمة أو شكل صف villages الذي تعتمد عليه بصمة طلبات التعديل.
+- فهارس للأنواع والحالات والقضاء والأسماء المطبّعة والإحداثيات، ودالتان منفصلتان لتطبيع المطابقة والبحث مع حفظ الدلالة الحرفية للرموز الخاصة.
+
+## 7. نظام الاستيراد
+
+الافتراضي معاينة لا تكتب إلى قاعدة البيانات. التحقق يشمل أسماء Unicode والمصادر والتواريخ والإحداثيات والسنة السكانية وطريقة العد والمعرّفات الخارجية والتكرار. المطابقة بالمعرّفات أولًا، ثم هوية عربية وإنجليزية مؤهلة بالمنطقة؛ لا دمج تلقائي بالاسم وحده. تعارض القيم السكانية بين مصادر السنة نفسها يتطلب مراجعة أيضًا.
+
+التطبيق يتطلب checksum الملف الذي روجع. يُعاد التخطيط داخل معاملة serializable مع أقفال، وتمنع أي مشكلة تحقق/التباس تطبيق الدفعة كاملة. لا تُستبدل الأسماء أو الأوصاف أو المواقع المعتمدة أو قيم السكان المنشورة. تكرار التطبيق يُنتج 38 SKIP دون تكرار البيانات؛ يضاف فقط سجل تدقيق نجاح جديد.
+
+التعليمات الكاملة في [DATA_IMPORT_GUIDE.md](DATA_IMPORT_GUIDE.md). التنسيق المدعوم حاليًا JSON؛ لا يدّعي المستورد دعم CSV.
+
+## 8. تكامل الموقع
+
+الرئيسية والدليل والملف والخريطة والإحصاءات والمفضلة والمقارنة تدعم أنواع التجمعات. أُضيفت مرشحات النوع والحالة والقضاء التاريخي، وروابط اكتشاف وأعداد فعلية. بقيت الروابط القديمة ومعرّفات المفضلة. استعلامات الدليل مرقمة؛ وواجهة الخريطة محدودة بـ1000 نتيجة للصفحة، مع تجميع العلامات المتقاربة وإظهار المكان المختار. جرى حفظ attribution وضبط ارتفاع الخريطة حسب المساحة المتاحة.
+
+يمكن اقتراح تعديل ومراجعته لتجمع تاريخي ذي محافظة مفقودة دون اختراع محافظة؛ يظل الحقل مطلوبًا للتجمعات المعاصرة والاقتراحات الجديدة. لم تتغير بنية cookie أو CSRF أو صلاحيات الأدوار. الفصل عن مخرجات IDE في `target/locality-build/` يمنع تعارض ملفات Java 25 الموجودة محليًا مع هدف المشروع Java 21.
+
+## 9. إسناد الحقائق
+
+الأسماء المستوردة ومعرّفاتها لها مصادر. للتصنيف والهوية مرجع مستقل، وللإحداثيات مصدر وتاريخ جلب ونوع موقع وحالة تحقق. السكان يحتفظون بالقيمة والسنة والمصدر وطريقة العد؛ أُضيف فقط رقم بيت فوريك 13,477 لتعداد 2017 بعد مطابقته مع PCBS. ليس رقمًا للسكان الحاليين. الحدث التاريخي يحمل مرجعه ووصفًا أصليًا موجزًا، ولا يُستنتج يوم غير مثبت.
+
+## 10. تدقيق V8
+
+يشمل [V8_DATA_AUDIT.md](V8_DATA_AUDIT.md) كل مجموعات الادعاءات: 23 ملاحظة سكان و13 حدثًا و5 معالم و4 سجلات زراعة. تأكدت الأرقام الخمسة لسنة 2017 من جدول PCBS النهائي، وتأكد حدثا UNESCO لبتير 2014 وسبسطية 2026 من المصادر الرسمية. بقيت تفاصيل عثمانية وأرقام أقدم وأوصاف معمارية بحاجة إلى المراجع الأصلية. لم يُستبدل رقم دير استيا 3,696 بالرقم المختلف 3,599 الذي ظهر في Wikidata.
+
+## 11. نتائج الاختبارات
+
+التحقق النهائي بتاريخ 2026-11-03:
+
+| الفحص | النتيجة الفعلية |
+| --- | --- |
+| Maven verify وتجميع Java 21، في جولتي Edge وChrome | 111 اختبارًا في كل جولة: 0 فشل، 0 أخطاء، 0 تخطٍّ |
+| اختبارات المستورد المستهدفة، ضمن المجموع | 22 تكاملًا + 2 تحليل/تطبيع؛ كلها نجحت |
+| بقية اختبارات backend، ضمن المجموع | 87؛ كلها نجحت |
+| Edge | 74 فحص متصفح ناجحًا، 0 فشل |
+| Chrome | 73 فحص متصفح ناجحًا، 0 فشل |
+| التطبيق الأصلي على 8081، ضمن جولة Edge | 9 فحوص إضافية للقراءة فقط؛ كلها نجحت |
+| axe-core 4.11.0، الهاتف واللوحي وسطح المكتب | 0 مخالفات مسجلة لقواعد WCAG 2.2 AA والقواعد المشمولة |
+| التطبيق الفعلي للدفعة في PostgreSQL مؤقت | 38 معالجة: 33 جديدة و5 مطابقات؛ 0 خطأ و0 التباس |
+| إعادة تطبيق الدفعة | 38 SKIP؛ 0 إضافة أو تحديث أو تكرار حقائق/مصادر |
+| علامات التعارض وgit diff --check | لا علامات تعارض؛ نجح الفحص |
+
+حُفظت تقارير عامة قابلة للمراجعة: [التطبيق المعزول](../data/localities/reports/isolated-applied-2026-11-03.json)، و[إعادة التطبيق](../data/localities/reports/isolated-repeat-2026-11-03.json)، و[معاينة التطوير](../data/localities/reports/development-preview-2026-11-02.json). معرّفات السجلات الجديدة في تقارير الاختبار تخص قواعدها المؤقتة. تطابق التقارير الثلاثة بصمة الدفعة `a1b84e094ca1631c326882465a32b50d1f342956e74cc61e0eb30d8912cfde61`.
+
+السجلات والصور التفصيلية محلية ومهملة في Git: `target/locality-resumed-edge-final.log` و`target/locality-resumed-chrome-final.log`، و`target/browser-results-edge-resumed-final/` و`target/browser-results-chrome-resumed-final/`. توقفت كل قاعدة مؤقتة مملوكة للمشغّل بعد اختباراتها؛ بقي التطبيق الأصلي قيد التشغيل.
+
+الأوامر المستعملة:
+
+```powershell
+$env:QARYATI_BROWSER_CHANNEL='msedge'
+$env:QARYATI_BROWSER_PORT='8081'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-local.ps1 -BrowserTests
+$env:QARYATI_BROWSER_CHANNEL='chrome'
+Remove-Item Env:QARYATI_BROWSER_PORT -ErrorAction SilentlyContinue
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-local.ps1 -BrowserTests
+```
+
+تشمل الاختبارات ترقية V8→V9 وتطبيق CLI فعليًا على قاعدة مستقلة، ومعاينة V8 دون ترحيل، والتكرار والتراجع عند خطأ قاعدة البيانات وتعارض المصادر، وحفظ الحسابات والمراجعات، والبحث والفلاتر والصفحات والخريطة، وتسجيل الدخول والخروج والكوكيز وCSRF والأدوار. تشمل اختبارات المتصفح عروض الهاتف واللوحي وسطح المكتب وقواعد axe لـWCAG 2.2 AA؛ لا تعادل المراجعة الآلية ضمان الوصول الشامل لكل مستخدم.
+
+## 12. الملفات المهمة
+
+- `data/localities/starter-2026-11-02.json`، و`evidence/`، و`manual-review.json`، و`reports/`.
+- `src/main/java/com/group11/qaryati/locality/`؛ وتعديلات خدمات وDTOs الدليل والملف والخريطة والإحصاءات والمراجعة.
+- ترحيل V9 الجديد؛ وصفحات وJavaScript وCSS الواجهة الحالية.
+- `scripts/import-localities.ps1`، و`scripts/research-localities.py`، و`scripts/prepare-locality-batch.py`، و`scripts/locality-browser-checks.mjs`، وتحديث مشغلات التنفيذ والاختبار.
+- `LocalityImportTests.java` و`LocalityParsingTests.java` وتحديث عقود الاختبارات القائمة للحقول والصفوف الجديدة.
+- توثيق المصادر والنموذج والدليل والتقرير وتدقيق V8، وتحديث README وAPI.
+- Leaflet.markercluster 1.5.3 محليًا مع رخصة MIT؛ لا يتطلب تحميل مكتبة جديدة من CDN أثناء استخدام الموقع.
+
+## 13. الحدود والمسائل المتبقية
+
+الولجة تحتاج فصل هويتها المعاصرة والتاريخية. أنواع سبسطية وبيتين وبورين تبقى null. مواقع نابلس وبيتين وعابود وبورين متعددة في المصدر؛ وموقع لفتا يختلف بين المصدرين، فحُجبت الإحداثيات الخمسة. خلاف اليوم الخاص بلفتا غير محسوم؛ لا يتضمن الحدث يومًا محددًا. حقوق إعادة استخدام مجموعات PCBS/POM والنصوص المحمية لم تُفترض. تبقى بعض ادعاءات V8 بحاجة إلى أصول أقوى، ولم يُجر استيراد شامل أو تحديث سكاني إلى الحاضر.
+
+## 14. الإجراء الآمن التالي
+
+راجع أولًا الملف والمصادر والمعاينة الفعلية:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\import-localities.ps1 -Report target/locality-import-preview.json
+Get-Content -LiteralPath .\target\locality-import-preview.json -Encoding UTF8
+```
+
+وفقط بعد المراجعة والموافقة، أمر تطبيق هذه الدفعة بالتحديد:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\import-localities.ps1 -Apply -Migrate -ApproveSha256 a1b84e094ca1631c326882465a32b50d1f342956e74cc61e0eb30d8912cfde61 -Report target/locality-import-applied.json
+```
+
+هذا الأمر لم يُنفذ على التطوير. `-Migrate` يسمح بترحيل V9 فقط؛ الترحيل ومعاملة البيانات منفصلان. بعد تطبيق معتمد، أوقف نسخة التطبيق القديمة من واجهة تشغيلها المعتادة ثم أعد تشغيلها لتحميل backend الجديد:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-local.ps1 -DisableBootstrap
+```
+
+لا يوقف أي من مشغلات الاختبار التطبيق الموجود أصلًا على 8081، ولا يُنشئ المستورد حسابات أو يغيّر جلساتها.
+
+## 15. الحالة النهائية
+
+```text
+IMPLEMENTATION COMPLETE: YES
+VERIFIED DATASET READY: YES
+IMPORTER WORKING: YES
+ISOLATED DATABASE TEST PASSING: YES
+ALL JAVA TESTS PASSING: YES
+BROWSER CHECKS PASSING: YES
+READY FOR REVIEW: YES
+
+LOCAL POSTGRESQL CONNECTION: PASS
+DATA MODEL READY: YES
+IMPORT PIPELINE READY: YES
+ISOLATED IMPORT SUCCESSFUL: YES
+CITY AND TOWN SUPPORT: YES
+HISTORICAL LOCALITIES SUPPORTED: YES
+MAP INTEGRATION: YES
+SOURCE ATTRIBUTION: YES
+ALL TESTS PASSING: YES
+LOCAL DEVELOPMENT DATABASE MODIFIED: NO
+```
+
+## 16. قائمة مسارات Git عند التسليم
+
+تتضمن القائمة الملف السابق `.vscode/launch.json` كما وُجد، دون تعديله. لا تشمل مخرجات `target/` المهملة في Git.
+
+```text
+.vscode/launch.json
+README.md
+data/localities/README.md
+data/localities/evidence/wikidata-2026-11-02.json
+data/localities/manual-review.json
+data/localities/reports/development-preview-2026-11-02.json
+data/localities/reports/isolated-applied-2026-11-03.json
+data/localities/reports/isolated-repeat-2026-11-03.json
+data/localities/starter-2026-11-02.json
+docs/API.md
+docs/DATA_IMPORT_GUIDE.md
+docs/DATA_IMPORT_REPORT.md
+docs/DATA_SOURCES.md
+docs/LOCALITY_DATA_MODEL.md
+docs/V8_DATA_AUDIT.md
+pom.xml
+scripts/browser-smoke.mjs
+scripts/import-localities.ps1
+scripts/locality-browser-checks.mjs
+scripts/milestone-browser-checks.mjs
+scripts/prepare-locality-batch.py
+scripts/research-localities.py
+scripts/run-local.ps1
+scripts/test-local.ps1
+src/main/java/com/group11/qaryati/locality/ImportDataset.java
+src/main/java/com/group11/qaryati/locality/ImportReport.java
+src/main/java/com/group11/qaryati/locality/LocalityImportCli.java
+src/main/java/com/group11/qaryati/locality/LocalityImporter.java
+src/main/java/com/group11/qaryati/locality/LocalityMetadata.java
+src/main/java/com/group11/qaryati/review/EditDtos.java
+src/main/java/com/group11/qaryati/review/EditRequestService.java
+src/main/java/com/group11/qaryati/statistics/StatisticsOverview.java
+src/main/java/com/group11/qaryati/statistics/StatisticsService.java
+src/main/java/com/group11/qaryati/village/Village.java
+src/main/java/com/group11/qaryati/village/VillageController.java
+src/main/java/com/group11/qaryati/village/VillageRepository.java
+src/main/java/com/group11/qaryati/village/VillageResponse.java
+src/main/java/com/group11/qaryati/village/VillageService.java
+src/main/java/com/group11/qaryati/village/details/PopulationRecord.java
+src/main/java/com/group11/qaryati/village/details/VillageProfileResponse.java
+src/main/java/com/group11/qaryati/village/details/VillageProfileService.java
+src/main/java/com/group11/qaryati/village/map/VillageMapController.java
+src/main/java/com/group11/qaryati/village/map/VillageMapDtos.java
+src/main/java/com/group11/qaryati/village/map/VillageMapService.java
+src/main/resources/db/migration/V9__locality_classification_and_imports.sql
+src/main/resources/static/compare.html
+src/main/resources/static/css/map.css
+src/main/resources/static/css/site.css
+src/main/resources/static/favorites.html
+src/main/resources/static/index.html
+src/main/resources/static/js/compare.js
+src/main/resources/static/js/favorites.js
+src/main/resources/static/js/home.js
+src/main/resources/static/js/map.js
+src/main/resources/static/js/review.js
+src/main/resources/static/js/site.js
+src/main/resources/static/js/statistics.js
+src/main/resources/static/js/vendor/leaflet.markercluster/MIT-LICENCE.txt
+src/main/resources/static/js/vendor/leaflet.markercluster/MarkerCluster.css
+src/main/resources/static/js/vendor/leaflet.markercluster/README.md
+src/main/resources/static/js/vendor/leaflet.markercluster/leaflet.markercluster.js
+src/main/resources/static/js/vendor/leaflet.markercluster/leaflet.markercluster.js.map
+src/main/resources/static/js/village.js
+src/main/resources/static/js/villages.js
+src/main/resources/static/map.html
+src/main/resources/static/review.html
+src/main/resources/static/statistics.html
+src/main/resources/static/village.html
+src/main/resources/static/villages.html
+src/test/java/com/group11/qaryati/LocalityImportTests.java
+src/test/java/com/group11/qaryati/QaryatiApplicationTests.java
+src/test/java/com/group11/qaryati/StatisticsContractTests.java
+src/test/java/com/group11/qaryati/VillageMapApiTests.java
+src/test/java/com/group11/qaryati/locality/LocalityParsingTests.java
+```

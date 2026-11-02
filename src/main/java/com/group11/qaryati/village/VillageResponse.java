@@ -5,6 +5,9 @@ public record VillageResponse(
         Long id,
         String nameAr,
         String nameEn,
-        String governorate
+        String governorate,
+        String localityType,
+        String historicalStatus,
+        String historicalDistrict
 ) {
 }
