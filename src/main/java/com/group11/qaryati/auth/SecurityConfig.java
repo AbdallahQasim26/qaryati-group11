@@ -35,7 +35,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
             BearerTokenFilter bearerFilter) throws Exception {
         http
-            // Bearer tokens are supplied in headers. No cookie-based authentication.
+            // Sessions come from a bearer header or an HttpOnly cookie. BearerTokenFilter applies CSRF rules to the cookie.
             .csrf(AbstractHttpConfigurer::disable)
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .formLogin(AbstractHttpConfigurer::disable)
@@ -43,9 +43,9 @@ public class SecurityConfig {
             .logout(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/village.html", "/review.html", "/map.html",
-                        "/compare.html", "/favorites.html", "/statistics.html", "/api/v1/statistics/overview",
-                        "/favicon.ico", "/css/**", "/js/**", "/api/v1/villages/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/villages.html", "/village.html", "/review.html", "/map.html",
+                        "/compare.html", "/favorites.html", "/statistics.html",
+                        "/favicon.ico", "/css/**", "/js/**", "/api/v1/villages/**", "/api/v1/statistics/overview", "/api/v1/auth/session").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/register",
                         "/api/v1/auth/login").permitAll()
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")

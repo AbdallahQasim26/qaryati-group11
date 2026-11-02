@@ -39,8 +39,7 @@ try {
         }
         if (path === '/statistics.html') {
             await page.locator('#dashboard').waitFor({state:'visible'});
-            const expected = await page.evaluate(n => Number(n).toLocaleString('ar'), statistics.totalVillages);
-            assert.equal(await page.locator('[data-metric=totalVillages] strong').textContent(), expected);
+            assert.equal(await page.locator('[data-metric=totalVillages] strong').textContent(), String(statistics.totalVillages));
             await page.screenshot({path:join(results,'statistics-desktop.png'),fullPage:true});
         }
         if (path === '/favorites.html') {

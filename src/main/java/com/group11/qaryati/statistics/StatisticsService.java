@@ -22,22 +22,33 @@ public class StatisticsService {
                   (SELECT count(*) FROM village_history_events) AS history,
                   (SELECT count(*) FROM village_landmarks) AS landmarks,
                   (SELECT count(*) FROM sources) AS sources,
-                  (SELECT count(*) FROM village_sources) AS source_references
+                  (SELECT count(*) FROM village_sources) AS source_references,
+                  (SELECT count(DISTINCT village_id) FROM village_history_events) AS with_history
                 FROM villages
                 """, (rs, row) -> new long[]{rs.getLong("villages"), rs.getLong("located"),
                     rs.getLong("populated"), rs.getLong("population"), rs.getLong("history"),
-                    rs.getLong("landmarks"), rs.getLong("sources"), rs.getLong("source_references")});
+                    rs.getLong("landmarks"), rs.getLong("sources"), rs.getLong("source_references"), rs.getLong("with_history")});
         var governorates = jdbc.query("""
-                SELECT governorate, count(*) AS villages FROM villages
+                SELECT governorate, count(*) AS villages,
+                  count(*) FILTER (WHERE latitude IS NOT NULL AND longitude IS NOT NULL) AS located FROM villages
                 GROUP BY governorate ORDER BY count(*) DESC, governorate
-                """, (rs, row) -> new StatisticsOverview.GovernorateCount(
-                    rs.getString("governorate"), rs.getLong("villages")));
+                """, (rs, row) -> new StatisticsDtos.GovernorateCount(
+                    rs.getString("governorate"), rs.getLong("villages"), rs.getLong("located")));
         var years = jdbc.query("""
                 SELECT reference_year, count(*) AS records, count(DISTINCT village_id) AS villages
                 FROM village_population GROUP BY reference_year ORDER BY reference_year
                 """, (rs, row) -> new StatisticsOverview.PopulationYearCount(
                     rs.getInt("reference_year"), rs.getLong("records"), rs.getLong("villages")));
+        var trends = jdbc.query("""
+                SELECT v.id, v.name_ar, v.name_en, count(DISTINCT p.reference_year) AS years
+                FROM villages v JOIN village_population p ON p.village_id = v.id
+                GROUP BY v.id, v.name_ar, v.name_en HAVING count(DISTINCT p.reference_year) >= ?
+                ORDER BY v.name_ar, v.id
+                """, (rs, row) -> new StatisticsDtos.PopulationTrendVillage(rs.getLong("id"),
+                    rs.getString("name_ar"), rs.getString("name_en"), rs.getLong("years")), 2);
         return new StatisticsOverview(totals[0], totals[1], totals[2], totals[3], totals[4],
-                totals[5], totals[6], totals[7], governorates, years);
+                totals[5], totals[6], totals[7], governorates.stream().map(g ->
+                    new StatisticsOverview.GovernorateCount(g.governorate(), g.villages())).toList(), years,
+                totals[8], governorates, trends);
     }
 }

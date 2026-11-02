@@ -1,97 +1,208 @@
 'use strict';
-const element = (tag, text) => { const node = document.createElement(tag); node.textContent = text ?? ''; return node; };
+const {element, formatNumber, governorateLabel, favoriteButton, sourceNode} = Qaryati;
+const LONG_DESCRIPTION = 240;
+const NO_HISTORY = 'لا تتوفر أحداث تاريخية موثقة لهذه القرية حاليًا';
+
 function sourceLink(parent, title, url) {
     if (!title) return;
-    const line = element('p', 'المصدر: ' + title);
-    try {
-        const parsed = new URL(url);
-        if (['https:', 'http:'].includes(parsed.protocol)) {
-            const link = element('a', title);
-            link.dir = 'auto'; link.href = parsed.href; link.target = '_blank'; link.rel = 'noopener noreferrer';
-            line.replaceChildren(document.createTextNode('المصدر: '), link);
-        }
-    } catch { /* An absent or unsafe citation remains plain text. */ }
+    const line = sourceNode(title, url);
+    line.classList.add('source-line');
     parent.append(line);
 }
-function section(title, items, render) {
-    const node = element('section'); node.className = 'card'; node.append(element('h2', title));
+function optionalText(parent, text) {
+    if (text) parent.append(element('p', text));
+}
+function section(id, title, items, render) {
+    const node = element('section'); node.className = 'card profile-section'; node.id = id; node.append(element('h2', title));
     if (!items?.length) { const p = element('p', 'لا تتوفر معلومات موثقة في هذا القسم حاليًا.'); p.className = 'empty'; node.append(p); }
     for (const item of items || []) {
         const article = element('article'); render(article, item); node.append(article);
     }
     document.getElementById('sections').append(node);
 }
-function timeline(events) {
-    const section = element('section'); section.className = 'card timeline-section';
-    section.id = 'historyTimeline'; section.append(element('h2', 'الخط الزمني لتاريخ القرية'));
-    if (!events?.length) section.append(Object.assign(element('p', 'لا تتوفر أحداث تاريخية موثقة لهذه القرية حاليًا'), {className:'empty'}));
-    else {
-        section.append(Object.assign(element('p', 'الأحداث المؤرخة مرتبة من الأقدم إلى الأحدث، تليها الأحداث غير المؤرخة. السنة هي أدق تاريخ متوفر في السجل.'), {className:'muted'}));
-        const list = element('ol'); list.className = 'timeline';
-        const ordered = [...events].sort((a,b) => {
-            if (a.eventYear == null) return b.eventYear == null ? a.id - b.id : 1;
-            if (b.eventYear == null) return -1;
-            return a.eventYear - b.eventYear || a.id - b.id;
-        });
-        for (const event of ordered) {
-            const item = element('li'), year = element('span', event.eventYear == null ? 'التاريخ غير محدد' : event.eventYear < 0 ? `${Math.abs(event.eventYear)} ق.م.` : `سنة ${event.eventYear}`);
-            year.className = 'event-year'; item.dataset.eventYear = event.eventYear ?? '';
-            item.append(year, element('h3', event.title));
-            if (event.description?.length > 280) {
-                item.append(element('p', event.description.slice(0, 220) + '…'));
-                const details = element('details'); details.append(element('summary', 'قراءة الوصف الكامل'), element('p', event.description)); item.append(details);
-            } else item.append(element('p', event.description || 'لا يتوفر وصف موثق لهذا الحدث.'));
-            sourceLink(item, event.sourceTitle, event.sourceUrl); list.append(item);
-        }
-        section.append(list);
-    }
-    document.getElementById('sections').append(section);
+function renderFacts(data) {
+    const latest = [...(data.population ?? [])].sort((a, b) => b.referenceYear - a.referenceYear)[0];
+    const located = data.latitude != null && data.longitude != null;
+    const facts = document.getElementById('profileFacts');
+    const fact = (label, value, note) => {
+        const definition = element('dd', value);
+        if (note) definition.append(' ', element('small', note));
+        const group = element('div');
+        group.append(element('dt', label), definition);
+        facts.append(group);
+    };
+    fact('أحدث رقم للسكان', latest ? formatNumber(latest.populationCount) : 'غير متوفر', latest ? 'سنة ' + latest.referenceYear : '');
+    fact('الموقع', located ? 'موثق على الخريطة' : 'غير موثق بعد');
+    fact('الأحداث التاريخية', formatNumber(data.history?.length ?? 0));
+    fact('المراجع', formatNumber(data.sources?.length ?? 0));
 }
+function renderSectionNav() {
+    const links = [...document.querySelectorAll('#profile .profile-section')].map(node => {
+        const row = element('li');
+        const anchor = element('a', node.querySelector('h2').textContent);
+        anchor.href = '#' + node.id;
+        row.append(anchor);
+        return row;
+    });
+    document.getElementById('sectionNav').replaceChildren(...links);
+}
+function renderPopulation(records) {
+    const container = document.getElementById('populationRecords');
+    if (!records?.length) { container.replaceChildren(element('p', 'لا تتوفر معلومات موثقة في هذا القسم حاليًا.', 'empty')); return; }
+    const list = element('ul', '', 'population-list');
+    for (const item of records) {
+        const row = element('li', '', 'population-row');
+        const body = element('div');
+        body.append(element('h3', formatNumber(item.populationCount) + ' نسمة'));
+        optionalText(body, item.notes);
+        sourceLink(body, item.sourceTitle, item.sourceUrl);
+        row.append(element('span', String(item.referenceYear), 'population-year'), body);
+        list.append(row);
+    }
+    container.replaceChildren(list);
+}
+function renderLocation(data) {
+    const info = document.getElementById('locationInfo');
+    if (data.locationDescription) info.append(element('p', data.locationDescription));
+    if (data.latitude != null && data.longitude != null) {
+        const point = element('p');
+        point.append('الإحداثيات: ', element('span', `${data.latitude}, ${data.longitude}`, 'ltr-value'));
+        const onMap = element('a', 'عرض القرية على الخريطة', 'btn secondary');
+        onMap.href = '/map.html?village=' + encodeURIComponent(data.id);
+        info.append(point, onMap);
+        if (data.locationSource) sourceLink(info, data.locationSource.title, data.locationSource.url);
+        info.append(element('p', 'تمثل الإحداثيات نقطة مركز القرية، لا حدودها.', 'field-hint'));
+    } else {
+        info.append(element('p', 'لم يتوفر موقع موثق لهذه القرية على الخريطة بعد، ولا يُقدَّر لها موقع.', 'empty'));
+    }
+}
+
+/** Only the year is stored, so that is all a timeline entry may claim. */
+const yearLabel = year => year < 0 ? `${Math.abs(year)} ق.م` : String(year);
+
+function timelineEntry(event, index) {
+    const undated = event.eventYear == null;
+    const entry = element('li', '', undated ? 'undated' : '');
+    entry.dataset.eventYear = event.eventYear ?? '';
+    entry.append(element('span', undated ? 'تاريخ غير محدد' : yearLabel(event.eventYear), 'timeline-year'), element('h3', event.title));
+    if (event.description) {
+        const text = element('p', event.description);
+        entry.append(text);
+        if (event.description.length > LONG_DESCRIPTION) {
+            text.id = 'timeline-text-' + index;
+            text.classList.add('clamped');
+            const more = element('button', 'عرض المزيد', 'more');
+            more.type = 'button';
+            more.setAttribute('aria-expanded', 'false');
+            more.setAttribute('aria-controls', text.id);
+            more.addEventListener('click', () => {
+                const open = text.classList.toggle('clamped') === false;
+                more.setAttribute('aria-expanded', String(open));
+                more.textContent = open ? 'عرض أقل' : 'عرض المزيد';
+            });
+            entry.append(more);
+        }
+    }
+    if (event.sourceTitle) {
+        const source = sourceNode(event.sourceTitle, event.sourceUrl);
+        source.className = 'timeline-source';
+        entry.append(source);
+    }
+    return entry;
+}
+
+function renderTimeline(events) {
+    const container = document.getElementById('timeline');
+    const order = document.getElementById('timelineOrder');
+    if (!events?.length) {
+        container.replaceChildren(element('p', NO_HISTORY, 'empty'));
+        return;
+    }
+    const dated = events.filter(event => event.eventYear != null).sort((a, b) => a.eventYear - b.eventYear || a.id - b.id);
+    // Undated events stay apart at the end, because their position would imply a date.
+    const undated = events.filter(event => event.eventYear == null).sort((a, b) => a.id - b.id);
+    let newestFirst = false;
+    const draw = () => {
+        const list = element('ol', '', 'timeline');
+        const ordered = newestFirst ? [...dated].reverse() : dated;
+        list.append(...[...ordered, ...undated].map(timelineEntry));
+        container.replaceChildren(list);
+        order.textContent = newestFirst ? 'عرض الأقدم أولًا' : 'عرض الأحدث أولًا';
+    };
+    order.hidden = dated.length < 2;
+    order.addEventListener('click', () => { newestFirst = !newestFirst; draw(); });
+    draw();
+}
+
+function renderActions(data) {
+    const actions = document.getElementById('actions');
+    const link = (text, href, className) => { const a = element('a', text, className); a.href = href; return a; };
+    const id = encodeURIComponent(data.id);
+    const located = data.latitude != null && data.longitude != null;
+    actions.append(favoriteButton(data));
+    if (located) actions.append(link('حدّد موقعها على الخريطة', '/map.html?village=' + id, 'btn outline'));
+    actions.append(link('قارن مع قرية أخرى', '/compare.html?a=' + id, 'btn outline'));
+    // Anyone logged out may hold an editor account, so the link hides only from those known not to.
+    const propose = link('اقترح تعديلًا', `/review.html?village=${id}#editorSection`, 'btn outline');
+    const showPropose = () => {
+        const role = Qaryati.auth.cached()?.role;
+        propose.hidden = Boolean(role) && !['EDITOR', 'ADMIN'].includes(role);
+    };
+    showPropose();
+    document.addEventListener('qaryati:auth', showPropose);
+    actions.append(propose);
+}
+function renderBackLink() {
+    try {
+        const last = sessionStorage.getItem('qaryati.lastSearch');
+        if (last?.startsWith('/villages.html')) {
+            const back = document.getElementById('backToResults');
+            back.href = last;
+            back.textContent = last.includes('?') ? 'العودة إلى نتائج البحث' : 'العودة إلى دليل القرى';
+        }
+    } catch { /* The link keeps opening the full directory. */ }
+}
+
 async function loadProfile() {
     const message = document.getElementById('message');
+    const fail = text => { const box = element('p', text, 'state error'); message.replaceChildren(box); };
     const id = new URLSearchParams(location.search).get('id');
-    if (!id || !/^[1-9]\d*$/.test(id)) { message.textContent = 'رقم القرية غير صالح. اختر قرية من الصفحة الرئيسية.'; return; }
+    if (!id || !/^[1-9]\d*$/.test(id)) { fail('رقم القرية غير صالح. اختر قرية من دليل القرى.'); return; }
     try {
         const response = await fetch('/api/v1/villages/' + encodeURIComponent(id) + '/profile');
         if (!response.ok) throw Error(response.status === 404 ? 'القرية غير موجودة.' : 'تعذر تحميل معلومات القرية. حاول مرة أخرى.');
         const data = await response.json();
         document.title = data.nameAr + ' | قريتي'; document.getElementById('villageName').textContent = data.nameAr;
-        document.getElementById('profileActions').append(Qaryati.favorites.button(data.id, data.nameAr), Qaryati.link('قارن هذه القرية', '/compare.html?first=' + encodeURIComponent(data.id), 'button secondary'));
+        document.getElementById('villageGovernorate').textContent = 'محافظة ' + governorateLabel(data.governorate);
+        if (data.nameEn) { const english = document.getElementById('villageEnglish'); english.textContent = data.nameEn; english.hidden = false; }
+        Qaryati.recent.add(data);
+        renderFacts(data);
+        renderActions(data);
+        document.getElementById('heroDetails').hidden = false;
         const summary = document.getElementById('summary');
-        for (const [label, value] of [['الاسم الإنجليزي', data.nameEn], ['المحافظة', data.governorate],
-            ['وصف الموقع', data.locationDescription], ['أصل التسمية', data.nameOrigin],
-            ['خط العرض', data.latitude], ['خط الطول', data.longitude]]) {
+        for (const [label, value] of [['الاسم العربي', data.nameAr], ['الاسم الإنجليزي', data.nameEn], ['المحافظة', governorateLabel(data.governorate)], ['أصل التسمية', data.nameOrigin]]) {
             summary.append(element('dt', label), element('dd', value ?? 'غير متوفر'));
         }
-        const locationInfo = document.getElementById('locationInfo');
-        if (data.latitude != null && data.longitude != null) {
-            const onMap = element('a', 'عرض القرية على الخريطة');
-            onMap.href = '/map.html?village=' + encodeURIComponent(data.id);
-            const line = element('p'); line.append(onMap); locationInfo.append(line);
-            if (data.locationSource) sourceLink(locationInfo, data.locationSource.title, data.locationSource.url);
-        } else {
-            const none = element('p', 'لم يتوفر موقع موثق لهذه القرية على الخريطة بعد.'); none.className = 'empty'; locationInfo.append(none);
-        }
+        renderLocation(data);
+        renderTimeline(data.history);
+        renderPopulation(data.population);
         const kinds = {CURRENT:'حالي',FORMER:'سابق',ALTERNATIVE:'بديل',TRANSLITERATION:'كتابة صوتية'};
-        section('أسماء القرية', data.names, (node, item) => node.append(element('p', `${item.name} — ${kinds[item.nameKind] || item.nameKind}`)));
-        section('السكان', data.population, (node, item) => {
-            node.append(element('h3', `${item.referenceYear}: ${item.populationCount.toLocaleString('ar')} نسمة`), element('p', item.notes));
-            sourceLink(node, item.sourceTitle, item.sourceUrl);
+        section('names', 'أسماء القرية', data.names, (node, item) => node.append(element('p', `${item.name} — ${kinds[item.nameKind] || item.nameKind}`)));
+        section('landmarks', 'المعالم', data.landmarks, (node, item) => {
+            node.append(element('h3', item.name), element('span', item.category, 'category')); optionalText(node, item.description); sourceLink(node, item.sourceTitle, item.sourceUrl);
         });
-        timeline(data.history);
-        section('المعالم', data.landmarks, (node, item) => {
-            node.append(element('h3', item.name), element('p', item.category), element('p', item.description)); sourceLink(node, item.sourceTitle, item.sourceUrl);
+        section('agriculture', 'الزراعة', data.agriculture, (node, item) => {
+            node.append(element('h3', item.itemName)); optionalText(node, item.description); sourceLink(node, item.sourceTitle, item.sourceUrl);
         });
-        section('الزراعة', data.agriculture, (node, item) => {
-            node.append(element('h3', item.itemName), element('p', item.description)); sourceLink(node, item.sourceTitle, item.sourceUrl);
+        section('facilities', 'المرافق والخدمات', data.facilities, (node, item) => {
+            node.append(element('h3', item.facilityName), element('span', item.facilityType, 'category')); optionalText(node, item.description); sourceLink(node, item.sourceTitle, item.sourceUrl);
         });
-        section('المرافق', data.facilities, (node, item) => {
-            node.append(element('h3', item.facilityName), element('p', item.facilityType), element('p', item.description)); sourceLink(node, item.sourceTitle, item.sourceUrl);
+        section('references', 'المصادر والمراجع', data.sources, (node, item) => {
+            sourceLink(node, item.title, item.url); optionalText(node, item.publisher); optionalText(node, item.referenceNote);
         });
-        section('المراجع', data.sources, (node, item) => {
-            sourceLink(node, item.title, item.url); node.append(element('p', item.publisher), element('p', item.referenceNote));
-        });
-        message.textContent = ''; document.getElementById('profile').hidden = false;
-    } catch (error) { message.textContent = error.message; message.classList.add('error'); }
+        renderSectionNav();
+        message.replaceChildren(); document.getElementById('profile').hidden = false;
+    } catch (error) { fail(error.message); }
 }
+renderBackLink();
 loadProfile();

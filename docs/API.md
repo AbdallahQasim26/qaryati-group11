@@ -1,11 +1,11 @@
 # API reference
 
-All paths below start with `/api/v1`. JSON request/response bodies use English identifiers. Send authenticated requests with `Authorization: Bearer <accessToken>`. Never put tokens in URLs. Public GETs do not require authentication.
+All paths below start with `/api/v1`. JSON request/response bodies use English identifiers. Send authenticated requests with `Authorization: Bearer <accessToken>`, or from the website with the `qaryati_session` cookie that login sets. With the cookie, POST, PATCH, PUT and DELETE also need the header `X-Qaryati-Request: 1` and a same-host `Origin` when one is sent, otherwise they return 403. An invalid bearer token never falls back to the cookie. Never put tokens in URLs. Public GETs do not require authentication.
 
 | Method and path | Access | Behavior |
 | --- | --- | --- |
 | GET `/villages` | Public | Existing compatibility list |
-| GET `/villages/search?name=&governorate=&page=0&size=6&sortBy=nameAr` | Public | Arabic/English substring search, exact case-insensitive governorate, page size 1–50 |
+| GET `/villages/search?name=&governorate=&page=0&size=6&sortBy=nameAr` | Public | Arabic/English substring search that treats أ/إ/آ/ا, ى/ي and ة/ه as equal and `%` and `_` as plain text, exact case-insensitive governorate, page size 1–50 |
 | GET `/villages/{id}` | Public | Basic village DTO; missing village 404 |
 | GET `/villages/map?name=&governorate=` | Public | All matching villages as lightweight map DTOs, including those without coordinates (see below) |
 | GET `/villages/{id}/nearby?radiusKm=20` | Public | Located villages within the radius, nearest first; radius above 0 and up to 200 km, otherwise 400; missing village 404 |
@@ -14,9 +14,10 @@ All paths below start with `/api/v1`. JSON request/response bodies use English i
 | GET `/villages/{id}/population/latest` | Public | Latest population; 204 if absent, 404 for missing village |
 | GET `/statistics/overview` | Public | Current database counts, villages by governorate, population records and unique villages by year (definitions below) |
 | POST `/auth/register` | Public | `{email, displayName, password}` → 201 VISITOR user DTO; duplicate email 409 |
-| POST `/auth/login` | Public | `{email, password}` → `{tokenType, accessToken, expiresAt, user}` |
+| POST `/auth/login` | Public | `{email, password}` → `{tokenType, accessToken, expiresAt, user}`, and sets the HttpOnly session cookie |
+| GET `/auth/session` | Public | `{authenticated, user}`, with `user` null for visitors; always 200, so pages can ask without an error. An invalid cookie is cleared |
 | GET `/auth/me` | Authenticated | Current user DTO, never a password hash |
-| POST `/auth/logout` | Authenticated | Revoke current token → 204 |
+| POST `/auth/logout` | Authenticated | Revoke the bearer token or the cookie session → 204; a cookie session also clears the cookie |
 | POST `/edit-requests` | EDITOR, ADMIN | Draft → 201 `{id,status:"PENDING"}` |
 | GET `/edit-requests/mine?page=0&size=50` | Authenticated | Own request summaries, reviewer and decision; size 1–100 |
 | GET `/edit-requests/pending?page=0&size=50` | VERIFIER, ADMIN | Pending request summaries; size 1–100 |
@@ -45,16 +46,24 @@ Both paginated search and map search treat `%` and `_` literally, trim whitespac
 | `villageSourceReferences` | Count of `village_sources` links; separate from other section/location source usage |
 | `villagesByGovernorate` | `{governorate, villages}` groups, descending count then governorate |
 | `populationByYear` | `{year, records, villages}` groups by reference year ascending; villages are distinct within that year |
+| `locatedVillages` | Compatibility alias of `villagesWithCoordinates` |
+| `villagesWithPopulation` | Compatibility alias of `villagesWithPopulationRecords` |
+| `historyEvents` | Compatibility alias of `historicalEvents` |
+| `villagesWithHistory` | Distinct village IDs in `village_history_events` |
+| `governorates` | `{governorate, villages, locatedVillages}` groups, same totals/order as `villagesByGovernorate` |
+| `populationTrendVillages` | `{id, nameAr, nameEn, years}` for villages with at least two distinct population reference years |
 
 Empty tables return zero totals and empty grouping arrays. Multiple sources about one village/year count as multiple population records and **one** village for that year. This endpoint does not sum population or describe every Palestinian village. It uses aggregate subqueries to prevent join multiplication.
 
 ### Browser-only features and reused endpoints
 
-Comparison at `/compare.html` reuses `/villages/map` for choices and `/villages/{id}/profile` for both selected villages; it rejects identical IDs before fetching profiles. It shows all population reference years, missing information, and safe HTTP(S) citations. It supports `?first={id}&second={id}`.
+Comparison at `/compare.html` reuses `/villages/map` for choices and `/villages/{id}/profile` for both selected villages; it rejects identical IDs before fetching profiles. It shows all population reference years, missing information, and safe HTTP(S) citations. It supports both `?first={id}&second={id}` and the compatible `?a={id}&b={id}` links. The latest-year warning remains visible when the two latest records differ; all records and descriptions remain available.
 
-Favorites at `/favorites.html` reuse `/villages/map` to resolve public IDs. `qaryati.favorites.v1` stores IDs only in browser localStorage. There is no favorites API, account synchronization, or new database table. Removed/unavailable records can be removed from local preferences.
+Favorites at `/favorites.html` reuse `/villages/map` to resolve public IDs. `qaryati.favorites.v1` stores IDs only in browser localStorage. Legacy arrays of `{id,nameAr}` are also read without losing saved villages; new writes store IDs only. If storage fails, the page explicitly marks temporary in-memory preferences. There is no favorites API, account synchronization, or new database table. Removed/unavailable records can be removed from local preferences.
 
-The profile timeline reuses the profile's `history` array (`id`, nullable `eventYear`, `title`, `description`, `sourceTitle`, `sourceUrl`). It sorts dated events ascending with ID tie-breaker and places undated events last. It uses only the stored year, labels undated records explicitly, and supports expanding long descriptions. No timeline API or migration is necessary.
+The profile timeline reuses the profile's `history` array (`id`, nullable `eventYear`, `title`, `description`, `sourceTitle`, `sourceUrl`). It sorts dated events ascending with ID tie-breaker and places undated events last. It uses only the stored year, labels undated records explicitly, and supports expanding long descriptions. Dated events can also be reversed; undated entries always remain last. No timeline API or migration is necessary.
+
+The per-village trend fetches `/villages/{id}/population`; the record-count chart uses `populationByYear`. These are different measurements and neither sums populations from different years.
 
 ### Map and nearby villages
 

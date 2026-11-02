@@ -1,7 +1,9 @@
 package com.group11.qaryati.auth;
 
 import java.io.IOException;
+import java.net.URI;
 import java.util.List;
+import java.util.Set;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -15,10 +17,15 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 @Component
 public class BearerTokenFilter extends OncePerRequestFilter {
-    private final SessionService sessions;
+    static final String CSRF_HEADER = "X-Qaryati-Request";
+    private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "OPTIONS");
 
-    public BearerTokenFilter(SessionService sessions) {
+    private final SessionService sessions;
+    private final SessionCookies cookies;
+
+    public BearerTokenFilter(SessionService sessions, SessionCookies cookies) {
         this.sessions = sessions;
+        this.cookies = cookies;
     }
 
     @Override
@@ -26,13 +33,48 @@ public class BearerTokenFilter extends OncePerRequestFilter {
             FilterChain chain) throws ServletException, IOException {
         String header = request.getHeader("Authorization");
         if (header != null && header.startsWith("Bearer ")) {
-            String token = header.substring(7).trim();
-            sessions.findUser(token).ifPresent(user -> {
-                var auth = new UsernamePasswordAuthenticationToken(user, null,
-                        List.of(new SimpleGrantedAuthority("ROLE_" + user.role())));
-                SecurityContextHolder.getContext().setAuthentication(auth);
-            });
+            // An explicit token is the whole answer: a bad one never falls back to the cookie.
+            sessions.findUser(header.substring(7).trim()).ifPresent(this::authenticate);
+        } else {
+            String token = cookies.read(request).orElse(null);
+            if (token != null) {
+                var user = sessions.findUser(token);
+                if (user.isEmpty()) {
+                    // Expired or revoked: the visitor simply continues as anonymous.
+                    cookies.clear(request, response);
+                } else if (!SAFE_METHODS.contains(request.getMethod()) && !isSameSiteRequest(request)) {
+                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                    response.setContentType("application/json;charset=UTF-8");
+                    response.getWriter().write("{\"error\":\"Cross-site request refused\"}");
+                    return;
+                } else {
+                    authenticate(user.get());
+                }
+            }
         }
         chain.doFilter(request, response);
+    }
+
+    /**
+     * CSRF protection for cookie sessions. A cross-site page cannot add a custom header without a
+     * CORS preflight, which this application never approves, and SameSite=Strict is the second layer.
+     */
+    private boolean isSameSiteRequest(HttpServletRequest request) {
+        if (request.getHeader(CSRF_HEADER) == null) return false;
+        String origin = request.getHeader("Origin");
+        if (origin == null) return true;
+        try {
+            URI uri = URI.create(origin);
+            int port = uri.getPort() != -1 ? uri.getPort() : "https".equals(uri.getScheme()) ? 443 : 80;
+            return request.getServerName().equalsIgnoreCase(uri.getHost()) && request.getServerPort() == port;
+        } catch (IllegalArgumentException malformed) {
+            return false;
+        }
+    }
+
+    private void authenticate(ApiPrincipal user) {
+        var auth = new UsernamePasswordAuthenticationToken(user, null,
+                List.of(new SimpleGrantedAuthority("ROLE_" + user.role())));
+        SecurityContextHolder.getContext().setAuthentication(auth);
     }
 }

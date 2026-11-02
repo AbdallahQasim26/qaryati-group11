@@ -56,17 +56,18 @@ async function addBaseMap() {
         baseLayer = L.maplibreGL({style, attribution: BASEMAP_ATTRIBUTION}).addTo(map);
         let failed = false;
         const baseMap = baseLayer.getMaplibreMap();
-        baseMap.on('error', () => { failed = true; notice.hidden = false; });
+        baseMap.on('error', () => { failed = true; notice.hidden = false; byId('mapLoading').hidden = true; });
         baseMap.on('movestart', () => { failed = false; });
-        baseMap.on('idle', () => { notice.hidden = !failed; });
+        baseMap.on('idle', () => { notice.hidden = !failed; byId('mapLoading').hidden = true; });
     } catch {
         // Covers an unreachable style and browsers without WebGL. Markers and the list keep working.
         notice.hidden = false;
+        byId('mapLoading').hidden = true;
     }
 }
 
 if (map) addBaseMap();
-else byId('map').append(element('p', 'تعذر تشغيل الخريطة. يمكنك استخدام قائمة القرى.', 'tile-notice'));
+else { byId('map').append(element('p', 'تعذر تشغيل الخريطة. يمكنك استخدام قائمة القرى.', 'tile-notice')); byId('mapLoading').hidden = true; }
 
 async function fetchJson(url, signal) {
     let response;
@@ -110,7 +111,7 @@ function setView(view) {
 
 function popupContent(village) {
     const node = element('div');
-    node.append(element('h3', village.nameAr));
+    node.append(element('h2', village.nameAr));
     if (village.nameEn) {
         const english = element('p', village.nameEn);
         english.dir = 'ltr';
@@ -303,6 +304,7 @@ function renderDetails(village) {
     renderLocation(village);
     byId('detailProfile').href = village.profileUrl;
     byId('detailCompare').href = '/compare.html?a=' + encodeURIComponent(village.id);
+    byId('detailFavorite').replaceChildren(Qaryati.favoriteButton(village));
     byId('nearbySection').hidden = !village.locationAvailable;
     byId('details').hidden = false;
 }

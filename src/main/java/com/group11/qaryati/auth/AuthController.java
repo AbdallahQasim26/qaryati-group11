@@ -2,6 +2,8 @@ package com.group11.qaryati.auth;
 
 import java.util.Locale;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -10,7 +12,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,13 +23,15 @@ public class AuthController {
     private final AppUserRepository users;
     private final PasswordEncoder passwords;
     private final SessionService sessions;
+    private final SessionCookies cookies;
     private final String unmatchedPasswordHash;
 
     public AuthController(AppUserRepository users, PasswordEncoder passwords,
-            SessionService sessions) {
+            SessionService sessions, SessionCookies cookies) {
         this.users = users;
         this.passwords = passwords;
         this.sessions = sessions;
+        this.cookies = cookies;
         this.unmatchedPasswordHash = passwords.encode(java.util.UUID.randomUUID().toString());
     }
 
@@ -50,7 +53,8 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public AuthDtos.LoginResponse login(@Valid @RequestBody AuthDtos.LoginRequest body) {
+    public AuthDtos.LoginResponse login(@Valid @RequestBody AuthDtos.LoginRequest body,
+            HttpServletRequest request, HttpServletResponse response) {
         if (body.password().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
@@ -62,7 +66,19 @@ public class AuthController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
                     "Invalid email or password");
         }
-        return sessions.issue(user);
+        cookies.read(request).ifPresent(sessions::revoke);
+        AuthDtos.LoginResponse session = sessions.issue(user);
+        cookies.write(request, response, session.accessToken(), session.expiresAt());
+        return session;
+    }
+
+    /** Lets public pages ask who is logged in without treating "nobody" as an error. */
+    @GetMapping("/session")
+    public AuthDtos.SessionResponse session(@AuthenticationPrincipal ApiPrincipal identity) {
+        return identity == null ? new AuthDtos.SessionResponse(false, null)
+                : users.findById(identity.id())
+                        .map(user -> new AuthDtos.SessionResponse(true, AuthDtos.UserResponse.of(user)))
+                        .orElse(new AuthDtos.SessionResponse(false, null));
     }
 
     @GetMapping("/me")
@@ -74,9 +90,13 @@ public class AuthController {
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void logout(@RequestHeader("Authorization") String authorization) {
-        if (authorization.startsWith("Bearer ")) {
+    public void logout(HttpServletRequest request, HttpServletResponse response) {
+        String authorization = request.getHeader("Authorization");
+        if (authorization != null && authorization.startsWith("Bearer ")) {
             sessions.revoke(authorization.substring(7).trim());
+        } else {
+            cookies.read(request).ifPresent(sessions::revoke);
+            cookies.clear(request, response);
         }
     }
 }
