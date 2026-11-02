@@ -5,7 +5,7 @@ All paths below start with `/api/v1`. JSON request/response bodies use English i
 | Method and path | Access | Behavior |
 | --- | --- | --- |
 | GET `/villages` | Public | Existing compatibility list |
-| GET `/villages/search?name=&governorate=&page=0&size=6&sortBy=nameAr` | Public | Arabic/English substring search, exact case-insensitive governorate, page size 1–50 |
+| GET `/villages/search?name=&governorate=&page=0&size=6&sortBy=nameAr` | Public | Arabic/English substring search that treats أ/إ/آ/ا, ى/ي and ة/ه as equal and `%` and `_` as plain text, exact case-insensitive governorate, page size 1–50 |
 | GET `/villages/{id}` | Public | Basic village DTO; missing village 404 |
 | GET `/villages/map?name=&governorate=` | Public | All matching villages as lightweight map DTOs, including those without coordinates (see below) |
 | GET `/villages/{id}/nearby?radiusKm=20` | Public | Located villages within the radius, nearest first; radius above 0 and up to 200 km, otherwise 400; missing village 404 |
@@ -45,16 +45,24 @@ Both paginated search and map search treat `%` and `_` literally, trim whitespac
 | `villageSourceReferences` | Count of `village_sources` links; separate from other section/location source usage |
 | `villagesByGovernorate` | `{governorate, villages}` groups, descending count then governorate |
 | `populationByYear` | `{year, records, villages}` groups by reference year ascending; villages are distinct within that year |
+| `locatedVillages` | Compatibility alias of `villagesWithCoordinates` |
+| `villagesWithPopulation` | Compatibility alias of `villagesWithPopulationRecords` |
+| `historyEvents` | Compatibility alias of `historicalEvents` |
+| `villagesWithHistory` | Distinct village IDs in `village_history_events` |
+| `governorates` | `{governorate, villages, locatedVillages}` groups, same totals/order as `villagesByGovernorate` |
+| `populationTrendVillages` | `{id, nameAr, nameEn, years}` for villages with at least two distinct population reference years |
 
 Empty tables return zero totals and empty grouping arrays. Multiple sources about one village/year count as multiple population records and **one** village for that year. This endpoint does not sum population or describe every Palestinian village. It uses aggregate subqueries to prevent join multiplication.
 
 ### Browser-only features and reused endpoints
 
-Comparison at `/compare.html` reuses `/villages/map` for choices and `/villages/{id}/profile` for both selected villages; it rejects identical IDs before fetching profiles. It shows all population reference years, missing information, and safe HTTP(S) citations. It supports `?first={id}&second={id}`.
+Comparison at `/compare.html` reuses `/villages/map` for choices and `/villages/{id}/profile` for both selected villages; it rejects identical IDs before fetching profiles. It shows all population reference years, missing information, and safe HTTP(S) citations. It supports both `?first={id}&second={id}` and the compatible `?a={id}&b={id}` links. The latest-year warning remains visible when the two latest records differ; all records and descriptions remain available.
 
-Favorites at `/favorites.html` reuse `/villages/map` to resolve public IDs. `qaryati.favorites.v1` stores IDs only in browser localStorage. There is no favorites API, account synchronization, or new database table. Removed/unavailable records can be removed from local preferences.
+Favorites at `/favorites.html` reuse `/villages/map` to resolve public IDs. `qaryati.favorites.v1` stores IDs only in browser localStorage. Legacy arrays of `{id,nameAr}` are also read without losing saved villages; new writes store IDs only. If storage fails, the page explicitly marks temporary in-memory preferences. There is no favorites API, account synchronization, or new database table. Removed/unavailable records can be removed from local preferences.
 
-The profile timeline reuses the profile's `history` array (`id`, nullable `eventYear`, `title`, `description`, `sourceTitle`, `sourceUrl`). It sorts dated events ascending with ID tie-breaker and places undated events last. It uses only the stored year, labels undated records explicitly, and supports expanding long descriptions. No timeline API or migration is necessary.
+The profile timeline reuses the profile's `history` array (`id`, nullable `eventYear`, `title`, `description`, `sourceTitle`, `sourceUrl`). It sorts dated events ascending with ID tie-breaker and places undated events last. It uses only the stored year, labels undated records explicitly, and supports expanding long descriptions. Dated events can also be reversed; undated entries always remain last. No timeline API or migration is necessary.
+
+The per-village trend fetches `/villages/{id}/population`; the record-count chart uses `populationByYear`. These are different measurements and neither sums populations from different years.
 
 ### Map and nearby villages
 

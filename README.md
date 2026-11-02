@@ -17,11 +17,11 @@ Paths in this table are relative to `src/main/resources/`. All content comes fro
 
 Favorites save only public village IDs under `localStorage['qaryati.favorites.v1']`. They are specific to the browser and origin (hostname and port), are not account-synchronized, and disappear when browser data is cleared. Malformed/blocked storage produces feedback; failed writes are not reported as saved. Unavailable IDs remain removable. No preferences table or migration was added.
 
-The account, edit, review, and administration interfaces remain on `/review.html`, with navigation anchors for each section. Review/admin navigation follows the authenticated role on that page; backend role checks remain authoritative. Authentication retains the existing in-memory token behavior: reloading or leaving the account page requires another login. Tokens are never stored with favorites. Visitors who follow **اقتراح تعديل** receive the login and role explanation.
+The account, edit, review, and administration interfaces remain on `/review.html`, with navigation anchors for each section. Review/admin navigation follows the authenticated role on that page; backend role checks remain authoritative. Authentication retains the newer per-tab sessionStorage behavior from main: login survives navigation and refresh, while the backend validates the token and role. Closing the tab or logging out ends the browser session. Tokens are never stored with favorites. Visitors who follow **اقتراح تعديل** receive the login and role explanation.
 
 ### Statistics definitions
 
-`GET /api/v1/statistics/overview` is a public, read-only endpoint implemented in `src/main/java/com/group11/qaryati/statistics/{StatisticsController,StatisticsService,StatisticsOverview}.java`. It uses three SQL aggregate queries inside a consistent read-only snapshot, rather than loading every village profile or multiplying rows through joins.
+`GET /api/v1/statistics/overview` is a public, read-only endpoint implemented in `src/main/java/com/group11/qaryati/statistics/{StatisticsController,StatisticsService,StatisticsOverview}.java`. It uses four SQL aggregate queries inside a consistent read-only snapshot, rather than loading every village profile or multiplying rows through joins.
 
 - Village totals count `villages` rows. Coordinate coverage requires **both** coordinates, including valid zero values; it does not imply that a citation is present.
 - Population coverage counts distinct village IDs. Population records count every stored record, including multiple sources for the same village/year.
@@ -29,7 +29,7 @@ The account, edit, review, and administration interfaces remain on `/review.html
 - Sources count distinct catalog entries (`sources` rows), including location citations. Village-source references count `village_sources` associations separately; they do not count every usage of a source in every section.
 - Governorate counts group the stored governorate values. Population-year charts show records and distinct villages, **not a sum or estimate of population**. Empty data remains zero/empty.
 
-These figures describe records currently stored in Qaryati, not all Palestinian villages. The initial migration data has no population/history/landmark records; no facts were fabricated to fill those gaps. The comparison and favorites selectors reuse the existing lightweight map dataset. This unpaginated API is suitable for the current dataset; very large catalogs would benefit from searchable paged selectors.
+These figures describe records currently stored in Qaryati, not all Palestinian villages. V8 from main provides the existing cited population/history/landmark/agriculture records; it is preserved byte-for-byte. No additional village facts were introduced during conflict resolution. The comparison and favorites selectors reuse the existing lightweight map dataset. This unpaginated API is suitable for the current dataset; very large catalogs would benefit from searchable paged selectors.
 
 ### Local startup and verification
 
@@ -39,7 +39,7 @@ Java 21, the Maven wrapper, and PostgreSQL 18 are the current project configurat
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-local.ps1 -DisableBootstrap
 ```
 
-Open <http://localhost:8081/> and use navigation to reach comparison, favorites, statistics, the map and account. Flyway validates/applies the existing V1–V7 migrations at startup; none were changed for this milestone. If 8081 is occupied, inspect its process before restarting anything. No deployment is needed.
+Open <http://localhost:8081/> and use navigation to reach comparison, favorites, statistics, the map and account. Flyway validates/applies the existing V1–V8 migrations at startup; none were changed during conflict resolution. If 8081 is occupied, inspect its process before restarting anything. No deployment is needed.
 
 Run the full Java tests and build safely against the identity-checked disposable cluster (never `.env` or Neon):
 
@@ -57,7 +57,7 @@ node scripts/verify-local.mjs
 
 It never submits account or village-data writes. Screenshots are written to `target/local-browser-results/`; isolated-suite screenshots are under `target/browser-results/`. The normal local server is left running. Keep the test-only driver under ignored `target/browser-qa/`; no runtime frontend dependency is added.
 
-Verified locally on **2026-11-02**: **68 Java tests** (0 failures, 0 errors, 0 skipped), a successful Maven `verify`/packaged JAR build, **41 browser checks** including real OpenFreeMap tiles, and **9 read-only application checks** on port 8081. The normal local startup validated all seven existing migrations and required no migration. The disposable test cluster was stopped after verification.
+Before integration with main, the feature branch was verified on **2026-11-02** with **68 Java tests**, **41 browser checks**, and **9 local application checks**. These are historical results for the pre-merge version. Current merge verification is recorded in `docs/MERGE_RESOLUTION_PR10.md` and covers both branches, including V8 and persistent tab sessions.
 
 ```powershell
 $env:QARYATI_BROWSER_REAL_TILES = '1'
@@ -77,7 +77,7 @@ Run the application and open <http://localhost:8081/>. Every feature is reachabl
 | --- | --- | --- |
 | الرئيسية | `/` | Introduction, search, links to each feature and a summary of recorded data |
 | استكشف القرى | `/villages.html` | Debounced search, governorate filter, sorting and pagination. The search stays in the address, so links and the back button restore it |
-| الخريطة | `/map.html` | Interactive map (below) |
+| خريطة القرى | `/map.html` | Interactive map (below) |
 | مقارنة القرى | `/compare.html` | Two villages side by side (below) |
 | المفضلة | `/favorites.html` | Saved villages (below) |
 | الإحصائيات | `/statistics.html` | Dashboard of recorded data (below) |
@@ -92,11 +92,11 @@ Each village card and profile links to the profile, the map, the comparison and 
 
 **Village data.** Migration `V8__documented_village_records.sql` adds population, history, landmark and agriculture records for the five seed villages, read on 2026-11-02 from pinned Wikipedia revisions. Those pages attribute the figures to the original censuses named in each record's notes, so treat Wikipedia as the citation trail rather than the primary source. Beit Furik has no landmark and no village has facilities yet, because the pages did not document them clearly; those sections stay empty rather than being filled with guesses. V8 touches only related tables, so pending edit proposals stay valid, and it skips a village whose name or governorate has changed.
 
-**Comparison.** Uses the existing public `/villages` and `/villages/{id}/profile` endpoints, so it has no API of its own. `/compare.html?a=1&b=2` opens a pair directly, and `?a=1` preselects the first village. A village cannot be compared with itself. Missing values read "لا تتوفر معلومات موثقة". When the latest population records come from different years, a note says the numbers cannot be compared directly.
+**Comparison.** Uses the existing public `/villages/map` and `/villages/{id}/profile` endpoints, so it has no API of its own. `/compare.html?a=1&b=2` opens a pair directly, and `?a=1` preselects the first village. A village cannot be compared with itself. Missing values read "لا تتوفر معلومات موثقة". When the latest population records come from different years, a note says the numbers cannot be compared directly.
 
-**Favorites.** Stored in this browser's `localStorage` under `qaryati.favorites.v1` as village IDs and Arabic names, with no database table. They do not follow an account or sync between devices, and clearing browser data removes them. Malformed stored data is ignored. If storage is unavailable, favorites last only until the page is left, and the page says so. The page reads current names from the server, and says when a saved village no longer exists.
+**Favorites.** Stored in this browser's `localStorage` under `qaryati.favorites.v1` as village IDs only, with no database table. Legacy entries containing IDs and Arabic names remain readable. They do not follow an account or sync between devices, and clearing browser data removes them. Malformed stored data is ignored. If storage is unavailable, favorites last only until the page is left, and the page says so. The page reads current names from the server, and says when a saved village no longer exists.
 
-**Statistics.** `GET /api/v1/statistics/overview` aggregates the database in SQL within one read-only snapshot. The numbers describe the records in Qaryati, not all Palestinian villages, and the page says so. A village counts as located only with both coordinates, as on the map. "Sources" counts the rows of `sources`, including location citations. A population trend is offered only for a village with records from at least two different years, on an axis starting at zero. Charts are plain HTML and SVG with no chart library, and their numbers are also available as tables.
+**Statistics.** `GET /api/v1/statistics/overview` aggregates the database in SQL within one read-only snapshot. The numbers describe the records in Qaryati, not all Palestinian villages, and the page says so. A village counts as located only with both coordinates, as on the map. "Sources" counts the rows of `sources`, including location citations. A population trend is offered only for a village with records from at least two different years, on an axis starting at zero. Charts are plain HTML and SVG with no chart library. Governorate totals and population-trend records also have accessible tables. Both statistics JSON contracts remain supported by the same endpoint.
 
 **History timeline.** The village profile sorts `history` events by `eventYear` and can reverse the order. Only a year is stored, so nothing more precise is shown, and negative years read as BC ("ق.م"). Events without a year stay in a separate group at the end, labelled "تاريخ غير محدد", because their position would otherwise imply a date. Long descriptions collapse with a "عرض المزيد" button.
 

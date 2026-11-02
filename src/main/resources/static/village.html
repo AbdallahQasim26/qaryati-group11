@@ -1,8 +1,26 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>قريتي | ملف القرية</title><link rel="stylesheet" href="/css/site.css"><script src="/js/site.js" defer></script><script src="/js/favorite-store.js" defer></script></head>
-<body><header><h1 id="villageName">ملف القرية</h1></header>
-<main><p id="message" role="status" aria-live="polite">جارٍ تحميل معلومات القرية…</p><div id="profile" hidden>
-<div id="profileActions" class="actions"></div><section class="card"><h2>معلومات عامة</h2><dl id="summary"></dl><div id="locationInfo"></div></section>
-<div id="sections" class="grid"></div></div></main><script src="/js/village.js" defer></script></body></html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قريتي | ملف القرية</title>
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<script src="/js/site.js"></script>
+<main id="main">
+ <div class="page-title"><h1 id="villageName">ملف القرية</h1></div>
+ <div id="message" role="status" aria-live="polite"><p class="state loading">جارٍ تحميل معلومات القرية…</p></div>
+ <div id="profile" hidden>
+  <div id="profileActions"><div id="actions" class="actions"></div></div>
+  <section class="card"><h2>معلومات عامة</h2><dl id="summary"></dl><div id="locationInfo"></div></section>
+  <section id="historyTimeline" class="card" aria-labelledby="timelineHeading">
+   <div class="timeline-tools"><h2 id="timelineHeading">التسلسل التاريخي</h2><button id="timelineOrder" type="button" class="outline" hidden></button></div>
+   <div id="timeline"></div>
+  </section>
+  <div id="sections" class="grid"></div>
+ </div>
+</main>
+<script src="/js/village.js" defer></script>
+</body>
+</html>

@@ -5,23 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>قريتي | القرى الفلسطينية</title>
     <link rel="stylesheet" href="/css/site.css">
-    <script src="/js/site.js" defer></script>
     <script src="/js/favorite-store.js" defer></script>
     <script src="/js/home.js" defer></script>
 </head>
 <body data-page="home">
-<header><h1>قريتي</h1><p>منصة المعرفة بالقرى الفلسطينية</p></header>
-<main id="mainContent">
+<script src="/js/site.js"></script>
+<main id="main">
     <section class="hero" aria-labelledby="welcome">
-        <div><p class="eyebrow">حكاية المكان تبدأ من قرية</p><h2 id="welcome">اكتشف القرى الفلسطينية</h2>
+        <div><p class="eyebrow">حكاية المكان تبدأ من قرية</p><h1 id="welcome">اكتشف القرى الفلسطينية</h1>
         <p>تعرّف على القرى ومواقعها، قارن المعلومات الموثقة، واحتفظ بالأماكن التي تهمك.</p>
-        <div class="actions"><a class="button" href="#discover">استكشف القرى</a><a class="button secondary" href="/map.html">استكشف الخريطة</a></div></div>
+        <form class="hero-search" action="/villages.html" role="search"><label class="visually-hidden" for="heroSearch">اسم القرية</label><input id="heroSearch" name="name" type="search" placeholder="ابحث باسم القرية بالعربية أو الإنجليزية"><button>بحث</button></form><div class="actions"><a class="button" href="#discover">استكشف القرى</a><a class="button secondary" href="/map.html">استكشف الخريطة</a></div></div>
         <div class="feature-links" aria-label="اكتشف المزيد">
             <a href="/compare.html"><strong>مقارنة القرى</strong><span>معلومات قريتين جنبًا إلى جنب</span></a>
             <a href="/favorites.html"><strong>القرى المفضلة</strong><span>قائمتك المحفوظة في هذا المتصفح</span></a>
             <a href="/statistics.html"><strong>إحصائيات القرى</strong><span>نظرة على سجلات قريتي الحالية</span></a>
         </div>
     </section>
+    <section id="summary" aria-labelledby="summaryHeading" hidden><h2 id="summaryHeading">إحصائيات البيانات المسجلة في منصة قريتي</h2><dl id="summaryTiles" class="tiles"></dl></section>
+    <p class="actions"><a class="btn outline" href="/villages.html">افتح دليل القرى والبحث المتقدم</a><a href="/review.html#editorSection">اقتراح تعديل</a></p>
     <section id="discover" aria-labelledby="discoverHeading">
         <div class="heading"><h2 id="discoverHeading">دليل القرى</h2><span id="count" class="muted" aria-live="polite"></span></div>
         <form class="filters card" id="searchForm" role="search">
@@ -37,6 +38,6 @@
         <section id="details" class="card" hidden><h2 id="detailName"></h2><p id="detailInfo"></p><button id="closeDetails" type="button">إغلاق</button></section>
     </section>
 </main>
-<footer>قريتي · منصة معرفة جامعية · Group 11</footer>
+
 </body>
 </html>

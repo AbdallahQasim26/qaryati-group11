@@ -15,7 +15,7 @@ export async function milestoneChecks({base, api, newPage, check, until, results
     };
     await check('shared homepage navigation and mobile menu', async () => {
         await page.goto(base);
-        for (const [label, href] of [['الرئيسية','/'],['استكشف القرى','/#discover'],['خريطة القرى','/map.html'],['مقارنة القرى','/compare.html'],['المفضلة','/favorites.html'],['الإحصائيات','/statistics.html'],['حسابي','/review.html#accountSection'],['اقتراح تعديل','/review.html#editorSection']]) {
+        for (const [label, href] of [['الرئيسية','/'],['استكشف القرى','/villages.html'],['خريطة القرى','/map.html'],['مقارنة القرى','/compare.html'],['المفضلة','/favorites.html'],['الإحصائيات','/statistics.html'],['حسابي','/review.html#accountSection'],['اقتراح تعديل','/review.html#editorSection']]) {
             assert.equal(await page.locator('.site-nav').getByRole('link', {name:label,exact:true}).getAttribute('href'), href);
         }
         assert.equal(await page.locator('[data-nav-page=review]').isVisible(), false);
@@ -50,9 +50,12 @@ export async function milestoneChecks({base, api, newPage, check, until, results
         assert.ok((await page.locator('#comparison').textContent()).includes('لا تتوفر معلومات موثقة'));
         assert.equal(await page.locator('#comparison').getByRole('link', {name:'الملف الكامل'}).count(), 2);
         assert.equal(await page.locator('#comparison').getByRole('link', {name:'على الخريطة'}).count(), 2);
-        await page.locator('#firstVillage').selectOption(second); assert.equal(await page.locator('#comparison').isVisible(), false);
+        assert.equal(await page.locator(`#firstVillage option[value="${second}"]`).isDisabled(), true);
+        await page.locator('#firstVillage').selectOption(String(villages[2].id)); assert.equal(await page.locator('#comparison').isVisible(), false);
     });
     await check('same village is rejected and comparison can reset', async () => {
+        await page.goto(base + `/compare.html?first=${first}&second=${first}`);
+        await until(async () => !(await page.locator('#compareNow').isDisabled()), 'Same-village deep link loaded');
         let profileRequests = 0;
         const listener = request => { if (/\/villages\/\d+\/profile$/.test(new URL(request.url()).pathname)) profileRequests++; };
         page.on('request', listener);
@@ -135,7 +138,8 @@ export async function milestoneChecks({base, api, newPage, check, until, results
         await page.goto(base); await page.locator('#cards .favorite-button').first().waitFor();
         await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('Blocked', 'SecurityError'); }; });
         await page.locator('#cards .favorite-button').first().click();
-        assert.equal(await page.locator('#cards .favorite-button').first().getAttribute('aria-pressed'), 'false');
+        assert.equal(await page.locator('#cards .favorite-button').first().getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.evaluate(() => localStorage.getItem('qaryati.favorites.v1')), null, 'Failed writes must not claim persistence');
         assert.ok((await page.locator('#favoriteStorageStatus').textContent()).includes('تعذر حفظ'));
         await page.reload();
     });
@@ -144,7 +148,7 @@ export async function milestoneChecks({base, api, newPage, check, until, results
         await page.locator('#dashboard').waitFor({state:'visible'});
         assert.equal(await page.locator('[data-metric=totalVillages] strong').textContent(), await page.evaluate(n => Number(n).toLocaleString('ar'), data.totalVillages));
         assert.equal(await page.locator('#governorateChart .bar-fill').count(), data.villagesByGovernorate.length);
-        assert.ok((await page.locator('#populationChart').textContent()).includes('لا توجد سجلات'));
+        assert.equal(await page.locator('#populationChart .bar-fill').count(), data.populationByYear.length);
         const empty = Object.fromEntries(Object.keys(data).map(key => [key, Array.isArray(data[key]) ? [] : 0]));
         await page.route('**/api/v1/statistics/overview', route => route.fulfill({json:empty}));
         await page.locator('#refresh').click(); const zero = await page.evaluate(() => Number(0).toLocaleString('ar'));
@@ -174,15 +178,17 @@ export async function milestoneChecks({base, api, newPage, check, until, results
         await page.route(pattern, route => route.fulfill({json:fixture})); await page.goto(base + '/village.html?id=' + first);
         await page.locator('#historyTimeline .timeline').waitFor();
         assert.deepEqual(await page.locator('#historyTimeline li').evaluateAll(nodes => nodes.map(n => n.dataset.eventYear)), ['1900','2010','']);
-        assert.ok((await page.locator('#historyTimeline').textContent()).includes('التاريخ غير محدد'));
-        const details = page.locator('#historyTimeline details'); assert.equal(await details.getAttribute('open'), null);
-        await details.locator('summary').click(); assert.notEqual(await details.getAttribute('open'), null);
-        await details.locator('summary').click(); assert.equal(await details.getAttribute('open'), null);
+        assert.ok((await page.locator('#historyTimeline').textContent()).includes('تاريخ غير محدد'));
+        const more = page.locator('#historyTimeline .more'); assert.equal(await more.getAttribute('aria-expanded'), 'false');
+        await more.click(); assert.equal(await more.getAttribute('aria-expanded'), 'true');
+        await more.click(); assert.equal(await more.getAttribute('aria-expanded'), 'false');
         assert.equal(await page.locator('#historyTimeline a').getAttribute('rel'), 'noopener noreferrer');
         await page.setViewportSize({width:375,height:812}); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         await page.screenshot({path:join(results,'timeline-mobile.png'),fullPage:true});
-        await page.unroute(pattern); await page.reload(); await page.locator('#profile').waitFor({state:'visible'});
+        await page.unroute(pattern);
+        await page.route(pattern, route => route.fulfill({json:{...fixture,history:[]}})); await page.reload(); await page.locator('#profile').waitFor({state:'visible'});
         assert.ok((await page.locator('#historyTimeline').textContent()).includes('لا تتوفر أحداث تاريخية موثقة لهذه القرية حاليًا'));
+        await page.unroute(pattern);
     });
     await check('search keeps a governorate loading error visible while results succeed', async () => {
         const pattern = '**/api/v1/villages/map'; await page.route(pattern, route => route.abort());

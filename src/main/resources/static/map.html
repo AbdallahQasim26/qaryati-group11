@@ -8,14 +8,12 @@
 <link rel="stylesheet" href="/css/vendor/maplibre/maplibre-gl.css">
 <link rel="stylesheet" href="/css/site.css">
 <link rel="stylesheet" href="/css/map.css">
-<script src="/js/site.js" defer></script>
 </head>
-<body data-page="map">
-<header>
- <h1>خريطة القرى الفلسطينية</h1>
-</header>
-<main class="map-page">
- <form id="filters" class="map-filters" role="search">
+<body>
+<script src="/js/site.js"></script>
+<main id="main" class="map-page">
+ <div class="page-title map-title"><h1>خريطة القرى الفلسطينية</h1><p><a href="/villages.html">العودة إلى دليل القرى</a></p></div>
+ <form id="filters" class="filters map-filters" role="search">
   <div class="field field-search"><label for="search">اسم القرية</label><input id="search" type="search" placeholder="ابحث عن قرية..." autocomplete="off"></div>
   <div class="field"><label for="governorate">المحافظة</label><select id="governorate"><option value="">كل المحافظات</option></select></div>
   <button id="resetFilters" type="button" class="secondary">مسح البحث</button>
@@ -35,7 +33,7 @@
     <h2 id="detailName"></h2>
     <dl id="detailFacts"></dl>
     <p id="detailLocation"></p>
-    <p><a id="detailProfile" class="action-link" href="/">الملف الكامل للقرية</a></p>
+    <p class="actions"><a id="detailProfile" class="action-link" href="/">الملف الكامل للقرية</a><a id="detailCompare" href="/compare.html">مقارنتها بقرية أخرى</a></p>
     <div id="nearbySection" hidden>
      <div class="nearby-heading">
       <h3>القرى القريبة</h3>

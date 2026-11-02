@@ -57,5 +57,14 @@
     $('next').addEventListener('click', () => { page++; loadVillages(); });
     $('closeDetails').addEventListener('click', () => { detailController?.abort(); $('details').hidden = true; });
     $('retry').addEventListener('click', loadVillages);
+    (async () => {
+        try {
+            const data = await json('/api/v1/statistics/overview');
+            for (const [label, value] of [['القرى المسجلة',data.totalVillages],['قرى بإحداثيات كاملة',data.villagesWithCoordinates],['المصادر المسجلة',data.sources]]) {
+                const tile = el('div', '', 'tile'); tile.append(el('dt', label),el('dd',Qaryati.formatNumber(value))); $('summaryTiles').append(tile);
+            }
+            $('summary').hidden = false;
+        } catch { /* Discovery remains usable; the statistics page provides retry feedback. */ }
+    })();
     loadGovernorates(); loadVillages();
 })();
