@@ -4,180 +4,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>قريتي | القرى الفلسطينية</title>
-    <style>
-        * { box-sizing: border-box; }
-        body { margin: 0; font-family: Tahoma, Arial, sans-serif; background: #f5f7f5; color: #18362d; }
-        header { background: #125a47; color: white; padding: 23px 8%; }
-        header h1 { margin: 0; font-size: 30px; }
-        header p { margin: 9px 0 0; color: #dcefe7; }
-        main { max-width: 1100px; margin: 28px auto; padding: 0 18px; }
-        .filters { display: flex; flex-wrap: wrap; gap: 12px; background: white; padding: 18px;
-                   border-radius: 12px; box-shadow: 0 3px 12px #0000000b; }
-        input, select, button { padding: 12px; border: 1px solid #cbd8d1; border-radius: 8px;
-                                font: inherit; }
-        input { flex: 2; min-width: 200px; }
-        select { flex: 1; min-width: 150px; background: white; }
-        button { background: #125a47; color: white; border: 0; cursor: pointer; }
-        button:hover { background: #0d4234; }
-        button:disabled { opacity: .5; cursor: default; }
-        .heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 24px 0 15px; }
-        .heading h2 { margin: 0; font-size: 22px; }
-        #count { color: #58766a; }
-        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 15px; }
-        .card { background: white; padding: 20px; border: 1px solid #e0e9e2; border-radius: 12px; }
-        .card h3 { margin: 0 0 8px; font-size: 23px; }
-        .card p { color: #60786d; margin: 6px 0 18px; }
-        .card button { padding: 9px 14px; }
-        .pages { display: flex; justify-content: center; gap: 15px; align-items: center; margin: 23px 0; }
-        #message { margin: 16px 0; color: #6a4d32; }
-        #details { background: #e8f3eb; padding: 18px; border-radius: 12px; margin: 20px 0; }
-        #details h2 { margin: 0 0 8px; }
-        footer { text-align: center; color: #688176; margin: 36px 0 20px; }
-    </style>
+    <link rel="stylesheet" href="/css/site.css">
+    <script src="/js/site.js" defer></script>
+    <script src="/js/favorite-store.js" defer></script>
+    <script src="/js/home.js" defer></script>
 </head>
-<body>
-<header>
-    <h1>قريتي</h1>
-    <p>منصة للتعرّف على القرى الفلسطينية</p>
-    <nav aria-label="التنقل الرئيسي"><a href="/map.html" style="color:white;display:inline-block;margin-top:14px;margin-inline-end:20px">استكشف الخريطة</a><a href="/review.html" style="color:white;display:inline-block;margin-top:14px">الحساب والمساهمات</a></nav>
-</header>
-<main>
-    <form class="filters" id="searchForm">
-        <input id="name" type="search" placeholder="ابحث باسم القرية بالعربي أو الإنجليزي" aria-label="اسم القرية">
-        <select id="governorate" aria-label="المحافظة">
-            <option value="">كل المحافظات</option>
-            <option value="Nablus">نابلس</option>
-            <option value="Jenin">جنين</option>
-            <option value="Bethlehem">بيت لحم</option>
-            <option value="Salfit">سلفيت</option>
-        </select>
-        <select id="sortBy" aria-label="ترتيب النتائج">
-            <option value="nameAr">الاسم بالعربي</option>
-            <option value="nameEn">الاسم بالإنجليزي</option>
-            <option value="governorate">المحافظة</option>
-        </select>
-        <button type="submit">بحث</button>
-    </form>
-
-    <div class="heading">
-        <h2>القرى</h2>
-        <span id="count"></span>
-    </div>
-    <p id="message" role="status"></p>
-    <div id="cards" class="cards"></div>
-
-    <div class="pages">
-        <button id="previous" type="button" disabled>السابق</button>
-        <span id="pageInfo"></span>
-        <button id="next" type="button" disabled>التالي</button>
-    </div>
-
-    <section id="details" hidden>
-        <h2 id="detailName"></h2>
-        <p id="detailInfo"></p>
-        <button id="closeDetails" type="button">إغلاق</button>
+<body data-page="home">
+<header><h1>قريتي</h1><p>منصة المعرفة بالقرى الفلسطينية</p></header>
+<main id="mainContent">
+    <section class="hero" aria-labelledby="welcome">
+        <div><p class="eyebrow">حكاية المكان تبدأ من قرية</p><h2 id="welcome">اكتشف القرى الفلسطينية</h2>
+        <p>تعرّف على القرى ومواقعها، قارن المعلومات الموثقة، واحتفظ بالأماكن التي تهمك.</p>
+        <div class="actions"><a class="button" href="#discover">استكشف القرى</a><a class="button secondary" href="/map.html">استكشف الخريطة</a></div></div>
+        <div class="feature-links" aria-label="اكتشف المزيد">
+            <a href="/compare.html"><strong>مقارنة القرى</strong><span>معلومات قريتين جنبًا إلى جنب</span></a>
+            <a href="/favorites.html"><strong>القرى المفضلة</strong><span>قائمتك المحفوظة في هذا المتصفح</span></a>
+            <a href="/statistics.html"><strong>إحصائيات القرى</strong><span>نظرة على سجلات قريتي الحالية</span></a>
+        </div>
+    </section>
+    <section id="discover" aria-labelledby="discoverHeading">
+        <div class="heading"><h2 id="discoverHeading">دليل القرى</h2><span id="count" class="muted" aria-live="polite"></span></div>
+        <form class="filters card" id="searchForm" role="search">
+            <div class="field field-search"><label for="name">اسم القرية</label><input id="name" type="search" placeholder="ابحث بالعربية أو الإنجليزية" maxlength="180"></div>
+            <div class="field"><label for="governorate">المحافظة</label><select id="governorate"><option value="">كل المحافظات</option></select></div>
+            <div class="field"><label for="sortBy">ترتيب النتائج</label><select id="sortBy"><option value="nameAr">الاسم بالعربي</option><option value="nameEn">الاسم بالإنجليزي</option><option value="governorate">المحافظة</option></select></div>
+            <div class="actions"><button type="submit">بحث</button><button id="clearFilters" type="button" class="secondary">مسح الفلاتر</button></div>
+        </form>
+        <p id="filterMessage" class="muted" role="status"></p>
+        <p id="message" role="status" aria-live="polite"></p><button id="retry" type="button" hidden>إعادة المحاولة</button>
+        <div id="cards" class="cards" aria-busy="true"></div>
+        <div class="pages"><button id="previous" type="button" disabled>السابق</button><span id="pageInfo"></span><button id="next" type="button" disabled>التالي</button></div>
+        <section id="details" class="card" hidden><h2 id="detailName"></h2><p id="detailInfo"></p><button id="closeDetails" type="button">إغلاق</button></section>
     </section>
 </main>
-<footer>مشروع قريتي - Group 11</footer>
-
-<script>
-    const cards = document.getElementById('cards');
-    const message = document.getElementById('message');
-    const count = document.getElementById('count');
-    const pageInfo = document.getElementById('pageInfo');
-    const previous = document.getElementById('previous');
-    const next = document.getElementById('next');
-    const details = document.getElementById('details');
-    let page = 0;
-    const size = 6;
-    let searchController;
-
-    async function loadVillages() {
-        searchController?.abort();
-        const controller = new AbortController();
-        searchController = controller;
-        previous.disabled = true;
-        next.disabled = true;
-        cards.setAttribute('aria-busy', 'true');
-        cards.replaceChildren();
-        details.hidden = true;
-        message.textContent = 'جاري تحميل القرى...';
-        const params = new URLSearchParams({
-            name: document.getElementById('name').value.trim(),
-            governorate: document.getElementById('governorate').value,
-            sortBy: document.getElementById('sortBy').value,
-            page: String(page),
-            size: String(size)
-        });
-        try {
-            const response = await fetch('/api/v1/villages/search?' + params, {signal: controller.signal});
-            if (!response.ok) throw new Error('تعذر جلب القرى من السيرفر');
-            const data = await response.json();
-            count.textContent = data.totalElements + ' قرية';
-            pageInfo.textContent = 'صفحة ' + (data.page + 1) + ' من ' + Math.max(data.totalPages, 1);
-            previous.disabled = data.page === 0;
-            next.disabled = data.page + 1 >= data.totalPages;
-            message.textContent = data.villages.length ? '' : 'ما في قرى مطابقة للبحث حاليًا.';
-
-            for (const village of data.villages) {
-                const card = document.createElement('article');
-                card.className = 'card';
-                const title = document.createElement('h3');
-                title.textContent = village.nameAr;
-                const english = document.createElement('p');
-                english.textContent = village.nameEn || '';
-                const gov = document.createElement('p');
-                gov.textContent = 'المحافظة: ' + village.governorate;
-                const button = document.createElement('button');
-                button.textContent = 'عرض التفاصيل';
-                button.addEventListener('click', () => showVillage(village.id));
-                const profile = document.createElement('a');
-                profile.href = '/village.html?id=' + encodeURIComponent(village.id);
-                profile.textContent = 'الملف الكامل';
-                profile.style.marginInlineStart = '12px';
-                const onMap = document.createElement('a');
-                onMap.href = '/map.html?village=' + encodeURIComponent(village.id);
-                onMap.textContent = 'على الخريطة';
-                onMap.style.marginInlineStart = '12px';
-                card.append(title, english, gov, button, profile, onMap);
-                cards.append(card);
-            }
-        } catch (error) {
-            if (error.name === 'AbortError') return;
-            message.textContent = error.message;
-            count.textContent = '';
-            pageInfo.textContent = '';
-            previous.disabled = true;
-            next.disabled = true;
-        } finally {
-            if (searchController === controller) cards.setAttribute('aria-busy', 'false');
-        }
-    }
-
-    async function showVillage(id) {
-        try {
-            const response = await fetch('/api/v1/villages/' + id);
-            if (!response.ok) throw new Error('تعذر عرض معلومات القرية');
-            const village = await response.json();
-            document.getElementById('detailName').textContent = village.nameAr;
-            document.getElementById('detailInfo').textContent =
-                (village.nameEn || '') + ' — المحافظة: ' + village.governorate;
-            details.hidden = false;
-            details.scrollIntoView({ behavior: 'smooth' });
-        } catch (error) {
-            message.textContent = error.message;
-        }
-    }
-
-    document.getElementById('searchForm').addEventListener('submit', event => {
-        event.preventDefault();
-        page = 0;
-        loadVillages();
-    });
-    previous.addEventListener('click', () => { if (page > 0) { page--; loadVillages(); } });
-    next.addEventListener('click', () => { page++; loadVillages(); });
-    document.getElementById('closeDetails').addEventListener('click', () => { details.hidden = true; });
-    loadVillages();
-</script>
+<footer>قريتي · منصة معرفة جامعية · Group 11</footer>
 </body>
 </html>

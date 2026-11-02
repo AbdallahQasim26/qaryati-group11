@@ -5,31 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>قريتي | إدارة التعديلات</title>
 <link rel="stylesheet" href="/css/site.css">
-<style>
-:root{font-family:Tahoma,Arial,sans-serif;color:#1b302b;background:#f3f6f4}
-*{box-sizing:border-box}body{margin:0}header{background:#105b48;color:white;padding:22px max(20px,calc((100vw - 1080px)/2))}
-main{max-width:1080px;margin:24px auto;padding:0 16px}h1{margin:0;font-size:28px}h2{font-size:19px}
-p{line-height:1.7}a{color:inherit}header a{display:inline-block;margin-top:8px}
-.card{background:white;border:1px solid #dce7e2;border-radius:12px;padding:20px;margin-bottom:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}
-label{display:block;font-size:13px;font-weight:bold;margin:9px 0 4px}
-input,select,textarea{font-family:inherit;padding:10px 12px;border:1px solid #b5c9c0;border-radius:7px;width:100%;background:white}
-textarea{min-height:70px}button{background:#12654f;color:white;border:none;padding:10px 16px;border-radius:7px;cursor:pointer;margin-top:11px}
-button.secondary{background:#64776d}button.danger{background:#9c3540}button:disabled{opacity:.55;cursor:default}
-.msg{background:#edf4f0;white-space:pre-wrap;border-radius:8px;padding:12px;min-height:25px}
-.item{border:1px solid #dde5df;border-radius:8px;padding:13px;margin:8px 0}.muted{color:#60776c;font-size:13px}
-[hidden]{display:none!important}
-</style>
+<script src="/js/site.js" defer></script>
 </head>
-<body>
+<body data-page="account">
 <header>
  <h1>قريتي | إدارة المعلومات</h1>
  <p>يقترح المحرر المعلومات، ويراجعها المدقق أو المسؤول قبل النشر.</p>
- <a href="/">العودة إلى صفحة القرى</a> <a href="/map.html">استكشف الخريطة</a>
 </header>
 <main>
- <section class="card">
+ <section class="card" id="accountSection">
   <h2>حساب المستخدم</h2>
+  <p class="notice">تحتاج إلى صلاحية محرر لاقتراح التعديلات. تُعرض روابط المراجعة والإدارة حسب صلاحيتك بعد الدخول. تبقى جلسة الدخول في هذه الصفحة فقط؛ العودة إليها أو تحديثها يتطلب الدخول مجددًا.</p>
   <div class="grid">
    <form id="registerForm"><h3>حساب زائر جديد</h3>
      <label>الاسم</label><input name="displayName" required maxlength="120">

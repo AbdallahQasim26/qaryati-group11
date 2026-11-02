@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قريتي | إحصائيات القرى</title><link rel="stylesheet" href="/css/site.css">
+<script src="/js/site.js" defer></script><script src="/js/statistics.js" defer></script></head>
+<body data-page="statistics"><header><h1>إحصائيات القرى</h1><p>نظرة على المعرفة المسجلة في قريتي</p></header>
+<main><p class="notice">تصف هذه الإحصائيات السجلات المخزنة حاليًا في قريتي، ولا تمثل جميع القرى الفلسطينية أو إحصاءً شاملًا لسكانها. عدم وجود سجل لا يعني عدم وجود المعلومة تاريخيًا.</p>
+<div class="heading"><h2>السجلات الحالية</h2><button id="refresh" type="button">تحديث الإحصائيات</button></div>
+<p id="message" role="status" aria-live="polite">جارٍ تحميل الإحصائيات…</p>
+<div id="dashboard" hidden aria-busy="true">
+<div id="metrics" class="metrics"></div>
+<section class="card" aria-labelledby="governorateHeading"><h2 id="governorateHeading">القرى حسب المحافظة</h2><div id="governorateChart" class="chart"></div></section>
+<div class="grid"><section class="card" aria-labelledby="coverageHeading"><h2 id="coverageHeading">تغطية الموقع الجغرافي</h2><p class="chart-caption">يُحتسب الموقع عند توفر خطي العرض والطول معًا؛ قد لا يكون مصدر الإحداثيات مسجلًا.</p><div id="coverageChart" class="chart"></div></section>
+<section class="card" aria-labelledby="populationHeading"><h2 id="populationHeading">سجلات السكان حسب السنة</h2><p class="chart-caption">عدد السجلات، وليس مجموع السكان. يمكن أن تتوفر عدة مصادر للقرية في السنة نفسها. يُعرض عدد القرى الفريدة أيضًا.</p><div id="populationChart" class="chart"></div></section></div>
+<p id="updated" class="muted"></p></div>
+</main><footer>قريتي · إحصائيات من قاعدة البيانات</footer></body></html>

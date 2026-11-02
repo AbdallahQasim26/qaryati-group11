@@ -63,6 +63,7 @@ async function busy(button, operation) {
 }
 function showSections() {
     const role = current?.role;
+    Qaryati.setUser(current);
     $('currentUser').textContent = current ? `${current.displayName} — ${roles[role]} — رقم الحساب: ${current.id}` : 'غير مسجل الدخول';
     $('roleDescription').textContent = ({VISITOR:'يمكنك تصفح القرى. تحتاج إلى صلاحية محرر لإرسال المساهمات.',EDITOR:'يمكنك إرسال مقترحات ومتابعة نتائج مراجعتها.',VERIFIER:'يمكنك مقارنة المقترحات بالمعلومات المنشورة واتخاذ قرار موثق.',ADMIN:'يمكنك إدارة الصلاحيات ومراجعة المساهمات، مع منع مراجعة طلباتك الشخصية.'})[role] || '';
     $('registerForm').hidden = !!current; $('loginForm').hidden = !!current; $('logout').hidden = !current;
@@ -70,6 +71,10 @@ function showSections() {
     $('mineSection').hidden = !current;
     $('reviewSection').hidden = !['VERIFIER','ADMIN'].includes(role);
     $('adminSection').hidden = role !== 'ADMIN';
+    const target = document.getElementById(location.hash.slice(1));
+    if (target?.hidden) {
+        $('roleDescription').textContent += ' سجل الدخول بحساب يملك الصلاحية المناسبة للوصول إلى القسم المطلوب.';
+    } else if (target) target.scrollIntoView();
 }
 $('registerForm').addEventListener('submit', event => {
     event.preventDefault(); busy(event.submitter, async () => {

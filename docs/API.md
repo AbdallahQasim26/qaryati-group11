@@ -12,6 +12,7 @@ All paths below start with `/api/v1`. JSON request/response bodies use English i
 | GET `/villages/{id}/profile` | Public | Base fields, names, population, history, landmarks, sources, agriculture, facilities, `locationSource` (or null) and a `revision` snapshot identifier |
 | GET `/villages/{id}/names`, `/population`, `/history`, `/landmarks`, `/sources` | Public | Existing section DTO lists |
 | GET `/villages/{id}/population/latest` | Public | Latest population; 204 if absent, 404 for missing village |
+| GET `/statistics/overview` | Public | Current database counts, villages by governorate, population records and unique villages by year (definitions below) |
 | POST `/auth/register` | Public | `{email, displayName, password}` → 201 VISITOR user DTO; duplicate email 409 |
 | POST `/auth/login` | Public | `{email, password}` → `{tokenType, accessToken, expiresAt, user}` |
 | GET `/auth/me` | Authenticated | Current user DTO, never a password hash |
@@ -25,6 +26,35 @@ All paths below start with `/api/v1`. JSON request/response bodies use English i
 | PATCH `/admin/users/{id}/role` | ADMIN | `{role:"VISITOR" or "EDITOR" or "VERIFIER" or "ADMIN"}`; audit and revoke target sessions |
 
 Search `sortBy` accepts `id`, `nameAr`, `nameEn`, `governorate`; ordering is ascending with an ID tie-breaker. Page indexes start at zero. The compatibility `/villages` route returns all records; prefer `/search` for larger datasets.
+
+Both paginated search and map search treat `%` and `_` literally, trim whitespace/remove NUL, and match Arabic أ/إ/آ/ا, ى/ي and ة/ه equivalently. Search parameters are bound values; sort fields are allowlisted. Governorate matching remains exact and case-insensitive.
+
+### Statistics overview
+
+`GET /statistics/overview` returns a clean public DTO. It accepts no filters or mutations and contains no account data. All counts come from current database records within one read-only repeatable-read transaction. No results are hardcoded.
+
+| JSON field | Calculation |
+| --- | --- |
+| `totalVillages` | Count of `villages` rows |
+| `villagesWithCoordinates` | Villages whose latitude **and** longitude are non-null; zero is valid |
+| `villagesWithPopulationRecords` | Distinct `village_population.village_id` |
+| `populationRecords` | Count of `village_population` rows, across all years/sources |
+| `historicalEvents` | Count of `village_history_events`, including undated events |
+| `landmarks` | Count of `village_landmarks` |
+| `sources` | Count of `sources` catalog rows, including location sources |
+| `villageSourceReferences` | Count of `village_sources` links; separate from other section/location source usage |
+| `villagesByGovernorate` | `{governorate, villages}` groups, descending count then governorate |
+| `populationByYear` | `{year, records, villages}` groups by reference year ascending; villages are distinct within that year |
+
+Empty tables return zero totals and empty grouping arrays. Multiple sources about one village/year count as multiple population records and **one** village for that year. This endpoint does not sum population or describe every Palestinian village. It uses aggregate subqueries to prevent join multiplication.
+
+### Browser-only features and reused endpoints
+
+Comparison at `/compare.html` reuses `/villages/map` for choices and `/villages/{id}/profile` for both selected villages; it rejects identical IDs before fetching profiles. It shows all population reference years, missing information, and safe HTTP(S) citations. It supports `?first={id}&second={id}`.
+
+Favorites at `/favorites.html` reuse `/villages/map` to resolve public IDs. `qaryati.favorites.v1` stores IDs only in browser localStorage. There is no favorites API, account synchronization, or new database table. Removed/unavailable records can be removed from local preferences.
+
+The profile timeline reuses the profile's `history` array (`id`, nullable `eventYear`, `title`, `description`, `sourceTitle`, `sourceUrl`). It sorts dated events ascending with ID tie-breaker and places undated events last. It uses only the stored year, labels undated records explicitly, and supports expanding long descriptions. No timeline API or migration is necessary.
 
 ### Map and nearby villages
 

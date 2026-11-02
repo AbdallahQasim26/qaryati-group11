@@ -12,8 +12,8 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
         SELECT v FROM Village v
         WHERE (
             :name = ''
-            OR LOWER(v.nameAr) LIKE LOWER(CONCAT('%', :name, '%'))
-            OR LOWER(v.nameEn) LIKE LOWER(CONCAT('%', :name, '%'))
+            OR translate(LOWER(v.nameAr), 'أإآىة', 'ااايه') LIKE translate(LOWER(:pattern), 'أإآىة', 'ااايه') ESCAPE '!'
+            OR translate(LOWER(v.nameEn), 'أإآىة', 'ااايه') LIKE translate(LOWER(:pattern), 'أإآىة', 'ااايه') ESCAPE '!'
         )
         AND (
             :governorate = ''
@@ -22,6 +22,7 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
         """)
     Page<Village> searchVillages(
             @Param("name") String name,
+            @Param("pattern") String pattern,
             @Param("governorate") String governorate,
             Pageable pageable);
 }

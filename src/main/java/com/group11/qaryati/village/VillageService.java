@@ -48,9 +48,11 @@ public class VillageService {
         PageRequest pageable = PageRequest.of(
                 page, size, Sort.by(sortBy).ascending().and(Sort.by("id")));
 
+        String search = clean(name);
+        String pattern = "%" + search.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
         Page<VillageResponse> results = villageRepository.searchVillages(
-                name == null ? "" : name.trim(),
-                governorate == null ? "" : governorate.trim(),
+                search, pattern,
+                clean(governorate),
                 pageable).map(this::toResponse);
 
         return new VillagePageResponse(
@@ -59,6 +61,10 @@ public class VillageService {
                 results.getSize(),
                 results.getTotalElements(),
                 results.getTotalPages());
+    }
+
+    private static String clean(String value) {
+        return value == null ? "" : value.replace("\u0000", "").trim();
     }
 
     private VillageResponse toResponse(Village village) {

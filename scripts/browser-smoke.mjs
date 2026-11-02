@@ -9,6 +9,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {once} from 'node:events';
 import {randomBytes} from 'node:crypto';
 import {setTimeout as pause} from 'node:timers/promises';
+import {milestoneChecks} from './milestone-browser-checks.mjs';
 
 const workspace = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const driver = join(workspace, 'target/browser-qa/node_modules/playwright/index.mjs');
@@ -149,18 +150,18 @@ try {
     browser = await chromium.launch({channel:'msedge',headless:true,chromiumSandbox:true});
     const publicPage = await newPage();
     await check('public search filters sorting and navigation', async () => {
-        await publicPage.goto(base); await until(async () => await publicPage.locator('.card').count() === 5, 'Expected five villages');
+        await publicPage.goto(base); await until(async () => await publicPage.locator('#cards .card').count() === 5, 'Expected five villages');
         assert.equal(await publicPage.locator('html').getAttribute('dir'), 'rtl');
-        await publicPage.locator('#name').fill('سبسطية'); await publicPage.locator('#searchForm button').click();
-        await until(async () => await publicPage.locator('.card').count() === 1, 'Arabic search');
-        await publicPage.locator('#name').fill('Battir'); await publicPage.locator('#searchForm button').click();
-        await until(async () => (await publicPage.locator('.card').textContent()).includes('Battir'), 'English search');
+        await publicPage.locator('#name').fill('سبسطية'); await publicPage.locator('#searchForm button[type=submit]').click();
+        await until(async () => await publicPage.locator('#cards .card').count() === 1, 'Arabic search');
+        await publicPage.locator('#name').fill('Battir'); await publicPage.locator('#searchForm button[type=submit]').click();
+        await until(async () => (await publicPage.locator('#cards .card').textContent()).includes('Battir'), 'English search');
         await publicPage.locator('#name').fill(''); await publicPage.locator('#governorate').selectOption('Nablus');
-        await publicPage.locator('#searchForm button').click(); await until(async () => await publicPage.locator('.card').count() === 2, 'Governorate filter');
+        await publicPage.locator('#searchForm button[type=submit]').click(); await until(async () => await publicPage.locator('#cards .card').count() === 2, 'Governorate filter');
         await publicPage.locator('#governorate').selectOption(''); await publicPage.locator('#sortBy').selectOption('nameEn');
-        await publicPage.locator('#searchForm button').click(); await until(async () => await publicPage.locator('.card').count() === 5, 'Reset search');
-        assert.ok((await publicPage.locator('.card').first().textContent()).includes('Battir'));
-        await publicPage.locator('.card').first().getByRole('link', {name:'الملف الكامل'}).click();
+        await publicPage.locator('#searchForm button[type=submit]').click(); await until(async () => await publicPage.locator('#cards .card').count() === 5, 'Reset search');
+        assert.ok((await publicPage.locator('#cards .card').first().textContent()).includes('Battir'));
+        await publicPage.locator('#cards .card').first().getByRole('link', {name:'الملف الكامل'}).click();
         await publicPage.locator('#profile').waitFor({state:'visible'}); assert.ok((await publicPage.locator('#summary').textContent()).includes('Battir'));
     });
     await check('mobile RTL layout and missing information', async () => {
@@ -410,6 +411,7 @@ try {
         await tilePage.screenshot({path:join(results,'map-mobile-real-tiles.png'),fullPage:true});
         await tilePage.context().close();
     });
+    await milestoneChecks({base, api, newPage, check, until, results});
     const visitorPage = await newPage(), editorPage = await newPage(), verifierPage = await newPage(), adminPage = await newPage();
     let visitor, editor, verifier;
     await check('registration login and visitor permissions', async () => {
@@ -417,6 +419,8 @@ try {
         assert.equal(await visitorPage.locator('#editorSection').isVisible(), false);
         assert.equal(await visitorPage.locator('#reviewSection').isVisible(), false);
         assert.equal(await visitorPage.locator('#adminSection').isVisible(), false);
+        assert.equal(await visitorPage.locator('[data-nav-page=review]').isVisible(), false);
+        assert.equal(await visitorPage.locator('[data-nav-page=admin]').isVisible(), false);
         editor = await register(editorPage, 'editor'); verifier = await register(verifierPage, 'verifier');
     });
     await check('admin role management and role-specific interfaces', async () => {
@@ -430,6 +434,9 @@ try {
         assert.equal(await editorPage.locator('#reviewSection').isVisible(), false);
         assert.ok(await verifierPage.locator('#reviewSection').isVisible());
         assert.equal(await verifierPage.locator('#editorSection').isVisible(), false);
+        assert.ok(await adminPage.locator('[data-nav-page=admin]').isVisible());
+        assert.ok(await verifierPage.locator('[data-nav-page=review]').isVisible());
+        assert.equal(await editorPage.locator('[data-nav-page=review]').isVisible(), false);
     });
     let approved;
     await check('editor pending proposal and verifier publication', async () => {
@@ -446,9 +453,9 @@ try {
     });
     await check('admin approval and homepage pagination', async () => {
         const id = await submit(editorPage, 'قرية اختبار آلي ثانية'); await review(adminPage, id, 'APPROVED');
-        await publicPage.goto(base); await until(async () => await publicPage.locator('.card').count() === 6, 'First page size');
-        await publicPage.locator('#next').click(); await until(async () => await publicPage.locator('.card').count() === 1, 'Second page size');
-        await publicPage.locator('#previous').click(); await until(async () => await publicPage.locator('.card').count() === 6, 'Return to first page');
+        await publicPage.goto(base); await until(async () => await publicPage.locator('#cards .card').count() === 6, 'First page size');
+        await publicPage.locator('#next').click(); await until(async () => await publicPage.locator('#cards .card').count() === 1, 'Second page size');
+        await publicPage.locator('#previous').click(); await until(async () => await publicPage.locator('#cards .card').count() === 6, 'Return to first page');
     });
     await check('update prefill preserves coordinates and revision', async () => {
         const villages = await api('/api/v1/villages'); const fixture = villages.find(v => v.nameAr === 'قرية اختبار آلي أولى');
