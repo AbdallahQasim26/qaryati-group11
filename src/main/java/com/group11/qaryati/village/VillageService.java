@@ -3,6 +3,7 @@ package com.group11.qaryati.village;
 import java.util.List;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.core.PropertyPath;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -51,13 +52,16 @@ public class VillageService {
                     HttpStatus.BAD_REQUEST, "Invalid page or size");
         }
 
-        if (!List.of("id", "nameAr", "nameEn", "governorate").contains(sortBy)) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Invalid sort field");
-        }
+        Sort order = switch (sortBy) {
+            case "id" -> Sort.by(PropertyPath.of((Village village) -> village.getId())).ascending();
+            case "nameAr" -> Sort.by(PropertyPath.of((Village village) -> village.getNameAr())).ascending();
+            case "nameEn" -> Sort.by(PropertyPath.of((Village village) -> village.getNameEn())).ascending();
+            case "governorate" -> Sort.by(PropertyPath.of((Village village) -> village.getGovernorate())).ascending();
+            default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid sort field");
+        };
 
         PageRequest pageable = PageRequest.of(
-                page, size, Sort.by(sortBy).ascending().and(Sort.by("id")));
+                page, size, order.and(Sort.by(PropertyPath.of((Village village) -> village.getId())).ascending()));
 
         String search = NameSearch.clean(name,180,"name");
         String region = NameSearch.clean(governorate,100,"governorate");

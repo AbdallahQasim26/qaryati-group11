@@ -5,6 +5,24 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.*;
 
 class AuthSafetyTests {
+    @Test void sessionCookieReadHandlesAbsentAndNullValuedCookies() {
+        var cookies = new SessionCookies();
+        var request = new org.springframework.mock.web.MockHttpServletRequest();
+        assertThat(cookies.read(request)).isEmpty();
+        request.setCookies(new jakarta.servlet.http.Cookie(SessionCookies.NAME, null));
+        assertThat(cookies.read(request)).isEmpty();
+    }
+
+    @Test void sessionCookieReadSelectsOnlyTheSessionCookie() {
+        var cookies = new SessionCookies();
+        var request = new org.springframework.mock.web.MockHttpServletRequest();
+        request.setCookies(new jakarta.servlet.http.Cookie("unrelated", "other"));
+        assertThat(cookies.read(request)).isEmpty();
+        request.setCookies(new jakarta.servlet.http.Cookie("unrelated", "other"),
+                new jakarta.servlet.http.Cookie(SessionCookies.NAME, "synthetic-session"));
+        assertThat(cookies.read(request)).contains("synthetic-session");
+    }
+
     @Test void credentialAndTokenStringRepresentationsAreRedacted() {
         String secret = "sensitive-test-value";
         assertThat(new AuthDtos.RegisterRequest("test@example.test", "Test", secret).toString()).doesNotContain(secret);

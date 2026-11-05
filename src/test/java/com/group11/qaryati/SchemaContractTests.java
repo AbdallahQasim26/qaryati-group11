@@ -67,7 +67,7 @@ class SchemaContractTests {
                 .matcher(document);
         Map<String, Long> documented = new TreeMap<>();
         while (relationships.find()) {
-            documented.merge(relationships.group(1) + "->" + relationships.group(2), 1L, Long::sum);
+            documented.merge(relationships.group(1) + "->" + relationships.group(2), 1L, (left, right) -> left + right);
         }
         List<String> relationshipsInDatabase = jdbc.query("""
                 SELECT parent.relname, child.relname
@@ -78,7 +78,7 @@ class SchemaContractTests {
                 WHERE n.nspname='public' AND c.contype='f'
                 """, (rs, row) -> rs.getString(1) + "->" + rs.getString(2));
         Map<String, Long> actual = new TreeMap<>();
-        relationshipsInDatabase.forEach(edge -> actual.merge(edge, 1L, Long::sum));
+        relationshipsInDatabase.forEach(edge -> actual.merge(edge, 1L, (left, right) -> left + right));
         assertThat(documented).isEqualTo(actual);
     }
 

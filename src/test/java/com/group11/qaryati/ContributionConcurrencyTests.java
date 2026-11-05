@@ -143,7 +143,7 @@ class ContributionConcurrencyTests {
         long second = submit(proposal, secondEditor);
         var outcomes = race(() -> review(first, "APPROVED", firstVerifier),
                 () -> review(second, "APPROVED", secondVerifier));
-        assertThat(outcomes).extracting(Outcome::status).containsExactlyInAnyOrder(200, 409);
+        assertThat(outcomes).extracting(outcome -> outcome.status()).containsExactlyInAnyOrder(200, 409);
         assertThat(count("village_population")).isEqualTo(1);
         assertThat(count("contribution_publications")).isEqualTo(1);
         assertThat(decisions()).isEqualTo(1);
@@ -155,7 +155,7 @@ class ContributionConcurrencyTests {
     @Test void simultaneousIdenticalSubmissionsByOneEditorCreateOnlyOnePendingRequest() throws Exception {
         var proposal = add(100, citation(false));
         var outcomes = race(() -> submitOutcome(proposal, firstEditor), () -> submitOutcome(proposal, firstEditor));
-        assertThat(outcomes).extracting(Outcome::status).containsExactlyInAnyOrder(201, 409);
+        assertThat(outcomes).extracting(outcome -> outcome.status()).containsExactlyInAnyOrder(201, 409);
         assertThat(count("edit_requests")).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM edit_population_proposals p JOIN edit_requests r ON r.id=p.request_id WHERE r.village_id=?",
                 Long.class, village)).isEqualTo(1);
@@ -175,7 +175,7 @@ class ContributionConcurrencyTests {
         assertThat(baselines.getFirst()).isEqualTo(baselines.getLast());
         var outcomes = race(() -> review(first, "APPROVED", firstVerifier),
                 () -> review(second, "APPROVED", secondVerifier));
-        assertThat(outcomes).extracting(Outcome::status).containsExactlyInAnyOrder(200, 409);
+        assertThat(outcomes).extracting(outcome -> outcome.status()).containsExactlyInAnyOrder(200, 409);
         assertThat(count("village_population")).isEqualTo(1);
         assertThat(count("contribution_publications")).isEqualTo(2);
         assertThat(decisions()).isEqualTo(2);

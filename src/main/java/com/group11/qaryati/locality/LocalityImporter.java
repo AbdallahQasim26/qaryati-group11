@@ -76,7 +76,7 @@ public final class LocalityImporter {
                 if (!httpUrl(source.url()) || !bounded(source.title(),250) || !bounded(source.publisher(),180)
                         || !bounded(source.license(),100) || !date(source.retrievedOn())) sourceErrors.add("Invalid source: "+source.key());
             }
-            if (data.sources().stream().filter(Objects::nonNull).map(SourceInput::url).distinct().count()!=data.sources().size())
+            if (data.sources().stream().filter(Objects::nonNull).map(source -> source.url()).distinct().count()!=data.sources().size())
                 sourceErrors.add("Duplicate source URL");
             Map<String,Long> externalFrequency = data.localities().stream().filter(Objects::nonNull)
                     .flatMap(r -> list(r.externalIds()).stream()).filter(Objects::nonNull)

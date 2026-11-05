@@ -104,7 +104,7 @@ public class VillageMapService {
                 .map(v -> new Candidate(v, GeoDistance.haversineKm(latitude, longitude,
                         v.latitude().doubleValue(), v.longitude().doubleValue())))
                 .filter(c -> c.distanceKm() <= radiusKm)
-                .sorted(Comparator.comparingDouble(Candidate::distanceKm)
+                .sorted(Comparator.comparingDouble((Candidate candidate) -> candidate.distanceKm())
                         .thenComparing(c -> c.village().id()))
                 .map(c -> new NearbyVillage(c.village().id(), c.village().nameAr(),
                         c.village().nameEn(), c.village().governorate(), c.village().latitude(),
@@ -116,7 +116,7 @@ public class VillageMapService {
 
     public Optional<LocationSource> getLocationSource(Long villageId) {
         return jdbc.query(SELECT_VILLAGES + " WHERE v.id = ?", VILLAGE_MAPPER, villageId).stream()
-                .findFirst().map(MapVillage::locationSource);
+                .findFirst().map(village -> village.locationSource());
     }
 
     /** PostgreSQL rejects NUL in text parameters; it can never match a stored value anyway. */
