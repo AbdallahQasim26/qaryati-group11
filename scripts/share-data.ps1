@@ -4,7 +4,9 @@ param(
     [string]$Report = 'target/shared-data-report.json',
     [switch]$Apply,
     [string]$ApproveSha256,
-    [switch]$Isolated
+    [switch]$Isolated,
+    [switch]$UseExistingClasses,
+    [string]$ClasspathFile = 'target/import-classpath.txt'
 )
 $ErrorActionPreference='Stop'
 $workspace=[IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
@@ -35,9 +37,12 @@ try {
     }
     Push-Location $workspace
     try {
-        & .\mvnw.cmd -q -Plocality-tools -DskipTests compile dependency:build-classpath '-Dmdep.outputFile=target/import-classpath.txt'
-        if($LASTEXITCODE -ne 0){throw 'Locality tools build failed'}
-        $classpath=(Join-Path $workspace 'target\locality-build\classes')+';'+[IO.File]::ReadAllText((Join-Path $workspace 'target\import-classpath.txt')).Trim()
+        if(!$UseExistingClasses){
+            & .\mvnw.cmd -q -Plocality-tools -DskipTests compile dependency:build-classpath '-Dmdep.outputFile=target/import-classpath.txt'
+            if($LASTEXITCODE -ne 0){throw 'Locality tools build failed'}
+        }
+        if(!(Test-Path -LiteralPath 'target/locality-build/classes/com/group11/qaryati/locality/LocalityImportCli.class')){throw 'Compile the locality tools first'}
+        $classpath=(Join-Path $workspace 'target\locality-build\classes')+';'+[IO.File]::ReadAllText([IO.Path]::GetFullPath($ClasspathFile)).Trim()
         $toolArgs=@('-cp',$classpath,'com.group11.qaryati.locality.LocalityImportCli','--shared',$Action.ToLowerInvariant(),'--file',$File,'--report',$Report)
         if($Apply){$toolArgs+=@('--apply','--approve-sha256',$ApproveSha256)}
         & java @toolArgs

@@ -109,7 +109,9 @@ public final class SharedDataCodec {
         return SharedTables.LENGTHS.getOrDefault(column,10000);
     }
     private static void url(String value){
-        try{URI uri=URI.create(value);if(!Set.of("http","https").contains(uri.getScheme())||uri.getHost()==null||uri.getUserInfo()!=null||uri.getRawQuery()!=null&&Pattern.compile("(?i)(token|password|secret|api[_-]?key|signature|credential)").matcher(uri.getRawQuery()).find())throw bad("Unsafe citation URL");}
+        try{URI uri=URI.create(value);String query=uri.getRawQuery()==null?"":java.net.URLDecoder.decode(uri.getRawQuery(),StandardCharsets.UTF_8);
+            if(!Set.of("http","https").contains(Objects.toString(uri.getScheme(),"").toLowerCase(Locale.ROOT))||uri.getHost()==null||uri.getUserInfo()!=null
+                ||SECRET.matcher(query).find()||Pattern.compile("(?i)(token|password|secret|api[_-]?key|signature|credential)").matcher(query).find())throw bad("Unsafe citation URL");}
         catch(IllegalArgumentException ex){throw bad("Unsafe citation URL");}
     }
     static boolean uuid(String value){try{return value!=null&&UUID.fromString(value).toString().equals(value);}catch(IllegalArgumentException ex){return false;}}
