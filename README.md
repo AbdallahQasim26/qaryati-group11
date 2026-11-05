@@ -50,7 +50,7 @@ These figures describe records currently stored in Qaryati, not all Palestinian 
 
 ### Local startup and verification
 
-Java 21, the Maven wrapper, and PostgreSQL 18 are the current project configuration. Configure the existing `.env` from `.env.example` without sharing credentials. The local runner accepts only a loopback PostgreSQL URL for `qaryati_test_db` and forces port 8081. To start without creating/updating a bootstrap admin:
+Java 25 LTS, the Maven wrapper, and PostgreSQL 18 are the current project configuration. Configure the existing `.env` from `.env.example` without sharing credentials. The local runner accepts only a loopback PostgreSQL URL for `qaryati_test_db` and forces port 8081. To start without creating/updating a bootstrap admin:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-local.ps1 -DisableBootstrap
