@@ -2,7 +2,6 @@ package com.group11.qaryati.auth;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Arrays;
 import java.util.Optional;
 
 import jakarta.servlet.http.Cookie;
@@ -22,8 +21,12 @@ public class SessionCookies {
     public Optional<String> read(HttpServletRequest request) {
         Cookie[] cookies = request.getCookies();
         if (cookies == null) return Optional.empty();
-        return Arrays.stream(cookies).filter(cookie -> NAME.equals(cookie.getName()))
-                .map(Cookie::getValue).findFirst();
+        for (Cookie cookie : cookies) {
+            if (cookie != null && NAME.equals(cookie.getName())) {
+                return Optional.ofNullable(cookie.getValue());
+            }
+        }
+        return Optional.empty();
     }
 
     public void write(HttpServletRequest request, HttpServletResponse response, String token, Instant expires) {

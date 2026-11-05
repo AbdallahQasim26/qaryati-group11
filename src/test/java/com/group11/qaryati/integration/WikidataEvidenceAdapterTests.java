@@ -92,7 +92,7 @@ class WikidataEvidenceAdapterTests {
         assertThat(evidence.source().url()).isEqualTo("https://www.wikidata.org/w/index.php?title=Q5252508&oldid=123456");
         assertThat(evidence.source().retrievedOn().toString()).isEqualTo("2026-11-04");
         assertThat(evidence.source().license()).isEqualTo("CC0");
-        assertThat(evidence.names()).extracting(LocalityEvidencePort.NameCandidate::name)
+        assertThat(evidence.names()).extracting(candidate -> candidate.name())
                 .containsExactly("دير استيا", "دير إستيا", "Deir Istiya", "Dayr Istiya");
         assertThat(query).contains("ids=Q5252508", "languages=ar%7Cen", "maxlag=5");
         assertThat(userAgent).contains("Qaryati-locality-evidence/1.0");

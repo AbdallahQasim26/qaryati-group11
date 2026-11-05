@@ -14,7 +14,6 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
 public class VillageProfileService {
     private final VillageRepository villages;
-    private final VillageNameRepository names;
     private final PopulationRecordRepository population;
     private final HistoryEventRepository history;
     private final LandmarkRepository landmarks;
@@ -22,13 +21,12 @@ public class VillageProfileService {
     private final org.springframework.jdbc.core.JdbcTemplate jdbc;
     private final com.group11.qaryati.village.map.VillageMapService map;
 
-    public VillageProfileService(VillageRepository villages, VillageNameRepository names,
+    public VillageProfileService(VillageRepository villages,
             PopulationRecordRepository population, HistoryEventRepository history,
             LandmarkRepository landmarks, VillageReferenceRepository references,
             org.springframework.jdbc.core.JdbcTemplate jdbc,
             com.group11.qaryati.village.map.VillageMapService map) {
         this.villages = villages;
-        this.names = names;
         this.population = population;
         this.history = history;
         this.landmarks = landmarks;

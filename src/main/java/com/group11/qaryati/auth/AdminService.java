@@ -2,6 +2,7 @@ package com.group11.qaryati.auth;
 
 import java.util.Locale;
 import java.util.Set;
+import org.springframework.data.core.PropertyPath;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -29,7 +30,8 @@ public class AdminService {
         if (page < 0 || size < 1 || size > 100) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid page or size (1-100)");
         }
-        return users.findAll(PageRequest.of(page, size, Sort.by("id"))).map(AuthDtos.UserResponse::of);
+        Sort order = Sort.by(PropertyPath.of((AppUser user) -> user.getId())).ascending();
+        return users.findAll(PageRequest.of(page, size, order)).map(AuthDtos.UserResponse::of);
     }
 
     @Transactional
