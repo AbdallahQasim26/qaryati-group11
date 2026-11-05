@@ -68,6 +68,70 @@ class ContributionWorkflowTests {
     }
     private long count(String table) { return jdbc.queryForObject("SELECT count(*) FROM "+table+" WHERE village_id=?",Long.class,village); }
 
+    @Test void newlyRegisteredCommunityMemberSubmitsWithCookieButCannotPublishReviewOrChangeRoles() throws Exception {
+        String email="community-"+UUID.randomUUID()+"@example.test",password="community-test-password-2026";
+        mvc.perform(post("/api/v1/auth/register").contentType(APPLICATION_JSON).content(json.writeValueAsString(
+            Map.of("email",email,"password",password,"displayName","Synthetic community member","role","ADMIN"))))
+            .andExpect(status().isCreated()).andExpect(jsonPath("$.role").value("VISITOR"));
+        var response=mvc.perform(post("/api/v1/auth/login").contentType(APPLICATION_JSON).content(json.writeValueAsString(Map.of("email",email,"password",password))))
+            .andExpect(status().isOk()).andReturn().getResponse();
+        var cookie=response.getCookie("qaryati_session");assertThat(cookie).isNotNull();
+        var proposal=body(population(456,2003));proposal.put("status","APPROVED");proposal.put("editorId",verifier.getId());
+        mvc.perform(post("/api/v1/edit-requests").cookie(cookie).contentType(APPLICATION_JSON).content(json.writeValueAsString(proposal))).andExpect(status().isForbidden());
+        String submitted=mvc.perform(post("/api/v1/edit-requests").cookie(cookie).header("X-Qaryati-Request","1")
+            .contentType(APPLICATION_JSON).content(json.writeValueAsString(proposal))).andExpect(status().isCreated())
+            .andExpect(jsonPath("$.status").value("PENDING")).andReturn().getResponse().getContentAsString();
+        long request=((Number)JsonPath.read(submitted,"$.id")).longValue();
+        long contributor=jdbc.queryForObject("SELECT id FROM app_users WHERE email=?",Long.class,email);
+        assertThat(jdbc.queryForMap("SELECT editor_id,status FROM edit_requests WHERE id=?",request)).containsEntry("editor_id",contributor).containsEntry("status","PENDING");
+        assertThat(count("village_population")).isZero();
+        mvc.perform(get("/api/v1/edit-requests/mine").cookie(cookie)).andExpect(status().isOk()).andExpect(jsonPath("$[0].id").value(request));
+        mvc.perform(get("/api/v1/edit-requests/pending").cookie(cookie)).andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/edit-requests/"+request+"/review").cookie(cookie).header("X-Qaryati-Request","1").contentType(APPLICATION_JSON)
+            .content("{\"decision\":\"APPROVED\",\"comment\":\"Attempted self publication\"}")).andExpect(status().isForbidden());
+        mvc.perform(patch("/api/v1/admin/users/"+contributor+"/role").cookie(cookie).header("X-Qaryati-Request","1").contentType(APPLICATION_JSON)
+            .content("{\"role\":\"ADMIN\"}")).andExpect(status().isForbidden());
+        review(request,"APPROVED",200);
+        mvc.perform(get("/api/v1/villages/"+village+"/population")).andExpect(status().isOk()).andExpect(jsonPath("$[0].populationCount").value(456));
+        assertThat(jdbc.queryForObject("SELECT role FROM app_users WHERE id=?",String.class,contributor)).isEqualTo("VISITOR");
+    }
+
+    @Test void communityIdentityRequiresEvidenceAndRejectsDuplicateWithoutPublicChanges() throws Exception {
+        String token=sessions.issue(user("VISITOR")).accessToken();
+        for(String type:List.of("CREATE","UPDATE")) {
+            var proposal=identity(type,"Synthetic community identity");proposal.remove("evidence");
+            mvc.perform(post("/api/v1/edit-requests").header("Authorization",bearer(token)).contentType(APPLICATION_JSON).content(json.writeValueAsString(proposal)))
+                .andExpect(status().isBadRequest());
+            proposal.put("evidence",citation());long request=submit(proposal,token);
+            mvc.perform(post("/api/v1/edit-requests").header("Authorization",bearer(token)).contentType(APPLICATION_JSON).content(json.writeValueAsString(proposal)))
+                .andExpect(status().isConflict());
+            review(request,"REJECTED",200);
+        }
+        assertThat(jdbc.queryForObject("SELECT name_ar FROM villages WHERE id=?",String.class,village)).isEqualTo("Synthetic fact locality");
+        assertThat(count("contribution_publications")).isZero();
+    }
+
+    @Test void aVerifierWhoContributesCannotReviewTheirOwnRequest() throws Exception {
+        long request=submit(body(population(456,2003)),verifierToken);
+        review(request,"APPROVED",403);review(request,"REJECTED",403);
+        assertThat(count("village_population")).isZero();
+    }
+
+    @Test void publicFactRevisionPreventsCorrectionsBasedOnAnOlderLoadedValue() throws Exception {
+        long initial=submit(body(population(100,2000)));review(initial,"APPROVED",200);
+        long target=jdbc.queryForObject("SELECT record_id FROM contribution_publications WHERE request_id=?",Long.class,initial);
+        String read=mvc.perform(get("/api/v1/villages/"+village+"/facts/POPULATION/"+target)).andExpect(status().isOk())
+            .andExpect(jsonPath("$.fact.populationCount").value(100)).andExpect(jsonPath("$.sourceId").isNumber())
+            .andReturn().getResponse().getContentAsString();
+        String baseline=JsonPath.read(read,"$.baseline");
+        var correction=body(population(200,2000));correction.put("changeType","CORRECT_FACT");correction.put("targetRecordId",target);correction.put("baseHash",baseline);
+        review(submit(correction),"APPROVED",200);
+        correction.put("fact",population(300,2000));expectSubmission(correction,409);
+        mvc.perform(get("/api/v1/villages/1/facts/POPULATION/"+target)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/villages/"+village+"/facts/SESSIONS/"+target)).andExpect(status().isBadRequest());
+        assertThat(jdbc.queryForObject("SELECT population_count FROM village_population WHERE id=?",Long.class,target)).isEqualTo(200);
+    }
+
     private Map<String,Object> identity(String type, String name) {
         var proposal=new LinkedHashMap<String,Object>();
         proposal.put("changeType",type);
@@ -319,7 +383,7 @@ class ContributionWorkflowTests {
         mvc.perform(post("/api/v1/edit-requests").contentType(APPLICATION_JSON).content(body)).andExpect(status().isUnauthorized())
             .andExpect(jsonPath("$.time").exists()).andExpect(jsonPath("$.status").value(401)).andExpect(jsonPath("$.message").value("Authentication required"));
         for(String role:List.of("VISITOR","VERIFIER")) mvc.perform(post("/api/v1/edit-requests").header("Authorization",bearer(sessions.issue(user(role)).accessToken())).contentType(APPLICATION_JSON).content(body))
-            .andExpect(status().isForbidden());
+            .andExpect(status().isCreated());
         long request=submit(body(population(1,2000)));
         mvc.perform(post("/api/v1/edit-requests/"+request+"/review").header("Authorization",bearer(editorToken)).contentType(APPLICATION_JSON).content("{\"decision\":\"APPROVED\"}"))
             .andExpect(status().isForbidden());

@@ -1,6 +1,6 @@
 # Qaryati backend architecture
 
-Decision date: 2026-11-04. This document describes the implementation in this
+Updated: 2026-11-05. This document describes the implementation in this
 repository. It does not describe a deployed system. See [ADR-001](architecture/ADR-001-backend-architecture.md),
 [verification policy](VERIFICATION_POLICY.md), [API contract](API.md),
 [schema](ERD.md), [search design](SEARCH_DESIGN.md) and [measurements](PERFORMANCE.md).
@@ -8,7 +8,7 @@ repository. It does not describe a deployed system. See [ADR-001](architecture/A
 ## Purpose and actors
 
 Qaryati stores source-attributed knowledge about Palestinian localities. The
-central use case is an editor proposing a fact about an exact existing locality,
+central use case is a registered member proposing a fact about an exact existing locality,
 followed by a different authorized verifier assessing evidence and publishing or
 rejecting the proposal. Name similarity helps discovery; it does not prove identity
 or authorize a merge. The system preserves current and historical administrative
@@ -17,9 +17,9 @@ contexts without inventing coordinates or governorates.
 | Actor | Use cases and limits |
 | --- | --- |
 | Public visitor | Search/read identities, profiles, fact citations, maps and aggregate statistics |
-| Authenticated VISITOR | Read own account; registration does not grant contribution rights |
-| EDITOR | Submit identity/fact proposals, list own submissions and inspect their decisions |
-| VERIFIER | Inspect pending proposals/evidence/current records and review another person's proposal |
+| Authenticated VISITOR | Submit evidence-backed identity/fact proposals and inspect own requests; no publishing, review or role administration |
+| EDITOR | Community submission rights plus compatibility with legacy uncited identity drafts; these still require evidence before approval |
+| VERIFIER | Contribute with evidence; inspect pending proposals/evidence/current records and review another person's proposal |
 | ADMIN | Manage roles with audit/session revocation; contribute/review subject to the same self-review prohibition |
 | Local dataset operator | Explicit offline reviewed-checksum import; no public import endpoint |
 
@@ -37,8 +37,9 @@ This fits the critical invariant: a publication, evidence links, terminal reques
 state, decision and audit must commit together. Splitting them across services
 would introduce distributed consistency and operational work without an identified
 need. The existing working code, frontend URLs, authentication and importer are
-retained. No new message broker, search service, cache or deployment system is
-required.
+retained. No new message broker, search service or deployment system is
+required. A bounded in-process, one-minute cache is used only for read-only
+Wikidata evidence; it never caches authorization or publication decisions.
 
 | Alternative | Assessment for this backend |
 | --- | --- |
@@ -52,7 +53,7 @@ required.
 ```mermaid
 flowchart LR
     visitor[Public visitor / API client] -->|Search and read| backend[Qaryati Spring Boot backend]
-    editor[Authenticated EDITOR] -->|Submit exact-locality proposal| backend
+    editor[Registered community member] -->|Submit evidence-backed proposal| backend
     verifier[VERIFIER / ADMIN] -->|Inspect evidence and review| backend
     backend -->|JPA and parameterized JDBC| pg[(Local PostgreSQL)]
     backend -->|Read candidate evidence only| wikidata[Wikidata public API]
@@ -60,7 +61,9 @@ flowchart LR
     importer -->|Separate serializable import transaction| pg
 ```
 
-The browser is an existing API client. Frontend design is outside this milestone.
+The browser is an existing API client. Its contribution form now collects all four
+typed fact categories, safe corrections and complete URL/print/existing-source
+citations. The existing layout and authentication experience are retained.
 The public API supplies data; review authority is always enforced on the server.
 
 ## Packages, ownership and dependencies
@@ -74,7 +77,7 @@ The public API supplies data; review authority is always enforced on the server.
 | `review` | `EditRequestService` lifecycle/audit, `FactProposalService` typed fact persistence/conflicts and `EvidenceService` traceable citation resolution | Owns submission/review transaction; HTTP controllers delegate business decisions |
 | `source` | JPA source catalog read model | Facts reference source identities; evidence assessment belongs to review |
 | `integration` | `LocalityEvidencePort`, `WikidataEvidenceAdapter`, `ExternalEvidenceService` candidate mapping and `ExternalEvidenceController` | Does not write approved locality/fact tables |
-| `locality` | V9 metadata read model and explicitly invoked offline importer | Import CLI is not a Spring startup hook or HTTP mutation route |
+| `locality` | Metadata, bounded published identity candidates and explicitly invoked offline importer | Name candidates never select/merge a target; import CLI is not a startup hook or HTTP mutation route |
 | `statistics` | Aggregate public read models | Uses independent aggregates to avoid multiplying joined fact counts |
 | `common` | `ApiErrorHandler` exception mapping and `SecurityErrors` filter responses | Does not expose SQL/stack traces/credentials; security responses retain the compatibility `error` alias |
 
@@ -132,7 +135,7 @@ and publication. [ERD.md](ERD.md) documents exact columns and constraints.
 
 ```mermaid
 sequenceDiagram
-    actor E as EDITOR
+    actor E as Registered member
     participant C as EditRequestController
     participant S as EditRequestService
     participant DB as PostgreSQL
@@ -164,8 +167,9 @@ Request detail uses a read-only REPEATABLE_READ transaction so proposal, current
 fact, evidence and publication audit come from one database snapshot. Full profile
 reads likewise use repeatable-read; separate HTTP calls do not share a snapshot.
 
-Fact submission requires a traceable source and claim-specific note. Legacy
-identity drafts can still be submitted without evidence, preserving old clients,
+Fact submission requires a traceable source and claim-specific note. VISITOR and
+VERIFIER identity submissions also require evidence. Legacy EDITOR/ADMIN identity
+drafts can still be submitted without evidence, preserving old clients,
 but approval requires evidence. A reviewer can supply evidence on approval only
 when the request has none; submitted evidence cannot silently be replaced during
 review. Citation metadata can be stored at submission, while published facts and
@@ -204,7 +208,9 @@ The browser cookie is HttpOnly, SameSite=Strict, path `/api`, and Secure for HTT
 Cookie mutations require `X-Qaryati-Request` and the existing origin check. An
 explicit invalid bearer credential does not fall back to a cookie. Role changes
 are audited and revoke target sessions. Contributions/reviews additionally check
-current database role while holding a shared user lock in the transaction.
+current database role while holding a shared user lock in the transaction, and
+bind the attributed actor ID to the authenticated security context. Private reads
+recheck current reviewer roles. Both review decisions require a recorded reason.
 
 Public reads expose citations and approved facts. An editor can inspect only
 their own request; verifiers/admins can inspect review material. No HTTP route

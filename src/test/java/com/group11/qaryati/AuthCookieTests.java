@@ -135,7 +135,7 @@ class AuthCookieTests {
     @Test void rolesAreEnforcedTheSameThroughTheCookie() throws Exception {
         Cookie visitor = cookieFor(user("visitor", "VISITOR"));
         mvc.perform(post("/api/v1/edit-requests").cookie(visitor).header(CSRF, "1")
-                .contentType(APPLICATION_JSON).content(DRAFT)).andExpect(status().isForbidden());
+                .contentType(APPLICATION_JSON).content(DRAFT)).andExpect(status().isBadRequest());
         mvc.perform(get("/api/v1/edit-requests/pending").cookie(visitor)).andExpect(status().isForbidden());
         mvc.perform(get("/api/v1/admin/users").cookie(visitor)).andExpect(status().isForbidden());
         Cookie verifier = cookieFor(user("verifier", "VERIFIER"));

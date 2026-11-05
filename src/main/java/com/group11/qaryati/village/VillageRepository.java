@@ -26,10 +26,10 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
         )
         AND (:localityType = '' OR l.localityType = :localityType)
         AND (:historicalStatus = '' OR coalesce(l.historicalStatus,'UNKNOWN') = :historicalStatus)
-        AND (:historicalDistrict = '' OR LOWER(l.historicalDistrict) = LOWER(:historicalDistrict))
+        AND (:historicalDistrict = '' OR function('qaryati_region_key',l.historicalDistrict) = function('qaryati_region_key',:historicalDistrict))
         AND (
             :governorate = ''
-            OR LOWER(v.governorate) = LOWER(:governorate)
+            OR function('qaryati_region_key',v.governorate) = function('qaryati_region_key',:governorate)
         )
         """)
     Page<Village> searchVillages(
@@ -53,8 +53,8 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
         )
         AND (:localityType = '' OR l.localityType = :localityType)
         AND (:historicalStatus = '' OR coalesce(l.historicalStatus,'UNKNOWN') = :historicalStatus)
-        AND (:historicalDistrict = '' OR LOWER(l.historicalDistrict) = LOWER(:historicalDistrict))
-        AND (:governorate = '' OR LOWER(v.governorate) = LOWER(:governorate))
+        AND (:historicalDistrict = '' OR function('qaryati_region_key',l.historicalDistrict) = function('qaryati_region_key',:historicalDistrict))
+        AND (:governorate = '' OR function('qaryati_region_key',v.governorate) = function('qaryati_region_key',:governorate))
         """)
     Page<Village> searchAnchoredVillages(
             @Param("pattern") String pattern,

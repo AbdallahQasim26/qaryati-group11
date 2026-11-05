@@ -10,7 +10,7 @@ operator-controlled tools; normal application startup never imports localities.
 ## Contract and boundaries
 
 `GET /api/v1/edit-requests/evidence/wikidata/{villageId}` requires an authenticated
-EDITOR, VERIFIER or ADMIN. `{villageId}` is Qaryati's immutable numeric identity.
+VISITOR, EDITOR, VERIFIER or ADMIN. `{villageId}` is Qaryati's immutable numeric identity.
 `ExternalEvidenceService` resolves its existing `locality_external_ids` row with
 provider `WIKIDATA`. The endpoint accepts neither an arbitrary URL nor a village
 name. A missing village or absent documented external ID returns 404 before any
@@ -71,10 +71,10 @@ Example response (synthetic fixture):
 
 ## Complete use case
 
-1. An editor chooses the existing locality ID and requests external evidence.
+1. A registered community member chooses the existing locality ID and requests external evidence.
 2. The backend authenticates/authorizes, resolves the stored external ID, fetches
    bounded provider JSON, validates the schema and returns mapped candidates.
-3. The editor assesses the candidate and sends the chosen name through the existing
+3. The member assesses the candidate and sends the chosen name through the existing
    `POST /api/v1/edit-requests` workflow, using `changeType: ADD_FACT`, the exact
    `villageId`, `fact: {category: ALTERNATIVE_NAME, name, languageCode, nameKind}`,
    and the returned `suggestedEvidence` as `evidence`.
@@ -96,15 +96,21 @@ an earlier remote response. Provider values are untrusted data, never executable
 | Missing authentication / ineligible role | 401 / 403 | No provider call |
 | Invalid locality or external ID syntax | 400 | No provider call |
 | Locality, external mapping or remote entity missing | 404 | No publication |
-| Provider HTTP 429 or JSON `maxlag`/`ratelimited`/`readonly` error | 503 | Safe retry-later message; no automatic retry |
+| Provider HTTP 429, JSON `maxlag`/`ratelimited`/`readonly`, or local concurrency limit | 503 | Safe retry-later message; no automatic retry |
 | Connect/whole-response deadline exceeded | 504 | Cancel request; no mutation |
 | Network error, redirect, other non-200, wrong content type/schema | 502 | Safe generic message; upstream payload is not exposed |
 | Body exceeds 262,144 bytes | 502 | Cancel subscription, including chunked bodies |
 
 Production connect timeout is two seconds; the five-second deadline covers the
 entire response body, including a slow body after headers. Alias lists are capped
-at 100 per supported language. No cache or distributed retry infrastructure was
-added for this explicit, low-volume review operation.
+at 100 per supported language. The adapter permits at most four simultaneous
+upstream requests per application instance. Successful results are cached for
+one minute in a synchronized LRU map capped at 256 entities. Cached responses keep
+their original fetchedAt/retrievedOn and revision, so a cache hit cannot claim a
+new retrieval. Errors are not cached; slots are released on every outcome. There
+is no distributed cache, retry loop or claim of global/per-user rate limiting.
+The service also rejects a provider-port response for a different external identity.
+JSON media type must match exactly, and revisions must fit a positive signed long.
 
 Errors use the same `{time,status,message}` application error model. The endpoint
 does not expose remote stack traces or log credentials. Upstream `Retry-After`
@@ -127,7 +133,8 @@ or an independent factual verification of every name. No live request changes th
 clock. It covers request construction, bilingual mapping, deduplication, revision
 provenance, input injection, missing entities, rate limits, maxlag, non-200 responses,
 invalid content types/payloads, wrong entity/revision/language, oversized chunked
-bodies, redirects and a slow response-body timeout. Normal automated tests never
+bodies, redirects, revision overflow, strict media types, cache lifetime/provenance,
+failure recovery, concurrency bounds and a slow response-body timeout. Normal automated tests never
 contact Wikidata.
 
 Targeted execution on 2026-11-04:

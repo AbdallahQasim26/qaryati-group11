@@ -21,6 +21,9 @@ import tools.jackson.databind.json.JsonMapper;
 class BackendBenchmark {
     private static final int WARMUPS = 5, SAMPLES = 20;
     private static final AtomicLong SQL_STATEMENTS=new AtomicLong();
+    private static volatile boolean captureSearchSql;
+    private static final java.util.concurrent.ConcurrentLinkedQueue<QueryTrace> SEARCH_SQL=new java.util.concurrent.ConcurrentLinkedQueue<>();
+    private record QueryTrace(String sql,List<Object> bindings) { }
     private final JdbcTemplate jdbc;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     private final String base, reviewerToken, editorToken;
@@ -49,6 +52,7 @@ class BackendBenchmark {
             var benchmark=new BackendBenchmark(context.getBean(JdbcTemplate.class),((WebServerApplicationContext)context).getWebServer().getPort(),token,editorToken,editor.getId());
             benchmark.run(1,1000);
             benchmark.run(1001,10000);
+            benchmark.measureCommunityQueries();
             var output=new LinkedHashMap<String,Object>();
             output.put("label",System.getenv("QARYATI_BENCHMARK_LABEL"));
             output.put("java",System.getProperty("java.version"));
@@ -59,6 +63,7 @@ class BackendBenchmark {
             output.put("httpClient","JDK HttpClient, loopback HTTP/1.1, sequential requests; application startup and fixture generation excluded");
             output.put("sqlCount","Benchmark-only DataSource proxy counts connection.prepareStatement/createStatement calls, including JPA, JDBC and authentication; transaction commit/rollback is excluded");
             output.put("measurements",benchmark.measurements);
+            output.put("indexInventory",benchmark.jdbc.queryForList("SELECT tablename,indexname,indexdef,pg_size_pretty(pg_relation_size(indexname::regclass)) AS size FROM pg_indexes WHERE schemaname='public' ORDER BY tablename,indexname"));
             Path report=Path.of("target","performance-"+System.getenv("QARYATI_BENCHMARK_LABEL")+".json");
             Files.writeString(report,JsonMapper.builder().build().writerWithDefaultPrettyPrinter().writeValueAsString(output));
             System.out.println("BENCHMARK_REPORT="+report.toAbsolutePath());
@@ -78,7 +83,21 @@ class BackendBenchmark {
                             if (!(value instanceof java.sql.Connection connection)) return value;
                             return java.lang.reflect.Proxy.newProxyInstance(BackendBenchmark.class.getClassLoader(),new Class<?>[]{java.sql.Connection.class},(connectionProxy,connectionMethod,connectionArgs)-> {
                                 if(connectionMethod.getName().equals("prepareStatement") || connectionMethod.getName().equals("createStatement")) SQL_STATEMENTS.incrementAndGet();
-                                try { return connectionMethod.invoke(connection,connectionArgs); }
+                                try {
+                                    Object statement=connectionMethod.invoke(connection,connectionArgs);
+                                    if(!captureSearchSql || !(statement instanceof java.sql.PreparedStatement prepared)
+                                            || !(connectionArgs[0] instanceof String sql) || !sql.contains("from villages")) return statement;
+                                    Map<Integer,Object> bindings=new TreeMap<>();
+                                    return java.lang.reflect.Proxy.newProxyInstance(BackendBenchmark.class.getClassLoader(),new Class<?>[]{java.sql.PreparedStatement.class},(statementProxy,statementMethod,statementArgs)->{
+                                        String operation=statementMethod.getName();
+                                        if(operation.equals("clearParameters")) bindings.clear();
+                                        if(operation.startsWith("set")&&statementArgs!=null&&statementArgs.length>=2&&statementArgs[0] instanceof Integer index)
+                                            bindings.put(index,operation.equals("setNull")?null:statementArgs[1]);
+                                        if(operation.startsWith("execute")) SEARCH_SQL.add(new QueryTrace(sql,new ArrayList<>(bindings.values())));
+                                        try{return statementMethod.invoke(prepared,statementArgs);}
+                                        catch(java.lang.reflect.InvocationTargetException ex){throw ex.getCause();}
+                                    });
+                                }
                                 catch(java.lang.reflect.InvocationTargetException ex) { throw ex.getCause(); }
                             });
                         } catch(java.lang.reflect.InvocationTargetException ex) { throw ex.getCause(); }
@@ -133,6 +152,55 @@ class BackendBenchmark {
     private static boolean anchoredSearchAvailable() {
         try { Class.forName("com.group11.qaryati.village.NameSearch"); return true; }
         catch (ClassNotFoundException ignored) { return false; }
+    }
+
+    private void measureCommunityQueries() throws Exception {
+        measure(10000,"search-english-alias","/api/v1/villages/search?name=Synthetic%20alias%20fixture-000042&match=EXACT&size=20",false);
+        measure(10000,"search-filtered-prefix","/api/v1/villages/search?name=Synthetic%20benchmark%20fixture-00004&match=PREFIX&governorate=Synthetic%20benchmark%20region&localityType=VILLAGE&size=20",false);
+        measure(10000,"search-governorate-page","/api/v1/villages/search?governorate=Synthetic%20benchmark%20region&size=20",false);
+        measure(10000,"search-descending-page","/api/v1/villages/search?name=benchmark&direction=DESC&sortBy=nameEn&size=20&page=5",false);
+        measure(10000,"identity-candidates","/api/v1/villages/identity-candidates?name=Synthetic%20alias%20fixture-000042",false);
+        explain(10000,"exact-alias","SELECT village_id FROM village_names WHERE qaryati_search_normalize(name)='synthetic alias fixture-000042'");
+        explain(10000,"prefix-name","SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE 'synthetic benchmark fixture-00004%' ESCAPE '!'");
+        explain(10000,"filtered-prefix","SELECT v.id FROM villages v JOIN locality_metadata m ON m.village_id=v.id WHERE qaryati_search_normalize(v.name_en) LIKE 'synthetic benchmark fixture-00004%' ESCAPE '!' AND qaryati_region_key(v.governorate)=qaryati_region_key('Synthetic benchmark region') AND m.locality_type='VILLAGE' ORDER BY v.name_ar,v.id LIMIT 20");
+        explain(10000,"broad-count","SELECT count(*) FROM villages v WHERE qaryati_search_normalize(v.name_ar) LIKE '%benchmark%' OR qaryati_search_normalize(v.name_en) LIKE '%benchmark%' OR EXISTS (SELECT 1 FROM village_names n WHERE n.village_id=v.id AND qaryati_search_normalize(n.name) LIKE '%benchmark%')");
+        explain(10000,"governorate-page","SELECT v.id FROM villages v WHERE qaryati_region_key(v.governorate)=qaryati_region_key('Synthetic benchmark region') ORDER BY v.name_ar,v.id LIMIT 20");
+        // Additional Arabic fixtures come after all comparable before/after paths.
+        jdbc.update("INSERT INTO village_names(village_id,name,language_code,name_kind,source_id) SELECT id,'تجمع قياس اصطناعي-'||right(name_en,6),'ar','ALTERNATIVE',? FROM villages WHERE name_en BETWEEN 'Synthetic benchmark fixture-000001' AND 'Synthetic benchmark fixture-000100'",sourceId);
+        jdbc.execute("ANALYZE village_names");
+        measure(10000,"search-arabic-alias","/api/v1/villages/search?name="+java.net.URLEncoder.encode("تجمع قياس اصطناعي-000042",java.nio.charset.StandardCharsets.UTF_8)+"&match=EXACT&size=20",false);
+        explain(10000,"arabic-alias","SELECT village_id FROM village_names WHERE qaryati_search_normalize(name)='تجمع قياس اصطناعي-000042'");
+        captureSearchPlans();
+        // Separate final phase: all 10,000 canonical Arabic names are Arabic.
+        // Do not confuse English-only fixture timings with Arabic scan costs.
+        jdbc.update("UPDATE villages SET name_ar='تجمع قياس اصطناعي-'||right(name_en,6) WHERE name_en LIKE 'Synthetic benchmark fixture-%'");
+        jdbc.execute("ANALYZE villages");
+        String arabic=java.net.URLEncoder.encode("تجمع قياس اصطناعي-000042",java.nio.charset.StandardCharsets.UTF_8);
+        measure(10000,"search-arabic-canonical-exact","/api/v1/villages/search?name="+arabic+"&match=EXACT&size=20",false);
+        measure(10000,"search-arabic-canonical-contains","/api/v1/villages/search?name="+arabic+"&size=20",false);
+        measure(10000,"search-arabic-broad-page","/api/v1/villages/search?name="+java.net.URLEncoder.encode("تجمع قياس",java.nio.charset.StandardCharsets.UTF_8)+"&size=20&page=5",false);
+        explain(10000,"arabic-canonical-exact","SELECT id FROM villages WHERE qaryati_search_normalize(name_ar)='تجمع قياس اصطناعي-000042'");
+        explain(10000,"arabic-canonical-contains","SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE '%تجمع قياس اصطناعي-000042%' ORDER BY name_ar,id LIMIT 20");
+    }
+
+    private void captureSearchPlans() throws Exception {
+        // Capture real Hibernate SQL and bound values outside timed samples. Only
+        // anonymous public search statements containing villages are retained.
+        for(String mode:List.of("EXACT","CONTAINS")) {
+            SEARCH_SQL.clear();captureSearchSql=true;
+            try {
+                var response=http.send(HttpRequest.newBuilder(URI.create(base+"/api/v1/villages/search?name=Synthetic%20benchmark%20fixture-000042&match="+mode+"&size=20")).GET().build(),HttpResponse.BodyHandlers.discarding());
+                if(response.statusCode()!=200)throw new IllegalStateException("Search SQL capture failed");
+            } finally {captureSearchSql=false;}
+            if(SEARCH_SQL.isEmpty())throw new IllegalStateException("No actual search SQL was captured");
+            int sequence=0;
+            for(var trace:SEARCH_SQL) {
+                var row=new LinkedHashMap<String,Object>();row.put("syntheticLocalities",10000);row.put("operation","actual-api-"+mode.toLowerCase(Locale.ROOT)+"-"+(++sequence));
+                row.put("sql",trace.sql());row.put("bindings",trace.bindings());
+                row.put("plan",jdbc.queryForList("EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT) "+trace.sql(),String.class,trace.bindings().toArray()));
+                measurements.add(row);
+            }
+        }
     }
 
     private void measure(int size,String operation,String path,boolean authenticated) throws Exception {

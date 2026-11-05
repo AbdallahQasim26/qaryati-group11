@@ -82,7 +82,7 @@ class QaryatiApplicationTests {
 
     @Test void contextUsesOnlyCustomAuthenticationAndCurrentMigrations() {
         assertThat(context.getBeansOfType(UserDetailsService.class)).isEmpty();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND version IS NOT NULL", Integer.class)).isEqualTo(11);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND version IS NOT NULL", Integer.class)).isEqualTo(12);
     }
 
     @Test void fiveVillagesAndRelationalProfileRemainPublic() throws Exception {
@@ -266,12 +266,12 @@ class QaryatiApplicationTests {
         }
     }
 
-    @Test void visitorAndAnonymousCannotSubmitReviewOrManageRoles() throws Exception {
+    @Test void registeredVisitorCanContributeButCannotReviewOrManageRoles() throws Exception {
         mvc.perform(post("/api/v1/edit-requests").contentType(APPLICATION_JSON).content(draft("CREATE", null, "Test")))
                 .andExpect(status().isUnauthorized());
         String token = sessions.issue(user("visitor", "VISITOR")).accessToken();
         mvc.perform(post("/api/v1/edit-requests").header("Authorization", bearer(token)).contentType(APPLICATION_JSON)
-                .content(draft("CREATE", null, "Test"))).andExpect(status().isForbidden());
+                .content(draft("CREATE", null, "Test"))).andExpect(status().isCreated());
         mvc.perform(get("/api/v1/edit-requests/pending").header("Authorization", bearer(token))).andExpect(status().isForbidden());
         mvc.perform(patch("/api/v1/admin/users/1/role").header("Authorization", bearer(token))
                 .contentType(APPLICATION_JSON).content("{\"role\":\"ADMIN\"}")).andExpect(status().isForbidden());
@@ -359,7 +359,7 @@ class QaryatiApplicationTests {
                 .content(draft("UPDATE", 999999L, "Missing"))).andExpect(status().isNotFound());
     }
 
-    @Test void editorCannotReviewVerifierCannotSubmitAndAdminCanReviewOthers() throws Exception {
+    @Test void editorCannotReviewAndVerifierContributionStillNeedsAnotherReviewer() throws Exception {
         String editor = sessions.issue(user("matrix-editor", "EDITOR")).accessToken();
         String verifier = sessions.issue(user("matrix-verifier", "VERIFIER")).accessToken();
         String admin = sessions.issue(user("matrix-admin", "ADMIN")).accessToken();
@@ -367,7 +367,7 @@ class QaryatiApplicationTests {
         mvc.perform(post("/api/v1/edit-requests/" + id + "/review").header("Authorization", bearer(editor))
                 .contentType(APPLICATION_JSON).content("{\"decision\":\"APPROVED\"}")).andExpect(status().isForbidden());
         mvc.perform(post("/api/v1/edit-requests").header("Authorization", bearer(verifier))
-                .contentType(APPLICATION_JSON).content(draft("CREATE", null, "Forbidden"))).andExpect(status().isForbidden());
+                .contentType(APPLICATION_JSON).content(draft("CREATE", null, "Verifier contribution"))).andExpect(status().isCreated());
         review(admin, id, "APPROVED", "Reviewed by admin");
     }
 

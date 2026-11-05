@@ -32,10 +32,15 @@ public class EditRequestService {
     }
 
     @Transactional
-    @PreAuthorize("hasAnyRole('EDITOR','ADMIN')")
+    @PreAuthorize("hasAnyRole('VISITOR','EDITOR','VERIFIER','ADMIN')")
     public Long submit(SubmitRequest body, ApiPrincipal editor) {
-        requireCurrentRole(editor, "EDITOR", "ADMIN");
+        String role=requireCurrentRole(editor, "VISITOR", "EDITOR", "VERIFIER", "ADMIN");
         validate(body);
+        // Keep legacy editor/admin draft clients compatible. Community accounts
+        // always provide evidence; submitting never grants publication authority.
+        if (body.evidence()==null && !List.of("EDITOR","ADMIN").contains(role)) {
+            throw EvidenceService.bad("Traceable evidence and a claim-specific note are required");
+        }
         String type = body.changeType().trim().toUpperCase(Locale.ROOT);
         if (body.fact()!=null) return submitFact(body,editor,type);
         if (body.draft()==null || body.targetRecordId()!=null) {
@@ -425,7 +430,7 @@ public class EditRequestService {
         }
     }
 
-    private void requireCurrentRole(ApiPrincipal principal, String... allowed) {
+    private String requireCurrentRole(ApiPrincipal principal, String... allowed) {
         requireCaller(principal.id());
         // Hold the role stable until this transaction finishes. Authentication may
         // have happened before a concurrent administrator revoked the permission.
@@ -434,6 +439,7 @@ public class EditRequestService {
         if (roles.isEmpty() || !List.of(allowed).contains(roles.get(0))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
         }
+        return roles.getFirst();
     }
 
     private ApiPrincipal caller() {

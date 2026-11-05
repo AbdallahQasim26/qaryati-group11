@@ -282,7 +282,7 @@ window.Qaryati = (() => {
                 input.setAttribute('aria-describedby', error.id);
                 input.after(error);
                 // Blocking the bubble also blocks the browser's move to the first bad field.
-                if (form.querySelector(':invalid') === input) input.focus();
+                if (form.querySelector('input:invalid,select:invalid,textarea:invalid') === input) input.focus();
             });
             input.addEventListener('input', clear);
             input.addEventListener('change', clear);
@@ -536,7 +536,7 @@ window.Qaryati = (() => {
         {href: '/compare.html', label: 'مقارنة التجمعات'},
         {href: '/favorites.html', label: 'المفضلة'},
         {href: '/statistics.html', label: 'الإحصائيات'},
-        {href: '/review.html#editorSection', label: 'اقتراح تعديل', roles: ['EDITOR', 'ADMIN']},
+        {href: '/review.html#editorSection', label: 'اقتراح تعديل', roles: ['VISITOR', 'EDITOR', 'VERIFIER', 'ADMIN']},
         {href: '/review.html#reviewSection', label: 'مراجعة الطلبات', roles: ['VERIFIER', 'ADMIN']},
         {href: '/review.html#adminSection', label: 'الإدارة', roles: ['ADMIN']},
     ];

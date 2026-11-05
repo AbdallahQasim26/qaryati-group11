@@ -99,7 +99,7 @@ Run the application and open <http://localhost:8081/>. Every feature is reachabl
 | المفضلة | `/favorites.html` | Saved villages (below) |
 | الإحصائيات | `/statistics.html` | Dashboard of recorded data (below) |
 | حسابي | `/review.html#accountSection` | Register, log in, log out |
-| اقتراح تعديل | `/review.html#editorSection` | Proposal form for EDITOR and ADMIN; other visitors see what they need |
+| اقتراح تعديل | `/review.html#editorSection` | Evidence-backed identity/fact proposals from every registered user; independent review is required |
 | مراجعة الطلبات | `/review.html#reviewSection` | VERIFIER and ADMIN only |
 | الإدارة | `/review.html#adminSection` | ADMIN only |
 
@@ -109,9 +109,19 @@ Each village card and profile links to the profile, the map, the comparison and 
 
 **Sessions.** Logging in sets the cookie `qaryati_session`, holding the same server-side session as a bearer token (a random value stored only as a hash in `auth_sessions`, valid for 12 hours). It is `HttpOnly`, so page scripts cannot read it; `SameSite=Strict`; limited to `/api`; and `Secure` when the request is HTTPS, so it still works on local HTTP. A login therefore survives page changes, refreshes and new tabs in that browser until it expires or the user logs out, and logout deletes the session on the server. `js/site.js` asks `GET /api/v1/auth/session` on every page and when a tab becomes visible, and draws the account box and role links from the answer. Account names and roles are no longer cached in browser storage: an explicit loading state waits for the server, and a failed check offers retry without presenting unconfirmed account actions. Requests that change data with the cookie must send the `X-Qaryati-Request` header and, when the browser sends `Origin`, come from the same host, otherwise they return 403. A cross-site page cannot add that header without a CORS preflight, which this application never approves. Bearer clients are unchanged and need no extra header. Because the cookie is unreadable, a logout that cannot reach the server stays logged in and says so.
 
-**Account experience.** `/review.html?mode=login` and `/review.html?mode=register` open one focused Arabic RTL form at a time. Existing `#loginForm`, `#registerForm`, `#accountSection` and role-section deep links remain supported. Registration creates a server-assigned VISITOR, confirms success, then opens login with the email filled in. `js/auth.js` owns account-page presentation and field feedback; `Qaryati.auth` in `js/site.js` remains the shared session owner. The signed-in card shows actual account data and permitted links, without invented counts. Passwords/tokens are never saved in browser storage; CSRF and backend contracts are unchanged. See [the authentication milestone report](docs/AUTH_EXPERIENCE_REPORT_AR.md) for verification and screenshots.
+**Account experience.** `/review.html?mode=login` and `/review.html?mode=register` open one focused Arabic RTL form at a time. Existing `#loginForm`, `#registerForm`, `#accountSection` and role-section deep links remain supported. Registration creates a server-assigned VISITOR, confirms success, then opens login with the email filled in. `js/auth.js` owns account-page presentation and field feedback; `Qaryati.auth` in `js/site.js` remains the shared session owner. The signed-in card shows actual account data and permitted links, without invented counts. Passwords/tokens are never saved in browser storage; CSRF and backend contracts are unchanged. See [the current verification report](docs/COMMUNITY_MILESTONE_AR.md) for test results and local screenshot locations.
 
 **Village data.** Migration `V8__documented_village_records.sql` adds population, history, landmark and agriculture records for the five seed villages, read on 2026-11-02 from pinned Wikipedia revisions. Those pages attribute the figures to the original censuses named in each record's notes, so treat Wikipedia as the citation trail rather than the primary source. Beit Furik has no landmark and no village has facilities yet, because the pages did not document them clearly; those sections stay empty rather than being filled with guesses. V8 touches only related tables, so pending edit proposals stay valid, and it skips a village whose name or governorate has changed.
+
+**Community contributions.** Registered VISITOR accounts can submit sourced village
+identity, population, history, landmark and alternative-name proposals through the
+existing account page. URL, print and existing-source citations are supported.
+Registration grants no publishing/review rights. A different VERIFIER/ADMIN records
+a reason and publishes atomically with source links and before/after audit.
+Corrections load a public scoped record revision before submission. Identity
+candidates show stable IDs and administrative context without merging homonyms.
+The API and validation rules are in [API.md](docs/API.md); the current milestone's
+tests, limitations and measured plans are in [the community report](docs/COMMUNITY_MILESTONE_AR.md).
 
 **Comparison.** Uses the existing public `/villages/map` and `/villages/{id}/profile` endpoints, so it has no API of its own. `/compare.html?a=1&b=2` opens a pair directly, and `?a=1` preselects the first village. A village cannot be compared with itself. Missing values read "لا تتوفر معلومات موثقة". When the latest population records come from different years, a note says the numbers cannot be compared directly.
 

@@ -18,7 +18,8 @@ names. A locality appears once even when several of its names match.
 | `match=EXACT` | The complete normalized canonical or alternative name equals the term |
 | `match=PREFIX` | A normalized canonical or alternative name starts with the term |
 | `sortBy=nameAr` | Default ascending canonical Arabic name, then immutable ID |
-| `sortBy=id`, `nameEn`, `governorate` | Other allowlisted ascending fields, always with an ID tie breaker |
+| `sortBy=id`, `nameEn`, `governorate` | Other allowlisted fields |
+| `direction=ASC` / `DESC` | Direction of the selected field; ascending ID breaks non-ID ties in either direction |
 
 The matching policy deliberately has **no implicit relevance ranking**. Canonical
 and alternative matches have the same priority within the selected mode; the
@@ -26,20 +27,21 @@ requested field determines order. The existing directory and its pagination keep
 their established order. A verifier looking for a precise identity uses `EXACT`,
 administrative filters and the returned ID; substring position is not evidence
 that one homonymous locality is the intended target. PostgreSQL ascending null
-ordering puts missing English names/governorates last.
+ordering puts missing English names/governorates last; descending uses PostgreSQL's
+native nulls-first behavior, with stable ID ordering inside null/equal groups.
 
 ## Filters and pagination
 
 All filters combine with AND; name fields within a matching mode combine with OR.
 
-* `governorate`: exact case-insensitive current governorate, at most 100 characters.
-* `historicalDistrict`: exact case-insensitive historical district, at most 100 characters.
+* `governorate`: current governorate, at most 100 characters; accepts documented Arabic/English administrative labels through `qaryati_region_key`.
+* `historicalDistrict`: the same label normalization, but matched only to the historical district field, at most 100 characters.
 * `localityType`: `CITY`, `TOWN`, `VILLAGE`, `HAMLET`, `OTHER`.
 * `historicalStatus`: `CURRENT`, `HISTORICAL`, `DEPOPULATED`, `DESTROYED`, `UNKNOWN`.
 
 An absent metadata row has unknown status and null type/district. A historical
 district is never substituted for a missing current governorate. Enum filters and
-match modes use their exact uppercase values; unsupported values return 400.
+match modes are trimmed/case-normalized in the directory; unsupported values return 400.
 
 `page` starts at zero; default `size=6`, accepted size 1–50. Negative pages,
 invalid sort fields, oversized terms/filters and a page offset above
@@ -52,15 +54,15 @@ separate page requests. No cross-request snapshot is promised.
 
 ## Normalization and literal input
 
-The V9 SQL function `qaryati_search_normalize` and Java `NameSearch` fold
+The V12 SQL function `qaryati_search_normalize` and Java `NameSearch` fold
 أ/إ/آ/ٱ to ا, ى to ي and ة to ه; remove tatweel and the listed Arabic vowel marks
-`ًٌٍَُِّْٰ`; and lowercase text. Java applies NFC to the submitted term. These
-conservative spelling rules improve Arabic discovery and ASCII English case
-matching. They do not prove that two localities share an identity. This is not
-transliteration, fuzzy matching, stemming, accent folding or full Unicode collation
-equivalence. Arbitrary non-NFC stored Latin names are not given special treatment.
+`ًٌٍَُِّْٰ`; and lowercase text. Both sides apply NFKC, collapse whitespace and
+ignore directional/zero-width marks U+200B–U+200F and U+FEFF. Presentation-form
+Arabic, nonbreaking spaces and decomposed alef/hamza therefore match normalized
+queries. Stored names are unchanged. These rules do not prove shared identity;
+there is no transliteration, fuzzy matching, stemming or general accent folding.
 
-Spaces and punctuation inside terms remain meaningful. `%`, `_`, `!` and
+Word boundaries and punctuation remain meaningful; repeated whitespace is collapsed. `%`, `_`, `!` and
 backslash are literal user characters; the directory escapes LIKE patterns with
 `!`, and the map retains its existing backslash escape. Values are bound
 parameters and sort columns are allowlisted. Leading/trailing whitespace is
@@ -85,7 +87,10 @@ entity graph. Set semantics remove duplicate name matches. V11 adds non-unique
 `text_pattern_ops` expression indexes on the **search** normalization function
 for each name field. V9's different identity-normalization indexes cannot serve
 these expressions. PostgreSQL may still prefer a scan for a very broad prefix.
-Indexes do not make names unique and do not merge homonyms.
+Indexes do not make names unique and do not merge homonyms. V12 rebuilds these
+three existing indexes after changing the immutable normalization function; an
+upgrade test forces index use and verifies old Unicode rows remain discoverable.
+No additional index was introduced for this milestone.
 
 No external search service, cache or trigram extension was added. The measured
 10,000-row substring path remained around tens of milliseconds locally; the

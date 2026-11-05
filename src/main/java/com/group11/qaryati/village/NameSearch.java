@@ -5,7 +5,7 @@ import java.util.Locale;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Search spelling rules mirror V9 qaryati_search_normalize, never identity merging. */
+/** Search spelling rules mirror V12 qaryati_search_normalize, never identity merging. */
 public final class NameSearch {
     private NameSearch() { }
 
@@ -16,9 +16,10 @@ public final class NameSearch {
     }
 
     public static String normalize(String value) {
-        return Normalizer.normalize(value,Normalizer.Form.NFC).toLowerCase(Locale.ROOT)
+        return Normalizer.normalize(value,Normalizer.Form.NFKC).toLowerCase(Locale.ROOT)
                 .replaceAll("[أإآٱ]","ا").replace('ى','ي').replace('ة','ه')
-                .replaceAll("[ـًٌٍَُِّْٰ]","");
+                .replaceAll("[ـًٌٍَُِّْٰ\u200B-\u200F\uFEFF]","")
+                .replaceAll("\\s+"," ").trim();
     }
 
     public static String pattern(String value,String match) {

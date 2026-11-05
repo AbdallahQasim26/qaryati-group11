@@ -7,9 +7,9 @@ A URL, Wikidata revision or syntactically valid contribution never proves a clai
 
 ## Actors and lifecycle
 
-An EDITOR or ADMIN submits. A different VERIFIER or ADMIN reviews. Self-review is
+Any registered VISITOR, EDITOR, VERIFIER or ADMIN can submit with evidence. A different VERIFIER or ADMIN reviews. Self-review is
 forbidden even for administrators; an administrator who contributes must obtain
-another eligible review. VISITOR accounts cannot contribute or review. The
+another eligible review. VISITOR accounts cannot review, publish or administer roles. The
 authenticated contributor/reviewer IDs come from the session, not request JSON.
 Current database roles are locked `FOR SHARE` until the mutation transaction ends,
 so a revoked role captured earlier cannot authorize publication.
@@ -114,11 +114,13 @@ historical editions/revisions can have distinct source identities. A URL alone
 does not establish independence, relevance or reliability: the verifier must read
 the source and compare locality, date, population method and claim context.
 
-Legacy village draft clients can still submit without evidence. Such a request
+Legacy EDITOR/ADMIN village draft clients can still submit without evidence.
+Community VISITOR/VERIFIER submissions require it for village drafts as well as facts. Such an uncited legacy request
 cannot be approved until a reviewer supplies `review.evidence`; rejection needs
 no citation. Once a request has evidence, review cannot replace it. This is a
-deliberate tightening of publication: older browser clients need an API client to
-provide the new evidence fields. The existing frontend was not redesigned.
+deliberate compatibility boundary. The existing interface now collects complete
+evidence for all categories and provides reviewer evidence controls for uncited
+legacy drafts. The layout was extended without an authentication/frontend redesign.
 
 On publication each fact retains `source_id`; identity names retain the applicable
 source, and a `village_sources` association is added. `contribution_publications`

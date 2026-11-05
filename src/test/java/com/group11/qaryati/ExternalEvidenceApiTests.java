@@ -66,11 +66,11 @@ class ExternalEvidenceApiTests {
                 List.of(new LocalityEvidencePort.NameCandidate("Synthetic external spelling", "en", "ALIAS")));
     }
 
-    @Test void anonymousAndVisitorCannotFetchEvidence() throws Exception {
+    @Test void anonymousCannotFetchEvidenceAndCommunityMemberHasNoUndocumentedIdentityFallback() throws Exception {
         mvc.perform(get("/api/v1/edit-requests/evidence/wikidata/1")).andExpect(status().isUnauthorized());
         String visitor = token("external-visitor", "VISITOR");
         mvc.perform(get("/api/v1/edit-requests/evidence/wikidata/1").header("Authorization", "Bearer " + visitor))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isNotFound());
         verifyNoInteractions(provider);
     }
     @Test void missingLocalityOrMissingExternalIdentityDoesNotCallNetwork() throws Exception {
@@ -115,7 +115,7 @@ class ExternalEvidenceApiTests {
 
     @Test void externalCandidatePassesThroughNormalSubmissionAndHumanApprovalWithProvenance() throws Exception {
         long id = locality();
-        String editor = token("external-contributor", "EDITOR");
+        String editor = token("external-contributor", "VISITOR");
         String verifier = token("external-verifier", "VERIFIER");
         when(provider.fetchNames("Q5252508")).thenReturn(evidence());
         String response = mvc.perform(get("/api/v1/edit-requests/evidence/wikidata/" + id)
@@ -139,5 +139,14 @@ class ExternalEvidenceApiTests {
                 .andExpect(jsonPath("$[?(@.name == 'Synthetic external spelling')].sourceUrl",
                         org.hamcrest.Matchers.hasItem(evidence().source().url())));
         assertThat(jdbc.queryForObject("SELECT count(*) FROM village_names WHERE village_id=?", Long.class, id)).isEqualTo(before + 1);
+    }
+
+    @Test void providerCannotAttachEvidenceForAnotherExternalIdentity() throws Exception {
+        long id=locality();String token=token("external-wrong-identity","VISITOR");
+        var expected=evidence();
+        when(provider.fetchNames("Q5252508")).thenReturn(new LocalityEvidencePort.NameEvidence("WIKIDATA","Q42",expected.revision(),expected.fetchedAt(),expected.source(),expected.names()));
+        mvc.perform(get("/api/v1/edit-requests/evidence/wikidata/"+id).header("Authorization","Bearer "+token))
+            .andExpect(status().isBadGateway()).andExpect(jsonPath("$.message").value("External evidence source returned an unexpected identity"));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM edit_requests",Long.class)).isZero();
     }
 }

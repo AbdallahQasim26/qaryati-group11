@@ -13,7 +13,7 @@ public class ExternalEvidenceController {
     public ExternalEvidenceController(ExternalEvidenceService service) { this.service = service; }
 
     @GetMapping("/{villageId}")
-    @PreAuthorize("hasAnyRole('EDITOR','VERIFIER','ADMIN')")
+    @PreAuthorize("hasAnyRole('VISITOR','EDITOR','VERIFIER','ADMIN')")
     public ExternalEvidenceService.CandidateResponse names(@PathVariable Long villageId) {
         return service.names(villageId);
     }

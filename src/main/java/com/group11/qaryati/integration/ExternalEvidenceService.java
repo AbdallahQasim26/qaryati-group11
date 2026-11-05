@@ -17,7 +17,7 @@ public class ExternalEvidenceService {
     }
 
     // Deliberately no transaction: do not hold database locks/connections during network I/O.
-    @PreAuthorize("hasAnyRole('EDITOR','VERIFIER','ADMIN')")
+    @PreAuthorize("hasAnyRole('VISITOR','EDITOR','VERIFIER','ADMIN')")
     public CandidateResponse names(Long villageId) {
         if (villageId == null || villageId <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid locality identifier");
@@ -32,6 +32,10 @@ public class ExternalEvidenceService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Locality has no documented Wikidata identifier");
         }
         var result = evidence.fetchNames(ids.getFirst());
+        if (result==null || !"WIKIDATA".equals(result.provider()) || !ids.getFirst().equals(result.externalId())
+                || result.source()==null || result.revision()<=0) {
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,"External evidence source returned an unexpected identity");
+        }
         var source = result.source();
         var suggested = new SuggestedEvidence(source.title(), source.publisher(), source.url(),
                 "Wikidata " + result.externalId() + " revision " + result.revision()
