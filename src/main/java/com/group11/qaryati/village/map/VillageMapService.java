@@ -59,10 +59,10 @@ public class VillageMapService {
                     OR qaryati_search_normalize(v.name_ar) LIKE ? ESCAPE '\\'
                     OR qaryati_search_normalize(v.name_en) LIKE ? ESCAPE '\\'
                     OR EXISTS (SELECT 1 FROM village_names n WHERE n.village_id=v.id AND qaryati_search_normalize(n.name) LIKE ? ESCAPE '\\'))
-                AND (? = '' OR lower(v.governorate) = lower(?))
+                AND (? = '' OR qaryati_region_key(v.governorate) = qaryati_region_key(?))
                 AND (? = '' OR m.locality_type=?)
                 AND (? = '' OR coalesce(m.historical_status,'UNKNOWN')=?)
-                AND (? = '' OR lower(m.historical_district)=lower(?))
+                AND (? = '' OR qaryati_region_key(m.historical_district)=qaryati_region_key(?))
                 """;
         Object[] args={search,pattern,pattern,pattern,filter,filter,clean(localityType),clean(localityType),clean(historicalStatus),clean(historicalStatus),district,district};
         var parameters=new java.util.ArrayList<Object>(java.util.Arrays.asList(args)); parameters.add(limit); parameters.add(offset);

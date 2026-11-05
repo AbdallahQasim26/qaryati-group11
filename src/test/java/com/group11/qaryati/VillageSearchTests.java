@@ -103,9 +103,43 @@ class VillageSearchTests {
     }
 
     @Test void javaAndPostgresArabicNormalizationAgree() {
-        for(String text:java.util.List.of("أَريحا","إِمّ صَفَا","بَطّير","ٱختبارىة","Case %_!\\")) {
+        for(String text:java.util.List.of("أَريحا","إِمّ صَفَا","بَطّير","ٱختبارىة","Case %_!\\","ﺑﻴﺖ  لحم","بيت\u00a0لحم","أ\u200fريحا","ا\u0654ريحا","  multi\t space\nterm ")) {
             assertThat(jdbc.queryForObject("SELECT qaryati_search_normalize(?)",String.class,text))
                     .isEqualTo(com.group11.qaryati.village.NameSearch.normalize(text));
         }
+    }
+
+    @Test void compatibilityArabicLettersWhitespaceAndDirectionalMarksFindStoredAliases() throws Exception {
+        long id=village("تجمع اصطناعي","Synthetic unicode identity","Bethlehem");
+        jdbc.update("INSERT INTO village_names(village_id,name,language_code,name_kind) VALUES (?,'ﺑﻴﺖ  لحم','ar','ALTERNATIVE')",id);
+        for(String term:java.util.List.of("بيت لحم","ﺑﻴﺖ\u00a0لحم","بيت\u200f لحم")) {
+            mvc.perform(get("/api/v1/villages/search").param("name",term).param("match","EXACT"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1)).andExpect(jsonPath("$.villages[0].id").value(id));
+        }
+        mvc.perform(get("/api/v1/villages/search").param("name","\u200b\u200f")).andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(0));
+    }
+
+    @Test void arabicEnglishRegionFiltersAndCaseInsensitiveTypeFiltersDisambiguate() throws Exception {
+        long north=village("Synthetic region matching","Synthetic region matching","Jericho");
+        village("Synthetic region matching","Synthetic region matching","Jenin");
+        long source=jdbc.queryForObject("INSERT INTO sources(title) VALUES ('Synthetic region source') RETURNING id",Long.class);
+        jdbc.update("INSERT INTO locality_metadata(village_id,locality_type,historical_status,historical_district,verified_on,identity_source_id) VALUES (?,'TOWN','CURRENT','Acre',CURRENT_DATE,?)",north,source);
+        for(String region:java.util.List.of("أَرِيحَا","JERICHO")) {
+            mvc.perform(get("/api/v1/villages/search").param("name","Synthetic region matching").param("governorate",region)
+                .param("localityType"," town ").param("historicalStatus","current").param("historicalDistrict","عكا"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1)).andExpect(jsonPath("$.villages[0].id").value(north));
+        }
+        mvc.perform(get("/api/v1/villages/map").param("name","Synthetic region matching").param("governorate","أريحا"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1));
+    }
+
+    @Test void descendingSortRetainsDeterministicTieBreaksAcrossPages() throws Exception {
+        long first=village("Synthetic order tie","Zulu","Synthetic ordering");
+        long second=village("Synthetic order tie","Zulu","Synthetic ordering");
+        village("Synthetic order lower","Alpha","Synthetic ordering");
+        for(int page=0;page<2;page++) mvc.perform(get("/api/v1/villages/search").param("governorate","Synthetic ordering")
+            .param("sortBy","nameEn").param("direction","DESC").param("size","1").param("page",String.valueOf(page)))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.villages[0].id").value(page==0?first:second));
+        mvc.perform(get("/api/v1/villages/search").param("direction","DESC; DROP TABLE villages")).andExpect(status().isBadRequest());
     }
 }

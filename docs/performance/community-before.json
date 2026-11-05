@@ -1,0 +1,212 @@
+{
+  "label" : "community-before",
+  "java" : "25.0.4.1",
+  "postgres" : "18.1",
+  "os" : "Windows 11 10.0",
+  "processors" : 20,
+  "warmups" : 5,
+  "samples" : 20,
+  "httpClient" : "JDK HttpClient, loopback HTTP/1.1, sequential requests; application startup and fixture generation excluded",
+  "sqlCount" : "Benchmark-only DataSource proxy counts connection.prepareStatement/createStatement calls, including JPA, JDBC and authentication; transaction commit/rollback is excluded",
+  "measurements" : [ {
+    "syntheticLocalities" : 1000,
+    "operation" : "search-selective",
+    "p50Ms" : 23.271,
+    "p95Ms" : 27.7443,
+    "minMs" : 15.1477,
+    "maxMs" : 35.1699,
+    "responseBytes" : 291,
+    "sqlStatementsMedian" : 1,
+    "sqlStatementsMax" : 1
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "search-broad-page",
+    "p50Ms" : 24.2572,
+    "p95Ms" : 37.101,
+    "minMs" : 14.1892,
+    "maxMs" : 40.1754,
+    "responseBytes" : 4590,
+    "sqlStatementsMedian" : 2,
+    "sqlStatementsMax" : 2
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "search-exact",
+    "p50Ms" : 10.0379,
+    "p95Ms" : 16.2793,
+    "minMs" : 7.2423,
+    "maxMs" : 19.2677,
+    "responseBytes" : 291,
+    "sqlStatementsMedian" : 1,
+    "sqlStatementsMax" : 1
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "search-prefix",
+    "p50Ms" : 9.6492,
+    "p95Ms" : 40.2807,
+    "minMs" : 8.3411,
+    "maxMs" : 69.9149,
+    "responseBytes" : 2317,
+    "sqlStatementsMedian" : 1,
+    "sqlStatementsMax" : 1
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "profile-20-population-20-events-20-landmarks",
+    "p50Ms" : 19.7896,
+    "p95Ms" : 34.9451,
+    "minMs" : 13.0227,
+    "maxMs" : 35.2368,
+    "responseBytes" : 13287,
+    "sqlStatementsMedian" : 12,
+    "sqlStatementsMax" : 12
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "pending-review-page",
+    "p50Ms" : 6.6322,
+    "p95Ms" : 13.8128,
+    "minMs" : 3.2342,
+    "maxMs" : 14.1864,
+    "responseBytes" : 6903,
+    "sqlStatementsMedian" : 3,
+    "sqlStatementsMax" : 3
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "baseline-correlated-substring",
+    "sql" : "SELECT v.id FROM villages v WHERE qaryati_search_normalize(v.name_ar) LIKE '%fixture-000042%' ESCAPE '!' OR qaryati_search_normalize(v.name_en) LIKE '%fixture-000042%' ESCAPE '!' OR EXISTS (SELECT 1 FROM village_names n WHERE n.village_id=v.id AND qaryati_search_normalize(n.name) LIKE '%fixture-000042%' ESCAPE '!') ORDER BY v.name_ar,v.id LIMIT 20",
+    "plan" : [ "Limit  (cost=17.07..353.02 rows=20 width=42) (actual time=5.781..5.782 rows=1.00 loops=1)", "  Buffers: shared hit=41", "  ->  Incremental Sort  (cost=17.07..8466.08 rows=503 width=42) (actual time=5.780..5.781 rows=1.00 loops=1)", "        Sort Key: v.name_ar, v.id", "        Presorted Key: v.name_ar", "        Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB", "        Buffers: shared hit=41", "        ->  Index Scan using idx_villages_name_ar on villages v  (cost=0.28..8443.45 rows=503 width=42) (actual time=1.824..5.772 rows=1.00 loops=1)", "              Filter: ((regexp_replace(translate(lower(COALESCE((name_ar)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) ~~ '%fixture-000042%'::text) OR (regexp_replace(translate(lower(COALESCE((name_en)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) ~~ '%fixture-000042%'::text) OR (ANY (id = (hashed SubPlan 2).col1)))", "              Rows Removed by Filter: 1004", "              Index Searches: 1", "              Buffers: shared hit=41", "              SubPlan 2", "                ->  Seq Scan on village_names n  (cost=0.00..33.20 rows=1 width=8) (actual time=0.092..1.621 rows=1.00 loops=1)", "                      Filter: (regexp_replace(translate(lower(COALESCE((name)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) ~~ '%fixture-000042%'::text)", "                      Rows Removed by Filter: 1009", "                      Buffers: shared hit=13", "Planning Time: 0.511 ms", "Execution Time: 5.849 ms" ]
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "candidate-union-substring",
+    "sql" : "SELECT v.id FROM villages v WHERE v.id IN (SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE '%fixture-000042%' ESCAPE '!' UNION SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE '%fixture-000042%' ESCAPE '!' UNION SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE '%fixture-000042%' ESCAPE '!') ORDER BY v.name_ar,v.id LIMIT 20",
+    "plan" : [ "Limit  (cost=134.37..134.38 rows=3 width=42) (actual time=4.827..4.828 rows=1.00 loops=1)", "  Buffers: shared hit=52", "  ->  Sort  (cost=134.37..134.38 rows=3 width=42) (actual time=4.826..4.827 rows=1.00 loops=1)", "        Sort Key: v.name_ar, v.id", "        Sort Method: quicksort  Memory: 25kB", "        Buffers: shared hit=52", "        ->  Nested Loop  (cost=109.71..134.35 rows=3 width=42) (actual time=4.820..4.822 rows=1.00 loops=1)", "              Buffers: shared hit=52", "              ->  Unique  (cost=109.44..109.45 rows=3 width=8) (actual time=4.809..4.810 rows=1.00 loops=1)", "                    Buffers: shared hit=49", "                    ->  Sort  (cost=109.44..109.45 rows=3 width=8) (actual time=4.807..4.808 rows=3.00 loops=1)", "                          Sort Key: villages.id", "                          Sort Method: quicksort  Memory: 25kB", "                          Buffers: shared hit=49", "                          ->  Append  (cost=0.00..109.42 rows=3 width=8) (actual time=0.093..4.796 rows=3.00 loops=1)", "                                Buffers: shared hit=49", "                                ->  Seq Scan on villages  (cost=0.00..38.10 rows=1 width=8) (actual time=0.092..1.680 rows=1.00 loops=1)", "                                      Filter: (regexp_replace(translate(lower(COALESCE((name_ar)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) ~~ '%fixture-000042%'::text)", "                                      Rows Removed by Filter: 1004", "                                      Buffers: shared hit=18", "                                ->  Seq Scan on villages villages_1  (cost=0.00..38.10 rows=1 width=8) (actual time=0.084..1.664 rows=1.00 loops=1)", "                                      Filter: (regexp_replace(translate(lower(COALESCE((name_en)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) ~~ '%fixture-000042%'::text)", "                                      Rows Removed by Filter: 1004", "                                      Buffers: shared hit=18", "                                ->  Seq Scan on village_names  (cost=0.00..33.20 rows=1 width=8) (actual time=0.086..1.450 rows=1.00 loops=1)", "                                      Filter: (regexp_replace(translate(lower(COALESCE((name)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) ~~ '%fixture-000042%'::text)", "                                      Rows Removed by Filter: 1009", "                                      Buffers: shared hit=13", "              ->  Index Scan using villages_pkey on villages v  (cost=0.28..8.29 rows=1 width=42) (actual time=0.009..0.009 rows=1.00 loops=1)", "                    Index Cond: (id = villages.id)", "                    Index Searches: 1", "                    Buffers: shared hit=3", "Planning Time: 0.481 ms", "Execution Time: 4.855 ms" ]
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "exact-canonical-name",
+    "sql" : "SELECT id FROM villages WHERE qaryati_search_normalize(name_en)='synthetic benchmark fixture-000042'",
+    "plan" : [ "Index Scan using idx_search_normalized_en on villages  (cost=0.28..8.29 rows=1 width=8) (actual time=0.013..0.014 rows=1.00 loops=1)", "  Index Cond: (regexp_replace(translate(lower(COALESCE((name_en)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) = 'synthetic benchmark fixture-000042'::text)", "  Index Searches: 1", "  Buffers: shared hit=3", "Planning Time: 0.106 ms", "Execution Time: 0.023 ms" ]
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "exact-all-name-candidates",
+    "sql" : "SELECT v.id FROM villages v WHERE v.id IN (SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE 'synthetic benchmark fixture-000042' ESCAPE '!' UNION SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE 'synthetic benchmark fixture-000042' ESCAPE '!' UNION SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE 'synthetic benchmark fixture-000042' ESCAPE '!') ORDER BY v.name_ar,v.id LIMIT 20",
+    "plan" : [ "Limit  (cost=49.88..49.89 rows=3 width=42) (actual time=0.056..0.057 rows=1.00 loops=1)", "  Buffers: shared hit=11", "  ->  Sort  (cost=49.88..49.89 rows=3 width=42) (actual time=0.056..0.057 rows=1.00 loops=1)", "        Sort Key: v.name_ar, v.id", "        Sort Method: quicksort  Memory: 25kB", "        Buffers: shared hit=11", "        ->  Nested Loop  (cost=25.22..49.85 rows=3 width=42) (actual time=0.051..0.053 rows=1.00 loops=1)", "              Buffers: shared hit=11", "              ->  Unique  (cost=24.95..24.96 rows=3 width=8) (actual time=0.043..0.044 rows=1.00 loops=1)", "                    Buffers: shared hit=8", "                    ->  Sort  (cost=24.95..24.95 rows=3 width=8) (actual time=0.042..0.043 rows=2.00 loops=1)", "                          Sort Key: villages.id", "                          Sort Method: quicksort  Memory: 25kB", "                          Buffers: shared hit=8", "                          ->  Append  (cost=0.28..24.92 rows=3 width=8) (actual time=0.018..0.040 rows=2.00 loops=1)", "                                Buffers: shared hit=8", "                                ->  Index Scan using idx_search_normalized_ar on villages  (cost=0.28..8.30 rows=1 width=8) (actual time=0.018..0.018 rows=1.00 loops=1)", "                                      Index Cond: (regexp_replace(translate(lower(COALESCE((name_ar)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) = 'synthetic benchmark fixture-000042'::text)", "                                      Filter: (regexp_replace(translate(lower(COALESCE((name_ar)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) ~~ 'synthetic benchmark fixture-000042'::text)", "                                      Index Searches: 1", "                                      Buffers: shared hit=3", "                                ->  Index Scan using idx_search_normalized_en on villages villages_1  (cost=0.28..8.30 rows=1 width=8) (actual time=0.007..0.007 rows=1.00 loops=1)", "                                      Index Cond: (regexp_replace(translate(lower(COALESCE((name_en)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) = 'synthetic benchmark fixture-000042'::text)", "                                      Filter: (regexp_replace(translate(lower(COALESCE((name_en)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) ~~ 'synthetic benchmark fixture-000042'::text)", "                                      Index Searches: 1", "                                      Buffers: shared hit=3", "                                ->  Index Scan using idx_search_normalized_alias on village_names  (cost=0.28..8.30 rows=1 width=8) (actual time=0.013..0.013 rows=0.00 loops=1)", "                                      Index Cond: (regexp_replace(translate(lower(COALESCE((name)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) = 'synthetic benchmark fixture-000042'::text)", "                                      Filter: (regexp_replace(translate(lower(COALESCE((name)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) ~~ 'synthetic benchmark fixture-000042'::text)", "                                      Index Searches: 1", "                                      Buffers: shared hit=2", "              ->  Index Scan using villages_pkey on villages v  (cost=0.28..8.29 rows=1 width=42) (actual time=0.006..0.007 rows=1.00 loops=1)", "                    Index Cond: (id = villages.id)", "                    Index Searches: 1", "                    Buffers: shared hit=3", "Planning Time: 0.417 ms", "Execution Time: 0.085 ms" ]
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "submit-population-contribution",
+    "p50Ms" : 8.2991,
+    "p95Ms" : 11.8393,
+    "minMs" : 3.2544,
+    "maxMs" : 12.1607,
+    "responseBytes" : 29,
+    "sqlStatementsMedian" : 9,
+    "sqlStatementsMax" : 9
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "approve-population-contribution",
+    "p50Ms" : 9.1623,
+    "p95Ms" : 11.7906,
+    "minMs" : 3.7579,
+    "maxMs" : 13.2662,
+    "responseBytes" : 406,
+    "sqlStatementsMedian" : 15,
+    "sqlStatementsMax" : 15
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "search-selective",
+    "p50Ms" : 58.1527,
+    "p95Ms" : 62.4479,
+    "minMs" : 49.4117,
+    "maxMs" : 62.85,
+    "responseBytes" : 291,
+    "sqlStatementsMedian" : 1,
+    "sqlStatementsMax" : 1
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "search-broad-page",
+    "p50Ms" : 44.2267,
+    "p95Ms" : 51.4492,
+    "minMs" : 34.0869,
+    "maxMs" : 51.7484,
+    "responseBytes" : 4592,
+    "sqlStatementsMedian" : 2,
+    "sqlStatementsMax" : 2
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "search-exact",
+    "p50Ms" : 7.3478,
+    "p95Ms" : 14.2878,
+    "minMs" : 5.8168,
+    "maxMs" : 29.0859,
+    "responseBytes" : 291,
+    "sqlStatementsMedian" : 1,
+    "sqlStatementsMax" : 1
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "search-prefix",
+    "p50Ms" : 5.8888,
+    "p95Ms" : 7.5662,
+    "minMs" : 4.8538,
+    "maxMs" : 8.1941,
+    "responseBytes" : 2317,
+    "sqlStatementsMedian" : 1,
+    "sqlStatementsMax" : 1
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "profile-20-population-20-events-20-landmarks",
+    "p50Ms" : 15.0658,
+    "p95Ms" : 19.7535,
+    "minMs" : 9.9905,
+    "maxMs" : 26.4939,
+    "responseBytes" : 13287,
+    "sqlStatementsMedian" : 12,
+    "sqlStatementsMax" : 12
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "pending-review-page",
+    "p50Ms" : 5.2627,
+    "p95Ms" : 8.8827,
+    "minMs" : 3.4829,
+    "maxMs" : 11.4014,
+    "responseBytes" : 6903,
+    "sqlStatementsMedian" : 3,
+    "sqlStatementsMax" : 3
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "baseline-correlated-substring",
+    "sql" : "SELECT v.id FROM villages v WHERE qaryati_search_normalize(v.name_ar) LIKE '%fixture-000042%' ESCAPE '!' OR qaryati_search_normalize(v.name_en) LIKE '%fixture-000042%' ESCAPE '!' OR EXISTS (SELECT 1 FROM village_names n WHERE n.village_id=v.id AND qaryati_search_normalize(n.name) LIKE '%fixture-000042%' ESCAPE '!') ORDER BY v.name_ar,v.id LIMIT 20",
+    "plan" : [ "Limit  (cost=17.08..353.65 rows=20 width=42) (actual time=70.599..70.608 rows=1.00 loops=1)", "  Buffers: shared hit=372", "  ->  Incremental Sort  (cost=17.08..84225.64 rows=5004 width=42) (actual time=70.596..70.602 rows=1.00 loops=1)", "        Sort Key: v.name_ar, v.id", "        Presorted Key: v.name_ar", "        Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB", "        Buffers: shared hit=372", "        ->  Index Scan using idx_villages_name_ar on villages v  (cost=0.29..84000.46 rows=5004 width=42) (actual time=16.472..70.582 rows=1.00 loops=1)", "              Filter: ((regexp_replace(translate(lower(COALESCE((name_ar)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) ~~ '%fixture-000042%'::text) OR (regexp_replace(translate(lower(COALESCE((name_en)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) ~~ '%fixture-000042%'::text) OR (ANY (id = (hashed SubPlan 2).col1)))", "              Rows Removed by Filter: 10005", "              Index Searches: 1", "              Buffers: shared hit=372", "              SubPlan 2", "                ->  Seq Scan on village_names n  (cost=0.00..324.20 rows=1 width=8) (actual time=0.100..16.261 rows=1.00 loops=1)", "                      Filter: (regexp_replace(translate(lower(COALESCE((name)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) ~~ '%fixture-000042%'::text)", "                      Rows Removed by Filter: 10009", "                      Buffers: shared hit=124", "Planning Time: 0.483 ms", "Execution Time: 70.726 ms" ]
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "candidate-union-substring",
+    "sql" : "SELECT v.id FROM villages v WHERE v.id IN (SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE '%fixture-000042%' ESCAPE '!' UNION SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE '%fixture-000042%' ESCAPE '!' UNION SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE '%fixture-000042%' ESCAPE '!') ORDER BY v.name_ar,v.id LIMIT 20",
+    "plan" : [ "Limit  (cost=1095.43..1095.43 rows=3 width=42) (actual time=34.793..34.797 rows=1.00 loops=1)", "  Buffers: shared hit=473", "  ->  Sort  (cost=1095.43..1095.43 rows=3 width=42) (actual time=34.792..34.795 rows=1.00 loops=1)", "        Sort Key: v.name_ar, v.id", "        Sort Method: quicksort  Memory: 25kB", "        Buffers: shared hit=473", "        ->  Nested Loop  (cost=1070.76..1095.40 rows=3 width=42) (actual time=34.783..34.788 rows=1.00 loops=1)", "              Buffers: shared hit=473", "              ->  Unique  (cost=1070.48..1070.49 rows=3 width=8) (actual time=34.741..34.746 rows=1.00 loops=1)", "                    Buffers: shared hit=470", "                    ->  Sort  (cost=1070.48..1070.49 rows=3 width=8) (actual time=34.739..34.742 rows=3.00 loops=1)", "                          Sort Key: villages.id", "                          Sort Method: quicksort  Memory: 25kB", "                          Buffers: shared hit=470", "                          ->  Append  (cost=0.00..1070.46 rows=3 width=8) (actual time=0.073..34.735 rows=3.00 loops=1)", "                                Buffers: shared hit=470", "                                ->  Seq Scan on villages  (cost=0.00..373.12 rows=1 width=8) (actual time=0.072..12.119 rows=1.00 loops=1)", "                                      Filter: (regexp_replace(translate(lower(COALESCE((name_ar)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) ~~ '%fixture-000042%'::text)", "                                      Rows Removed by Filter: 10005", "                                      Buffers: shared hit=173", "                                ->  Seq Scan on villages villages_1  (cost=0.00..373.12 rows=1 width=8) (actual time=0.064..11.586 rows=1.00 loops=1)", "                                      Filter: (regexp_replace(translate(lower(COALESCE((name_en)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) ~~ '%fixture-000042%'::text)", "                                      Rows Removed by Filter: 10005", "                                      Buffers: shared hit=173", "                                ->  Seq Scan on village_names  (cost=0.00..324.20 rows=1 width=8) (actual time=0.064..11.024 rows=1.00 loops=1)", "                                      Filter: (regexp_replace(translate(lower(COALESCE((name)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) ~~ '%fixture-000042%'::text)", "                                      Rows Removed by Filter: 10009", "                                      Buffers: shared hit=124", "              ->  Index Scan using villages_pkey on villages v  (cost=0.29..8.30 rows=1 width=42) (actual time=0.036..0.036 rows=1.00 loops=1)", "                    Index Cond: (id = villages.id)", "                    Index Searches: 1", "                    Buffers: shared hit=3", "Planning Time: 0.348 ms", "Execution Time: 34.827 ms" ]
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "exact-canonical-name",
+    "sql" : "SELECT id FROM villages WHERE qaryati_search_normalize(name_en)='synthetic benchmark fixture-000042'",
+    "plan" : [ "Index Scan using idx_search_normalized_en on villages  (cost=0.29..8.30 rows=1 width=8) (actual time=0.013..0.013 rows=1.00 loops=1)", "  Index Cond: (regexp_replace(translate(lower(COALESCE((name_en)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) = 'synthetic benchmark fixture-000042'::text)", "  Index Searches: 1", "  Buffers: shared hit=3", "Planning Time: 0.155 ms", "Execution Time: 0.024 ms" ]
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "exact-all-name-candidates",
+    "sql" : "SELECT v.id FROM villages v WHERE v.id IN (SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE 'synthetic benchmark fixture-000042' ESCAPE '!' UNION SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE 'synthetic benchmark fixture-000042' ESCAPE '!' UNION SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE 'synthetic benchmark fixture-000042' ESCAPE '!') ORDER BY v.name_ar,v.id LIMIT 20",
+    "plan" : [ "Limit  (cost=49.92..49.93 rows=3 width=42) (actual time=0.046..0.047 rows=1.00 loops=1)", "  Buffers: shared hit=11", "  ->  Sort  (cost=49.92..49.93 rows=3 width=42) (actual time=0.046..0.046 rows=1.00 loops=1)", "        Sort Key: v.name_ar, v.id", "        Sort Method: quicksort  Memory: 25kB", "        Buffers: shared hit=11", "        ->  Nested Loop  (cost=25.26..49.90 rows=3 width=42) (actual time=0.039..0.040 rows=1.00 loops=1)", "              Buffers: shared hit=11", "              ->  Unique  (cost=24.98..24.99 rows=3 width=8) (actual time=0.034..0.035 rows=1.00 loops=1)", "                    Buffers: shared hit=8", "                    ->  Sort  (cost=24.98..24.98 rows=3 width=8) (actual time=0.033..0.034 rows=2.00 loops=1)", "                          Sort Key: villages.id", "                          Sort Method: quicksort  Memory: 25kB", "                          Buffers: shared hit=8", "                          ->  Append  (cost=0.29..24.95 rows=3 width=8) (actual time=0.019..0.031 rows=2.00 loops=1)", "                                Buffers: shared hit=8", "                                ->  Index Scan using idx_search_normalized_ar on villages  (cost=0.29..8.31 rows=1 width=8) (actual time=0.018..0.018 rows=1.00 loops=1)", "                                      Index Cond: (regexp_replace(translate(lower(COALESCE((name_ar)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) = 'synthetic benchmark fixture-000042'::text)", "                                      Filter: (regexp_replace(translate(lower(COALESCE((name_ar)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) ~~ 'synthetic benchmark fixture-000042'::text)", "                                      Index Searches: 1", "                                      Buffers: shared hit=3", "                                ->  Index Scan using idx_search_normalized_en on villages villages_1  (cost=0.29..8.31 rows=1 width=8) (actual time=0.006..0.006 rows=1.00 loops=1)", "                                      Index Cond: (regexp_replace(translate(lower(COALESCE((name_en)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) = 'synthetic benchmark fixture-000042'::text)", "                                      Filter: (regexp_replace(translate(lower(COALESCE((name_en)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) ~~ 'synthetic benchmark fixture-000042'::text)", "                                      Index Searches: 1", "                                      Buffers: shared hit=3", "                                ->  Index Scan using idx_search_normalized_alias on village_names  (cost=0.29..8.31 rows=1 width=8) (actual time=0.005..0.005 rows=0.00 loops=1)", "                                      Index Cond: (regexp_replace(translate(lower(COALESCE((name)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) = 'synthetic benchmark fixture-000042'::text)", "                                      Filter: (regexp_replace(translate(lower(COALESCE((name)::text, ''::text)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ]+'::text, ''::text, 'g'::text) ~~ 'synthetic benchmark fixture-000042'::text)", "                                      Index Searches: 1", "                                      Buffers: shared hit=2", "              ->  Index Scan using villages_pkey on villages v  (cost=0.29..8.30 rows=1 width=42) (actual time=0.004..0.004 rows=1.00 loops=1)", "                    Index Cond: (id = villages.id)", "                    Index Searches: 1", "                    Buffers: shared hit=3", "Planning Time: 0.293 ms", "Execution Time: 0.073 ms" ]
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "submit-population-contribution",
+    "p50Ms" : 10.2798,
+    "p95Ms" : 15.4913,
+    "minMs" : 5.5538,
+    "maxMs" : 17.0242,
+    "responseBytes" : 30,
+    "sqlStatementsMedian" : 9,
+    "sqlStatementsMax" : 9
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "approve-population-contribution",
+    "p50Ms" : 12.7581,
+    "p95Ms" : 38.1286,
+    "minMs" : 6.1654,
+    "maxMs" : 40.2061,
+    "responseBytes" : 408,
+    "sqlStatementsMedian" : 15,
+    "sqlStatementsMax" : 15
+  } ]
+}

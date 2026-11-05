@@ -1,0 +1,675 @@
+{
+  "label" : "community-after",
+  "java" : "25.0.4.1",
+  "postgres" : "18.1",
+  "os" : "Windows 11 10.0",
+  "processors" : 20,
+  "warmups" : 5,
+  "samples" : 20,
+  "httpClient" : "JDK HttpClient, loopback HTTP/1.1, sequential requests; application startup and fixture generation excluded",
+  "sqlCount" : "Benchmark-only DataSource proxy counts connection.prepareStatement/createStatement calls, including JPA, JDBC and authentication; transaction commit/rollback is excluded",
+  "measurements" : [ {
+    "syntheticLocalities" : 1000,
+    "operation" : "search-selective",
+    "p50Ms" : 24.5627,
+    "p95Ms" : 38.2414,
+    "minMs" : 17.7904,
+    "maxMs" : 40.2205,
+    "responseBytes" : 291,
+    "sqlStatementsMedian" : 1,
+    "sqlStatementsMax" : 1
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "search-broad-page",
+    "p50Ms" : 20.8147,
+    "p95Ms" : 47.6707,
+    "minMs" : 13.5818,
+    "maxMs" : 50.6423,
+    "responseBytes" : 4590,
+    "sqlStatementsMedian" : 2,
+    "sqlStatementsMax" : 2
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "search-exact",
+    "p50Ms" : 9.7945,
+    "p95Ms" : 16.4829,
+    "minMs" : 6.9788,
+    "maxMs" : 19.941,
+    "responseBytes" : 291,
+    "sqlStatementsMedian" : 1,
+    "sqlStatementsMax" : 1
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "search-prefix",
+    "p50Ms" : 11.7199,
+    "p95Ms" : 19.141,
+    "minMs" : 8.4824,
+    "maxMs" : 20.9765,
+    "responseBytes" : 2317,
+    "sqlStatementsMedian" : 1,
+    "sqlStatementsMax" : 1
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "profile-20-population-20-events-20-landmarks",
+    "p50Ms" : 26.9426,
+    "p95Ms" : 42.0616,
+    "minMs" : 15.4922,
+    "maxMs" : 49.501,
+    "responseBytes" : 13287,
+    "sqlStatementsMedian" : 12,
+    "sqlStatementsMax" : 12
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "pending-review-page",
+    "p50Ms" : 4.8293,
+    "p95Ms" : 8.2455,
+    "minMs" : 4.084,
+    "maxMs" : 19.9647,
+    "responseBytes" : 6903,
+    "sqlStatementsMedian" : 3,
+    "sqlStatementsMax" : 3
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "baseline-correlated-substring",
+    "sql" : "SELECT v.id FROM villages v WHERE qaryati_search_normalize(v.name_ar) LIKE '%fixture-000042%' ESCAPE '!' OR qaryati_search_normalize(v.name_en) LIKE '%fixture-000042%' ESCAPE '!' OR EXISTS (SELECT 1 FROM village_names n WHERE n.village_id=v.id AND qaryati_search_normalize(n.name) LIKE '%fixture-000042%' ESCAPE '!') ORDER BY v.name_ar,v.id LIMIT 20",
+    "plan" : [ "Limit  (cost=17.21..355.84 rows=20 width=42) (actual time=5.564..5.565 rows=1.00 loops=1)", "  Buffers: shared hit=41", "  ->  Incremental Sort  (cost=17.21..8533.92 rows=503 width=42) (actual time=5.563..5.563 rows=1.00 loops=1)", "        Sort Key: v.name_ar, v.id", "        Presorted Key: v.name_ar", "        Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB", "        Buffers: shared hit=41", "        ->  Index Scan using idx_villages_name_ar on villages v  (cost=0.28..8511.28 rows=503 width=42) (actual time=1.865..5.555 rows=1.00 loops=1)", "              Filter: ((CASE WHEN (octet_length((name_ar)::text) = length((name_ar)::text)) THEN lower(btrim(regexp_replace((name_ar)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_ar)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ '%fixture-000042%'::text) OR (CASE WHEN (octet_length((name_en)::text) = length((name_en)::text)) THEN lower(btrim(regexp_replace((name_en)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_en)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ '%fixture-000042%'::text) OR (ANY (id = (hashed SubPlan 2).col1)))", "              Rows Removed by Filter: 1004", "              Index Searches: 1", "              Buffers: shared hit=41", "              SubPlan 2", "                ->  Seq Scan on village_names n  (cost=0.00..55.92 rows=1 width=8) (actual time=0.103..1.670 rows=1.00 loops=1)", "                      Filter: (CASE WHEN (octet_length((name)::text) = length((name)::text)) THEN lower(btrim(regexp_replace((name)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ '%fixture-000042%'::text)", "                      Rows Removed by Filter: 1009", "                      Buffers: shared hit=13", "Planning Time: 0.542 ms", "Execution Time: 5.598 ms" ]
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "candidate-union-substring",
+    "sql" : "SELECT v.id FROM villages v WHERE v.id IN (SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE '%fixture-000042%' ESCAPE '!' UNION SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE '%fixture-000042%' ESCAPE '!' UNION SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE '%fixture-000042%' ESCAPE '!') ORDER BY v.name_ar,v.id LIMIT 20",
+    "plan" : [ "Limit  (cost=202.32..202.33 rows=3 width=42) (actual time=5.100..5.101 rows=1.00 loops=1)", "  Buffers: shared hit=52", "  ->  Sort  (cost=202.32..202.33 rows=3 width=42) (actual time=5.099..5.100 rows=1.00 loops=1)", "        Sort Key: v.name_ar, v.id", "        Sort Method: quicksort  Memory: 25kB", "        Buffers: shared hit=52", "        ->  Nested Loop  (cost=177.66..202.30 rows=3 width=42) (actual time=5.093..5.096 rows=1.00 loops=1)", "              Buffers: shared hit=52", "              ->  Unique  (cost=177.39..177.40 rows=3 width=8) (actual time=5.082..5.083 rows=1.00 loops=1)", "                    Buffers: shared hit=49", "                    ->  Sort  (cost=177.39..177.40 rows=3 width=8) (actual time=5.081..5.082 rows=3.00 loops=1)", "                          Sort Key: villages.id", "                          Sort Method: quicksort  Memory: 25kB", "                          Buffers: shared hit=49", "                          ->  Append  (cost=0.00..177.36 rows=3 width=8) (actual time=0.100..5.078 rows=3.00 loops=1)", "                                Buffers: shared hit=49", "                                ->  Seq Scan on villages  (cost=0.00..60.71 rows=1 width=8) (actual time=0.099..1.710 rows=1.00 loops=1)", "                                      Filter: (CASE WHEN (octet_length((name_ar)::text) = length((name_ar)::text)) THEN lower(btrim(regexp_replace((name_ar)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_ar)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ '%fixture-000042%'::text)", "                                      Rows Removed by Filter: 1004", "                                      Buffers: shared hit=18", "                                ->  Seq Scan on villages villages_1  (cost=0.00..60.71 rows=1 width=8) (actual time=0.087..1.695 rows=1.00 loops=1)", "                                      Filter: (CASE WHEN (octet_length((name_en)::text) = length((name_en)::text)) THEN lower(btrim(regexp_replace((name_en)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_en)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ '%fixture-000042%'::text)", "                                      Rows Removed by Filter: 1004", "                                      Buffers: shared hit=18", "                                ->  Seq Scan on village_names  (cost=0.00..55.92 rows=1 width=8) (actual time=0.099..1.670 rows=1.00 loops=1)", "                                      Filter: (CASE WHEN (octet_length((name)::text) = length((name)::text)) THEN lower(btrim(regexp_replace((name)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ '%fixture-000042%'::text)", "                                      Rows Removed by Filter: 1009", "                                      Buffers: shared hit=13", "              ->  Index Scan using villages_pkey on villages v  (cost=0.28..8.29 rows=1 width=42) (actual time=0.009..0.009 rows=1.00 loops=1)", "                    Index Cond: (id = villages.id)", "                    Index Searches: 1", "                    Buffers: shared hit=3", "Planning Time: 0.489 ms", "Execution Time: 5.130 ms" ]
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "exact-canonical-name",
+    "sql" : "SELECT id FROM villages WHERE qaryati_search_normalize(name_en)='synthetic benchmark fixture-000042'",
+    "plan" : [ "Index Scan using idx_search_normalized_en on villages  (cost=0.28..8.29 rows=1 width=8) (actual time=0.011..0.012 rows=1.00 loops=1)", "  Index Cond: (CASE WHEN (octet_length((name_en)::text) = length((name_en)::text)) THEN lower(btrim(regexp_replace((name_en)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_en)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END = 'synthetic benchmark fixture-000042'::text)", "  Index Searches: 1", "  Buffers: shared hit=3", "Planning Time: 0.140 ms", "Execution Time: 0.023 ms" ]
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "exact-all-name-candidates",
+    "sql" : "SELECT v.id FROM villages v WHERE v.id IN (SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE 'synthetic benchmark fixture-000042' ESCAPE '!' UNION SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE 'synthetic benchmark fixture-000042' ESCAPE '!' UNION SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE 'synthetic benchmark fixture-000042' ESCAPE '!') ORDER BY v.name_ar,v.id LIMIT 20",
+    "plan" : [ "Limit  (cost=49.95..49.95 rows=3 width=42) (actual time=0.054..0.055 rows=1.00 loops=1)", "  Buffers: shared hit=11", "  ->  Sort  (cost=49.95..49.95 rows=3 width=42) (actual time=0.053..0.054 rows=1.00 loops=1)", "        Sort Key: v.name_ar, v.id", "        Sort Method: quicksort  Memory: 25kB", "        Buffers: shared hit=11", "        ->  Nested Loop  (cost=25.29..49.92 rows=3 width=42) (actual time=0.049..0.050 rows=1.00 loops=1)", "              Buffers: shared hit=11", "              ->  Unique  (cost=25.01..25.03 rows=3 width=8) (actual time=0.040..0.042 rows=1.00 loops=1)", "                    Buffers: shared hit=8", "                    ->  Sort  (cost=25.01..25.02 rows=3 width=8) (actual time=0.040..0.041 rows=2.00 loops=1)", "                          Sort Key: villages.id", "                          Sort Method: quicksort  Memory: 25kB", "                          Buffers: shared hit=8", "                          ->  Append  (cost=0.28..24.99 rows=3 width=8) (actual time=0.019..0.038 rows=2.00 loops=1)", "                                Buffers: shared hit=8", "                                ->  Index Scan using idx_search_normalized_ar on villages  (cost=0.28..8.33 rows=1 width=8) (actual time=0.018..0.019 rows=1.00 loops=1)", "                                      Index Cond: (CASE WHEN (octet_length((name_ar)::text) = length((name_ar)::text)) THEN lower(btrim(regexp_replace((name_ar)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_ar)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END = 'synthetic benchmark fixture-000042'::text)", "                                      Filter: (CASE WHEN (octet_length((name_ar)::text) = length((name_ar)::text)) THEN lower(btrim(regexp_replace((name_ar)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_ar)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ 'synthetic benchmark fixture-000042'::text)", "                                      Index Searches: 1", "                                      Buffers: shared hit=3", "                                ->  Index Scan using idx_search_normalized_en on villages villages_1  (cost=0.28..8.33 rows=1 width=8) (actual time=0.007..0.007 rows=1.00 loops=1)", "                                      Index Cond: (CASE WHEN (octet_length((name_en)::text) = length((name_en)::text)) THEN lower(btrim(regexp_replace((name_en)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_en)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END = 'synthetic benchmark fixture-000042'::text)", "                                      Filter: (CASE WHEN (octet_length((name_en)::text) = length((name_en)::text)) THEN lower(btrim(regexp_replace((name_en)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_en)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ 'synthetic benchmark fixture-000042'::text)", "                                      Index Searches: 1", "                                      Buffers: shared hit=3", "                                ->  Index Scan using idx_search_normalized_alias on village_names  (cost=0.28..8.33 rows=1 width=8) (actual time=0.011..0.011 rows=0.00 loops=1)", "                                      Index Cond: (CASE WHEN (octet_length((name)::text) = length((name)::text)) THEN lower(btrim(regexp_replace((name)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END = 'synthetic benchmark fixture-000042'::text)", "                                      Filter: (CASE WHEN (octet_length((name)::text) = length((name)::text)) THEN lower(btrim(regexp_replace((name)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ 'synthetic benchmark fixture-000042'::text)", "                                      Index Searches: 1", "                                      Buffers: shared hit=2", "              ->  Index Scan using villages_pkey on villages v  (cost=0.28..8.29 rows=1 width=42) (actual time=0.007..0.007 rows=1.00 loops=1)", "                    Index Cond: (id = villages.id)", "                    Index Searches: 1", "                    Buffers: shared hit=3", "Planning Time: 0.469 ms", "Execution Time: 0.087 ms" ]
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "submit-population-contribution",
+    "p50Ms" : 10.9996,
+    "p95Ms" : 19.6676,
+    "minMs" : 3.8871,
+    "maxMs" : 21.673,
+    "responseBytes" : 29,
+    "sqlStatementsMedian" : 9,
+    "sqlStatementsMax" : 9
+  }, {
+    "syntheticLocalities" : 1000,
+    "operation" : "approve-population-contribution",
+    "p50Ms" : 9.2186,
+    "p95Ms" : 13.1143,
+    "minMs" : 4.4114,
+    "maxMs" : 21.3439,
+    "responseBytes" : 406,
+    "sqlStatementsMedian" : 15,
+    "sqlStatementsMax" : 15
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "search-selective",
+    "p50Ms" : 82.7529,
+    "p95Ms" : 86.9975,
+    "minMs" : 45.7998,
+    "maxMs" : 104.8612,
+    "responseBytes" : 291,
+    "sqlStatementsMedian" : 1,
+    "sqlStatementsMax" : 1
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "search-broad-page",
+    "p50Ms" : 44.8987,
+    "p95Ms" : 47.874,
+    "minMs" : 40.4742,
+    "maxMs" : 49.8038,
+    "responseBytes" : 4592,
+    "sqlStatementsMedian" : 2,
+    "sqlStatementsMax" : 2
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "search-exact",
+    "p50Ms" : 5.6686,
+    "p95Ms" : 8.7899,
+    "minMs" : 4.3378,
+    "maxMs" : 14.2843,
+    "responseBytes" : 291,
+    "sqlStatementsMedian" : 1,
+    "sqlStatementsMax" : 1
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "search-prefix",
+    "p50Ms" : 6.1259,
+    "p95Ms" : 12.7334,
+    "minMs" : 5.1716,
+    "maxMs" : 20.1953,
+    "responseBytes" : 2317,
+    "sqlStatementsMedian" : 1,
+    "sqlStatementsMax" : 1
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "profile-20-population-20-events-20-landmarks",
+    "p50Ms" : 15.1349,
+    "p95Ms" : 30.7941,
+    "minMs" : 12.6602,
+    "maxMs" : 43.0345,
+    "responseBytes" : 13287,
+    "sqlStatementsMedian" : 12,
+    "sqlStatementsMax" : 12
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "pending-review-page",
+    "p50Ms" : 4.1153,
+    "p95Ms" : 5.1673,
+    "minMs" : 3.2,
+    "maxMs" : 8.5073,
+    "responseBytes" : 6903,
+    "sqlStatementsMedian" : 3,
+    "sqlStatementsMax" : 3
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "baseline-correlated-substring",
+    "sql" : "SELECT v.id FROM villages v WHERE qaryati_search_normalize(v.name_ar) LIKE '%fixture-000042%' ESCAPE '!' OR qaryati_search_normalize(v.name_en) LIKE '%fixture-000042%' ESCAPE '!' OR EXISTS (SELECT 1 FROM village_names n WHERE n.village_id=v.id AND qaryati_search_normalize(n.name) LIKE '%fixture-000042%' ESCAPE '!') ORDER BY v.name_ar,v.id LIMIT 20",
+    "plan" : [ "Limit  (cost=17.22..356.48 rows=20 width=42) (actual time=40.756..40.757 rows=1.00 loops=1)", "  Buffers: shared hit=372", "  ->  Incremental Sort  (cost=17.22..84901.05 rows=5004 width=42) (actual time=40.755..40.756 rows=1.00 loops=1)", "        Sort Key: v.name_ar, v.id", "        Presorted Key: v.name_ar", "        Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB", "        Buffers: shared hit=372", "        ->  Index Scan using idx_villages_name_ar on villages v  (cost=0.29..84675.87 rows=5004 width=42) (actual time=13.001..40.746 rows=1.00 loops=1)", "              Filter: ((CASE WHEN (octet_length((name_ar)::text) = length((name_ar)::text)) THEN lower(btrim(regexp_replace((name_ar)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_ar)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ '%fixture-000042%'::text) OR (CASE WHEN (octet_length((name_en)::text) = length((name_en)::text)) THEN lower(btrim(regexp_replace((name_en)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_en)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ '%fixture-000042%'::text) OR (ANY (id = (hashed SubPlan 2).col1)))", "              Rows Removed by Filter: 10005", "              Index Searches: 1", "              Buffers: shared hit=372", "              SubPlan 2", "                ->  Seq Scan on village_names n  (cost=0.00..549.42 rows=1 width=8) (actual time=0.113..12.845 rows=1.00 loops=1)", "                      Filter: (CASE WHEN (octet_length((name)::text) = length((name)::text)) THEN lower(btrim(regexp_replace((name)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ '%fixture-000042%'::text)", "                      Rows Removed by Filter: 10009", "                      Buffers: shared hit=124", "Planning Time: 0.514 ms", "Execution Time: 40.787 ms" ]
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "candidate-union-substring",
+    "sql" : "SELECT v.id FROM villages v WHERE v.id IN (SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE '%fixture-000042%' ESCAPE '!' UNION SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE '%fixture-000042%' ESCAPE '!' UNION SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE '%fixture-000042%' ESCAPE '!') ORDER BY v.name_ar,v.id LIMIT 20",
+    "plan" : [ "Limit  (cost=1770.92..1770.93 rows=3 width=42) (actual time=59.197..59.199 rows=1.00 loops=1)", "  Buffers: shared hit=473", "  ->  Sort  (cost=1770.92..1770.93 rows=3 width=42) (actual time=59.197..59.198 rows=1.00 loops=1)", "        Sort Key: v.name_ar, v.id", "        Sort Method: quicksort  Memory: 25kB", "        Buffers: shared hit=473", "        ->  Nested Loop  (cost=1746.26..1770.90 rows=3 width=42) (actual time=59.190..59.193 rows=1.00 loops=1)", "              Buffers: shared hit=473", "              ->  Unique  (cost=1745.97..1745.99 rows=3 width=8) (actual time=59.156..59.158 rows=1.00 loops=1)", "                    Buffers: shared hit=470", "                    ->  Sort  (cost=1745.97..1745.98 rows=3 width=8) (actual time=59.155..59.156 rows=3.00 loops=1)", "                          Sort Key: villages.id", "                          Sort Method: quicksort  Memory: 25kB", "                          Buffers: shared hit=470", "                          ->  Append  (cost=0.00..1745.95 rows=3 width=8) (actual time=0.139..59.151 rows=3.00 loops=1)", "                                Buffers: shared hit=470", "                                ->  Seq Scan on villages  (cost=0.00..598.25 rows=1 width=8) (actual time=0.139..23.771 rows=1.00 loops=1)", "                                      Filter: (CASE WHEN (octet_length((name_ar)::text) = length((name_ar)::text)) THEN lower(btrim(regexp_replace((name_ar)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_ar)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ '%fixture-000042%'::text)", "                                      Rows Removed by Filter: 10005", "                                      Buffers: shared hit=173", "                                ->  Seq Scan on villages villages_1  (cost=0.00..598.25 rows=1 width=8) (actual time=0.117..18.575 rows=1.00 loops=1)", "                                      Filter: (CASE WHEN (octet_length((name_en)::text) = length((name_en)::text)) THEN lower(btrim(regexp_replace((name_en)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_en)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ '%fixture-000042%'::text)", "                                      Rows Removed by Filter: 10005", "                                      Buffers: shared hit=173", "                                ->  Seq Scan on village_names  (cost=0.00..549.42 rows=1 width=8) (actual time=0.115..16.799 rows=1.00 loops=1)", "                                      Filter: (CASE WHEN (octet_length((name)::text) = length((name)::text)) THEN lower(btrim(regexp_replace((name)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ '%fixture-000042%'::text)", "                                      Rows Removed by Filter: 10009", "                                      Buffers: shared hit=124", "              ->  Index Scan using villages_pkey on villages v  (cost=0.29..8.30 rows=1 width=42) (actual time=0.031..0.031 rows=1.00 loops=1)", "                    Index Cond: (id = villages.id)", "                    Index Searches: 1", "                    Buffers: shared hit=3", "Planning Time: 0.389 ms", "Execution Time: 59.227 ms" ]
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "exact-canonical-name",
+    "sql" : "SELECT id FROM villages WHERE qaryati_search_normalize(name_en)='synthetic benchmark fixture-000042'",
+    "plan" : [ "Index Scan using idx_search_normalized_en on villages  (cost=0.29..8.30 rows=1 width=8) (actual time=0.012..0.013 rows=1.00 loops=1)", "  Index Cond: (CASE WHEN (octet_length((name_en)::text) = length((name_en)::text)) THEN lower(btrim(regexp_replace((name_en)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_en)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END = 'synthetic benchmark fixture-000042'::text)", "  Index Searches: 1", "  Buffers: shared hit=3", "Planning Time: 0.161 ms", "Execution Time: 0.026 ms" ]
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "exact-all-name-candidates",
+    "sql" : "SELECT v.id FROM villages v WHERE v.id IN (SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE 'synthetic benchmark fixture-000042' ESCAPE '!' UNION SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE 'synthetic benchmark fixture-000042' ESCAPE '!' UNION SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE 'synthetic benchmark fixture-000042' ESCAPE '!') ORDER BY v.name_ar,v.id LIMIT 20",
+    "plan" : [ "Limit  (cost=49.99..50.00 rows=3 width=42) (actual time=0.041..0.041 rows=1.00 loops=1)", "  Buffers: shared hit=11", "  ->  Sort  (cost=49.99..50.00 rows=3 width=42) (actual time=0.040..0.041 rows=1.00 loops=1)", "        Sort Key: v.name_ar, v.id", "        Sort Method: quicksort  Memory: 25kB", "        Buffers: shared hit=11", "        ->  Nested Loop  (cost=25.33..49.97 rows=3 width=42) (actual time=0.035..0.036 rows=1.00 loops=1)", "              Buffers: shared hit=11", "              ->  Unique  (cost=25.04..25.06 rows=3 width=8) (actual time=0.031..0.032 rows=1.00 loops=1)", "                    Buffers: shared hit=8", "                    ->  Sort  (cost=25.04..25.05 rows=3 width=8) (actual time=0.030..0.031 rows=2.00 loops=1)", "                          Sort Key: villages.id", "                          Sort Method: quicksort  Memory: 25kB", "                          Buffers: shared hit=8", "                          ->  Append  (cost=0.29..25.02 rows=3 width=8) (actual time=0.017..0.028 rows=2.00 loops=1)", "                                Buffers: shared hit=8", "                                ->  Index Scan using idx_search_normalized_ar on villages  (cost=0.29..8.34 rows=1 width=8) (actual time=0.016..0.017 rows=1.00 loops=1)", "                                      Index Cond: (CASE WHEN (octet_length((name_ar)::text) = length((name_ar)::text)) THEN lower(btrim(regexp_replace((name_ar)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_ar)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END = 'synthetic benchmark fixture-000042'::text)", "                                      Filter: (CASE WHEN (octet_length((name_ar)::text) = length((name_ar)::text)) THEN lower(btrim(regexp_replace((name_ar)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_ar)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ 'synthetic benchmark fixture-000042'::text)", "                                      Index Searches: 1", "                                      Buffers: shared hit=3", "                                ->  Index Scan using idx_search_normalized_en on villages villages_1  (cost=0.29..8.34 rows=1 width=8) (actual time=0.006..0.006 rows=1.00 loops=1)", "                                      Index Cond: (CASE WHEN (octet_length((name_en)::text) = length((name_en)::text)) THEN lower(btrim(regexp_replace((name_en)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_en)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END = 'synthetic benchmark fixture-000042'::text)", "                                      Filter: (CASE WHEN (octet_length((name_en)::text) = length((name_en)::text)) THEN lower(btrim(regexp_replace((name_en)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_en)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ 'synthetic benchmark fixture-000042'::text)", "                                      Index Searches: 1", "                                      Buffers: shared hit=3", "                                ->  Index Scan using idx_search_normalized_alias on village_names  (cost=0.29..8.34 rows=1 width=8) (actual time=0.004..0.004 rows=0.00 loops=1)", "                                      Index Cond: (CASE WHEN (octet_length((name)::text) = length((name)::text)) THEN lower(btrim(regexp_replace((name)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END = 'synthetic benchmark fixture-000042'::text)", "                                      Filter: (CASE WHEN (octet_length((name)::text) = length((name)::text)) THEN lower(btrim(regexp_replace((name)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ 'synthetic benchmark fixture-000042'::text)", "                                      Index Searches: 1", "                                      Buffers: shared hit=2", "              ->  Index Scan using villages_pkey on villages v  (cost=0.29..8.30 rows=1 width=42) (actual time=0.003..0.003 rows=1.00 loops=1)", "                    Index Cond: (id = villages.id)", "                    Index Searches: 1", "                    Buffers: shared hit=3", "Planning Time: 0.457 ms", "Execution Time: 0.072 ms" ]
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "submit-population-contribution",
+    "p50Ms" : 7.3839,
+    "p95Ms" : 12.0773,
+    "minMs" : 4.9755,
+    "maxMs" : 12.7512,
+    "responseBytes" : 30,
+    "sqlStatementsMedian" : 9,
+    "sqlStatementsMax" : 9
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "approve-population-contribution",
+    "p50Ms" : 9.3288,
+    "p95Ms" : 16.4551,
+    "minMs" : 5.4644,
+    "maxMs" : 28.512,
+    "responseBytes" : 408,
+    "sqlStatementsMedian" : 15,
+    "sqlStatementsMax" : 15
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "search-english-alias",
+    "p50Ms" : 6.3534,
+    "p95Ms" : 9.3169,
+    "minMs" : 5.3834,
+    "maxMs" : 13.0297,
+    "responseBytes" : 291,
+    "sqlStatementsMedian" : 1,
+    "sqlStatementsMax" : 1
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "search-filtered-prefix",
+    "p50Ms" : 6.0716,
+    "p95Ms" : 7.3246,
+    "minMs" : 5.465,
+    "maxMs" : 7.5388,
+    "responseBytes" : 2317,
+    "sqlStatementsMedian" : 1,
+    "sqlStatementsMax" : 1
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "search-governorate-page",
+    "p50Ms" : 41.1195,
+    "p95Ms" : 48.8039,
+    "minMs" : 38.082,
+    "maxMs" : 56.6545,
+    "responseBytes" : 4568,
+    "sqlStatementsMedian" : 2,
+    "sqlStatementsMax" : 2
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "search-descending-page",
+    "p50Ms" : 86.0841,
+    "p95Ms" : 91.2378,
+    "minMs" : 82.9322,
+    "maxMs" : 92.4708,
+    "responseBytes" : 4612,
+    "sqlStatementsMedian" : 2,
+    "sqlStatementsMax" : 2
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "identity-candidates",
+    "p50Ms" : 4.2983,
+    "p95Ms" : 5.9179,
+    "minMs" : 3.7103,
+    "maxMs" : 9.7862,
+    "responseBytes" : 513,
+    "sqlStatementsMedian" : 2,
+    "sqlStatementsMax" : 2
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "exact-alias",
+    "sql" : "SELECT village_id FROM village_names WHERE qaryati_search_normalize(name)='synthetic alias fixture-000042'",
+    "plan" : [ "Index Scan using idx_search_normalized_alias on village_names  (cost=0.29..8.30 rows=1 width=8) (actual time=0.031..0.032 rows=1.00 loops=1)", "  Index Cond: (CASE WHEN (octet_length((name)::text) = length((name)::text)) THEN lower(btrim(regexp_replace((name)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END = 'synthetic alias fixture-000042'::text)", "  Index Searches: 1", "  Buffers: shared hit=3", "Planning Time: 0.204 ms", "Execution Time: 0.054 ms" ]
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "prefix-name",
+    "sql" : "SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE 'synthetic benchmark fixture-00004%' ESCAPE '!'",
+    "plan" : [ "Index Scan using idx_search_normalized_en on villages  (cost=0.29..8.34 rows=1 width=8) (actual time=0.029..0.051 rows=10.00 loops=1)", "  Index Cond: ((CASE WHEN (octet_length((name_en)::text) = length((name_en)::text)) THEN lower(btrim(regexp_replace((name_en)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_en)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~>=~ 'synthetic benchmark fixture-00004'::text) AND (CASE WHEN (octet_length((name_en)::text) = length((name_en)::text)) THEN lower(btrim(regexp_replace((name_en)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_en)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~<~ 'synthetic benchmark fixture-00005'::text))", "  Filter: (CASE WHEN (octet_length((name_en)::text) = length((name_en)::text)) THEN lower(btrim(regexp_replace((name_en)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_en)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ 'synthetic benchmark fixture-00004%'::text)", "  Index Searches: 1", "  Buffers: shared hit=3", "Planning Time: 0.228 ms", "Execution Time: 0.069 ms" ]
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "filtered-prefix",
+    "sql" : "SELECT v.id FROM villages v JOIN locality_metadata m ON m.village_id=v.id WHERE qaryati_search_normalize(v.name_en) LIKE 'synthetic benchmark fixture-00004%' ESCAPE '!' AND qaryati_region_key(v.governorate)=qaryati_region_key('Synthetic benchmark region') AND m.locality_type='VILLAGE' ORDER BY v.name_ar,v.id LIMIT 20",
+    "plan" : [ "Limit  (cost=16.75..16.76 rows=1 width=42) (actual time=0.118..0.120 rows=10.00 loops=1)", "  Buffers: shared hit=33", "  ->  Sort  (cost=16.75..16.76 rows=1 width=42) (actual time=0.117..0.118 rows=10.00 loops=1)", "        Sort Key: v.name_ar, v.id", "        Sort Method: quicksort  Memory: 25kB", "        Buffers: shared hit=33", "        ->  Nested Loop  (cost=0.57..16.74 rows=1 width=42) (actual time=0.030..0.107 rows=10.00 loops=1)", "              Buffers: shared hit=33", "              ->  Index Scan using idx_search_normalized_en on villages v  (cost=0.29..8.44 rows=1 width=42) (actual time=0.025..0.083 rows=10.00 loops=1)", "                    Index Cond: ((CASE WHEN (octet_length((name_en)::text) = length((name_en)::text)) THEN lower(btrim(regexp_replace((name_en)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_en)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~>=~ 'synthetic benchmark fixture-00004'::text) AND (CASE WHEN (octet_length((name_en)::text) = length((name_en)::text)) THEN lower(btrim(regexp_replace((name_en)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_en)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~<~ 'synthetic benchmark fixture-00005'::text))", "                    Filter: ((CASE WHEN (octet_length((name_en)::text) = length((name_en)::text)) THEN lower(btrim(regexp_replace((name_en)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_en)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ 'synthetic benchmark fixture-00004%'::text) AND (CASE CASE WHEN (octet_length((governorate)::text) = length((governorate)::text)) THEN lower(btrim(regexp_replace((governorate)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((governorate)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END WHEN 'نابلس'::text THEN 'nablus'::text WHEN 'جنين'::text THEN 'jenin'::text WHEN 'بيت لحم'::text THEN 'bethlehem'::text WHEN 'سلفيت'::text THEN 'salfit'::text WHEN 'الخليل'::text THEN 'hebron'::text WHEN 'القدس'::text THEN 'jerusalem'::text WHEN 'رام الله'::text THEN 'ramallah'::text WHEN 'رام الله والبيره'::text THEN 'ramallah'::text WHEN 'ramallah and al-bireh'::text THEN 'ramallah'::text WHEN 'طولكرم'::text THEN 'tulkarm'::text WHEN 'قلقيليه'::text THEN 'qalqilya'::text WHEN 'طوباس'::text THEN 'tubas'::text WHEN 'اريحا'::text THEN 'jericho'::text WHEN 'غزه'::text THEN 'gaza'::text WHEN 'عكا'::text THEN 'acre'::text ELSE CASE WHEN (octet_length((governorate)::text) = length((governorate)::text)) THEN lower(btrim(regexp_replace((governorate)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((governorate)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END END = 'synthetic benchmark region'::text))", "                    Index Searches: 1", "                    Buffers: shared hit=3", "              ->  Index Scan using locality_metadata_pkey on locality_metadata m  (cost=0.29..8.30 rows=1 width=8) (actual time=0.002..0.002 rows=1.00 loops=10)", "                    Index Cond: (village_id = v.id)", "                    Filter: ((locality_type)::text = 'VILLAGE'::text)", "                    Index Searches: 10", "                    Buffers: shared hit=30", "Planning:", "  Buffers: shared hit=12", "Planning Time: 0.601 ms", "Execution Time: 0.158 ms" ]
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "broad-count",
+    "sql" : "SELECT count(*) FROM villages v WHERE qaryati_search_normalize(v.name_ar) LIKE '%benchmark%' OR qaryati_search_normalize(v.name_en) LIKE '%benchmark%' OR EXISTS (SELECT 1 FROM village_names n WHERE n.village_id=v.id AND qaryati_search_normalize(n.name) LIKE '%benchmark%')",
+    "plan" : [ "Aggregate  (cost=84348.48..84348.49 rows=1 width=8) (actual time=36.426..36.427 rows=1.00 loops=1)", "  Buffers: shared hit=297", "  ->  Seq Scan on villages v  (cost=0.00..84323.46 rows=10006 width=0) (actual time=16.456..35.896 rows=10002.00 loops=1)", "        Filter: ((CASE WHEN (octet_length((name_ar)::text) = length((name_ar)::text)) THEN lower(btrim(regexp_replace((name_ar)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_ar)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ '%benchmark%'::text) OR (CASE WHEN (octet_length((name_en)::text) = length((name_en)::text)) THEN lower(btrim(regexp_replace((name_en)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_en)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ '%benchmark%'::text) OR (ANY (id = (hashed SubPlan 2).col1)))", "        Rows Removed by Filter: 5", "        Buffers: shared hit=297", "        SubPlan 2", "          ->  Seq Scan on village_names n  (cost=0.00..549.42 rows=1 width=8) (actual time=16.384..16.384 rows=0.00 loops=1)", "                Filter: (CASE WHEN (octet_length((name)::text) = length((name)::text)) THEN lower(btrim(regexp_replace((name)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ '%benchmark%'::text)", "                Rows Removed by Filter: 10010", "                Buffers: shared hit=124", "Planning Time: 0.581 ms", "Execution Time: 36.476 ms" ]
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "governorate-page",
+    "sql" : "SELECT v.id FROM villages v WHERE qaryati_region_key(v.governorate)=qaryati_region_key('Synthetic benchmark region') ORDER BY v.name_ar,v.id LIMIT 20",
+    "plan" : [ "Limit  (cost=32.81..671.01 rows=20 width=42) (actual time=0.126..0.129 rows=20.00 loops=1)", "  Buffers: shared hit=5", "  ->  Incremental Sort  (cost=32.81..1628.32 rows=50 width=42) (actual time=0.126..0.127 rows=20.00 loops=1)", "        Sort Key: name_ar, id", "        Presorted Key: name_ar", "        Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 26kB  Peak Memory: 26kB", "        Buffers: shared hit=5", "        ->  Index Scan using idx_villages_name_ar on villages v  (cost=0.29..1626.07 rows=50 width=42) (actual time=0.031..0.104 rows=21.00 loops=1)", "              Filter: (CASE CASE WHEN (octet_length((governorate)::text) = length((governorate)::text)) THEN lower(btrim(regexp_replace((governorate)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((governorate)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END WHEN 'نابلس'::text THEN 'nablus'::text WHEN 'جنين'::text THEN 'jenin'::text WHEN 'بيت لحم'::text THEN 'bethlehem'::text WHEN 'سلفيت'::text THEN 'salfit'::text WHEN 'الخليل'::text THEN 'hebron'::text WHEN 'القدس'::text THEN 'jerusalem'::text WHEN 'رام الله'::text THEN 'ramallah'::text WHEN 'رام الله والبيره'::text THEN 'ramallah'::text WHEN 'ramallah and al-bireh'::text THEN 'ramallah'::text WHEN 'طولكرم'::text THEN 'tulkarm'::text WHEN 'قلقيليه'::text THEN 'qalqilya'::text WHEN 'طوباس'::text THEN 'tubas'::text WHEN 'اريحا'::text THEN 'jericho'::text WHEN 'غزه'::text THEN 'gaza'::text WHEN 'عكا'::text THEN 'acre'::text ELSE CASE WHEN (octet_length((governorate)::text) = length((governorate)::text)) THEN lower(btrim(regexp_replace((governorate)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((governorate)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END END = 'synthetic benchmark region'::text)", "              Rows Removed by Filter: 2", "              Index Searches: 1", "              Buffers: shared hit=5", "Planning Time: 0.314 ms", "Execution Time: 0.148 ms" ]
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "search-arabic-alias",
+    "p50Ms" : 5.1718,
+    "p95Ms" : 5.5668,
+    "minMs" : 4.1911,
+    "maxMs" : 5.708,
+    "responseBytes" : 291,
+    "sqlStatementsMedian" : 1,
+    "sqlStatementsMax" : 1
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "arabic-alias",
+    "sql" : "SELECT village_id FROM village_names WHERE qaryati_search_normalize(name)='تجمع قياس اصطناعي-000042'",
+    "plan" : [ "Index Scan using idx_search_normalized_alias on village_names  (cost=0.29..8.30 rows=1 width=8) (actual time=0.014..0.015 rows=1.00 loops=1)", "  Index Cond: (CASE WHEN (octet_length((name)::text) = length((name)::text)) THEN lower(btrim(regexp_replace((name)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END = 'تجمع قياس اصطناعي-000042'::text)", "  Index Searches: 1", "  Buffers: shared hit=3", "Planning Time: 0.123 ms", "Execution Time: 0.027 ms" ]
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "actual-api-exact-1",
+    "sql" : "select v1_0.id,v1_0.governorate,v1_0.latitude,l2_0.village_id,l2_0.historical_district,l2_0.historical_status,l2_0.locality_type,l2_0.verified_on,v1_0.location_description,v1_0.longitude,v1_0.name_ar,v1_0.name_en,v1_0.name_origin from villages v1_0 left join locality_metadata l1_0 on l1_0.village_id=v1_0.id left join locality_metadata l2_0 on l2_0.village_id=v1_0.id where v1_0.id in (select v2_0.id from villages v2_0 where cast(qaryati_search_normalize(v2_0.name_ar) as varchar) like ? escape '!' union select v3_0.id from villages v3_0 where cast(qaryati_search_normalize(v3_0.name_en) as varchar) like ? escape '!' union select vn1_0.village_id from village_names vn1_0 where cast(qaryati_search_normalize(vn1_0.name) as varchar) like ? escape '!') and (?='' or l1_0.locality_type=?) and (?='' or coalesce(l1_0.historical_status,'UNKNOWN')=?) and (?='' or qaryati_region_key(l1_0.historical_district)=qaryati_region_key(?)) and (?='' or qaryati_region_key(v1_0.governorate)=qaryati_region_key(?)) order by v1_0.name_ar,v1_0.id fetch first ? rows only",
+    "bindings" : [ "synthetic benchmark fixture-000042", "synthetic benchmark fixture-000042", "synthetic benchmark fixture-000042", "", "", "", "", "", "", "", "", 20 ],
+    "plan" : [ "Limit  (cost=51.04..51.04 rows=3 width=430) (actual time=0.055..0.056 rows=1.00 loops=1)", "  Buffers: shared hit=14", "  ->  Sort  (cost=51.04..51.04 rows=3 width=430) (actual time=0.054..0.055 rows=1.00 loops=1)", "        Sort Key: v1_0.name_ar, v1_0.id", "        Sort Method: quicksort  Memory: 25kB", "        Buffers: shared hit=14", "        ->  Nested Loop Left Join  (cost=25.61..51.01 rows=3 width=430) (actual time=0.048..0.049 rows=1.00 loops=1)", "              Buffers: shared hit=14", "              ->  Nested Loop  (cost=25.33..49.97 rows=3 width=184) (actual time=0.042..0.044 rows=1.00 loops=1)", "                    Buffers: shared hit=11", "                    ->  Unique  (cost=25.04..25.06 rows=3 width=8) (actual time=0.038..0.039 rows=1.00 loops=1)", "                          Buffers: shared hit=8", "                          ->  Sort  (cost=25.04..25.05 rows=3 width=8) (actual time=0.037..0.038 rows=2.00 loops=1)", "                                Sort Key: v2_0.id", "                                Sort Method: quicksort  Memory: 25kB", "                                Buffers: shared hit=8", "                                ->  Append  (cost=0.29..25.02 rows=3 width=8) (actual time=0.019..0.033 rows=2.00 loops=1)", "                                      Buffers: shared hit=8", "                                      ->  Index Scan using idx_search_normalized_ar on villages v2_0  (cost=0.29..8.34 rows=1 width=8) (actual time=0.019..0.019 rows=1.00 loops=1)", "                                            Index Cond: (CASE WHEN (octet_length((name_ar)::text) = length((name_ar)::text)) THEN lower(btrim(regexp_replace((name_ar)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_ar)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END = 'synthetic benchmark fixture-000042'::text)", "                                            Filter: (CASE WHEN (octet_length((name_ar)::text) = length((name_ar)::text)) THEN lower(btrim(regexp_replace((name_ar)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_ar)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ 'synthetic benchmark fixture-000042'::text)", "                                            Index Searches: 1", "                                            Buffers: shared hit=3", "                                      ->  Index Scan using idx_search_normalized_en on villages v3_0  (cost=0.29..8.34 rows=1 width=8) (actual time=0.008..0.008 rows=1.00 loops=1)", "                                            Index Cond: (CASE WHEN (octet_length((name_en)::text) = length((name_en)::text)) THEN lower(btrim(regexp_replace((name_en)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_en)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END = 'synthetic benchmark fixture-000042'::text)", "                                            Filter: (CASE WHEN (octet_length((name_en)::text) = length((name_en)::text)) THEN lower(btrim(regexp_replace((name_en)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_en)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ 'synthetic benchmark fixture-000042'::text)", "                                            Index Searches: 1", "                                            Buffers: shared hit=3", "                                      ->  Index Scan using idx_search_normalized_alias on village_names vn1_0  (cost=0.29..8.34 rows=1 width=8) (actual time=0.004..0.004 rows=0.00 loops=1)", "                                            Index Cond: (CASE WHEN (octet_length((name)::text) = length((name)::text)) THEN lower(btrim(regexp_replace((name)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END = 'synthetic benchmark fixture-000042'::text)", "                                            Filter: (CASE WHEN (octet_length((name)::text) = length((name)::text)) THEN lower(btrim(regexp_replace((name)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ 'synthetic benchmark fixture-000042'::text)", "                                            Index Searches: 1", "                                            Buffers: shared hit=2", "                    ->  Index Scan using villages_pkey on villages v1_0  (cost=0.29..8.30 rows=1 width=184) (actual time=0.002..0.003 rows=1.00 loops=1)", "                          Index Cond: (id = v2_0.id)", "                          Index Searches: 1", "                          Buffers: shared hit=3", "              ->  Index Scan using locality_metadata_pkey on locality_metadata l2_0  (cost=0.29..0.35 rows=1 width=246) (actual time=0.005..0.005 rows=1.00 loops=1)", "                    Index Cond: (village_id = v1_0.id)", "                    Index Searches: 1", "                    Buffers: shared hit=3", "Planning:", "  Buffers: shared hit=12", "Planning Time: 0.720 ms", "Execution Time: 0.143 ms" ]
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "actual-api-contains-1",
+    "sql" : "select v1_0.id,v1_0.governorate,v1_0.latitude,l2_0.village_id,l2_0.historical_district,l2_0.historical_status,l2_0.locality_type,l2_0.verified_on,v1_0.location_description,v1_0.longitude,v1_0.name_ar,v1_0.name_en,v1_0.name_origin from villages v1_0 left join locality_metadata l1_0 on l1_0.village_id=v1_0.id left join locality_metadata l2_0 on l2_0.village_id=v1_0.id where (?='' or cast(qaryati_search_normalize(v1_0.name_ar) as varchar) like ? escape '!' or cast(qaryati_search_normalize(v1_0.name_en) as varchar) like ? escape '!' or exists(select vn1_0.id from village_names vn1_0 where vn1_0.village_id=v1_0.id and cast(qaryati_search_normalize(vn1_0.name) as varchar) like ? escape '!')) and (?='' or l1_0.locality_type=?) and (?='' or coalesce(l1_0.historical_status,'UNKNOWN')=?) and (?='' or qaryati_region_key(l1_0.historical_district)=qaryati_region_key(?)) and (?='' or qaryati_region_key(v1_0.governorate)=qaryati_region_key(?)) order by v1_0.name_ar,v1_0.id fetch first ? rows only",
+    "bindings" : [ "Synthetic benchmark fixture-000042", "%synthetic benchmark fixture-000042%", "%synthetic benchmark fixture-000042%", "%synthetic benchmark fixture-000042%", "", "", "", "", "", "", "", "", 20 ],
+    "plan" : [ "Limit  (cost=17.90..365.03 rows=20 width=430) (actual time=51.354..51.356 rows=1.00 loops=1)", "  Buffers: shared hit=377", "  ->  Incremental Sort  (cost=17.90..86870.65 rows=5004 width=430) (actual time=51.352..51.354 rows=1.00 loops=1)", "        Sort Key: v1_0.name_ar, v1_0.id", "        Presorted Key: v1_0.name_ar", "        Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB", "        Buffers: shared hit=377", "        ->  Nested Loop Left Join  (cost=0.57..86645.47 rows=5004 width=430) (actual time=16.921..51.345 rows=1.00 loops=1)", "              Buffers: shared hit=377", "              ->  Index Scan using idx_villages_name_ar on villages v1_0  (cost=0.29..84675.87 rows=5004 width=184) (actual time=16.905..51.327 rows=1.00 loops=1)", "                    Filter: ((CASE WHEN (octet_length((name_ar)::text) = length((name_ar)::text)) THEN lower(btrim(regexp_replace((name_ar)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_ar)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ '%synthetic benchmark fixture-000042%'::text) OR (CASE WHEN (octet_length((name_en)::text) = length((name_en)::text)) THEN lower(btrim(regexp_replace((name_en)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_en)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ '%synthetic benchmark fixture-000042%'::text) OR (ANY (id = (hashed SubPlan 2).col1)))", "                    Rows Removed by Filter: 10006", "                    Index Searches: 1", "                    Buffers: shared hit=374", "                    SubPlan 2", "                      ->  Seq Scan on village_names vn1_0  (cost=0.00..554.67 rows=1 width=8) (actual time=16.718..16.718 rows=0.00 loops=1)", "                            Filter: (CASE WHEN (octet_length((name)::text) = length((name)::text)) THEN lower(btrim(regexp_replace((name)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ '%synthetic benchmark fixture-000042%'::text)", "                            Rows Removed by Filter: 10110", "                            Buffers: shared hit=125", "              ->  Index Scan using locality_metadata_pkey on locality_metadata l2_0  (cost=0.29..0.39 rows=1 width=246) (actual time=0.013..0.013 rows=1.00 loops=1)", "                    Index Cond: (village_id = v1_0.id)", "                    Index Searches: 1", "                    Buffers: shared hit=3", "Planning:", "  Buffers: shared hit=12", "Planning Time: 0.666 ms", "Execution Time: 51.398 ms" ]
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "search-arabic-canonical-exact",
+    "p50Ms" : 5.7031,
+    "p95Ms" : 6.0753,
+    "minMs" : 4.5826,
+    "maxMs" : 6.2849,
+    "responseBytes" : 296,
+    "sqlStatementsMedian" : 1,
+    "sqlStatementsMax" : 1
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "search-arabic-canonical-contains",
+    "p50Ms" : 102.1334,
+    "p95Ms" : 107.9349,
+    "minMs" : 98.5575,
+    "maxMs" : 108.1105,
+    "responseBytes" : 296,
+    "sqlStatementsMedian" : 1,
+    "sqlStatementsMax" : 1
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "search-arabic-broad-page",
+    "p50Ms" : 98.4168,
+    "p95Ms" : 106.9935,
+    "minMs" : 95.9129,
+    "maxMs" : 129.7582,
+    "responseBytes" : 4692,
+    "sqlStatementsMedian" : 2,
+    "sqlStatementsMax" : 2
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "arabic-canonical-exact",
+    "sql" : "SELECT id FROM villages WHERE qaryati_search_normalize(name_ar)='تجمع قياس اصطناعي-000042'",
+    "plan" : [ "Index Scan using idx_search_normalized_ar on villages  (cost=0.29..8.30 rows=1 width=8) (actual time=0.015..0.015 rows=1.00 loops=1)", "  Index Cond: (CASE WHEN (octet_length((name_ar)::text) = length((name_ar)::text)) THEN lower(btrim(regexp_replace((name_ar)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_ar)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END = 'تجمع قياس اصطناعي-000042'::text)", "  Index Searches: 1", "  Buffers: shared hit=3", "Planning Time: 0.162 ms", "Execution Time: 0.029 ms" ]
+  }, {
+    "syntheticLocalities" : 10000,
+    "operation" : "arabic-canonical-contains",
+    "sql" : "SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE '%تجمع قياس اصطناعي-000042%' ORDER BY name_ar,id LIMIT 20",
+    "plan" : [ "Limit  (cost=770.31..770.31 rows=1 width=47) (actual time=56.661..56.663 rows=1.00 loops=1)", "  Buffers: shared hit=345", "  ->  Sort  (cost=770.31..770.31 rows=1 width=47) (actual time=56.660..56.661 rows=1.00 loops=1)", "        Sort Key: name_ar, id", "        Sort Method: quicksort  Memory: 25kB", "        Buffers: shared hit=345", "        ->  Seq Scan on villages  (cost=0.00..770.30 rows=1 width=47) (actual time=0.337..56.653 rows=1.00 loops=1)", "              Filter: (CASE WHEN (octet_length((name_ar)::text) = length((name_ar)::text)) THEN lower(btrim(regexp_replace((name_ar)::text, '[[:space:]]+'::text, ' '::text, 'g'::text))) ELSE btrim(regexp_replace(regexp_replace(translate(lower(NORMALIZE(COALESCE((name_ar)::text, ''::text), NFKC)), 'أإآٱىة'::text, 'اااايه'::text), '[ـًٌٍَُِّْٰ​‌‍‎‏]+'::text, ''::text, 'g'::text), '[[:space:]]+'::text, ' '::text, 'g'::text)) END ~~ '%تجمع قياس اصطناعي-000042%'::text)", "              Rows Removed by Filter: 10006", "              Buffers: shared hit=345", "Planning Time: 0.168 ms", "Execution Time: 56.679 ms" ]
+  } ],
+  "indexInventory" : [ {
+    "tablename" : "app_users",
+    "indexname" : "app_users_email_key",
+    "indexdef" : "CREATE UNIQUE INDEX app_users_email_key ON public.app_users USING btree (email)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "app_users",
+    "indexname" : "app_users_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX app_users_pkey ON public.app_users USING btree (id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "auth_sessions",
+    "indexname" : "auth_sessions_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX auth_sessions_pkey ON public.auth_sessions USING btree (token_hash)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "auth_sessions",
+    "indexname" : "idx_auth_sessions_expiry",
+    "indexdef" : "CREATE INDEX idx_auth_sessions_expiry ON public.auth_sessions USING btree (expires_at)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "auth_sessions",
+    "indexname" : "idx_auth_sessions_user_id",
+    "indexdef" : "CREATE INDEX idx_auth_sessions_user_id ON public.auth_sessions USING btree (user_id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "contribution_publications",
+    "indexname" : "contribution_publications_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX contribution_publications_pkey ON public.contribution_publications USING btree (request_id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "contribution_publications",
+    "indexname" : "idx_publications_locality",
+    "indexdef" : "CREATE INDEX idx_publications_locality ON public.contribution_publications USING btree (village_id, request_id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "edit_history_proposals",
+    "indexname" : "edit_history_proposals_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX edit_history_proposals_pkey ON public.edit_history_proposals USING btree (request_id)",
+    "size" : "8192 bytes"
+  }, {
+    "tablename" : "edit_history_proposals",
+    "indexname" : "idx_history_proposal_target",
+    "indexdef" : "CREATE INDEX idx_history_proposal_target ON public.edit_history_proposals USING btree (target_id)",
+    "size" : "8192 bytes"
+  }, {
+    "tablename" : "edit_landmark_proposals",
+    "indexname" : "edit_landmark_proposals_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX edit_landmark_proposals_pkey ON public.edit_landmark_proposals USING btree (request_id)",
+    "size" : "8192 bytes"
+  }, {
+    "tablename" : "edit_landmark_proposals",
+    "indexname" : "idx_landmark_proposal_target",
+    "indexdef" : "CREATE INDEX idx_landmark_proposal_target ON public.edit_landmark_proposals USING btree (target_id)",
+    "size" : "8192 bytes"
+  }, {
+    "tablename" : "edit_name_proposals",
+    "indexname" : "edit_name_proposals_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX edit_name_proposals_pkey ON public.edit_name_proposals USING btree (request_id)",
+    "size" : "8192 bytes"
+  }, {
+    "tablename" : "edit_name_proposals",
+    "indexname" : "idx_name_proposal_target",
+    "indexdef" : "CREATE INDEX idx_name_proposal_target ON public.edit_name_proposals USING btree (target_id)",
+    "size" : "8192 bytes"
+  }, {
+    "tablename" : "edit_population_proposals",
+    "indexname" : "edit_population_proposals_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX edit_population_proposals_pkey ON public.edit_population_proposals USING btree (request_id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "edit_population_proposals",
+    "indexname" : "idx_population_proposal_target",
+    "indexdef" : "CREATE INDEX idx_population_proposal_target ON public.edit_population_proposals USING btree (target_id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "edit_requests",
+    "indexname" : "edit_requests_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX edit_requests_pkey ON public.edit_requests USING btree (id)",
+    "size" : "40 kB"
+  }, {
+    "tablename" : "edit_requests",
+    "indexname" : "idx_edit_pending_id",
+    "indexdef" : "CREATE INDEX idx_edit_pending_id ON public.edit_requests USING btree (id) WHERE ((status)::text = 'PENDING'::text)",
+    "size" : "40 kB"
+  }, {
+    "tablename" : "edit_requests",
+    "indexname" : "idx_edit_pending_submission",
+    "indexdef" : "CREATE UNIQUE INDEX idx_edit_pending_submission ON public.edit_requests USING btree (editor_id, submission_key) WHERE (((status)::text = 'PENDING'::text) AND (submission_key IS NOT NULL))",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "edit_requests",
+    "indexname" : "idx_edit_requests_editor",
+    "indexdef" : "CREATE INDEX idx_edit_requests_editor ON public.edit_requests USING btree (editor_id, id DESC)",
+    "size" : "80 kB"
+  }, {
+    "tablename" : "edit_requests",
+    "indexname" : "idx_edit_requests_status",
+    "indexdef" : "CREATE INDEX idx_edit_requests_status ON public.edit_requests USING btree (status, created_at)",
+    "size" : "40 kB"
+  }, {
+    "tablename" : "edit_reviews",
+    "indexname" : "edit_reviews_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX edit_reviews_pkey ON public.edit_reviews USING btree (id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "edit_reviews",
+    "indexname" : "edit_reviews_request_id_key",
+    "indexdef" : "CREATE UNIQUE INDEX edit_reviews_request_id_key ON public.edit_reviews USING btree (request_id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "flyway_schema_history",
+    "indexname" : "flyway_schema_history_pk",
+    "indexdef" : "CREATE UNIQUE INDEX flyway_schema_history_pk ON public.flyway_schema_history USING btree (installed_rank)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "flyway_schema_history",
+    "indexname" : "flyway_schema_history_s_idx",
+    "indexdef" : "CREATE INDEX flyway_schema_history_s_idx ON public.flyway_schema_history USING btree (success)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "locality_external_ids",
+    "indexname" : "idx_locality_external_village",
+    "indexdef" : "CREATE INDEX idx_locality_external_village ON public.locality_external_ids USING btree (village_id)",
+    "size" : "8192 bytes"
+  }, {
+    "tablename" : "locality_external_ids",
+    "indexname" : "locality_external_ids_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX locality_external_ids_pkey ON public.locality_external_ids USING btree (provider, external_id)",
+    "size" : "8192 bytes"
+  }, {
+    "tablename" : "locality_external_ids",
+    "indexname" : "locality_external_ids_village_id_provider_key",
+    "indexdef" : "CREATE UNIQUE INDEX locality_external_ids_village_id_provider_key ON public.locality_external_ids USING btree (village_id, provider)",
+    "size" : "8192 bytes"
+  }, {
+    "tablename" : "locality_import_runs",
+    "indexname" : "locality_import_runs_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX locality_import_runs_pkey ON public.locality_import_runs USING btree (id)",
+    "size" : "8192 bytes"
+  }, {
+    "tablename" : "locality_metadata",
+    "indexname" : "idx_locality_district",
+    "indexdef" : "CREATE INDEX idx_locality_district ON public.locality_metadata USING btree (historical_district)",
+    "size" : "80 kB"
+  }, {
+    "tablename" : "locality_metadata",
+    "indexname" : "idx_locality_type_status",
+    "indexdef" : "CREATE INDEX idx_locality_type_status ON public.locality_metadata USING btree (locality_type, historical_status)",
+    "size" : "80 kB"
+  }, {
+    "tablename" : "locality_metadata",
+    "indexname" : "locality_metadata_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX locality_metadata_pkey ON public.locality_metadata USING btree (village_id)",
+    "size" : "240 kB"
+  }, {
+    "tablename" : "source_metadata",
+    "indexname" : "source_metadata_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX source_metadata_pkey ON public.source_metadata USING btree (source_id)",
+    "size" : "8192 bytes"
+  }, {
+    "tablename" : "sources",
+    "indexname" : "sources_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX sources_pkey ON public.sources USING btree (id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "sources",
+    "indexname" : "sources_url_key",
+    "indexdef" : "CREATE UNIQUE INDEX sources_url_key ON public.sources USING btree (url)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "user_role_changes",
+    "indexname" : "idx_role_changes_user",
+    "indexdef" : "CREATE INDEX idx_role_changes_user ON public.user_role_changes USING btree (user_id, changed_at DESC)",
+    "size" : "8192 bytes"
+  }, {
+    "tablename" : "user_role_changes",
+    "indexname" : "user_role_changes_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX user_role_changes_pkey ON public.user_role_changes USING btree (id)",
+    "size" : "8192 bytes"
+  }, {
+    "tablename" : "village_agriculture",
+    "indexname" : "idx_agriculture_village",
+    "indexdef" : "CREATE INDEX idx_agriculture_village ON public.village_agriculture USING btree (village_id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "village_agriculture",
+    "indexname" : "village_agriculture_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX village_agriculture_pkey ON public.village_agriculture USING btree (id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "village_facilities",
+    "indexname" : "idx_facilities_village",
+    "indexdef" : "CREATE INDEX idx_facilities_village ON public.village_facilities USING btree (village_id)",
+    "size" : "8192 bytes"
+  }, {
+    "tablename" : "village_facilities",
+    "indexname" : "village_facilities_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX village_facilities_pkey ON public.village_facilities USING btree (id)",
+    "size" : "8192 bytes"
+  }, {
+    "tablename" : "village_history_events",
+    "indexname" : "idx_history_village",
+    "indexdef" : "CREATE INDEX idx_history_village ON public.village_history_events USING btree (village_id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "village_history_events",
+    "indexname" : "village_history_events_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX village_history_events_pkey ON public.village_history_events USING btree (id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "village_landmarks",
+    "indexname" : "idx_landmarks_village",
+    "indexdef" : "CREATE INDEX idx_landmarks_village ON public.village_landmarks USING btree (village_id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "village_landmarks",
+    "indexname" : "village_landmarks_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX village_landmarks_pkey ON public.village_landmarks USING btree (id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "village_location_sources",
+    "indexname" : "village_location_sources_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX village_location_sources_pkey ON public.village_location_sources USING btree (village_id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "village_names",
+    "indexname" : "idx_locality_normalized_alias",
+    "indexdef" : "CREATE INDEX idx_locality_normalized_alias ON public.village_names USING btree (qaryati_normalize((name)::text))",
+    "size" : "504 kB"
+  }, {
+    "tablename" : "village_names",
+    "indexname" : "idx_search_normalized_alias",
+    "indexdef" : "CREATE INDEX idx_search_normalized_alias ON public.village_names USING btree (qaryati_search_normalize((name)::text) text_pattern_ops)",
+    "size" : "504 kB"
+  }, {
+    "tablename" : "village_names",
+    "indexname" : "idx_village_names_village",
+    "indexdef" : "CREATE INDEX idx_village_names_village ON public.village_names USING btree (village_id)",
+    "size" : "248 kB"
+  }, {
+    "tablename" : "village_names",
+    "indexname" : "village_names_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX village_names_pkey ON public.village_names USING btree (id)",
+    "size" : "240 kB"
+  }, {
+    "tablename" : "village_names",
+    "indexname" : "village_names_village_id_name_language_code_name_kind_key",
+    "indexdef" : "CREATE UNIQUE INDEX village_names_village_id_name_language_code_name_kind_key ON public.village_names USING btree (village_id, name, language_code, name_kind)",
+    "size" : "784 kB"
+  }, {
+    "tablename" : "village_population",
+    "indexname" : "idx_population_village_year",
+    "indexdef" : "CREATE INDEX idx_population_village_year ON public.village_population USING btree (village_id, reference_year DESC)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "village_population",
+    "indexname" : "village_population_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX village_population_pkey ON public.village_population USING btree (id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "village_population",
+    "indexname" : "village_population_village_id_reference_year_source_id_key",
+    "indexdef" : "CREATE UNIQUE INDEX village_population_village_id_reference_year_source_id_key ON public.village_population USING btree (village_id, reference_year, source_id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "village_sources",
+    "indexname" : "idx_village_sources_village",
+    "indexdef" : "CREATE INDEX idx_village_sources_village ON public.village_sources USING btree (village_id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "village_sources",
+    "indexname" : "village_sources_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX village_sources_pkey ON public.village_sources USING btree (id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "village_sources",
+    "indexname" : "village_sources_village_id_source_id_key",
+    "indexdef" : "CREATE UNIQUE INDEX village_sources_village_id_source_id_key ON public.village_sources USING btree (village_id, source_id)",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "villages",
+    "indexname" : "idx_locality_coordinates",
+    "indexdef" : "CREATE INDEX idx_locality_coordinates ON public.villages USING btree (latitude, longitude) WHERE ((latitude IS NOT NULL) AND (longitude IS NOT NULL))",
+    "size" : "16 kB"
+  }, {
+    "tablename" : "villages",
+    "indexname" : "idx_locality_normalized_ar",
+    "indexdef" : "CREATE INDEX idx_locality_normalized_ar ON public.villages USING btree (qaryati_normalize((name_ar)::text))",
+    "size" : "1072 kB"
+  }, {
+    "tablename" : "villages",
+    "indexname" : "idx_locality_normalized_en",
+    "indexdef" : "CREATE INDEX idx_locality_normalized_en ON public.villages USING btree (qaryati_normalize((name_en)::text))",
+    "size" : "984 kB"
+  }, {
+    "tablename" : "villages",
+    "indexname" : "idx_search_normalized_ar",
+    "indexdef" : "CREATE INDEX idx_search_normalized_ar ON public.villages USING btree (qaryati_search_normalize((name_ar)::text) text_pattern_ops)",
+    "size" : "1160 kB"
+  }, {
+    "tablename" : "villages",
+    "indexname" : "idx_search_normalized_en",
+    "indexdef" : "CREATE INDEX idx_search_normalized_en ON public.villages USING btree (qaryati_search_normalize((name_en)::text) text_pattern_ops)",
+    "size" : "1160 kB"
+  }, {
+    "tablename" : "villages",
+    "indexname" : "idx_villages_governorate",
+    "indexdef" : "CREATE INDEX idx_villages_governorate ON public.villages USING btree (governorate)",
+    "size" : "168 kB"
+  }, {
+    "tablename" : "villages",
+    "indexname" : "idx_villages_name_ar",
+    "indexdef" : "CREATE INDEX idx_villages_name_ar ON public.villages USING btree (name_ar)",
+    "size" : "1160 kB"
+  }, {
+    "tablename" : "villages",
+    "indexname" : "villages_pkey",
+    "indexdef" : "CREATE UNIQUE INDEX villages_pkey ON public.villages USING btree (id)",
+    "size" : "456 kB"
+  } ]
+}

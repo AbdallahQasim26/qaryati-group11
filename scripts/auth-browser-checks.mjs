@@ -263,10 +263,10 @@ export async function authChecks({base,api,newPage,check,until,results,workspace
             for(const fixture of fixtures) {
                 const account=await page();await login(account,fixture.email);
                 const session=await account.evaluate(async()=> (await (await fetch('/api/v1/auth/session')).json()).user);assert.equal(session.role,fixture.role);
-                assert.equal(await account.locator('#editorSection').isVisible(),['EDITOR','ADMIN'].includes(fixture.role));
+                assert.equal(await account.locator('#editorSection').isVisible(),true);
                 assert.equal(await account.locator('#reviewSection').isVisible(),['VERIFIER','ADMIN'].includes(fixture.role));
                 assert.equal(await account.locator('#adminSection').isVisible(),fixture.role==='ADMIN');
-                assert.equal(await account.locator('#siteNav a[href$="#editorSection"]').count(),['EDITOR','ADMIN'].includes(fixture.role)?1:0);
+                assert.equal(await account.locator('#siteNav a[href$="#editorSection"]').count(),1);
                 assert.equal(await account.locator('#siteNav a[href$="#reviewSection"]').count(),['VERIFIER','ADMIN'].includes(fixture.role)?1:0);
                 await shot(account,'account-role-'+fixture.role.toLowerCase());await axe(account,'Account role '+fixture.role);
                 if(fixture.role==='EDITOR') {

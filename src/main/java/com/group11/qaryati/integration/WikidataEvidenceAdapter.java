@@ -12,6 +12,8 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
@@ -20,6 +22,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Flow;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.Semaphore;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -37,6 +40,9 @@ public class WikidataEvidenceAdapter implements LocalityEvidencePort {
     private final Duration timeout;
     private final Clock clock;
     private final JsonMapper json = JsonMapper.builder().build();
+    static final int MAX_CONCURRENT_REQUESTS=4;
+    private final Semaphore slots=new Semaphore(MAX_CONCURRENT_REQUESTS);
+    private final Map<String,NameEvidence> cache=new LinkedHashMap<>(16,.75f,true);
 
     public WikidataEvidenceAdapter() {
         this(HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2))
@@ -57,6 +63,26 @@ public class WikidataEvidenceAdapter implements LocalityEvidencePort {
         if (externalId == null || !externalId.matches("Q[1-9][0-9]{0,18}")) {
             throw failure(HttpStatus.BAD_REQUEST, "Invalid Wikidata entity identifier");
         }
+        synchronized(cache) {
+            var cached=cache.get(externalId);
+            if(cached!=null) {
+                Duration age=Duration.between(cached.fetchedAt(),clock.instant());
+                if(!age.isNegative() && age.compareTo(Duration.ofMinutes(1))<0) return cached;
+                cache.remove(externalId);
+            }
+        }
+        if(!slots.tryAcquire()) throw failure(HttpStatus.SERVICE_UNAVAILABLE,"External evidence service is busy; retry later");
+        try {
+            NameEvidence result=fetch(externalId);
+            synchronized(cache) {
+                cache.put(externalId,result);
+                if(cache.size()>256) cache.remove(cache.keySet().iterator().next());
+            }
+            return result;
+        } finally { slots.release(); }
+    }
+
+    private NameEvidence fetch(String externalId) {
         URI uri = URI.create(api + "?action=wbgetentities&ids=" + externalId
                 + "&props=labels%7Caliases%7Cinfo&languages=ar%7Cen&format=json&maxlag=5");
         var request = HttpRequest.newBuilder(uri).timeout(timeout)
@@ -88,8 +114,8 @@ public class WikidataEvidenceAdapter implements LocalityEvidencePort {
         if (status == 429) throw failure(HttpStatus.SERVICE_UNAVAILABLE, "External evidence source rate limited; retry later");
         if (status == 404) throw failure(HttpStatus.NOT_FOUND, "External evidence entity not found");
         if (status != 200) throw failure(HttpStatus.BAD_GATEWAY, "External evidence source returned an unsuccessful response");
-        if (!response.headers().firstValue("Content-Type").orElse("")
-                .toLowerCase(java.util.Locale.ROOT).startsWith("application/json")) {
+        String mediaType=response.headers().firstValue("Content-Type").orElse("").split(";",2)[0].trim();
+        if (!"application/json".equalsIgnoreCase(mediaType)) {
             throw failure(HttpStatus.BAD_GATEWAY, "External evidence source returned an unexpected content type");
         }
         return map(externalId, response.body());
@@ -112,6 +138,7 @@ public class WikidataEvidenceAdapter implements LocalityEvidencePort {
             }
             if (!entity.isObject() || !externalId.equals(entity.path("id").asString(""))
                     || !entity.path("lastrevid").isIntegralNumber()
+                    || !entity.path("lastrevid").canConvertToLong()
                     || entity.path("lastrevid").asLong(0) <= 0) throw invalid();
             long revision = entity.path("lastrevid").asLong();
             var candidates = new ArrayList<NameCandidate>();

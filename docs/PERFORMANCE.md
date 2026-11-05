@@ -1,5 +1,97 @@
 # Backend performance evidence
 
+## Current community milestone: 2026-11-05
+
+Raw measurements, SQL, bound values, actual plans and index inventory:
+[community-before.json](performance/community-before.json) and
+[community-after.json](performance/community-after.json). The baseline was the clean
+`8db5c8b` application on `feature/abdallah-qasim`; the after run uses this milestone.
+Both use Java 25.0.4.1, Spring Boot 4.1.2, PostgreSQL 18.1, Windows 11, 20 logical
+processors, owned loopback clusters, five warmups and 20 sequential timed HTTP
+samples per workload. No developer database, live Wikidata request or deployment
+was involved. Timings are milliseconds; p50/p95 use the definitions below.
+
+The common phases have 1,000 then 10,000 synthetic localities, English fixture
+strings in both canonical-name columns, one alias and metadata row per locality,
+plus five seeds and the contribution targets described below. Common before/after
+requests have the same fixtures and semantics. Separate final phases add 100
+Arabic aliases, then replace the 10,000 synthetic Arabic canonical values with
+Arabic fixture names; these later workloads have no historical before measurement.
+They prevent English fixture timings from being presented as Arabic scan timings.
+
+| Synthetic rows | HTTP operation | Before p50 / p95 | Final after p50 / p95 | SQL calls |
+|---:|---|---:|---:|---:|
+| 1,000 | Selective CONTAINS | 23.27 / 27.74 | 24.56 / 38.24 | 1 |
+| 1,000 | EXACT canonical name | 10.04 / 16.28 | 9.79 / 16.48 | 1 |
+| 10,000 | Selective CONTAINS | 58.15 / 62.45 | 82.75 / 87.00 | 1 |
+| 10,000 | Broad CONTAINS page | 44.23 / 51.45 | 44.90 / 47.87 | 2 |
+| 10,000 | EXACT canonical name | 7.35 / 14.29 | 5.67 / 8.79 | 1 |
+| 10,000 | PREFIX canonical name | 5.89 / 7.57 | 6.13 / 12.73 | 1 |
+| 10,000 | Profile with 60 sourced facts | 15.07 / 19.75 | 15.13 / 30.79 | 12 |
+| 10,000 | Pending review page | 5.26 / 8.88 | 4.12 / 5.17 | 3 |
+| 10,000 | Submit sourced population | 10.28 / 15.49 | 7.38 / 12.08 | 9 |
+| 10,000 | Approve sourced population | 12.76 / 38.13 | 9.33 / 16.46 | 15 |
+| 10,000 | English alternative name, EXACT | — | 6.35 / 9.32 | 1 |
+| 10,000 | PREFIX + governorate + type | — | 6.07 / 7.32 | 1 |
+| 10,000 | Governorate-only page | — | 41.12 / 48.80 | 2 |
+| 10,000 | Descending broad page | — | 86.08 / 91.24 | 2 |
+| 10,000 | Identity candidates | — | 4.30 / 5.92 | 2 |
+| 10,000 | Arabic alternative name, EXACT | — | 5.17 / 5.57 | 1 |
+| 10,000 | Arabic canonical name, EXACT | — | 5.70 / 6.08 | 1 |
+| 10,000 | Arabic canonical name, CONTAINS | — | 102.13 / 107.93 | 1 |
+| 10,000 | Arabic broad CONTAINS page | — | 98.42 / 106.99 | 2 |
+
+These small local runs vary with JIT, caching and background machine load. Earlier
+after-run selective-CONTAINS p95 was 47.79 ms; the final retained run is 87.00 ms.
+The table deliberately reports the final run, including slower paths, and makes
+no blanket speedup or capacity claim. Added Unicode processing increases scan
+work; an ASCII branch avoids unnecessary Unicode/Arabic processing while keeping
+the same normalization output. Broad counts and offset pages remain linear costs.
+
+### Actual PostgreSQL plans and index decision
+
+`BackendBenchmark` captures the actual Hibernate prepared SQL and bindings from
+anonymous API search requests, outside timed samples, then runs
+`EXPLAIN (ANALYZE, BUFFERS)` on those statements. The raw operations
+`actual-api-exact-1` and `actual-api-contains-1` are actual API SQL, rather than
+only simplified candidate queries. Additional representative queries cover count,
+alias, prefix, filters and Arabic names. Normal planner settings are used.
+
+| 10,000-row statement | Actual execution | Evidence |
+|---|---:|---|
+| Actual API EXACT, full SQL + metadata | 0.143 ms | Three normalized-name indexes, locality PK and metadata PK; 14 shared buffer hits |
+| Actual API CONTAINS, full SQL + metadata | 51.398 ms | Ordered village scan with filter plus alias sequential scan; 377 shared buffer hits |
+| Exact English canonical lookup | 0.026 ms | `idx_search_normalized_en` |
+| Exact Arabic canonical lookup, Arabic phase | 0.029 ms | `idx_search_normalized_ar` |
+| Exact Arabic alias | 0.027 ms | `idx_search_normalized_alias` |
+| PREFIX + governorate/type | 0.158 ms | Narrow indexed name candidate set, metadata lookup |
+| Broad count | 36.476 ms | Sequential scan; a limited result page does not make a total count free |
+
+V12 changes normalization and rebuilds the three existing V11 expression indexes.
+This is required for correct existing keys, not a new performance index. Exact
+lookup plans already narrow effectively; no new index or extension was justified
+or added for this milestone. A candidate UNION rewrite of substring lookup took
+59.227 ms versus 40.787 ms for the correlated compatibility SQL in the same final
+probe, so it was not adopted. Leading-wildcard search still cannot be narrowed by
+these B-tree name indexes; an ordered Index Scan must not be mistaken for an
+indexed substring lookup. Trigram/materialized-search work needs its own measured
+write/storage/traffic trade-off before adoption. Arabic scan latency remains an
+explicit limit, not hidden by quoting only exact-search results.
+
+Reproduce the current run with Java 25 on PATH:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-local.ps1 -BrowserTests
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\benchmark-local.ps1 -Label community-current
+```
+
+Both runners independently verify ownership and stop their own disposable clusters.
+The benchmark's final Arabic phase modifies synthetic rows only, after comparable
+English phases, and never modifies developer data. The historical evidence below
+is retained with its original versions and date.
+
+## Historical milestone: 2026-11-04
+
 Measured locally on 2026-11-04 (Asia/Hebron). These are reproducible engineering
 measurements, not a production capacity guarantee. All fixtures were created in
 new disposable PostgreSQL clusters; the development database and `.env` were not

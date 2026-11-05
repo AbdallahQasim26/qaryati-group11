@@ -9,7 +9,7 @@
     const forms = {login: byId('loginForm'), register: byId('registerForm')};
     const labels = {VISITOR: 'زائر', EDITOR: 'محرر', VERIFIER: 'مدقق', ADMIN: 'مسؤول'};
     const descriptions = {
-        VISITOR: 'يمكنك استكشاف القرى ومتابعة حسابك. إرسال المقترحات يحتاج إلى صلاحية محرر يمنحها مسؤول المنصة.',
+        VISITOR: 'يمكنك إرسال معلومات موثقة ومتابعة مراجعتها. لا يمنحك الحساب صلاحية النشر أو مراجعة الطلبات.',
         EDITOR: 'يمكنك إرسال المقترحات ومتابعة قرارات مراجعتها. تبقى المساهمات قيد المراجعة حتى اعتمادها.',
         VERIFIER: 'يمكنك مقارنة المقترحات بالمعلومات المنشورة ومراجعة الأدلة واتخاذ قرار موثق.',
         ADMIN: 'يمكنك إدارة الصلاحيات وإرسال المساهمات ومراجعتها، مع منع مراجعة طلباتك الشخصية.'
@@ -167,7 +167,7 @@
             text('accountInitial', [...String(user.displayName).trim()][0] || 'ق');
             text('currentUser', `${user.displayName} — ${labels[user.role] || user.role}`);
             text('roleDescription', descriptions[user.role] || 'تعكس الصلاحيات المعروضة بيانات حسابك المؤكدة من الخادم.');
-            show('accountContributionLink', ['EDITOR', 'ADMIN'].includes(user.role));
+            show('accountContributionLink', ['VISITOR', 'EDITOR', 'VERIFIER', 'ADMIN'].includes(user.role));
             show('accountReviewLink', ['VERIFIER', 'ADMIN'].includes(user.role));
             show('accountAdminLink', user.role === 'ADMIN');
         } else {

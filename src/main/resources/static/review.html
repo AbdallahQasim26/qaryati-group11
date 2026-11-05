@@ -74,7 +74,7 @@
        <p id="registerPasswordHint" class="field-hint auth-password-hint">12 محرفًا على الأقل، وبحد أقصى 72 بايت UTF-8. تُحسب الأحرف العربية عادةً ببايتين.</p>
        <p id="registerPasswordError" class="field-error" hidden></p>
       </div>
-      <p class="auth-registration-note">يبدأ حسابك بصلاحية زائر. يمنح مسؤول المنصة صلاحيات المساهمة والمراجعة.</p>
+      <p class="auth-registration-note">يمكن لحسابك إرسال مساهمات موثقة للمراجعة. النشر والمراجعة يحتاجان إلى صلاحية مستقلة.</p>
       <button type="submit" class="auth-submit" id="registerSubmit">إنشاء حساب</button>
      </form>
      <p class="auth-alternative">لديك حساب بالفعل؟ <button type="button" data-auth-mode="login" class="text-button">تسجيل الدخول</button></p>
@@ -110,8 +110,12 @@
   <h2>اقتراح تعديل</h2>
   <p class="notice">لا يُنشر اقتراحك فورًا: يبقى قيد المراجعة حتى يوافق عليه مدقق. أضف فقط ما له مصدر موثوق.</p>
   <form id="editForm">
+    <label for="contributionCategory">المعلومة المقترحة</label><select id="contributionCategory" name="category"><option value="VILLAGE">هوية التجمع وبياناته الأساسية</option><option value="POPULATION">السكان</option><option value="HISTORY">حدث تاريخي</option><option value="LANDMARK">معلم</option><option value="ALTERNATIVE_NAME">اسم بديل</option></select>
+    <label for="localityQuery">ابحث عن تجمع بالاسم أو الاسم البديل</label><input id="localityQuery" maxlength="180"><button type="button" id="findVillage" class="text-button">البحث عن تجمع</button>
     <div class="grid"><div><label>نوع الطلب</label><select name="changeType"><option value="CREATE">إضافة تجمع جديدة</option><option value="UPDATE">تعديل تجمع موجودة</option></select></div>
     <div><label>التجمع المراد تعديلها <span class="required">(مطلوب للتعديل)</span></label><select name="villageId" disabled><option value="">اختر تجمع…</option></select><button type="button" id="loadVillage" class="text-button" hidden>إعادة تحميل بيانات التجمع</button></div></div>
+    <fieldset id="identityFields"><legend>البيانات الأساسية</legend>
+    <button type="button" id="checkIdentity" class="text-button">التحقق من التجمعات المتشابهة قبل الإضافة</button><div id="identityCandidates" aria-live="polite"></div>
     <div class="grid"><div><label>الاسم العربي <span class="required">(مطلوب)</span></label><input name="nameAr" required maxlength="150"></div>
     <div><label>الاسم الإنجليزي</label><input name="nameEn" maxlength="150" dir="ltr"></div>
     <div><label>المحافظة (بالإنجليزية) <span class="required">(مطلوب)</span></label><input name="governorate" required maxlength="100" dir="ltr" list="governorateOptions"><datalist id="governorateOptions"></datalist></div></div>
@@ -120,7 +124,11 @@
     <div class="grid"><div><label>خط العرض (اختياري)</label><input name="latitude" type="number" step="0.000001" min="-90" max="90" dir="ltr"></div>
     <div><label>خط الطول (اختياري)</label><input name="longitude" type="number" step="0.000001" min="-180" max="180" dir="ltr"></div></div>
     <p class="field-hint">تظهر التجمع على الخريطة فقط عند إدخال خطي العرض والطول معًا.</p>
-    <button>إرسال للمراجعة</button>
+    </fieldset>
+    <fieldset id="factFields" hidden disabled><legend>تفاصيل المعلومة</legend></fieldset>
+    <div id="targetRecord" hidden><label for="targetRecordId">السجل المنشور المراد تصحيحه</label><select id="targetRecordId" name="targetRecordId" disabled><option value="">اختر سجلًا…</option></select></div>
+    <fieldset id="submissionEvidence"><legend>الدليل والمصدر (مطلوب)</legend><p class="field-hint">اذكر الرابط أو بيانات المصدر المطبوع أو رقم مصدر مسجل، واشرح علاقته بالمعلومة. المصدر الخارجي يحتاج مراجعة بشرية.</p></fieldset>
+    <button type="submit">إرسال للمراجعة</button>
   </form>
  </section>
  <section id="mineSection" class="card" tabindex="-1" hidden><h2>طلباتي وقرارات المراجعة</h2><button id="reloadMine" class="outline">تحديث طلباتي</button><div id="mineList"></div><div class="pager"><button id="minePrevious" class="secondary" disabled>السابق</button> <span id="minePage"></span> <button id="mineNext" class="secondary" disabled>التالي</button></div></section>
@@ -131,6 +139,7 @@
    <p><button>تغيير الصلاحية</button></p></form><p><button id="reloadUsers" class="outline">عرض المستخدمين</button></p><div id="userList"></div><div class="pager"><button id="usersPrevious" class="secondary" disabled>السابق</button> <span id="usersPage"></span> <button id="usersNext" class="secondary" disabled>التالي</button></div></section>
 </main>
 <script src="/js/auth.js" defer></script>
+<script src="/js/contributions.js" defer></script>
 <script src="/js/review.js" defer></script>
 </body>
 </html>

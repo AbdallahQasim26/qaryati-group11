@@ -22,6 +22,7 @@ public class ApiErrorHandler {
     }
     @ExceptionHandler({org.springframework.http.converter.HttpMessageNotReadableException.class,
             org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class,
+            org.springframework.web.bind.MissingServletRequestParameterException.class,
             org.springframework.web.bind.MissingRequestHeaderException.class})
     public ResponseEntity<Map<String, Object>> malformed(Exception ex) {
         return error(HttpStatus.BAD_REQUEST, "Invalid request format or parameter");

@@ -3,6 +3,9 @@
 Schema source: unchanged Flyway V1-V9 plus
 [`V10__sourced_fact_contributions.sql`](../src/main/resources/db/migration/V10__sourced_fact_contributions.sql)
 and [`V11__anchored_name_search_indexes.sql`](../src/main/resources/db/migration/V11__anchored_name_search_indexes.sql).
+V12 changes search/filter functions and rebuilds those existing indexes; it adds
+no table, column, relationship or new index. The 24-table diagram below therefore
+remains the real migrated relational schema, verified again on 2026-11-05.
 This is the application schema produced in the disposable test database, not a
 claim that migrations were applied to the developer database. The diagram lists
 all application tables and every column; Flyway's bookkeeping table and V8
@@ -315,10 +318,13 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-local.ps1
 `SchemaContractTests` reads this Mermaid inventory, queries
 `information_schema.columns` and `pg_constraint`, and asserts exact application
 table/column inventory plus critical PK/unique/FK guarantees. It shares the runner's
-server/data-directory ownership checks. The 2026-11-04 isolated verification ran
-all four schema tests successfully: zero failures, errors or skips. This includes
-upgrading a fresh V9 fixture to V11 while retaining existing locality IDs, pending
-proposal JSON/state and its village baseline hash. To independently inspect an already owned
+server/data-directory ownership checks. The current five schema tests cover exact
+catalog inventory and constraints plus upgrades from V9 and V11. This includes
+upgrading a fresh V9 fixture to V12 while retaining existing locality IDs, pending
+proposal JSON/state and its village baseline hash. V11→V12 additionally preserves
+stored rows while rebuilding Unicode search keys, verified using a forced index
+lookup. No migration is applied to the developer database by this workflow.
+To independently inspect an already owned
 disposable connection, use read-only catalog queries:
 
 ```sql

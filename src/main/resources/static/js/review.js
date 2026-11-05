@@ -3,19 +3,24 @@
 let current = null;
 let loadedVillageId = null;
 let loadedRevision = null;
+let loadedFactId = null;
+let loadedFactRevision = null;
+let loadedProfile = null;
 const pages = {mine: 0, pending: 0, users: 0};
 const pageSize = 10;
 const $ = id => document.getElementById(id);
 const msg = (text, kind = '') => { $('message').hidden = !text; $('message').textContent = text; $('message').className = 'sticky-message' + (kind ? ' is-' + kind : ''); };
 const roles = {VISITOR:'زائر',EDITOR:'محرر',VERIFIER:'مدقق',ADMIN:'مسؤول'};
 const statuses = {PENDING:'قيد المراجعة',APPROVED:'مقبول',REJECTED:'مرفوض'};
-const types = {CREATE:'إضافة',UPDATE:'تعديل'};
+const types = {CREATE:'إضافة',UPDATE:'تعديل',ADD_FACT:'إضافة معلومة',CORRECT_FACT:'تصحيح معلومة'};
+const categories = {VILLAGE:'بيانات التجمع',POPULATION:'السكان',HISTORY:'حدث تاريخي',LANDMARK:'معلم',ALTERNATIVE_NAME:'اسم بديل'};
 const fields = {nameAr:'الاسم العربي',nameEn:'الاسم الإنجليزي',governorate:'المحافظة',latitude:'خط العرض',longitude:'خط الطول',locationDescription:'وصف الموقع',nameOrigin:'أصل التسمية'};
 const node = (tag, text) => { const item = document.createElement(tag); item.textContent = text ?? ''; return item; };
 const values = form => Object.fromEntries(new FormData(form).entries());
 const date = value => value ? new Date(value).toLocaleString('ar') : '';
 const REVIEWERS = ['VERIFIER','ADMIN'];
-const EDITORS = ['EDITOR','ADMIN'];
+const EDITORS = ['VISITOR','EDITOR','VERIFIER','ADMIN'];
+const {definitions,field,evidenceFields} = QaryatiContributions;
 const requestedVillage = /^[1-9]\d*$/.test(new URLSearchParams(location.search).get('village') ?? '') ? new URLSearchParams(location.search).get('village') : null;
 
 for (const form of document.forms) {
@@ -39,7 +44,7 @@ function resetSession() {
     showSections(false);
 }
 function clearAccountData() {
-    $('editForm').reset(); $('roleForm').reset(); changeType();
+    $('editForm').reset(); $('roleForm').reset(); changeCategory();
     for (const key of Object.keys(pages)) pages[key] = 0;
     for (const id of ['mineList','pendingList','userList']) $(id).replaceChildren();
 }
@@ -80,7 +85,7 @@ function revealRequestedSection(moveFocus = true) {
     const notice = $('accessNotice');
     const id = location.hash.slice(1);
     if (['loginForm', 'registerForm', 'accountSection'].includes(id)) { notice.hidden = true; return; }
-    const needs = {editorSection:{roles:EDITORS, login:'سجل الدخول بحساب محرر أو مسؤول لاقتراح تعديل.', denied:'اقتراح التعديلات متاح للمحرر والمسؤول. اطلب من مسؤول المنصة منحك صلاحية محرر.'},
+    const needs = {editorSection:{roles:EDITORS, login:'سجل الدخول لإرسال مساهمة موثقة للمراجعة.', denied:'سجل الدخول لإرسال مساهمة موثقة.'},
         reviewSection:{roles:REVIEWERS, login:'سجل الدخول بحساب مدقق أو مسؤول لمراجعة الطلبات.', denied:'مراجعة الطلبات متاحة للمدقق والمسؤول فقط.'},
         adminSection:{roles:['ADMIN'], login:'سجل الدخول بحساب مسؤول لإدارة الصلاحيات.', denied:'إدارة الصلاحيات متاحة للمسؤول فقط.'}}[id];
     const allowed = !needs || needs.roles.includes(current?.role);
@@ -97,7 +102,7 @@ async function loadVillageChoices() {
     select.replaceChildren(select.options[0]);
     villages.sort((a, b) => a.nameAr.localeCompare(b.nameAr, 'ar'));
     for (const village of villages) {
-        const option = node('option', village.nameEn ? `${village.nameAr} — ${village.nameEn}` : village.nameAr);
+        const option = node('option', `#${village.id} — ${village.nameAr} — ${Qaryati.regionLabel(village)}`);
         option.value = village.id; select.append(option);
     }
     select.value = chosen;
@@ -108,11 +113,13 @@ async function loadSelectedVillage() {
     const id = Number(edit.elements.villageId.value);
     if (!Number.isSafeInteger(id) || id < 1) throw Error('اختر التجمع أولًا.');
     const profile = await api(`/api/v1/villages/${id}/profile`);
-    for (const field of Object.keys(fields)) edit.elements[field].value = profile[field] ?? '';
+    loadedProfile=profile;
+    if (edit.elements.category.value === 'VILLAGE') for (const field of Object.keys(fields)) edit.elements[field].value = profile[field] ?? '';
     const historical=profile.governorate==null && ['HISTORICAL','DEPOPULATED','DESTROYED'].includes(profile.historicalStatus);
     edit.elements.governorate.required=!historical;
     edit.elements.governorate.placeholder=historical?'لا تُنسب لهذا التجمع محافظة حالية؛ يُعرض قضاؤه التاريخي في الملف.':'';
     loadedVillageId = id; loadedRevision = profile.revision;
+    fillTargetChoices();
     msg(`تم تحميل بيانات ${profile.nameAr}. عدّل الحقول ثم أرسل الطلب.`);
 }
 /** A village's "suggest an edit" link opens the form on that village once the account can edit. */
@@ -168,39 +175,104 @@ async function restoreSession() {
     else showSections();
 }
 const edit = $('editForm');
+const submissionEvidence=evidenceFields($('submissionEvidence'),'submission');
+function fillTargetChoices() {
+    loadedFactId=null;loadedFactRevision=null;
+    const select=edit.elements.targetRecordId;select.replaceChildren(node('option','اختر سجلًا…'));select.options[0].value='';
+    const definition=definitions[edit.elements.category.value];
+    for(const record of loadedProfile?.[definition?.section] || []) {
+        if(record.nameKind==='CURRENT') continue;
+        const option=node('option',`#${record.id} — ${record.name || record.title || record.referenceYear} — ${record.populationCount ?? record.description ?? record.nameKind ?? ''}`);
+        option.value=record.id;select.append(option);
+    }
+}
+function changeCategory() {
+    const category=edit.elements.category.value;const identity=category==='VILLAGE';
+    $('identityFields').hidden=!identity;$('identityFields').disabled=!identity;
+    $('factFields').hidden=identity;$('factFields').disabled=identity;
+    $('factFields').replaceChildren(node('legend','تفاصيل المعلومة'));
+    if(!identity) for(const [key,spec] of Object.entries(definitions[category].fields)) field($('factFields'),'fact',key,spec);
+    if(!identity)Qaryati.arabicValidation($('factFields'));
+    edit.elements.changeType.replaceChildren(...(identity?[['CREATE','إضافة تجمع جديد'],['UPDATE','تعديل تجمع موجود']]:[['ADD_FACT','إضافة معلومة'],['CORRECT_FACT','تصحيح سجل منشور']]).map(([value,label])=>{const option=node('option',label);option.value=value;return option;}));
+    changeType();
+}
+edit.elements.category.addEventListener('change',changeCategory);
 function changeType() {
     loadedVillageId = null; loadedRevision = null;
+    loadedFactId=null;loadedFactRevision=null;loadedProfile=null;
+    $('identityCandidates').replaceChildren();
+    submissionEvidence.refresh();
     edit.elements.governorate.required=true; edit.elements.governorate.placeholder='';
-    const update = edit.elements.changeType.value === 'UPDATE';
-    edit.elements.villageId.disabled = !update; edit.elements.villageId.required = update;
-    $('loadVillage').hidden = !update;
+    const selected = edit.elements.changeType.value !== 'CREATE';
+    edit.elements.villageId.disabled = !selected; edit.elements.villageId.required = selected;
+    const correction=edit.elements.changeType.value==='CORRECT_FACT';
+    $('targetRecord').hidden=!correction;edit.elements.targetRecordId.disabled=!correction;edit.elements.targetRecordId.required=correction;
+    $('loadVillage').hidden = !selected;
+    if(selected && edit.elements.villageId.value) busy($('loadVillage'),loadSelectedVillage);
 }
 edit.elements.changeType.addEventListener('change', () => {
     changeType();
     // Picks up villages published since the list was last fetched.
-    if (edit.elements.changeType.value === 'UPDATE') loadVillageChoices().catch(error => msg(error.message, 'error'));
+    if (edit.elements.changeType.value !== 'CREATE') loadVillageChoices().catch(error => msg(error.message, 'error'));
 });
 edit.elements.villageId.addEventListener('change', () => {
     loadedVillageId = null; loadedRevision = null;
     if (edit.elements.villageId.value) busy($('loadVillage'), loadSelectedVillage);
 });
 $('loadVillage').addEventListener('click', event => busy(event.target, loadSelectedVillage));
+$('findVillage').addEventListener('click',event=>busy(event.target,async()=>{
+    const query=$('localityQuery').value.trim();if(!query)throw Error('أدخل اسم التجمع للبحث.');
+    const result=await api('/api/v1/villages/search?'+new URLSearchParams({name:query,size:'50',match:'CONTAINS'}));
+    const select=edit.elements.villageId;select.replaceChildren(node('option','اختر تجمع…'));select.options[0].value='';
+    for(const village of result.villages){const option=node('option',`#${village.id} — ${village.nameAr} — ${Qaryati.regionLabel(village)}`);option.value=village.id;select.append(option);}
+    loadedVillageId=null;loadedRevision=null;loadedFactId=null;loadedFactRevision=null;
+    msg(`عُثر على ${result.totalElements} تجمع. اختر المعرّف والمنطقة الصحيحين؛ يعرض الاختيار أول 50 نتيجة.`);
+}));
+edit.elements.targetRecordId.addEventListener('change',()=>busy($('loadVillage'),async()=>{
+    loadedFactId=null;loadedFactRevision=null;
+    const id=Number(edit.elements.targetRecordId.value);if(!id)return;
+    const category=edit.elements.category.value;
+    const record=await api(`/api/v1/villages/${edit.elements.villageId.value}/facts/${category}/${id}`);
+    for(const key of Object.keys(definitions[category].fields)) edit.elements[key].value=record.fact[key] ?? '';
+    loadedFactId=id;loadedFactRevision=record.baseline;
+}));
+async function showIdentityCandidates(name,container) {
+    const result=await api('/api/v1/villages/identity-candidates?'+new URLSearchParams({name}));
+    container.replaceChildren(node('p',result.candidates.length?'تجمعات منشورة متشابهة؛ راجع المعرّف والمنطقة والمصدر قبل إنشاء هوية جديدة:':'لم يظهر تطابق بالاسم. هذا لا يثبت أن التجمع جديد.'));
+    for(const candidate of result.candidates){const line=node('p',`#${candidate.id} — ${candidate.nameAr} — ${Qaryati.regionLabel(candidate)} — ${candidate.externalIds.map(id=>id.provider+': '+id.value).join('، ')} `);const link=node('a','عرض الملف');link.href='/village.html?id='+candidate.id;line.append(link);container.append(line);}
+    if(result.hasMore)container.append(node('p','توجد نتائج إضافية؛ ضيّق البحث في صفحة التجمعات.'));
+}
+$('checkIdentity').addEventListener('click',event=>busy(event.target,async()=>{
+    const name=edit.elements.nameAr.value.trim();if(!name)throw Error('أدخل الاسم العربي أولًا.');
+    await showIdentityCandidates(name,$('identityCandidates'));
+}));
 edit.addEventListener('submit', event => {
     event.preventDefault(); busy(event.submitter, async () => {
         const data = values(edit); const update = data.changeType === 'UPDATE';
-        if (update && loadedVillageId !== Number(data.villageId)) throw Error('اختر التجمع وانتظر تحميل بياناتها الحالية قبل إرسال التعديل.');
+        const identity=data.category==='VILLAGE';
+        if (data.changeType!=='CREATE' && loadedVillageId !== Number(data.villageId)) throw Error('اختر التجمع وانتظر تحميل بياناته الحالية قبل الإرسال.');
         const draft = Object.fromEntries(Object.keys(fields).map(key => [key, data[key]?.trim() || null]));
         if ((draft.latitude === null) !== (draft.longitude === null)) throw Error('أدخل خطي العرض والطول معًا، أو اترك الاثنين فارغين.');
         for (const key of ['latitude','longitude']) draft[key] = draft[key] === null ? null : Number(draft[key]);
-        const result = await api('/api/v1/edit-requests', 'POST', {changeType:data.changeType,villageId:update ? Number(data.villageId) : null,draft,baseHash:update ? loadedRevision : null});
-        edit.reset(); changeType(); pages.mine = 0; await loadRequests('mine');
+        const proposal={changeType:data.changeType,villageId:data.changeType==='CREATE'?null:Number(data.villageId),evidence:submissionEvidence.read()};
+        if(identity){proposal.draft=draft;proposal.baseHash=update?loadedRevision:null;}
+        else {
+            proposal.fact={category:data.category};
+            for(const [key,spec] of Object.entries(definitions[data.category].fields)){const value=data[key]?.trim();proposal.fact[key]=!value?null:spec[1]==='number'?Number(value):value;}
+            if(data.changeType==='CORRECT_FACT') {
+                if(loadedFactId!==Number(data.targetRecordId))throw Error('اختر السجل وانتظر تحميل نسخته الحالية.');
+                proposal.targetRecordId=loadedFactId;proposal.baseHash=loadedFactRevision;
+            }
+        }
+        const result = await api('/api/v1/edit-requests', 'POST', proposal);
+        edit.reset(); changeCategory(); pages.mine = 0; await loadRequests('mine');
         msg(`تم إرسال الطلب رقم ${result.id} للمراجعة. لن ينشر قبل الموافقة، ويمكنك متابعة حالته في «طلباتي».`, 'success');
     });
 });
 function requestSummary(request) {
     const item = node('article'); item.className = 'item';
     const badge = node('span', statuses[request.status] || request.status); badge.className = 'badge status-' + request.status;
-    item.append(node('h3', `#${request.id} — ${types[request.changeType] || request.changeType} — ${request.proposedName}`), badge,
+    item.append(node('h3', `#${request.id} — ${types[request.changeType] || request.changeType} — ${request.proposedName || categories[request.category]}`), badge,
         node('p', `المرسل: ${request.editorName} — ${date(request.createdAt)}`));
     if (request.villageId) { const line = node('p'); const link = node('a', 'الملف المنشور لهذا التجمع'); link.href = '/village.html?id=' + encodeURIComponent(request.villageId); line.append(link); item.append(line); }
     if (request.reviewedAt) item.append(node('p', `المراجع: ${request.reviewerName} — ${date(request.reviewedAt)}`));
@@ -214,22 +286,32 @@ async function displayDetail(id, container, reviewable) {
     const table = node('table'); const heading = node('tr');
     for (const text of ['الحقل','المنشور حاليًا','المقترح']) { const th = node('th', text); th.scope = 'col'; heading.append(th); }
     const head = node('thead'); head.append(heading); table.append(head); const body = node('tbody');
-    for (const [key, label] of Object.entries(fields)) {
+    const factDefinition=definitions[request.category];
+    const proposedValues=detail.fact || detail.proposed;
+    const currentValues=detail.currentFact || detail.current;
+    const comparisonFields=factDefinition?Object.fromEntries(Object.entries(factDefinition.fields).map(([key,spec])=>[key,spec[0]])):fields;
+    for (const [key, label] of Object.entries(comparisonFields)) {
         const row = node('tr'); const th = node('th', label); th.scope = 'row';
-        const proposed = node('td', detail.proposed[key] ?? 'غير متوفر');
+        const currentKey=factDefinition?factDefinition.columns[key]:key;
+        const proposed = node('td', proposedValues[key] ?? 'غير متوفر');
         // Only an UPDATE has published values to differ from.
-        if (detail.current && String(detail.current[key] ?? '') !== String(detail.proposed[key] ?? '')) {
+        if (currentValues && String(currentValues[currentKey] ?? '') !== String(proposedValues[key] ?? '')) {
             row.className = 'changed'; const tag = node('span', 'تغيّر في هذا الطلب'); tag.className = 'changed-tag'; proposed.append(tag);
         }
-        row.append(th, node('td', detail.current ? detail.current[key] ?? 'غير متوفر' : 'تجمع جديدة'), proposed); body.append(row);
+        row.append(th, node('td', currentValues ? currentValues[currentKey] ?? 'غير متوفر' : 'معلومة جديدة'), proposed); body.append(row);
     }
     table.append(body); const wrapper = node('div'); wrapper.className = 'table-scroll'; wrapper.append(table); container.append(wrapper);
+    if(detail.evidence){const source=detail.evidence;container.append(node('h4','الدليل المقدم'),node('p',`${source.title} — ${source.publisher || ''} ${source.publishedYear || ''} — مصدر #${source.sourceId}`),node('p',source.note));const url=Qaryati.safeHttpUrl(source.url);if(url){const link=node('a','قراءة المصدر');link.href=url;link.target='_blank';link.rel='noopener noreferrer';container.append(link);}}
+    if(request.changeType==='CREATE'){const candidates=node('div');container.append(candidates);await showIdentityCandidates(detail.proposed.nameAr,candidates);}
+    if(detail.publication)container.append(node('p',`نُشر السجل #${detail.publication.record_id} بتاريخ ${date(detail.publication.published_at)}. حُفظت نسخة قبل التغيير وبعده في سجل الطلب.`));
     if (detail.conflict) { const warning = node('p', 'تغيرت البيانات المنشورة منذ إرسال الطلب. الموافقة ممنوعة؛ يمكنك رفضه مع بيان السبب.'); warning.className = 'notice'; container.append(warning); }
     if (!reviewable || request.status !== 'PENDING') return;
     if (request.editorId === current?.id) { container.append(node('p', 'لا يمكنك مراجعة طلبك الشخصي.')); return; }
     const label = node('label', 'سبب قرار المراجعة (إلزامي للموافقة والرفض)'); const comment = node('textarea');
     comment.id = 'review-comment-' + id; comment.maxLength = 2000; label.htmlFor = comment.id;
     container.append(label, comment);
+    let reviewEvidence;
+    if(!detail.evidence){const evidence=node('fieldset');evidence.append(node('legend','دليل مطلوب قبل الموافقة على طلب قديم غير موثق'));container.append(evidence);reviewEvidence=evidenceFields(evidence,'review-'+id);}
     const actions = node('div'); actions.className = 'actions'; actions.style.marginTop = '10px';
     const buttons = [];
     const setDecisionButtons = disabled => { for (const [button, blocked] of buttons) button.disabled = disabled || blocked; };
@@ -245,11 +327,11 @@ async function displayDetail(id, container, reviewable) {
             try {
                 if (!comment.value.trim()) throw Error('اكتب سبب قرار المراجعة أولًا.');
                 const confirmed = await Qaryati.confirmAction(approving
-                    ? `ستُنشر بيانات الطلب #${id} (${request.proposedName}) للجميع مباشرة. هل تريد المتابعة؟`
-                    : `سيُرفض الطلب #${id} (${request.proposedName}) ولن يمكن التراجع عن القرار. هل تريد المتابعة؟`,
+                    ? `ستُنشر بيانات الطلب #${id} (${request.proposedName || categories[request.category]}) للجميع مباشرة. هل تريد المتابعة؟`
+                    : `سيُرفض الطلب #${id} (${request.proposedName || categories[request.category]}) ولن يمكن التراجع عن القرار. هل تريد المتابعة؟`,
                     approving ? 'نعم، انشر' : 'نعم، ارفض', {danger:!approving});
                 if (!confirmed) return;
-                await api(`/api/v1/edit-requests/${id}/review`, 'POST', {decision,comment:comment.value.trim()});
+                await api(`/api/v1/edit-requests/${id}/review`, 'POST', {decision,comment:comment.value.trim(),evidence:approving&&reviewEvidence?reviewEvidence.read():undefined});
                 await loadRequests('pending');
                 msg(approving ? 'تمت الموافقة ونشر البيانات، وحُفظ اسم المراجع.' : 'تم رفض الطلب، وحُفظ السبب واسم المراجع.', 'success');
             } catch (error) { msg(error.message, 'error'); } finally { setDecisionButtons(false); }

@@ -12,6 +12,7 @@ import {setTimeout as pause} from 'node:timers/promises';
 import {milestoneChecks} from './milestone-browser-checks.mjs';
 import {localityChecks} from './locality-browser-checks.mjs';
 import {authChecks, expectedAuthResponse} from './auth-browser-checks.mjs';
+import {communityChecks} from './community-browser-checks.mjs';
 
 const workspace = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const driver = join(workspace, 'target/browser-qa/node_modules/playwright/index.mjs');
@@ -62,6 +63,7 @@ app.stdout.pipe(appLog, {end:false}); app.stderr.pipe(appLog, {end:false});
 process.once('exit', () => { if (app.exitCode === null) app.kill(); });
 let browser, phase = 'application startup', passed = 0, finalAdminPage;
 const authOnly=process.env.QARYATI_AUTH_BROWSER_ONLY==='1';
+const communityOnly=process.env.QARYATI_COMMUNITY_BROWSER_ONLY==='1';
 const runtimeErrors = [], unexpectedResponses = [], unexpectedConsole = [];
 async function check(name, action) { phase = name; await action(); passed++; console.log('PASS: ' + name); }
 async function until(action, message) {
@@ -168,8 +170,11 @@ async function submit(page, name) {
     await page.locator('#editForm [name=governorate]').fill('Test');
     await page.locator('#editForm [name=latitude]').fill('31.5');
     await page.locator('#editForm [name=longitude]').fill('35.25');
+    await page.locator('#submission-evidence-title').fill('Synthetic browser workflow evidence');
+    await page.locator('#submission-evidence-url').fill('https://example.invalid/browser-'+runId);
+    await page.locator('#submission-evidence-note').fill('Synthetic isolated browser fixture; no factual claim');
     const created = page.waitForResponse(r => r.url().endsWith('/api/v1/edit-requests') && r.request().method() === 'POST');
-    await page.locator('#editForm button[type=submit], #editForm > button').click();
+    await page.locator('#editForm button[type=submit]').click();
     const response = await created; assert.equal(response.status(), 201);
     return (await response.json()).id;
 }
@@ -180,7 +185,7 @@ async function review(page, id, decision) {
     await item.locator('table').waitFor();
     if (decision === 'REJECTED') {
         await item.getByRole('button', {name:'رفض مع السبب'}).click();
-        await until(async () => (await page.locator('#message').textContent()).includes('اكتب سبب الرفض'), 'Missing rejection validation');
+        await until(async () => (await page.locator('#message').textContent()).includes('اكتب سبب قرار'), 'Missing rejection validation');
     }
     await item.locator('textarea').fill('سبب أو ملاحظة مراجعة اختبار آلي');
     const saved = page.waitForResponse(r => r.url().endsWith('/edit-requests/' + id + '/review'));
@@ -199,7 +204,7 @@ try {
     }
     assert.ok(ready, 'Application startup timeout');
     browser = await chromium.launch({channel:process.env.QARYATI_BROWSER_CHANNEL || 'msedge',headless:true,chromiumSandbox:true});
-    if(!authOnly) {
+    if(!authOnly&&!communityOnly) {
     const publicPage = await newPage();
     await check('public search filters sorting and navigation', async () => {
         await publicPage.goto(base + '/villages.html'); await until(async () => await publicPage.locator('.village-card').count() === 5, 'Expected five villages');
@@ -812,20 +817,10 @@ try {
     await milestoneChecks({base,api,newPage,check,until,results});
     const visitorPage = await newPage(), editorPage = await newPage(), verifierPage = await newPage(), adminPage = await newPage();
     finalAdminPage=adminPage;
-    // The unchanged legacy editor form has no evidence controls. Attach a clearly
-    // synthetic citation only in this disposable test harness; production requests
-    // and backend publication policy remain unchanged.
-    await editorPage.route('**/api/v1/edit-requests',async route=>{
-        if(route.request().method()!=='POST') return route.continue();
-        const body=route.request().postDataJSON();
-        body.evidence={title:'Synthetic browser workflow evidence',url:'https://example.invalid/browser-'+runId,
-            note:'Synthetic isolated browser fixture; no real-world factual claim'};
-        await route.continue({postData:JSON.stringify(body)});
-    });
     let visitor, editor, verifier;
     await check('registration login and visitor permissions', async () => {
         visitor = await register(visitorPage, 'visitor'); await login(visitorPage, visitor.email);
-        assert.equal(await visitorPage.locator('#editorSection').isVisible(), false);
+        assert.equal(await visitorPage.locator('#editorSection').isVisible(), true);
         assert.equal(await visitorPage.locator('#reviewSection').isVisible(), false);
         assert.equal(await visitorPage.locator('#adminSection').isVisible(), false);
         editor = await register(editorPage, 'editor'); verifier = await register(verifierPage, 'verifier');
@@ -834,13 +829,14 @@ try {
         await login(adminPage, adminEmail); await adminPage.locator('#reloadUsers').click();
         assert.deepEqual(await adminPage.locator('#roleForm [name=role] option').evaluateAll(options => options.map(option => option.value)),
             ['VISITOR','EDITOR','VERIFIER','ADMIN']);
-        await until(async () => (await adminPage.locator('#userList').textContent()).includes('browser-admin-'), 'Admin user list');
+        const listed=await adminPage.evaluate(async()=>(await(await fetch('/api/v1/admin/users?size=10&page=0')).json()).content);
+        await until(async () => (await adminPage.locator('#userList').textContent()).includes('#'+listed[0].id+' —'), 'Admin first user page');
         await setRole(adminPage, editor.id, 'EDITOR'); await setRole(adminPage, verifier.id, 'VERIFIER');
         await login(editorPage, editor.email); await login(verifierPage, verifier.email);
         assert.ok(await editorPage.locator('#editorSection').isVisible());
         assert.equal(await editorPage.locator('#reviewSection').isVisible(), false);
         assert.ok(await verifierPage.locator('#reviewSection').isVisible());
-        assert.equal(await verifierPage.locator('#editorSection').isVisible(), false);
+        assert.equal(await verifierPage.locator('#editorSection').isVisible(), true);
     });
     await check('navigation follows the role, which never grants access', async () => {
         const has = async (page, label) => (await navLabels(page)).includes(label);
@@ -932,21 +928,27 @@ try {
         assert.equal(await editorPage.locator('#editForm [name=longitude]').inputValue(), '35.25');
     });
     await check('editing feedback: validation, statuses, changed fields and duplicate protection', async () => {
+        await editorPage.locator('#submission-evidence-title').fill('Synthetic correction source');
+        await editorPage.locator('#submission-evidence-url').fill('https://example.invalid/browser-'+runId);
+        await editorPage.locator('#submission-evidence-note').fill('Synthetic independent correction evidence');
         const name = editorPage.locator('#editForm [name=nameAr]');
         await name.fill('');
-        await editorPage.locator('#editForm > button').click();
+        await editorPage.locator('#editForm button[type=submit]').click();
         assert.equal(await name.evaluate(input => input.validationMessage), 'هذا الحقل مطلوب.');
         assert.equal(await editorPage.locator('#editForm [data-for=nameAr]').textContent(), 'هذا الحقل مطلوب.');
         assert.equal(await name.getAttribute('aria-invalid'), 'true');
         assert.equal(await editorPage.evaluate(() => document.activeElement.name), 'nameAr');
         await name.fill('تجمع اختبار معدلة');
         await editorPage.locator('#editForm [name=longitude]').fill('');
-        await editorPage.locator('#editForm > button').click();
+        await editorPage.locator('#editForm button[type=submit]').click();
         await until(async () => (await editorPage.locator('#message').textContent()).includes('معًا'), 'Half a coordinate refused');
         assert.ok((await editorPage.locator('#message').getAttribute('class')).includes('is-error'));
         await editorPage.locator('#editForm [name=longitude]').fill('35.25');
+        await editorPage.locator('#submission-evidence-title').fill('Synthetic correction source');
+        await editorPage.locator('#submission-evidence-url').fill('https://example.invalid/browser-'+runId);
+        await editorPage.locator('#submission-evidence-note').fill('Synthetic independent correction evidence');
         const created = editorPage.waitForResponse(r => r.url().endsWith('/api/v1/edit-requests') && r.request().method() === 'POST');
-        await editorPage.locator('#editForm > button').click();
+        await editorPage.locator('#editForm button[type=submit]').click();
         const id = (await (await created).json()).id;
         await until(async () => (await editorPage.locator('#message').textContent()).includes('تم إرسال الطلب'), 'Submission confirmed');
         await until(async () => await editorPage.locator('#mineList .badge.status-PENDING').count() > 0, 'Pending badge');
@@ -958,6 +960,7 @@ try {
         await item.locator('table').waitFor();
         assert.equal(await item.locator('tr.changed').count(), 1);
         assert.ok((await item.locator('tr.changed').textContent()).includes('الاسم العربي'));
+        await item.locator('#review-comment-'+id).fill('Synthetic source and identity checked');
         const posts = [];
         verifierPage.on('request', request => { if (request.url().endsWith(`/edit-requests/${id}/review`)) posts.push(request.url()); });
         await item.getByRole('button', {name:'موافقة ونشر'}).click();
@@ -1027,9 +1030,9 @@ try {
         await visitorPage.locator('#loginForm button[type=submit]').click();
         await until(async () => (await visitorPage.locator('#authFeedback').textContent()).includes('تعذر تسجيل الدخول'), 'Invalid login feedback');
     });
-    await check('the edit link hides from accounts that cannot edit', async () => {
+    await check('a registered verifier can contribute while self-review remains forbidden', async () => {
         await verifierPage.goto(base + '/village.html?id=1'); await verifierPage.locator('#profile').waitFor({state:'visible'});
-        await until(async () => await verifierPage.getByRole('link', {name:'اقترح تعديلًا'}).isHidden(), 'Verifier has no edit link');
+        await verifierPage.getByRole('link', {name:'اقترح تعديلًا'}).waitFor({state:'visible'});
     });
     await check('account and review pages at phone, tablet and desktop widths', async () => {
         const reviewer = await newPage();
@@ -1040,7 +1043,8 @@ try {
     });
     await localityChecks({base,api,newPage,check,until,audit,workspace,results,childEnv});
     }
-    await authChecks({base,api,newPage,check,until,results,workspace,password,adminEmail,runId});
+    if(!authOnly)await communityChecks({base,api,newPage,check,until,results,password,adminEmail,runId});
+    if(!communityOnly)await authChecks({base,api,newPage,check,until,results,workspace,password,adminEmail,runId});
     await check('browser runtime and resource checks', async () => {
         assert.deepEqual(accessibilityProblems, []);
         assert.deepEqual(runtimeErrors, []); assert.deepEqual(unexpectedConsole, []); assert.deepEqual(unexpectedResponses, []);
@@ -1050,7 +1054,7 @@ try {
             await finalAdminPage.screenshot({path:join(results,'review-mobile.png'),fullPage:true});
         }
     });
-    console.log('BROWSER VERIFIED: ' + passed + ' checks passed, 0 failed. '+(authOnly?'Focused authentication suite.':'Full browser suite.')+' Disposable PostgreSQL only.');
+    console.log('BROWSER VERIFIED: ' + passed + ' checks passed, 0 failed. '+(authOnly?'Focused authentication suite.':communityOnly?'Focused community suite.':'Full browser suite.')+' Disposable PostgreSQL only.');
 } catch (error) {
     // Avoid dumping driver call logs, request bodies, passwords or tokens on failure.
     console.error('Browser verification failed during: ' + phase + ' (' + error.name + '). Inspect the local test code/artifacts.');
@@ -1058,7 +1062,7 @@ try {
     if (error.code === 'ERR_ASSERTION') console.error(error.message.slice(0, 1000));
     if (error.code === 'QARYATI_CHECK_TIMEOUT') console.error(error.message);
     console.error('Failed phase: ' + phase);
-    const location=error.stack?.split('\n').find(line=>line.includes('browser-smoke.mjs:') || line.includes('locality-browser-checks.mjs:') || line.includes('milestone-browser-checks.mjs:') || line.includes('auth-browser-checks.mjs:'));
+    const location=error.stack?.split('\n').find(line=>line.includes('community-browser-checks.mjs:') || line.includes('browser-smoke.mjs:') || line.includes('locality-browser-checks.mjs:') || line.includes('milestone-browser-checks.mjs:') || line.includes('auth-browser-checks.mjs:'));
     if(location) console.error(location.trim());
     if (unexpectedResponses.length) console.error('Unexpected resource responses: ' + JSON.stringify(unexpectedResponses));
     process.exitCode = 1;

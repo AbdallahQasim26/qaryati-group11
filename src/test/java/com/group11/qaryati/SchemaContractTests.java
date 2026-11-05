@@ -175,4 +175,22 @@ class SchemaContractTests {
                 ORDER BY c.conname
                 """, String.class, table, type);
     }
+
+    @Test void v11UpgradeRebuildsSearchKeysWithoutChangingPublishedRows() throws Exception {
+        String schema="unicode_upgrade_"+UUID.randomUUID().toString().replace("-","");
+        var dataSource=new DriverManagerDataSource(System.getenv("QARYATI_TEST_DB_URL"),"qaryati_test","");
+        org.flywaydb.core.Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema).target("11").load().migrate();
+        var upgrade=new JdbcTemplate(dataSource);
+        long id=upgrade.queryForObject("INSERT INTO "+schema+".villages(name_ar,governorate) VALUES ('ﺑﻴﺖ  لحم','Synthetic upgrade') RETURNING id",Long.class);
+        String before=upgrade.queryForObject("SELECT to_jsonb(v)::text FROM "+schema+".villages v WHERE id=?",String.class,id);
+        org.flywaydb.core.Flyway.configure().dataSource(dataSource).schemas(schema).defaultSchema(schema).load().migrate();
+        assertThat(upgrade.queryForObject("SELECT to_jsonb(v)::text FROM "+schema+".villages v WHERE id=?",String.class,id)).isEqualTo(before);
+        try(var connection=dataSource.getConnection();var statement=connection.createStatement()) {
+            statement.execute("SET search_path TO "+schema+",public");
+            statement.execute("SET enable_seqscan=off");
+            String sql="SELECT id FROM villages WHERE qaryati_search_normalize(name_ar)='بيت لحم'";
+            try(var result=statement.executeQuery(sql)){assertThat(result.next()).isTrue();assertThat(result.getLong(1)).isEqualTo(id);assertThat(result.next()).isFalse();}
+            try(var plan=statement.executeQuery("EXPLAIN "+sql)){StringBuilder text=new StringBuilder();while(plan.next())text.append(plan.getString(1));assertThat(text.toString()).contains("idx_search_normalized_ar");}
+        }
+    }
 }

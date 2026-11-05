@@ -45,6 +45,14 @@ public class VillageService {
 
     public VillagePageResponse searchVillages(String name, String governorate, int page, int size,
             String sortBy, String localityType, String historicalStatus, String historicalDistrict,String match) {
+        return searchVillages(name,governorate,page,size,sortBy,localityType,historicalStatus,historicalDistrict,match,"ASC");
+    }
+
+    public VillagePageResponse searchVillages(String name, String governorate, int page, int size,
+            String sortBy, String localityType, String historicalStatus, String historicalDistrict,String match,String direction) {
+        localityType=clean(localityType).toUpperCase(java.util.Locale.ROOT);
+        historicalStatus=clean(historicalStatus).toUpperCase(java.util.Locale.ROOT);
+        match=clean(match).toUpperCase(java.util.Locale.ROOT);
         validateClassification(localityType, historicalStatus);
 
         if (page < 0 || size < 1 || size > 50 || (long)page*size>Integer.MAX_VALUE) {
@@ -59,9 +67,11 @@ public class VillageService {
             case "governorate" -> Sort.by(PropertyPath.of((Village village) -> village.getGovernorate())).ascending();
             default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid sort field");
         };
+        if ("DESC".equalsIgnoreCase(direction)) order=order.descending();
+        else if (!"ASC".equalsIgnoreCase(direction)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid sort direction (ASC, DESC)");
 
         PageRequest pageable = PageRequest.of(
-                page, size, order.and(Sort.by(PropertyPath.of((Village village) -> village.getId())).ascending()));
+                page, size, sortBy.equals("id")?order:order.and(Sort.by(PropertyPath.of((Village village) -> village.getId())).ascending()));
 
         String search = NameSearch.clean(name,180,"name");
         String region = NameSearch.clean(governorate,100,"governorate");

@@ -27,7 +27,7 @@ public class EditRequestController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAnyRole('EDITOR','ADMIN')")
+    @PreAuthorize("hasAnyRole('VISITOR','EDITOR','VERIFIER','ADMIN')")
     public Map<String, Object> submit(@Valid @RequestBody EditDtos.SubmitRequest body,
             @AuthenticationPrincipal ApiPrincipal editor) {
         Long id = service.submit(body, editor);

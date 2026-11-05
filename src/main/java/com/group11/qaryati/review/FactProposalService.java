@@ -37,6 +37,17 @@ public class FactProposalService {
     );
 
     public FactProposalService(JdbcTemplate jdbc) { this.jdbc=jdbc; }
+
+    @org.springframework.transaction.annotation.Transactional(readOnly=true,
+        isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    public PublishedFact inspect(Long village,String category,Long record) {
+        Definition d=definition(category.trim().toUpperCase(Locale.ROOT));
+        var rows=jdbc.query("SELECT t.*,md5(to_jsonb(t)::text) AS baseline FROM "+d.table()+" t WHERE village_id=? AND id=?",
+            (rs,row)->new PublishedFact(village,d.category(),record,rs.getObject("source_id",Long.class),
+                d.mapper().mapRow(rs,row),rs.getString("baseline")),village,record);
+        if(rows.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"Published fact not found in target village");
+        return rows.getFirst();
+    }
     private static String clean(String s) { return EvidenceService.clean(s); }
     private Definition definition(FactDraft draft) {
         return definitions.stream().filter(d -> d.type().isInstance(draft)).findFirst()
@@ -190,4 +201,5 @@ public class FactProposalService {
         Class<? extends FactDraft> type,Function<FactDraft,List<Object>> values,RowMapper<FactDraft> mapper) { }
     public record Prepared(String category,String baseline,String key,String before) { }
     public record Published(Long recordId,String before,String after) { }
+    public record PublishedFact(Long villageId,String category,Long recordId,Long sourceId,FactDraft fact,String baseline) { }
 }

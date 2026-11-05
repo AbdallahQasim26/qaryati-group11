@@ -37,6 +37,7 @@ class WikidataEvidenceAdapterTests {
     private volatile int bodyDelayMillis;
     private volatile String query;
     private volatile String userAgent;
+    private volatile java.util.concurrent.CountDownLatch bodyGate;
     private final AtomicInteger calls = new AtomicInteger();
 
     @BeforeEach void startFixture() throws Exception {
@@ -56,6 +57,7 @@ class WikidataEvidenceAdapterTests {
             exchange.sendResponseHeaders(responseStatus, 0); // Also exercises chunked body limits.
             try {
                 if (bodyDelayMillis > 0) Thread.sleep(bodyDelayMillis);
+                if(bodyGate!=null)bodyGate.await(5,java.util.concurrent.TimeUnit.SECONDS);
                 exchange.getResponseBody().write(payload.getBytes(StandardCharsets.UTF_8));
             } catch (InterruptedException interrupted) {
                 Thread.currentThread().interrupt();
@@ -161,5 +163,52 @@ class WikidataEvidenceAdapterTests {
     @Test void absentOptionalNamesAreAnEmptyCandidateSet() {
         payload = "{\"entities\":{\"Q5252508\":{\"id\":\"Q5252508\",\"lastrevid\":123456}}}";
         assertThat(adapter().fetchNames("Q5252508").names()).isEmpty();
+    }
+
+    @Test void invalidJsonMediaTypeAndOverflowedRevisionFailClosed() {
+        contentType="application/json-unsafe";failsWith(502);
+        contentType="application/json";payload=SUCCESS.replace("123456","18446744073709675072");failsWith(502);
+    }
+
+    @Test void successfulEvidenceIsCachedBrieflyWithOriginalProvenance() {
+        var now=new java.util.concurrent.atomic.AtomicReference<>(clock.instant());
+        Clock mutable=new Clock() {
+            @Override public java.time.ZoneId getZone(){return ZoneOffset.UTC;}
+            @Override public Clock withZone(java.time.ZoneId zone){return this;}
+            @Override public Instant instant(){return now.get();}
+        };
+        var adapter=new WikidataEvidenceAdapter(HttpClient.newHttpClient(),endpoint,Duration.ofSeconds(3),mutable);
+        var first=adapter.fetchNames("Q5252508");now.set(now.get().plusSeconds(30));
+        assertThat(adapter.fetchNames("Q5252508")).isEqualTo(first);
+        assertThat(calls.get()).isEqualTo(1);
+        now.set(now.get().plusSeconds(31));
+        assertThat(adapter.fetchNames("Q5252508").fetchedAt()).isEqualTo(now.get());
+        assertThat(calls.get()).isEqualTo(2);
+    }
+
+    @Test void failureDoesNotPoisonCacheOrKeepConcurrencySlot() {
+        var adapter=adapter();responseStatus=503;
+        assertThatThrownBy(()->adapter.fetchNames("Q5252508")).isInstanceOf(ResponseStatusException.class);
+        responseStatus=200;
+        assertThat(adapter.fetchNames("Q5252508").names()).isNotEmpty();
+        assertThat(calls.get()).isEqualTo(2);
+    }
+
+    @Test void concurrentUpstreamRequestsAreBoundedAndExcessCallsFailWithoutNetworkIo() throws Exception {
+        bodyGate=new java.util.concurrent.CountDownLatch(1);var adapter=adapter();
+        try(var pool=Executors.newFixedThreadPool(WikidataEvidenceAdapter.MAX_CONCURRENT_REQUESTS)) {
+            try {
+            var requests=new java.util.ArrayList<java.util.concurrent.Future<LocalityEvidencePort.NameEvidence>>();
+            for(int i=0;i<WikidataEvidenceAdapter.MAX_CONCURRENT_REQUESTS;i++)requests.add(pool.submit(()->adapter.fetchNames("Q5252508")));
+            long end=System.nanoTime()+Duration.ofSeconds(2).toNanos();
+            while(calls.get()<WikidataEvidenceAdapter.MAX_CONCURRENT_REQUESTS && System.nanoTime()<end)Thread.sleep(10);
+            assertThat(calls.get()).isEqualTo(WikidataEvidenceAdapter.MAX_CONCURRENT_REQUESTS);
+            assertThatThrownBy(()->adapter.fetchNames("Q5252508")).isInstanceOfSatisfying(ResponseStatusException.class,
+                error->assertThat(error.getStatusCode().value()).isEqualTo(503));
+            bodyGate.countDown();
+            for(var request:requests)assertThat(request.get(4,java.util.concurrent.TimeUnit.SECONDS).externalId()).isEqualTo("Q5252508");
+            assertThat(calls.get()).isEqualTo(WikidataEvidenceAdapter.MAX_CONCURRENT_REQUESTS);
+            } finally {bodyGate.countDown();}
+        }
     }
 }

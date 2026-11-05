@@ -5,6 +5,8 @@ All paths below start with `/api/v1`. JSON request/response bodies use English i
 | Method and path | Access | Behavior |
 | --- | --- | --- |
 | GET `/villages` | Public | Compatibility array, ordered by ID and capped at 1,000; use `/search` for complete enumeration |
+| GET `/villages/identity-candidates?name=&governorate=&limit=10` | Public | Exact normalized canonical/alias candidates, stable IDs, regions, coordinates, documented external IDs; limit 1–20; never merges/selects a target |
+| GET `/villages/{villageId}/facts/{category}/{recordId}` | Public | Published typed fact, source ID and baseline; category POPULATION/HISTORY/LANDMARK/ALTERNATIVE_NAME; scoped record ownership or 404 |
 | GET `/villages/search?name=&match=CONTAINS&governorate=&page=0&size=6&sortBy=nameAr` | Public | Canonical/alias Arabic/English search; EXACT, PREFIX or default CONTAINS; literal wildcards; page size 1–50 |
 | GET `/villages/{id}` | Public | Basic village DTO; missing village 404 |
 | GET `/villages/map?name=&governorate=&localityType=&historicalStatus=&historicalDistrict=&limit=1000&offset=0` | Public | Bounded lightweight locality DTOs, including those without coordinates; complete matching counts and truncation flag |
@@ -18,18 +20,18 @@ All paths below start with `/api/v1`. JSON request/response bodies use English i
 | GET `/auth/session` | Public | `{authenticated, user}`, with `user` null for visitors; always 200, so pages can ask without an error. An invalid cookie is cleared |
 | GET `/auth/me` | Authenticated | Current user DTO, never a password hash |
 | POST `/auth/logout` | Authenticated | Revoke the bearer token or the cookie session → 204; a cookie session also clears the cookie |
-| POST `/edit-requests` | EDITOR, ADMIN | Village draft or typed sourced fact → 201 `{id,status:"PENDING"}`; never publishes |
+| POST `/edit-requests` | Registered VISITOR, EDITOR, VERIFIER, ADMIN | Evidence-backed village draft or typed fact → 201 `{id,status:"PENDING"}`; never publishes |
 | GET `/edit-requests/mine?page=0&size=50` | Authenticated | Own request summaries, reviewer and decision; size 1–100 |
 | GET `/edit-requests/pending?page=0&size=50` | VERIFIER, ADMIN | Pending request summaries; size 1–100 |
 | GET `/edit-requests/{id}` | Owner, VERIFIER, ADMIN | Proposal, current value, evidence, baseline/conflict and publication audit; other users 403 |
 | POST `/edit-requests/{id}/review` | VERIFIER, ADMIN | `{decision:"APPROVED" or "REJECTED",comment,evidence?}` → final summary; independent reviewer, atomic publication |
-| GET `/edit-requests/evidence/wikidata/{villageId}` | EDITOR, VERIFIER, ADMIN | Read-only name candidates for the stored external identity; never publishes or creates sources |
+| GET `/edit-requests/evidence/wikidata/{villageId}` | Registered user | Read-only name candidates for the stored external identity; never publishes or creates sources |
 | GET `/admin/users?page=0&size=20` | ADMIN | Stable page DTO (`content`, `number`, `size`, `totalElements`, `totalPages`, `first`, `last`); size 1–100 |
 | PATCH `/admin/users/{id}/role` | ADMIN | `{role:"VISITOR" or "EDITOR" or "VERIFIER" or "ADMIN"}`; audit and revoke target sessions |
 
-Search `sortBy` accepts `id`, `nameAr`, `nameEn`, `governorate`; ordering is ascending with an ID tie-breaker. Page indexes start at zero. The compatibility `/villages` route is capped at 1,000; use `/search` for complete enumeration. `name` is limited to 180 characters; governorate/district to 100. Invalid modes, limits and offsets above Integer.MAX_VALUE return 400. Matching modes do not imply relevance ranking; see [SEARCH_DESIGN.md](SEARCH_DESIGN.md).
+Search `sortBy` accepts `id`, `nameAr`, `nameEn`, `governorate`; `direction=ASC` (default) or `DESC` selects its direction. Non-ID sorts retain ascending ID as a deterministic tie-breaker. Page indexes start at zero. The compatibility `/villages` route is capped at 1,000; use `/search` for complete enumeration. `name` is limited to 180 characters; governorate/district to 100. Invalid modes, limits and offsets above Integer.MAX_VALUE return 400. Matching modes do not imply relevance ranking; see [SEARCH_DESIGN.md](SEARCH_DESIGN.md).
 
-Both paginated search and map search treat `%` and `_` literally, trim whitespace/remove NUL, and match Arabic أ/إ/آ/ا, ى/ي and ة/ه equivalently. Search parameters are bound values; sort fields are allowlisted. Governorate matching remains exact and case-insensitive.
+Both paginated search and map search treat `%` and `_` literally and match Arabic أ/إ/آ/ا, ى/ي and ة/ه equivalently. V12 adds NFKC normalization, repeated-whitespace collapse and removal of directional/zero-width marks, without changing stored names. Search parameters are bound values; sort fields are allowlisted. Governorate/district matching accepts mapped Arabic/English labels (for example نابلس/Nablus), while preserving these as separate filters.
 
 ### Locality extensions (V9)
 
@@ -174,13 +176,31 @@ Typical errors: 400 invalid body/parameters/missing evidence; 401 missing/expire
 
 ## Sourced fact contribution contract (V10)
 
+### Identity discovery and safe correction loading (V12)
+
+`GET /villages/identity-candidates?name=...` requires a nonempty name (180 maximum),
+optional governorate (100), and limit 1–20. Response:
+`{query,requiresHumanReview:true,hasMore,candidates:[{id,nameAr,nameEn,governorate,
+localityType,historicalStatus,historicalDistrict,latitude,longitude,matchKind,
+identitySourceTitle,identitySourceUrl,externalIds:[{provider,value,sourceTitle,sourceUrl}]}]}`.
+`matchKind` is CANONICAL or ALTERNATIVE_NAME. Only published rows are queried;
+aliases do not duplicate a candidate. Different matching locality IDs remain separate.
+This endpoint reports exact normalized name candidates, not fuzzy identity certainty.
+
+`GET /villages/1/facts/POPULATION/42` returns
+`{villageId:1,category:"POPULATION",recordId:42,sourceId:10,fact:{...},baseline:"..."}`.
+The baseline uses the same row hash as correction submission/publication. Send it
+as `baseHash` with CORRECT_FACT to reject a record changed since it was loaded.
+Existing section/profile responses remain unchanged. A pending proposal never
+appears in this endpoint. Unsupported categories return 400; wrong village/record 404.
+
 The same `/edit-requests` queue supports village identities and facts. There is no
 direct public write API for approved population, history, landmarks or names.
 All examples below are synthetic fixtures and make no historical claims.
 
 ### Submit a population observation
 
-`POST /api/v1/edit-requests`, authenticated EDITOR/ADMIN:
+`POST /api/v1/edit-requests`, any registered user (VISITOR/EDITOR/VERIFIER/ADMIN):
 
 ```json
 {
@@ -274,9 +294,9 @@ read it; another editor receives 403.
 
 To correct a published record, submit the complete typed replacement with
 `changeType:"CORRECT_FACT"`, exact villageId and targetRecordId. Optionally send
-`baseHash` from a previously loaded request baseline; otherwise the service
-captures the record at submission. There is no standalone fact hash in public
-section DTOs. Approval always checks the captured baseline. The target must belong
+`baseHash` from the public fact endpoint or a previously loaded request baseline; otherwise the service
+captures the record at submission. Existing section DTOs keep their shape; the
+new scoped fact endpoint supplies a baseline. Approval always checks the captured baseline. The target must belong
 to that village/category. Successful correction retains the published fact ID.
 
 An independent VERIFIER/ADMIN posts:
@@ -300,11 +320,16 @@ Reject with `{"decision":"REJECTED","comment":"Source does not support this year
 A nonblank reason is mandatory (≤2,000). Response **200** records rejection/time/
 reviewer; published facts stay unchanged. Terminal states cannot be reopened.
 
-Village draft evidence is optional only at submission for legacy compatibility.
+Village draft evidence is optional only for legacy EDITOR/ADMIN clients at submission.
+VISITOR and VERIFIER contributions always require evidence. Registration stays
+VISITOR and grants no review, publication or role-administration authority.
 Approval of an uncited legacy request requires the reviewer to supply the same
 inline/reference `evidence` object in the review body; otherwise **400**. Already
-recorded evidence cannot be replaced during review. The old browser form does not
-yet collect these fields; use an API client for the expanded backend workflow.
+recorded evidence cannot be replaced during review. `/review.html` now collects
+village drafts and all four supported fact categories, including corrections,
+URL/print/existing-source evidence and claim notes. Reviewers see fact comparisons,
+submitted evidence and source links; uncited legacy requests have evidence controls
+for approval. No citation is required to reject a request with a reason.
 
 After approval, public GET `/villages/{id}/profile` and section APIs expose the
 fact with source title/URL. Owner/reviewer request detail additionally exposes
@@ -327,8 +352,8 @@ three fields plus the legacy `error` alias. API tests cover every status class.
 
 ## External evidence API
 
-`GET /api/v1/edit-requests/evidence/wikidata/{villageId}` requires EDITOR,
-VERIFIER or ADMIN. The server resolves only a documented stored WIKIDATA ID for
+`GET /api/v1/edit-requests/evidence/wikidata/{villageId}` requires a registered
+VISITOR, EDITOR, VERIFIER or ADMIN. The server resolves only a documented stored WIKIDATA ID for
 that locality. It never searches by user-provided names or follows user URLs.
 Response **200** includes `villageId`, `requiresHumanReview:true`, `evidence`
 (provider/externalId/revision/fetchedAt/source/names), and `suggestedEvidence`
@@ -338,7 +363,10 @@ metadata identifies retrieval date and CC0 license. It performs no DB writes.
 Failure mapping: 400 invalid locality identifier; 404 missing locality/mapping/
 remote entity; 503 rate-limit/maxlag; 504 deadline; 502 malformed, oversized,
 redirecting or otherwise failed upstream response. Fixed Wikidata host, bounded
-2s connection/5s total deadline, 256 KiB body cap, no automatic retries.
+2s connection/5s total deadline, 256 KiB body cap, no automatic retries. At most
+four upstream requests run concurrently per instance; excess calls return 503.
+A one-minute, 256-entity LRU cache retains original retrieval provenance and
+never stores failed responses. This does not provide per-account rate limiting.
 
 See [EXTERNAL_API_INTEGRATION.md](EXTERNAL_API_INTEGRATION.md) for official provider
 contracts, live-access evidence, fields, limits and deterministic failure tests.

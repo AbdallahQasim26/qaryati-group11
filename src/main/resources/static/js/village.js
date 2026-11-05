@@ -151,7 +151,7 @@ function renderActions(data) {
     const propose = link('اقترح تعديلًا', `/review.html?village=${id}#editorSection`, 'btn outline');
     const showPropose = () => {
         const role = Qaryati.auth.cached()?.role;
-        propose.hidden = Boolean(role) && !['EDITOR', 'ADMIN'].includes(role);
+        propose.hidden = Boolean(role) && !['VISITOR', 'EDITOR', 'VERIFIER', 'ADMIN'].includes(role);
     };
     showPropose();
     document.addEventListener('qaryati:auth', showPropose);
