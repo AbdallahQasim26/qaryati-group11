@@ -14,7 +14,10 @@ import tools.jackson.databind.json.JsonMapper;
 /** No Spring context, web server, bootstrap account, or automatic migration on preview. */
 public final class LocalityImportCli {
     public static void main(String[] args) {
-        try { execute(args); }
+        try {
+            if(args.length>0&&args[0].equals("--shared"))SharedDataCli.execute(Arrays.copyOfRange(args,1,args.length));
+            else execute(args);
+        }
         catch(Exception e) {
             // JDBC/driver exception messages can contain URLs. Do not print credentials or stacks.
             System.err.println("Import failed: "+(e instanceof IllegalArgumentException || e instanceof IllegalStateException
@@ -36,12 +39,7 @@ public final class LocalityImportCli {
         byte[] bytes=Files.readAllBytes(input);
         if(apply && !LocalityImporter.sha256(bytes).equals(options.get("--approve-sha256"))) throw new IllegalArgumentException("Apply requires the reviewed dataset SHA-256");
         if(migrate && !apply) throw new IllegalArgumentException("--migrate requires explicit approved --apply");
-        String url=System.getenv("DB_URL");
-        if(url==null || !url.matches("jdbc:postgresql://(localhost|127\\.0\\.0\\.1|\\[::1\\]):[0-9]+/[A-Za-z0-9_]+"))
-            throw new IllegalArgumentException("Only explicit loopback PostgreSQL targets without URL parameters are permitted");
-        URI uri=URI.create(url.substring(5));
-        System.out.println("Local target: "+uri.getHost()+":"+uri.getPort()+uri.getPath());
-        var ds=new DriverManagerDataSource(url,Objects.requireNonNull(System.getenv("DB_USER")),Objects.toString(System.getenv("DB_PASSWORD"),""));
+        var ds=localDataSource();
         var importer=new LocalityImporter(new JdbcTemplate(ds),LocalDate.now(ZoneId.of("Asia/Hebron")));
         // Always plan and write the review report before any migration or mutation.
         var preview=importer.run(bytes,false,null);
@@ -62,5 +60,14 @@ public final class LocalityImportCli {
         } else System.out.println("DRY RUN: no database writes. Review report: "+report);
         System.out.println("SHA-256: "+preview.datasetSha256()+"; processed="+preview.processed()+"; new="+preview.newLocalities()+"; matched="+preview.matchedLocalities()+"; review="+preview.ambiguousMatches()+"; invalid="+preview.validationErrors());
         if(!preview.ready()) System.exit(2);
+    }
+
+    static DriverManagerDataSource localDataSource() {
+        String url=System.getenv("DB_URL");
+        if(url==null || !url.matches("jdbc:postgresql://(localhost|127\\.0\\.0\\.1|\\[::1\\]):[0-9]+/[A-Za-z0-9_]+"))
+            throw new IllegalArgumentException("Only explicit loopback PostgreSQL targets without URL parameters are permitted");
+        URI uri=URI.create(url.substring(5));
+        System.out.println("Local target: "+uri.getHost()+":"+uri.getPort()+uri.getPath());
+        return new DriverManagerDataSource(url,Objects.requireNonNull(System.getenv("DB_USER")),Objects.toString(System.getenv("DB_PASSWORD"),""));
     }
 }

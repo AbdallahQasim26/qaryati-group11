@@ -19,6 +19,20 @@ is inferred merely from a similarly named column.
 
 ```mermaid
 erDiagram
+    shared_data_keys {
+        text entity_type PK
+        text local_key PK
+        uuid share_id UK
+        text_array known_hashes
+        boolean deleted
+    }
+    shared_data_runs {
+        bigint id PK
+        text direction
+        char dataset_sha256
+        timestamptz recorded_at
+        jsonb report
+    }
     villages {
         bigint id PK
         varchar name_ar
