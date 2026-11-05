@@ -342,80 +342,189 @@ window.Qaryati = (() => {
     }
 
     /* ---------- Session across pages ---------- */
-    // The login itself is an HttpOnly cookie that scripts cannot read. Only the name and role are kept
-    // here, to draw the header without a flash, and the server's answer replaces them on every page.
+    // The HttpOnly cookie stays out of JavaScript. Each page confirms its account
+    // with the server; stored display names/roles never authorize or draw account actions.
     const ACCOUNT_KEY = 'qaryati.account';
     const ROLES = ['VISITOR', 'EDITOR', 'VERIFIER', 'ADMIN'];
     const ROLE_LABELS = {VISITOR: 'زائر', EDITOR: 'محرر', VERIFIER: 'مدقق', ADMIN: 'مسؤول'};
-    function cachedAccount() {
-        try {
-            const stored = JSON.parse(sessionStorage.getItem(ACCOUNT_KEY));
-            return ROLES.includes(stored?.role) ? {displayName: String(stored.displayName ?? ''), role: stored.role} : null;
-        } catch {
-            return null;
-        }
-    }
-    let account = cachedAccount();
+    let account = null;
     const auth = (() => {
-        // Tokens written by the previous version of this site.
-        try { sessionStorage.removeItem('qaryati.token'); sessionStorage.removeItem('qaryati.role'); } catch { /* Nothing was stored. */ }
-        function set(user) {
-            account = user ? {displayName: user.displayName, role: user.role} : null;
-            try {
-                if (account) sessionStorage.setItem(ACCOUNT_KEY, JSON.stringify(account));
-                else sessionStorage.removeItem(ACCOUNT_KEY);
-            } catch { /* The header is simply redrawn after the next check. */ }
+        // Remove obsolete display/token caches without ever reading them as identity.
+        try { sessionStorage.removeItem(ACCOUNT_KEY); sessionStorage.removeItem('qaryati.token'); sessionStorage.removeItem('qaryati.role'); } catch { /* Storage is optional. */ }
+        let status = 'loading', error = null, refreshing = false, reason = 'session';
+        let generation = 0, refreshFlight = null, mutation = null;
+        const snapshot = () => ({status, known: status === 'authenticated' || status === 'anonymous',
+            user: status === 'authenticated' ? account : null, error, refreshing, pending: mutation !== null, reason});
+        function notifyState() {
             renderNav();
             renderAccount();
-            document.dispatchEvent(new CustomEvent('qaryati:auth', {detail: {user}}));
+            document.dispatchEvent(new CustomEvent('qaryati:auth-state', {detail: snapshot()}));
         }
-        /** The server decides. A network failure keeps what is on screen until the next check. */
-        async function refresh() {
-            try {
-                const response = await fetch('/api/v1/auth/session', {cache: 'no-store'});
-                if (!response.ok) return {known: false, user: null};
-                const data = await response.json();
-                const user = data.authenticated ? data.user : null;
-                set(user);
-                return {known: true, user};
-            } catch {
-                return {known: false, user: null};
+        function invalidateRefresh() {
+            generation++;
+            refreshFlight?.controller.abort();
+            refreshFlight = null;
+            refreshing = false;
+        }
+        function serverUser(user) {
+            if (!user || !Number.isSafeInteger(user.id) || user.id < 1 || !ROLES.includes(user.role)
+                    || typeof user.displayName !== 'string' || typeof user.email !== 'string') {
+                throw Error('تعذر التحقق من بيانات الحساب. أعد المحاولة.');
             }
+            return Object.freeze({id: user.id, displayName: user.displayName, email: user.email, role: user.role});
+        }
+        function set(user, options = {}) {
+            const confirmed = user === null ? null : serverUser(user);
+            const transition = options.reason || (!confirmed && account ? 'expired' : 'session');
+            invalidateRefresh();
+            account = confirmed;
+            status = account ? 'authenticated' : 'anonymous';
+            error = null;
+            reason = transition;
+            notifyState();
+            document.dispatchEvent(new CustomEvent('qaryati:auth', {detail: snapshot()}));
+            return snapshot();
+        }
+        /** Share one request; a late response cannot replace a later login/logout. */
+        function refresh() {
+            if (mutation) return Promise.resolve(snapshot());
+            if (refreshFlight) return refreshFlight.promise;
+            const flight = {generation: ++generation, controller: new AbortController(), promise: null};
+            refreshFlight = flight;
+            refreshing = true;
+            error = null;
+            if (status === 'error') status = 'loading';
+            flight.promise = Promise.resolve().then(async () => {
+                const timeout = setTimeout(() => flight.controller.abort(), 10000);
+                try {
+                    const response = await fetch('/api/v1/auth/session', {cache: 'no-store',
+                        credentials: 'same-origin', signal: flight.controller.signal});
+                    if (!response.ok) throw Error('Session check failed');
+                    const data = await response.json();
+                    if (typeof data.authenticated !== 'boolean') throw Error('Invalid session response');
+                    const user = data.authenticated ? serverUser(data.user) : null;
+                    if (flight.generation !== generation) return snapshot();
+                    return set(user, {reason: !user && account ? 'expired' : 'session'});
+                } catch {
+                    if (flight.generation !== generation) return snapshot();
+                    status = 'error';
+                    refreshing = false;
+                    error = 'تعذر التحقق من الجلسة. تحقق من اتصالك ثم أعد المحاولة.';
+                    notifyState();
+                    return snapshot();
+                } finally {
+                    clearTimeout(timeout);
+                    if (refreshFlight === flight) refreshFlight = null;
+                }
+            });
+            notifyState();
+            return flight.promise;
+        }
+        /** One pending account mutation across the card and shared header. */
+        function acquireMutation() {
+            if (mutation) return null;
+            invalidateRefresh();
+            const ticket = {};
+            mutation = ticket;
+            notifyState();
+            return () => {
+                if (mutation !== ticket) return;
+                mutation = null;
+                notifyState();
+            };
         }
         async function logout() {
-            let response;
+            const release = acquireMutation();
+            if (!release) throw Error('انتظر اكتمال الطلب الحالي ثم حاول مجددًا.');
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 10000);
             try {
-                response = await fetch('/api/v1/auth/logout', {method: 'POST', headers: {'X-Qaryati-Request': '1'}, cache: 'no-store'});
-            } catch {
-                throw Error('تعذر الاتصال بالخادم، لذلك ما زلت مسجل الدخول. حاول تسجيل الخروج مجددًا.');
+                let response;
+                try {
+                    response = await fetch('/api/v1/auth/logout', {method: 'POST', credentials: 'same-origin',
+                        headers: {'X-Qaryati-Request': '1'}, cache: 'no-store', signal: controller.signal});
+                } catch {
+                    throw Error('تعذر الاتصال بالخادم، لذلك لم يتم تأكيد تسجيل الخروج. حاول مجددًا.');
+                }
+                // 401 confirms the session already ended; a failure never claims logout.
+                if (!response.ok && response.status !== 401) throw Error('تعذر تسجيل الخروج. حاول مرة أخرى.');
+                set(null, {reason: 'logout'});
+            } finally {
+                clearTimeout(timeout);
+                release();
             }
-            // 401 means the session had already ended.
-            if (!response.ok && response.status !== 401) throw Error('تعذر تسجيل الخروج. حاول مرة أخرى.');
-            set(null);
         }
-        return {set, refresh, logout, cached: () => account, ready: null, csrfHeaders: {'X-Qaryati-Request': '1'}};
+        return {set, refresh, logout, snapshot, acquireMutation,
+            cached: () => status === 'authenticated' ? account : null, ready: null,
+            csrfHeaders: Object.freeze({'X-Qaryati-Request': '1'})};
     })();
 
     const accountBox = element('div', '', 'account-box');
+    accountBox.setAttribute('aria-live', 'polite');
     function renderAccount() {
-        if (!account) {
+        const state = auth.snapshot();
+        accountBox.setAttribute('aria-busy', String(state.refreshing || state.pending));
+        if (state.status === 'loading' || state.status === 'error') {
+            accountBox.dataset.accountKey = '';
+            const message = element('span', state.status === 'loading' ? 'جارٍ التحقق من الجلسة…' : 'تعذر التحقق من الجلسة');
+            message.setAttribute('role', 'status');
+            if (state.status === 'error') {
+                const retry = element('button', 'إعادة المحاولة', 'outline');
+                retry.type = 'button';
+                retry.id = 'headerSessionRetry';
+                retry.addEventListener('click', async () => {
+                    const hadFocus = document.activeElement === retry;
+                    await auth.refresh();
+                    if (hadFocus && document.activeElement === document.body) accountBox.querySelector('a, button')?.focus();
+                });
+                accountBox.replaceChildren(message, retry);
+            } else accountBox.replaceChildren(message);
+            return;
+        }
+        if (state.status === 'anonymous') {
+            if (accountBox.dataset.accountKey === 'anonymous') {
+                for (const link of accountBox.querySelectorAll('a')) {
+                    link.setAttribute('aria-disabled', String(state.pending));
+                    link.tabIndex = state.pending ? -1 : 0;
+                }
+                return;
+            }
             const signIn = element('a', 'تسجيل الدخول', 'btn outline');
-            signIn.href = '/review.html#loginForm';
-            const signUp = element('a', 'إنشاء حساب');
-            signUp.href = '/review.html#registerForm';
+            signIn.href = '/review.html?mode=login#accountSection';
+            const signUp = element('a', 'إنشاء حساب', 'btn outline');
+            signUp.href = '/review.html?mode=register#accountSection';
+            for (const link of [signIn, signUp]) {
+                link.setAttribute('aria-disabled', String(state.pending));
+                link.tabIndex = state.pending ? -1 : 0;
+                link.addEventListener('click', event => {
+                    if (auth.snapshot().pending) { event.preventDefault(); toast('انتظر اكتمال الطلب الحالي.'); }
+                });
+            }
+            accountBox.dataset.accountKey = 'anonymous';
             accountBox.replaceChildren(signIn, signUp);
+            return;
+        }
+        const key = JSON.stringify([account.id, account.displayName, account.role]);
+        if (accountBox.dataset.accountKey === key) {
+            const button = accountBox.querySelector('#headerLogout');
+            button.disabled = state.pending;
+            button.textContent = state.pending ? 'جارٍ التنفيذ…' : 'خروج';
             return;
         }
         const name = element('a', '', 'account-name');
         name.href = '/review.html#accountSection';
+        name.dataset.navPage = 'account';
+        name.setAttribute('aria-label', 'حسابي: ' + account.displayName);
         name.append(element('strong', account.displayName), element('span', ROLE_LABELS[account.role]));
-        const out = element('button', 'خروج', 'outline');
+        const out = element('button', state.pending ? 'جارٍ التنفيذ…' : 'خروج', 'outline');
         out.type = 'button';
         out.id = 'headerLogout';
+        out.disabled = state.pending;
         out.addEventListener('click', async () => {
-            out.disabled = true;
-            try { await auth.logout(); toast('تم تسجيل الخروج.'); } catch (error) { toast(error.message); out.disabled = false; }
+            try { await auth.logout(); toast('تم تسجيل الخروج.'); } catch (error) { toast(error.message); }
+            if (document.activeElement === document.body) accountBox.querySelector('a, button')?.focus();
         });
+        accountBox.dataset.accountKey = key;
         accountBox.replaceChildren(name, out);
     }
 
@@ -427,8 +536,7 @@ window.Qaryati = (() => {
         {href: '/compare.html', label: 'مقارنة التجمعات'},
         {href: '/favorites.html', label: 'المفضلة'},
         {href: '/statistics.html', label: 'الإحصائيات'},
-        {href: '/review.html#accountSection', label: 'حسابي'},
-        {href: '/review.html#editorSection', label: 'اقتراح تعديل'},
+        {href: '/review.html#editorSection', label: 'اقتراح تعديل', roles: ['EDITOR', 'ADMIN']},
         {href: '/review.html#reviewSection', label: 'مراجعة الطلبات', roles: ['VERIFIER', 'ADMIN']},
         {href: '/review.html#adminSection', label: 'الإدارة', roles: ['ADMIN']},
     ];
@@ -443,10 +551,15 @@ window.Qaryati = (() => {
         if (path !== here) return false;
         return !hash || (location.hash || '#accountSection') === '#' + hash;
     }
+    let navSignature;
     function renderNav() {
+        const role = auth.cached()?.role;
+        const signature = [role, location.pathname, location.hash].join('|');
+        if (signature === navSignature) return;
+        navSignature = signature;
         const list = element('ul');
         for (const item of NAV_ITEMS) {
-            if (item.roles && !item.roles.includes(account?.role)) continue;
+            if (item.roles && !item.roles.includes(role)) continue;
             const link = element('a', item.label);
             link.href = item.href;
             link.dataset.navPage = ({'/':'home','/villages.html':'discover','/map.html':'map','/compare.html':'compare','/favorites.html':'favorites','/statistics.html':'statistics','/review.html#accountSection':'account','/review.html#editorSection':'editor','/review.html#reviewSection':'review','/review.html#adminSection':'admin'})[item.href];

@@ -15,9 +15,13 @@ export async function milestoneChecks({base, api, newPage, check, until, results
     };
     await check('shared homepage navigation and mobile menu', async () => {
         await page.goto(base);
-        for (const [label, href] of [['الرئيسية','/'],['استكشف التجمعات','/villages.html'],['خريطة التجمعات','/map.html'],['مقارنة التجمعات','/compare.html'],['المفضلة','/favorites.html'],['الإحصائيات','/statistics.html'],['حسابي','/review.html#accountSection'],['اقتراح تعديل','/review.html#editorSection']]) {
+        for (const [label, href] of [['الرئيسية','/'],['استكشف التجمعات','/villages.html'],['خريطة التجمعات','/map.html'],['مقارنة التجمعات','/compare.html'],['المفضلة','/favorites.html'],['الإحصائيات','/statistics.html']]) {
             assert.equal(await page.locator('.site-nav').getByRole('link', {name:label,exact:true}).getAttribute('href'), href);
         }
+        await page.locator('.account-box').getByRole('link', {name:'تسجيل الدخول',exact:true}).waitFor();
+        assert.equal(await page.locator('.account-box').getByRole('link', {name:'تسجيل الدخول',exact:true}).getAttribute('href'), '/review.html?mode=login#accountSection');
+        assert.equal(await page.locator('.account-box').getByRole('link', {name:'إنشاء حساب',exact:true}).getAttribute('href'), '/review.html?mode=register#accountSection');
+        assert.equal(await page.locator('.site-nav [data-nav-page=account],.site-nav [data-nav-page=editor]').count(), 0);
         assert.equal(await page.locator('[data-nav-page=review]').isVisible(), false);
         assert.equal(await page.locator('[data-nav-page=admin]').isVisible(), false);
         await page.setViewportSize({width:375,height:812});

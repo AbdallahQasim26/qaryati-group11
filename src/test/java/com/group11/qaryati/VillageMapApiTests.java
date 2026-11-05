@@ -320,7 +320,7 @@ class VillageMapApiTests {
 
     @Test void provenanceDoesNotChangeTheRevisionColumnsOfVillages() {
         // Pending UPDATE proposals compare md5(to_jsonb(villages row)); new columns would stale them all.
-        assertThat(jdbc.queryForList("SELECT column_name FROM information_schema.columns WHERE table_name='villages'", String.class))
+        assertThat(jdbc.queryForList("SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name='villages'", String.class))
                 .containsExactlyInAnyOrder("id", "name_ar", "name_en", "governorate", "latitude", "longitude",
                         "location_description", "name_origin");
     }

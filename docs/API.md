@@ -5,7 +5,7 @@ All paths below start with `/api/v1`. JSON request/response bodies use English i
 | Method and path | Access | Behavior |
 | --- | --- | --- |
 | GET `/villages` | Public | Compatibility array, ordered by ID and capped at 1,000; use `/search` for complete enumeration |
-| GET `/villages/search?name=&governorate=&page=0&size=6&sortBy=nameAr` | Public | Arabic/English substring search that treats أ/إ/آ/ا, ى/ي and ة/ه as equal and `%` and `_` as plain text, exact case-insensitive governorate, page size 1–50 |
+| GET `/villages/search?name=&match=CONTAINS&governorate=&page=0&size=6&sortBy=nameAr` | Public | Canonical/alias Arabic/English search; EXACT, PREFIX or default CONTAINS; literal wildcards; page size 1–50 |
 | GET `/villages/{id}` | Public | Basic village DTO; missing village 404 |
 | GET `/villages/map?name=&governorate=&localityType=&historicalStatus=&historicalDistrict=&limit=1000&offset=0` | Public | Bounded lightweight locality DTOs, including those without coordinates; complete matching counts and truncation flag |
 | GET `/villages/{id}/nearby?radiusKm=20` | Public | Located villages within the radius, nearest first; radius above 0 and up to 200 km, otherwise 400; missing village 404 |
@@ -18,15 +18,16 @@ All paths below start with `/api/v1`. JSON request/response bodies use English i
 | GET `/auth/session` | Public | `{authenticated, user}`, with `user` null for visitors; always 200, so pages can ask without an error. An invalid cookie is cleared |
 | GET `/auth/me` | Authenticated | Current user DTO, never a password hash |
 | POST `/auth/logout` | Authenticated | Revoke the bearer token or the cookie session → 204; a cookie session also clears the cookie |
-| POST `/edit-requests` | EDITOR, ADMIN | Draft → 201 `{id,status:"PENDING"}` |
+| POST `/edit-requests` | EDITOR, ADMIN | Village draft or typed sourced fact → 201 `{id,status:"PENDING"}`; never publishes |
 | GET `/edit-requests/mine?page=0&size=50` | Authenticated | Own request summaries, reviewer and decision; size 1–100 |
 | GET `/edit-requests/pending?page=0&size=50` | VERIFIER, ADMIN | Pending request summaries; size 1–100 |
-| GET `/edit-requests/{id}` | Owner, VERIFIER, ADMIN | `{request, proposed, current, conflict}`; other users 403 |
-| POST `/edit-requests/{id}/review` | VERIFIER, ADMIN | `{decision:"APPROVED" or "REJECTED",comment}` → final summary |
+| GET `/edit-requests/{id}` | Owner, VERIFIER, ADMIN | Proposal, current value, evidence, baseline/conflict and publication audit; other users 403 |
+| POST `/edit-requests/{id}/review` | VERIFIER, ADMIN | `{decision:"APPROVED" or "REJECTED",comment,evidence?}` → final summary; independent reviewer, atomic publication |
+| GET `/edit-requests/evidence/wikidata/{villageId}` | EDITOR, VERIFIER, ADMIN | Read-only name candidates for the stored external identity; never publishes or creates sources |
 | GET `/admin/users?page=0&size=20` | ADMIN | Stable page DTO (`content`, `number`, `size`, `totalElements`, `totalPages`, `first`, `last`); size 1–100 |
 | PATCH `/admin/users/{id}/role` | ADMIN | `{role:"VISITOR" or "EDITOR" or "VERIFIER" or "ADMIN"}`; audit and revoke target sessions |
 
-Search `sortBy` accepts `id`, `nameAr`, `nameEn`, `governorate`; ordering is ascending with an ID tie-breaker. Page indexes start at zero. The compatibility `/villages` route returns all records; prefer `/search` for larger datasets.
+Search `sortBy` accepts `id`, `nameAr`, `nameEn`, `governorate`; ordering is ascending with an ID tie-breaker. Page indexes start at zero. The compatibility `/villages` route is capped at 1,000; use `/search` for complete enumeration. `name` is limited to 180 characters; governorate/district to 100. Invalid modes, limits and offsets above Integer.MAX_VALUE return 400. Matching modes do not imply relevance ranking; see [SEARCH_DESIGN.md](SEARCH_DESIGN.md).
 
 Both paginated search and map search treat `%` and `_` literally, trim whitespace/remove NUL, and match Arabic أ/إ/آ/ا, ى/ي and ة/ه equivalently. Search parameters are bound values; sort fields are allowlisted. Governorate matching remains exact and case-insensitive.
 
@@ -161,4 +162,175 @@ For UPDATE, also send the profile's `revision` as optional top-level `baseHash` 
 
 Review details return both complete proposed and current base fields. For CREATE, current is null until publication. `conflict:true` indicates a pending UPDATE is stale; approval will fail. Reviewers cannot review their own requests. Rejection comments must be nonblank and at most 2,000 characters. Repeated or conflicting approvals return 409 and leave the pending request and published data consistent. The entire publication/review is transactional.
 
-Typical errors: 400 invalid body/parameters; 401 missing/expired/revoked token or invalid login; 403 wrong role/self-review/another editor's proposal; 404 missing resource; 409 duplicate email/already reviewed/stale publication. Controller error bodies contain `time`, `status`, `message`; security-filter errors contain `error`. No SQL details or credentials are intentionally returned.
+Typical errors: 400 invalid body/parameters/missing evidence; 401 missing/expired/revoked token or invalid login; 403 wrong role/self-review/another editor's proposal; 404 missing resource/source/target; 409 duplicate/conflicting fact, already reviewed, stale publication or database concurrency conflict. Errors contain `time`, `status`, `message`; security-filter errors retain `error` as a compatibility alias. SQL details, tokens, passwords and stack traces are not returned.
+
+## Sourced fact contribution contract (V10)
+
+The same `/edit-requests` queue supports village identities and facts. There is no
+direct public write API for approved population, history, landmarks or names.
+All examples below are synthetic fixtures and make no historical claims.
+
+### Submit a population observation
+
+`POST /api/v1/edit-requests`, authenticated EDITOR/ADMIN:
+
+```json
+{
+  "changeType": "ADD_FACT",
+  "villageId": 1,
+  "fact": {
+    "category": "POPULATION",
+    "populationCount": 123,
+    "referenceYear": 2001,
+    "observationType": "CENSUS",
+    "notes": "Synthetic API demonstration"
+  },
+  "evidence": {
+    "title": "Synthetic demonstration source",
+    "publisher": "Synthetic fixtures",
+    "url": "https://example.test/demonstration",
+    "note": "Synthetic page 2, table 1: identifies this exact locality and year"
+  }
+}
+```
+
+Response **201**: `{"id":42,"status":"PENDING"}`. This inserts a request, typed
+proposal and citation if new. It does not insert a published population row.
+`editorId`, status, reviewer and timestamps are server-controlled. The village ID
+must exist; names are never used to choose the target. Sending the same pending
+fact twice from the same contributor returns 409. A fact already represented by
+the same source/year returns 409; another historical year/source remains valid.
+
+Every fact requires `evidence.note`. Use either inline fields as above or
+`{"sourceId":10,"note":"Page/section supporting this specific claim"}`. Mixing
+sourceId and inline fields returns 400. Inline evidence requires title plus a
+valid HTTP(S) URL, or title/publisher/publishedYear for a print source. URLs are
+not fetched. Existing URL entries are reused without metadata replacement.
+The note is at most 4,000 characters; source title 250, publisher 180, URL 2,000;
+publication year 1800–2200. Rejection does not delete the retained evidence.
+
+### Supported typed facts
+
+Exactly one `fact` type is accepted; do not also send `draft`.
+
+| `fact.category` | Required fields | Optional fields and bounds |
+|---|---|---|
+| POPULATION | populationCount ≥0, referenceYear 1800–2200, observationType CENSUS/ESTIMATE/PROJECTION/UNKNOWN | notes ≤10,000 |
+| HISTORY | title ≤220, description ≤10,000 | eventYear -10000–2200 or null for undated |
+| LANDMARK | name ≤200, landmarkCategory ≤80, description ≤10,000 | None |
+| ALTERNATIVE_NAME | name ≤180, languageCode ar/en, nameKind FORMER/ALTERNATIVE/TRANSLITERATION | None; CURRENT requires a village identity proposal |
+
+Required strings must be nonblank. Example alternative-name object:
+Future population years require observationType PROJECTION; future historical
+events return 400. The comparison uses the current UTC year.
+
+```json
+{"category":"ALTERNATIVE_NAME","name":"Synthetic former spelling","languageCode":"en","nameKind":"FORMER"}
+```
+
+Agriculture/facilities remain read-only sourced sections; no undocumented category
+is accepted. Village CREATE establishes a new identity; UPDATE corrects its base
+fields while retaining its ID. ADD_FACT and CORRECT_FACT never create a locality.
+
+### Inspect, correct, approve and reject
+
+`GET /edit-requests/mine` returns own summaries newest first; `/pending` returns
+pending summaries by ID. Both are bounded arrays with page/size parameters (not
+page envelopes). Summaries include id, villageId, editorId/editorName, changeType,
+category, sourceId, status, proposedName (null for typed facts), createdAt,
+decision, reviewComment, reviewedAt and reviewerId/reviewerName.
+
+`GET /edit-requests/42` returns:
+
+```json
+{
+  "request": {"id":42,"villageId":1,"category":"POPULATION","changeType":"ADD_FACT","status":"PENDING","sourceId":10},
+  "proposed": null,
+  "current": null,
+  "conflict": false,
+  "fact": {"category":"POPULATION","populationCount":123,"referenceYear":2001,"observationType":"CENSUS","notes":"Synthetic API demonstration"},
+  "targetRecordId": null,
+  "baseline": null,
+  "evidence": {"sourceId":10,"title":"Synthetic demonstration source","publisher":"Synthetic fixtures","url":"https://example.test/demonstration","publishedYear":null,"note":"Synthetic page 2, table 1"},
+  "currentFact": null,
+  "publication": null
+}
+```
+
+The example abbreviates the request summary. For village drafts `proposed/current`
+contain base village fields and `fact/currentFact` are null. For CORRECT_FACT,
+`currentFact` contains the existing database fields (snake_case), `targetRecordId`
+identifies the published row and `baseline` is its 32-character row hash.
+Review detail is a repeatable-read snapshot. Only the owner or VERIFIER/ADMIN can
+read it; another editor receives 403.
+
+To correct a published record, submit the complete typed replacement with
+`changeType:"CORRECT_FACT"`, exact villageId and targetRecordId. Optionally send
+`baseHash` from a previously loaded request baseline; otherwise the service
+captures the record at submission. There is no standalone fact hash in public
+section DTOs. Approval always checks the captured baseline. The target must belong
+to that village/category. Successful correction retains the published fact ID.
+
+An independent VERIFIER/ADMIN posts:
+
+```json
+{"decision":"APPROVED","comment":"Synthetic evidence and exact locality checked"}
+```
+
+Response **200** is the final request summary. In one transaction the service
+locks the request/locality, rechecks role/state/evidence/duplicates/baseline,
+publishes the fact, links its source, stores publication snapshots and inserts the
+unique review. A second review returns **409**, with no second publication.
+Self-review, including ADMIN, returns **403**. A stale correction remains pending
+after **409** and can be rejected. Full workflow/policy: [VERIFICATION_POLICY.md](VERIFICATION_POLICY.md).
+
+Reject with `{"decision":"REJECTED","comment":"Source does not support this year"}`.
+A nonblank reason is mandatory (≤2,000). Response **200** records rejection/time/
+reviewer; published facts stay unchanged. Terminal states cannot be reopened.
+
+Village draft evidence is optional only at submission for legacy compatibility.
+Approval of an uncited legacy request requires the reviewer to supply the same
+inline/reference `evidence` object in the review body; otherwise **400**. Already
+recorded evidence cannot be replaced during review. The old browser form does not
+yet collect these fields; use an API client for the expanded backend workflow.
+
+After approval, public GET `/villages/{id}/profile` and section APIs expose the
+fact with source title/URL. Owner/reviewer request detail additionally exposes
+`publication: {category,record_id,source_id,before_data,after_data,published_at}`.
+The snapshot fields are JSON-encoded **strings**, nullable before_data for adds;
+they are audit copies, not arbitrary writable fact payloads. Contributor/reviewer
+identities and review time remain in `request`. There is no public disclosure of
+private pending content or contributor account data.
+
+### Safe errors
+
+```json
+{"time":"2026-11-04T12:00:00Z","status":409,"message":"Published fact changed after submission"}
+```
+
+Validation/domain errors use 400, not 422; nonexisting referenced IDs use 404;
+duplicates/stale state/constraint/concurrency conflicts use 409. No partial
+publication is retained on a failing transaction. Security errors use the same
+three fields plus the legacy `error` alias. API tests cover every status class.
+
+## External evidence API
+
+`GET /api/v1/edit-requests/evidence/wikidata/{villageId}` requires EDITOR,
+VERIFIER or ADMIN. The server resolves only a documented stored WIKIDATA ID for
+that locality. It never searches by user-provided names or follows user URLs.
+Response **200** includes `villageId`, `requiresHumanReview:true`, `evidence`
+(provider/externalId/revision/fetchedAt/source/names), and `suggestedEvidence`
+with title/publisher/pinned revision URL/note ready for normal submission. Source
+metadata identifies retrieval date and CC0 license. It performs no DB writes.
+
+Failure mapping: 400 invalid locality identifier; 404 missing locality/mapping/
+remote entity; 503 rate-limit/maxlag; 504 deadline; 502 malformed, oversized,
+redirecting or otherwise failed upstream response. Fixed Wikidata host, bounded
+2s connection/5s total deadline, 256 KiB body cap, no automatic retries.
+
+See [EXTERNAL_API_INTEGRATION.md](EXTERNAL_API_INTEGRATION.md) for official provider
+contracts, live-access evidence, fields, limits and deterministic failure tests.
+The API-to-contribution test uses a mocked provider plus real isolated PostgreSQL;
+the adapter tests use a local HTTP fixture server. Normal verification never
+depends on public network availability. Fetch → choose candidate → submit evidence
+→ independent review → public source attribution is tested end to end.

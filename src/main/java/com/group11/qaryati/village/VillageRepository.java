@@ -40,4 +40,27 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
             @Param("historicalStatus") String historicalStatus,
             @Param("historicalDistrict") String historicalDistrict,
             Pageable pageable);
+
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths="locality")
+    @Query("""
+        SELECT v FROM Village v LEFT JOIN v.locality l
+        WHERE v.id IN (
+            SELECT a.id FROM Village a WHERE cast(function('qaryati_search_normalize',a.nameAr) AS String) LIKE :pattern ESCAPE '!'
+            UNION
+            SELECT e.id FROM Village e WHERE cast(function('qaryati_search_normalize',e.nameEn) AS String) LIKE :pattern ESCAPE '!'
+            UNION
+            SELECT n.village.id FROM VillageName n WHERE cast(function('qaryati_search_normalize',n.name) AS String) LIKE :pattern ESCAPE '!'
+        )
+        AND (:localityType = '' OR l.localityType = :localityType)
+        AND (:historicalStatus = '' OR coalesce(l.historicalStatus,'UNKNOWN') = :historicalStatus)
+        AND (:historicalDistrict = '' OR LOWER(l.historicalDistrict) = LOWER(:historicalDistrict))
+        AND (:governorate = '' OR LOWER(v.governorate) = LOWER(:governorate))
+        """)
+    Page<Village> searchAnchoredVillages(
+            @Param("pattern") String pattern,
+            @Param("governorate") String governorate,
+            @Param("localityType") String localityType,
+            @Param("historicalStatus") String historicalStatus,
+            @Param("historicalDistrict") String historicalDistrict,
+            Pageable pageable);
 }

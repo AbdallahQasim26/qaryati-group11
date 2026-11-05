@@ -24,20 +24,67 @@ public final class EditDtos {
     public record SubmitRequest(
             @NotBlank String changeType,
             @jakarta.validation.constraints.Positive Long villageId,
-            @NotNull @Valid VillageDraft draft,
-            @jakarta.validation.constraints.Pattern(regexp = "[a-f0-9]{32}") String baseHash) { }
+            @Valid VillageDraft draft,
+            @jakarta.validation.constraints.Pattern(regexp = "[a-f0-9]{32}") String baseHash,
+            @Valid FactDraft fact,
+            @jakarta.validation.constraints.Positive Long targetRecordId,
+            @Valid Evidence evidence) { }
+
+    /** A source identifier or a traceable inline citation, plus claim-specific evidence. */
+    public record Evidence(
+            @jakarta.validation.constraints.Positive Long sourceId,
+            @Size(max = 250) String title,
+            @Size(max = 180) String publisher,
+            @Size(max = 2000) String url,
+            @jakarta.validation.constraints.Min(1800) @jakarta.validation.constraints.Max(2200) Integer publishedYear,
+            @NotBlank @Size(max = 4000) String note) { }
+
+    @com.fasterxml.jackson.annotation.JsonTypeInfo(use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME,
+            property = "category")
+    @com.fasterxml.jackson.annotation.JsonSubTypes({
+        @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = PopulationDraft.class, name = "POPULATION"),
+        @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = HistoryDraft.class, name = "HISTORY"),
+        @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = LandmarkDraft.class, name = "LANDMARK"),
+        @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = NameDraft.class, name = "ALTERNATIVE_NAME")
+    })
+    public sealed interface FactDraft permits PopulationDraft, HistoryDraft, LandmarkDraft, NameDraft { }
+
+    public record PopulationDraft(
+            @NotNull @jakarta.validation.constraints.Min(0) Long populationCount,
+            @NotNull @jakarta.validation.constraints.Min(1800) @jakarta.validation.constraints.Max(2200) Integer referenceYear,
+            @NotBlank @jakarta.validation.constraints.Pattern(regexp = "CENSUS|ESTIMATE|PROJECTION|UNKNOWN") String observationType,
+            @Size(max = 10000) String notes) implements FactDraft { }
+
+    public record HistoryDraft(
+            @jakarta.validation.constraints.Min(-10000) @jakarta.validation.constraints.Max(2200) Integer eventYear,
+            @NotBlank @Size(max = 220) String title,
+            @NotBlank @Size(max = 10000) String description) implements FactDraft { }
+
+    public record LandmarkDraft(
+            @NotBlank @Size(max = 200) String name,
+            @NotBlank @Size(max = 80) String landmarkCategory,
+            @NotBlank @Size(max = 10000) String description) implements FactDraft { }
+
+    public record NameDraft(
+            @NotBlank @Size(max = 180) String name,
+            @NotBlank @jakarta.validation.constraints.Pattern(regexp = "ar|en") String languageCode,
+            @NotBlank @jakarta.validation.constraints.Pattern(regexp = "FORMER|ALTERNATIVE|TRANSLITERATION") String nameKind) implements FactDraft { }
 
     public record ReviewRequest(
             @NotBlank String decision,
-            @Size(max = 2000) String comment) { }
+            @Size(max = 2000) String comment,
+            @Valid Evidence evidence) { }
 
     public record RequestItem(
             Long id, Long villageId, Long editorId,
             String editorName, String changeType, String status,
             String proposedName, OffsetDateTime createdAt,
             String decision, String reviewComment, OffsetDateTime reviewedAt,
-            Long reviewerId, String reviewerName) { }
+            Long reviewerId, String reviewerName, String category, Long sourceId) { }
 
     public record RequestDetail(RequestItem request, VillageDraft proposed,
-            VillageDraft current, boolean conflict) { }
+            VillageDraft current, boolean conflict, FactDraft fact,
+            Long targetRecordId, String baseline, Evidence evidence,
+            java.util.Map<String, Object> currentFact,
+            java.util.Map<String, Object> publication) { }
 }

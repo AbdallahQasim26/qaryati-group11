@@ -1,0 +1,196 @@
+import com.group11.qaryati.QaryatiApplication;
+import com.group11.qaryati.auth.AppUser;
+import com.group11.qaryati.auth.AppUserRepository;
+import com.group11.qaryati.auth.SessionService;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.DriverManager;
+import java.time.Duration;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicLong;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.web.server.context.WebServerApplicationContext;
+import org.springframework.jdbc.core.JdbcTemplate;
+import tools.jackson.databind.json.JsonMapper;
+
+/** Real HTTP measurements against synthetic facts in a verified disposable cluster. */
+class BackendBenchmark {
+    private static final int WARMUPS = 5, SAMPLES = 20;
+    private static final AtomicLong SQL_STATEMENTS=new AtomicLong();
+    private final JdbcTemplate jdbc;
+    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+    private final String base, reviewerToken, editorToken;
+    private final long editorId, sourceId;
+    private final List<Map<String,Object>> measurements = new ArrayList<>();
+
+    BackendBenchmark(JdbcTemplate jdbc, int port, String reviewerToken, String editorToken,long editorId) {
+        this.jdbc=jdbc; this.base="http://127.0.0.1:"+port; this.reviewerToken=reviewerToken; this.editorToken=editorToken;this.editorId=editorId;
+        this.sourceId=jdbc.queryForObject("INSERT INTO sources(title,url) VALUES ('Synthetic benchmark source','https://example.invalid/benchmark') RETURNING id",Long.class);
+    }
+
+    public static void main(String[] args) throws Exception {
+        verifyCluster();
+        String url=System.getenv("QARYATI_BENCHMARK_DB_URL");
+        var application=new SpringApplication(QaryatiApplication.class,CountingConfiguration.class);
+        try (var context=application.run("--spring.datasource.url="+url,
+                "--spring.datasource.username=qaryati_benchmark", "--spring.datasource.password=",
+                "--app.bootstrap.enabled=false", "--server.address=127.0.0.1", "--server.port=0",
+                "--debug=false", "--logging.level.root=WARN", "--logging.level.org.springframework=WARN",
+                "--logging.level.org.hibernate=WARN")) {
+            var users=context.getBean(AppUserRepository.class);
+            var editor=users.saveAndFlush(new AppUser("benchmark-editor@example.invalid","Synthetic benchmark editor","no-interactive-login","EDITOR"));
+            var reviewer=users.saveAndFlush(new AppUser("benchmark-reviewer@example.invalid","Synthetic benchmark reviewer","no-interactive-login","VERIFIER"));
+            var token=context.getBean(SessionService.class).issue(reviewer).accessToken();
+            var editorToken=context.getBean(SessionService.class).issue(editor).accessToken();
+            var benchmark=new BackendBenchmark(context.getBean(JdbcTemplate.class),((WebServerApplicationContext)context).getWebServer().getPort(),token,editorToken,editor.getId());
+            benchmark.run(1,1000);
+            benchmark.run(1001,10000);
+            var output=new LinkedHashMap<String,Object>();
+            output.put("label",System.getenv("QARYATI_BENCHMARK_LABEL"));
+            output.put("java",System.getProperty("java.version"));
+            output.put("postgres",benchmark.jdbc.queryForObject("SHOW server_version",String.class));
+            output.put("os",System.getProperty("os.name")+" "+System.getProperty("os.version"));
+            output.put("processors",Runtime.getRuntime().availableProcessors());
+            output.put("warmups",WARMUPS); output.put("samples",SAMPLES);
+            output.put("httpClient","JDK HttpClient, loopback HTTP/1.1, sequential requests; application startup and fixture generation excluded");
+            output.put("sqlCount","Benchmark-only DataSource proxy counts connection.prepareStatement/createStatement calls, including JPA, JDBC and authentication; transaction commit/rollback is excluded");
+            output.put("measurements",benchmark.measurements);
+            Path report=Path.of("target","performance-"+System.getenv("QARYATI_BENCHMARK_LABEL")+".json");
+            Files.writeString(report,JsonMapper.builder().build().writerWithDefaultPrettyPrinter().writeValueAsString(output));
+            System.out.println("BENCHMARK_REPORT="+report.toAbsolutePath());
+        }
+    }
+
+    @org.springframework.context.annotation.Configuration(proxyBeanMethods=false)
+    static class CountingConfiguration {
+        @org.springframework.context.annotation.Bean
+        static org.springframework.beans.factory.config.BeanPostProcessor countSql() {
+            return new org.springframework.beans.factory.config.BeanPostProcessor() {
+                @Override public Object postProcessAfterInitialization(Object bean,String name) {
+                    if (!(bean instanceof javax.sql.DataSource)) return bean;
+                    return java.lang.reflect.Proxy.newProxyInstance(BackendBenchmark.class.getClassLoader(),new Class<?>[]{javax.sql.DataSource.class},(proxy,method,args)-> {
+                        try {
+                            Object value=method.invoke(bean,args);
+                            if (!(value instanceof java.sql.Connection connection)) return value;
+                            return java.lang.reflect.Proxy.newProxyInstance(BackendBenchmark.class.getClassLoader(),new Class<?>[]{java.sql.Connection.class},(connectionProxy,connectionMethod,connectionArgs)-> {
+                                if(connectionMethod.getName().equals("prepareStatement") || connectionMethod.getName().equals("createStatement")) SQL_STATEMENTS.incrementAndGet();
+                                try { return connectionMethod.invoke(connection,connectionArgs); }
+                                catch(java.lang.reflect.InvocationTargetException ex) { throw ex.getCause(); }
+                            });
+                        } catch(java.lang.reflect.InvocationTargetException ex) { throw ex.getCause(); }
+                    });
+                }
+            };
+        }
+    }
+
+    private static void verifyCluster() throws Exception {
+        String run=System.getenv("QARYATI_BENCHMARK_RUN_ID"), url=System.getenv("QARYATI_BENCHMARK_DB_URL");
+        if (run==null || !run.matches("[a-f0-9]{32}") || url==null || !url.matches("jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/qaryati_benchmark_db")) throw new IllegalStateException("Use scripts/benchmark-local.ps1");
+        Path data=Path.of(System.getenv("QARYATI_BENCHMARK_DATA_DIR")).toRealPath(), target=Path.of("target").toRealPath();
+        if (!data.startsWith(target) || !data.getFileName().toString().equals("data") || !data.getParent().getFileName().toString().equals("postgres-benchmark-"+run)
+                || !Files.readString(data.getParent().resolve("benchmark-run.id")).trim().equals(run)) throw new IllegalStateException("Invalid benchmark cluster identity");
+        try (var connection=DriverManager.getConnection(url,"qaryati_benchmark",""); var statement=connection.createStatement(); var result=statement.executeQuery("SHOW data_directory")) {
+            if (!result.next() || !Path.of(result.getString(1)).toRealPath().equals(data)) throw new IllegalStateException("Refusing unowned database");
+        }
+    }
+
+    private void run(int start,int size) throws Exception {
+        jdbc.update("INSERT INTO villages(name_ar,name_en,governorate) SELECT 'Synthetic benchmark fixture-'||lpad(i::text,6,'0'),'Synthetic benchmark fixture-'||lpad(i::text,6,'0'),'Synthetic benchmark region' FROM generate_series(?,?) i",start,size);
+        jdbc.update("INSERT INTO village_names(village_id,name,language_code,name_kind,source_id) SELECT id,'Synthetic alias fixture-'||right(name_en,6),'en','ALTERNATIVE',? FROM villages v WHERE name_ar LIKE 'Synthetic benchmark fixture-%' AND NOT EXISTS (SELECT 1 FROM village_names n WHERE n.village_id=v.id)",sourceId);
+        jdbc.update("INSERT INTO locality_metadata(village_id,locality_type,historical_status,verified_on,identity_source_id) SELECT id,'VILLAGE','CURRENT',CURRENT_DATE,? FROM villages v WHERE name_ar LIKE 'Synthetic benchmark fixture-%' ON CONFLICT DO NOTHING",sourceId);
+        jdbc.update("INSERT INTO edit_requests(village_id,editor_id,change_type,proposed_data) SELECT id,?,'UPDATE',jsonb_build_object('nameAr',name_ar) FROM villages v WHERE name_ar LIKE 'Synthetic benchmark fixture-%' AND mod(id,10)=0 AND NOT EXISTS (SELECT 1 FROM edit_requests r WHERE r.village_id=v.id)",editorId);
+        long profile=jdbc.queryForObject("SELECT id FROM villages WHERE name_en='Synthetic benchmark fixture-000042'",Long.class);
+        if(start==1) {
+            jdbc.update("INSERT INTO village_population(village_id,population_count,reference_year,source_id,notes,observation_type) SELECT ?,i*10,1980+i,?,'Synthetic benchmark observation','ESTIMATE' FROM generate_series(1,20) i",profile,sourceId);
+            jdbc.update("INSERT INTO village_history_events(village_id,event_year,title,description,source_id) SELECT ?,1980+i,'Synthetic benchmark event '||i,'Synthetic evidence only',? FROM generate_series(1,20) i",profile,sourceId);
+            jdbc.update("INSERT INTO village_landmarks(village_id,name,category,description,source_id) SELECT ?,'Synthetic benchmark landmark '||i,'Synthetic','Synthetic evidence only',? FROM generate_series(1,20) i",profile,sourceId);
+            jdbc.update("INSERT INTO village_sources(village_id,source_id,reference_note) VALUES (?,?,'Synthetic benchmark only')",profile,sourceId);
+        }
+        jdbc.execute("ANALYZE villages"); jdbc.execute("ANALYZE village_names"); jdbc.execute("ANALYZE locality_metadata"); jdbc.execute("ANALYZE edit_requests");
+        measure(size,"search-selective","/api/v1/villages/search?name=fixture-000042&size=20",false);
+        measure(size,"search-broad-page","/api/v1/villages/search?name=benchmark&size=20&page=5",false);
+        if (anchoredSearchAvailable()) {
+            measure(size,"search-exact","/api/v1/villages/search?name=Synthetic%20benchmark%20fixture-000042&match=EXACT&size=20",false);
+            measure(size,"search-prefix","/api/v1/villages/search?name=Synthetic%20benchmark%20fixture-00004&match=PREFIX&size=20",false);
+        }
+        measure(size,"profile-20-population-20-events-20-landmarks","/api/v1/villages/"+profile+"/profile",false);
+        measure(size,"pending-review-page","/api/v1/edit-requests/pending?size=20&page=0",true);
+        // Identical logical lookup, captured with buffers and actual runtime rather than estimated cost.
+        String baseline="SELECT v.id FROM villages v WHERE qaryati_search_normalize(v.name_ar) LIKE '%fixture-000042%' ESCAPE '!' OR qaryati_search_normalize(v.name_en) LIKE '%fixture-000042%' ESCAPE '!' OR EXISTS (SELECT 1 FROM village_names n WHERE n.village_id=v.id AND qaryati_search_normalize(n.name) LIKE '%fixture-000042%' ESCAPE '!') ORDER BY v.name_ar,v.id LIMIT 20";
+        String candidate="SELECT v.id FROM villages v WHERE v.id IN (SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE '%fixture-000042%' ESCAPE '!' UNION SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE '%fixture-000042%' ESCAPE '!' UNION SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE '%fixture-000042%' ESCAPE '!') ORDER BY v.name_ar,v.id LIMIT 20";
+        explain(size,"baseline-correlated-substring",baseline);
+        explain(size,"candidate-union-substring",candidate);
+        explain(size,"exact-canonical-name","SELECT id FROM villages WHERE qaryati_search_normalize(name_en)='synthetic benchmark fixture-000042'");
+        explain(size,"exact-all-name-candidates","SELECT v.id FROM villages v WHERE v.id IN (SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE 'synthetic benchmark fixture-000042' ESCAPE '!' UNION SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE 'synthetic benchmark fixture-000042' ESCAPE '!' UNION SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE 'synthetic benchmark fixture-000042' ESCAPE '!') ORDER BY v.name_ar,v.id LIMIT 20");
+        if(anchoredSearchAvailable()) measureWrites(size);
+    }
+
+    private static boolean anchoredSearchAvailable() {
+        try { Class.forName("com.group11.qaryati.village.NameSearch"); return true; }
+        catch (ClassNotFoundException ignored) { return false; }
+    }
+
+    private void measure(int size,String operation,String path,boolean authenticated) throws Exception {
+        long[] nanos=new long[SAMPLES],statements=new long[SAMPLES]; int bytes=0;
+        for(int i=-WARMUPS;i<SAMPLES;i++) {
+            var request=HttpRequest.newBuilder(URI.create(base+path)).timeout(Duration.ofSeconds(30)).GET();
+            if(authenticated) request.header("Authorization","Bearer "+reviewerToken);
+            long queries=SQL_STATEMENTS.get(),start=System.nanoTime();
+            var response=http.send(request.build(),HttpResponse.BodyHandlers.ofByteArray());
+            long elapsed=System.nanoTime()-start;
+            if(response.statusCode()!=200) throw new IllegalStateException(operation+" returned "+response.statusCode());
+            bytes=response.body().length;
+            if(i>=0) { nanos[i]=elapsed;statements[i]=SQL_STATEMENTS.get()-queries; }
+        }
+        record(size,operation,nanos,statements,bytes);
+    }
+
+    private void record(int size,String operation,long[] nanos,long[] statements,int bytes) {
+        Arrays.sort(nanos);Arrays.sort(statements);
+        var row=new LinkedHashMap<String,Object>(); row.put("syntheticLocalities",size); row.put("operation",operation);
+        row.put("p50Ms",nanos[SAMPLES/2]/1_000_000.0); row.put("p95Ms",nanos[(int)Math.ceil(SAMPLES*.95)-1]/1_000_000.0);
+        row.put("minMs",nanos[0]/1_000_000.0); row.put("maxMs",nanos[SAMPLES-1]/1_000_000.0); row.put("responseBytes",bytes);
+        row.put("sqlStatementsMedian",statements[SAMPLES/2]);row.put("sqlStatementsMax",statements[SAMPLES-1]);
+        measurements.add(row); System.out.println(row);
+    }
+
+    private void measureWrites(int size) throws Exception {
+        long target=jdbc.queryForObject("INSERT INTO villages(name_ar,governorate) VALUES ('Synthetic benchmark contribution target','Synthetic') RETURNING id",Long.class);
+        long[] submits=new long[SAMPLES],reviews=new long[SAMPLES],submitQueries=new long[SAMPLES],reviewQueries=new long[SAMPLES];
+        int submitBytes=0,reviewBytes=0;
+        var json=JsonMapper.builder().build();
+        for(int i=0;i<WARMUPS+SAMPLES;i++) {
+            String body=json.writeValueAsString(Map.of("changeType","ADD_FACT","villageId",target,
+                    "fact",Map.of("category","POPULATION","populationCount",123+i,"referenceYear",1800+i,"observationType","CENSUS","notes","Synthetic benchmark only"),
+                    "evidence",Map.of("title","Synthetic benchmark source","url","https://example.invalid/benchmark/contribution/"+size+"/"+i,"note","Synthetic benchmark fixture; no factual claim")));
+            var submit=HttpRequest.newBuilder(URI.create(base+"/api/v1/edit-requests")).timeout(Duration.ofSeconds(30)).header("Authorization","Bearer "+editorToken).header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString(body)).build();
+            long count=SQL_STATEMENTS.get(),start=System.nanoTime();
+            var result=http.send(submit,HttpResponse.BodyHandlers.ofString());
+            long submitTime=System.nanoTime()-start, submitCount=SQL_STATEMENTS.get()-count;
+            if(result.statusCode()!=201) throw new IllegalStateException("Benchmark submission failed: "+result.statusCode()+" "+result.body());
+            long id=json.readTree(result.body()).get("id").asLong();
+            var review=HttpRequest.newBuilder(URI.create(base+"/api/v1/edit-requests/"+id+"/review")).timeout(Duration.ofSeconds(30)).header("Authorization","Bearer "+reviewerToken).header("Content-Type","application/json").POST(HttpRequest.BodyPublishers.ofString("{\"decision\":\"APPROVED\",\"comment\":\"Synthetic benchmark evidence review\"}")).build();
+            count=SQL_STATEMENTS.get();start=System.nanoTime();
+            var decision=http.send(review,HttpResponse.BodyHandlers.ofString());
+            long reviewTime=System.nanoTime()-start,reviewCount=SQL_STATEMENTS.get()-count;
+            if(decision.statusCode()!=200) throw new IllegalStateException("Benchmark review failed: "+decision.statusCode()+" "+decision.body());
+            if(i>=WARMUPS) { int index=i-WARMUPS;submits[index]=submitTime;reviews[index]=reviewTime;submitQueries[index]=submitCount;reviewQueries[index]=reviewCount; }
+            submitBytes=result.body().getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+            reviewBytes=decision.body().getBytes(java.nio.charset.StandardCharsets.UTF_8).length;
+        }
+        int published=jdbc.queryForObject("SELECT count(*) FROM contribution_publications WHERE village_id=?",Integer.class,target);
+        if(published!=WARMUPS+SAMPLES) throw new IllegalStateException("Benchmark publication count mismatch");
+        record(size,"submit-population-contribution",submits,submitQueries,submitBytes);
+        record(size,"approve-population-contribution",reviews,reviewQueries,reviewBytes);
+    }
+
+    private void explain(int size,String operation,String sql) {
+        List<String> plan=jdbc.queryForList("EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT) "+sql,String.class);
+        var row=new LinkedHashMap<String,Object>();row.put("syntheticLocalities",size);row.put("operation",operation);row.put("sql",sql);row.put("plan",plan);measurements.add(row);
+    }
+}

@@ -11,6 +11,15 @@ import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice
 public class ApiErrorHandler {
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> integrity(Exception ex) {
+        return error(HttpStatus.CONFLICT, "The operation conflicts with stored data");
+    }
+
+    @ExceptionHandler(org.springframework.dao.ConcurrencyFailureException.class)
+    public ResponseEntity<Map<String, Object>> concurrent(Exception ex) {
+        return error(HttpStatus.CONFLICT, "Concurrent change detected; reload and retry");
+    }
     @ExceptionHandler({org.springframework.http.converter.HttpMessageNotReadableException.class,
             org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class,
             org.springframework.web.bind.MissingRequestHeaderException.class})

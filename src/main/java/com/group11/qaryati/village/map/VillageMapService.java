@@ -48,11 +48,12 @@ public class VillageMapService {
             String historicalStatus, String historicalDistrict, int limit, int offset) {
         com.group11.qaryati.village.VillageService.validateClassification(localityType,historicalStatus);
         if(limit<1 || limit>1000 || offset<0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid map pagination");
-        String search = clean(name);
-        String normalized=com.group11.qaryati.locality.LocalityImporter.normalizeSearch(search);
+        String search = com.group11.qaryati.village.NameSearch.clean(name,180,"name");
+        String normalized=com.group11.qaryati.village.NameSearch.normalize(search);
         if(!search.isEmpty() && normalized.isEmpty()) normalized="\uFFFF";
         String pattern = "%" + normalized.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
-        String filter = clean(governorate);
+        String filter = com.group11.qaryati.village.NameSearch.clean(governorate,100,"governorate");
+        String district = com.group11.qaryati.village.NameSearch.clean(historicalDistrict,100,"historicalDistrict");
         String where = """
                 WHERE (? = ''
                     OR qaryati_search_normalize(v.name_ar) LIKE ? ESCAPE '\\'
@@ -63,7 +64,7 @@ public class VillageMapService {
                 AND (? = '' OR coalesce(m.historical_status,'UNKNOWN')=?)
                 AND (? = '' OR lower(m.historical_district)=lower(?))
                 """;
-        Object[] args={search,pattern,pattern,pattern,filter,filter,clean(localityType),clean(localityType),clean(historicalStatus),clean(historicalStatus),clean(historicalDistrict),clean(historicalDistrict)};
+        Object[] args={search,pattern,pattern,pattern,filter,filter,clean(localityType),clean(localityType),clean(historicalStatus),clean(historicalStatus),district,district};
         var parameters=new java.util.ArrayList<Object>(java.util.Arrays.asList(args)); parameters.add(limit); parameters.add(offset);
         List<MapVillage> villages = jdbc.query(SELECT_VILLAGES+where+" ORDER BY v.name_ar,v.id LIMIT ? OFFSET ?",VILLAGE_MAPPER,parameters.toArray());
         int[] counts=jdbc.queryForObject("SELECT count(*) AS total,count(*) FILTER (WHERE v.latitude IS NOT NULL AND v.longitude IS NOT NULL) AS located FROM villages v LEFT JOIN locality_metadata m ON m.village_id=v.id "+where,

@@ -6,33 +6,105 @@
 <title>قريتي | حسابي والمساهمات</title>
 <link rel="stylesheet" href="/css/site.css">
 </head>
-<body>
+<body class="auth-page">
 <script src="/js/site.js"></script>
 <main id="main">
- <div class="page-title"><h1>حسابي والمساهمات</h1><p>يقترح المحرر المعلومات، ويراجعها المدقق أو المسؤول، ولا يُنشر شيء قبل موافقته.</p></div>
- <div class="sticky-message" id="message" role="status" aria-live="polite">جارٍ التحقق من جلستك…</div>
+ <div class="sticky-message" id="message" role="status" aria-live="polite" hidden></div>
  <p id="accessNotice" class="notice" role="alert" hidden></p>
  <ul id="accountTabs" class="account-tabs" aria-label="أقسام الحساب" hidden></ul>
- <section id="accountSection" class="card" tabindex="-1">
-  <h2>حسابي</h2>
-  <div id="accountSummary" class="account-summary" hidden>
-   <div><p id="currentUser"></p><p id="roleDescription" class="muted"></p></div>
-   <button type="button" class="secondary" id="logout">تسجيل الخروج</button>
+ <noscript><p class="notice">فعّل JavaScript لاستخدام تسجيل الدخول وإنشاء الحساب وإدارة مساهماتك.</p></noscript>
+ <section id="accountSection" class="auth-experience" tabindex="-1" aria-labelledby="authHeading">
+  <div id="authExperience" class="auth-card" aria-busy="true">
+   <a class="auth-brand" href="/" aria-label="قريتي — الصفحة الرئيسية">
+    <span class="auth-brand-symbol" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 27V13L16 5l11 8v14M3 27h26M12 27V17h8v10"/><path d="M12 11h8"/></svg></span>
+    <span>قريتي<small>معرفةٌ نحفظها معًا</small></span>
+   </a>
+   <header class="auth-intro">
+    <h1 id="authHeading" tabindex="-1">أهلًا بعودتك</h1>
+    <p id="authDescription">سجّل دخولك لمتابعة مساهماتك في توثيق المعرفة الفلسطينية.</p>
+   </header>
+   <div id="authFeedback" class="auth-feedback" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" hidden></div>
+   <div id="authLoading" class="auth-loading" role="status" aria-live="polite">
+    <span class="auth-loading-mark" aria-hidden="true"></span>
+    <p id="authLoadingText">نتحقق من جلستك، لحظة من فضلك…</p>
+    <button id="authRetry" type="button" class="secondary" hidden>إعادة المحاولة</button>
+   </div>
+   <div id="authGuest" hidden>
+    <div class="auth-mode-switch" role="group" aria-label="الدخول أو إنشاء حساب">
+     <button id="authModeLogin" type="button" data-auth-mode="login" aria-pressed="true" aria-controls="loginPanel">تسجيل الدخول</button>
+     <button id="authModeRegister" type="button" data-auth-mode="register" aria-pressed="false" aria-controls="registerPanel">إنشاء حساب</button>
+    </div>
+    <section id="loginPanel" aria-label="تسجيل الدخول">
+     <form id="loginForm" novalidate tabindex="-1" aria-label="تسجيل الدخول">
+      <div class="auth-field">
+       <label for="loginEmail">البريد الإلكتروني</label>
+       <input id="loginEmail" name="email" type="email" autocomplete="username" inputmode="email" dir="ltr" placeholder="name@example.com" maxlength="254" autocapitalize="none" spellcheck="false" required>
+       <p id="loginEmailError" class="field-error" hidden></p>
+      </div>
+      <div class="auth-field">
+       <label for="loginPassword">كلمة المرور</label>
+       <div class="auth-password">
+        <input id="loginPassword" name="password" type="password" autocomplete="current-password" dir="auto" placeholder="أدخل كلمة المرور" maxlength="72" required>
+        <button type="button" class="auth-password-toggle" data-password-toggle="loginPassword" aria-controls="loginPassword" aria-label="إظهار كلمة المرور" aria-pressed="false">إظهار</button>
+       </div>
+       <p id="loginPasswordError" class="field-error" hidden></p>
+      </div>
+      <button type="submit" class="auth-submit" id="loginSubmit">تسجيل الدخول</button>
+     </form>
+     <p class="auth-alternative">ليس لديك حساب؟ <button type="button" data-auth-mode="register" class="text-button">أنشئ حسابًا</button></p>
+    </section>
+    <section id="registerPanel" aria-label="إنشاء حساب" hidden>
+     <form id="registerForm" novalidate tabindex="-1" aria-label="إنشاء حساب">
+      <div class="auth-field">
+       <label for="registerName">الاسم</label>
+       <input id="registerName" name="displayName" autocomplete="name" dir="auto" placeholder="الاسم الذي تودّ الظهور به" maxlength="120" required>
+       <p id="registerNameError" class="field-error" hidden></p>
+      </div>
+      <div class="auth-field">
+       <label for="registerEmail">البريد الإلكتروني</label>
+       <input id="registerEmail" name="email" type="email" autocomplete="username" inputmode="email" dir="ltr" placeholder="name@example.com" maxlength="254" autocapitalize="none" spellcheck="false" required>
+       <p id="registerEmailError" class="field-error" hidden></p>
+      </div>
+      <div class="auth-field">
+       <label for="registerPassword">كلمة المرور</label>
+       <div class="auth-password">
+        <input id="registerPassword" name="password" type="password" autocomplete="new-password" dir="auto" placeholder="اختر كلمة مرور طويلة" minlength="12" maxlength="72" aria-describedby="registerPasswordHint" required>
+        <button type="button" class="auth-password-toggle" data-password-toggle="registerPassword" aria-controls="registerPassword" aria-label="إظهار كلمة المرور" aria-pressed="false">إظهار</button>
+       </div>
+       <p id="registerPasswordHint" class="field-hint auth-password-hint">12 محرفًا على الأقل، وبحد أقصى 72 بايت UTF-8. تُحسب الأحرف العربية عادةً ببايتين.</p>
+       <p id="registerPasswordError" class="field-error" hidden></p>
+      </div>
+      <p class="auth-registration-note">يبدأ حسابك بصلاحية زائر. يمنح مسؤول المنصة صلاحيات المساهمة والمراجعة.</p>
+      <button type="submit" class="auth-submit" id="registerSubmit">إنشاء حساب</button>
+     </form>
+     <p class="auth-alternative">لديك حساب بالفعل؟ <button type="button" data-auth-mode="login" class="text-button">تسجيل الدخول</button></p>
+    </section>
+   </div>
+   <div id="authAccount" hidden>
+    <div id="accountSummary" class="account-summary">
+     <p id="currentUser" class="visually-hidden"></p>
+     <div class="auth-account-profile">
+      <span id="accountInitial" class="auth-avatar" aria-hidden="true"></span>
+      <div><h2 id="accountName"></h2><p><bdi id="accountEmail" class="auth-account-email"></bdi></p></div>
+     </div>
+     <dl class="auth-account-details">
+      <div><dt>حالة الحساب</dt><dd><span class="auth-session-badge">مسجّل الدخول</span></dd></div>
+      <div><dt>الصلاحية</dt><dd id="accountRole"></dd></div>
+      <div><dt>رقم الحساب</dt><dd id="accountId"></dd></div>
+     </dl>
+     <p id="roleDescription" class="auth-role-description"></p>
+     <nav class="auth-account-links" aria-label="روابط حسابك">
+      <a href="#mineSection" id="accountMineLink">طلباتي وقرارات المراجعة <span aria-hidden="true">←</span></a>
+      <a href="#editorSection" id="accountContributionLink" hidden>اقتراح تعديل <span aria-hidden="true">←</span></a>
+      <a href="#reviewSection" id="accountReviewLink" hidden>مراجعة المساهمات <span aria-hidden="true">←</span></a>
+      <a href="#adminSection" id="accountAdminLink" hidden>إدارة الصلاحيات <span aria-hidden="true">←</span></a>
+     </nav>
+     <button type="button" class="secondary auth-logout" id="logout">تسجيل الخروج</button>
+    </div>
+   </div>
+   <p class="auth-session-note"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2 4 4v5c0 4 6 7 6 7s6-3 6-7V4l-6-2Z"/><path d="m7 9 2 2 4-4"/></svg><span>تبقى جلستك محفوظة أثناء التنقل. سجّل خروجك عند استخدام جهاز مشترك.</span></p>
   </div>
-  <div class="grid">
-   <form id="loginForm" tabindex="-1"><h3>تسجيل الدخول</h3>
-     <label>البريد <span class="required">(مطلوب)</span></label><input name="email" type="email" required>
-     <label>كلمة المرور <span class="required">(مطلوب)</span></label><input name="password" type="password" required>
-     <p><button>دخول</button></p>
-   </form>
-   <form id="registerForm" tabindex="-1"><h3>حساب زائر جديد</h3>
-     <label>الاسم <span class="required">(مطلوب)</span></label><input name="displayName" required maxlength="120">
-     <label>البريد <span class="required">(مطلوب)</span></label><input name="email" type="email" required>
-     <label>كلمة المرور (12 حرفًا على الأقل) <span class="required">(مطلوب)</span></label><input name="password" type="password" minlength="12" required>
-     <p><button class="secondary">إنشاء حساب</button></p>
-   </form>
-  </div>
-  <p class="field-hint">تبقى مسجل الدخول في هذا المتصفح أثناء تنقلك في الموقع، حتى 12 ساعة أو حتى تسجل خروجك. سجّل خروجك إذا كان الجهاز مشتركًا.</p>
+  <a class="auth-back-link" href="/villages.html">العودة إلى استكشاف القرى <span aria-hidden="true">←</span></a>
  </section>
  <section id="editorSection" class="card" tabindex="-1" hidden>
   <h2>اقتراح تعديل</h2>
@@ -58,6 +130,7 @@
    <div><label>الصلاحية</label><select name="role"><option value="VISITOR">VISITOR</option><option value="EDITOR">EDITOR</option><option value="VERIFIER">VERIFIER</option><option value="ADMIN">ADMIN</option></select></div></div>
    <p><button>تغيير الصلاحية</button></p></form><p><button id="reloadUsers" class="outline">عرض المستخدمين</button></p><div id="userList"></div><div class="pager"><button id="usersPrevious" class="secondary" disabled>السابق</button> <span id="usersPage"></span> <button id="usersNext" class="secondary" disabled>التالي</button></div></section>
 </main>
+<script src="/js/auth.js" defer></script>
 <script src="/js/review.js" defer></script>
 </body>
 </html>

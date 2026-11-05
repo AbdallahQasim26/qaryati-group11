@@ -39,9 +39,14 @@ public class VillageService {
 
     public VillagePageResponse searchVillages(String name, String governorate, int page, int size,
             String sortBy, String localityType, String historicalStatus, String historicalDistrict) {
+        return searchVillages(name,governorate,page,size,sortBy,localityType,historicalStatus,historicalDistrict,"CONTAINS");
+    }
+
+    public VillagePageResponse searchVillages(String name, String governorate, int page, int size,
+            String sortBy, String localityType, String historicalStatus, String historicalDistrict,String match) {
         validateClassification(localityType, historicalStatus);
 
-        if (page < 0 || size < 1 || size > 50) {
+        if (page < 0 || size < 1 || size > 50 || (long)page*size>Integer.MAX_VALUE) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Invalid page or size");
         }
@@ -54,15 +59,16 @@ public class VillageService {
         PageRequest pageable = PageRequest.of(
                 page, size, Sort.by(sortBy).ascending().and(Sort.by("id")));
 
-        String search = clean(name);
-        String normalized = com.group11.qaryati.locality.LocalityImporter.normalizeSearch(search);
-        if (!search.isEmpty() && normalized.isEmpty()) normalized = "\uFFFF";
-        String pattern = "%" + normalized.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
-        Page<VillageResponse> results = villageRepository.searchVillages(
-                search, pattern,
-                clean(governorate),
-                clean(localityType), clean(historicalStatus), clean(historicalDistrict),
-                pageable).map(this::toResponse);
+        String search = NameSearch.clean(name,180,"name");
+        String region = NameSearch.clean(governorate,100,"governorate");
+        String district = NameSearch.clean(historicalDistrict,100,"historicalDistrict");
+        String pattern=NameSearch.pattern(search,match);
+        // Keep the compatibility substring path. Anchored lookups use independent
+        // indexed candidate sets so an alias predicate cannot force a village scan.
+        Page<Village> matches=search.isEmpty() || "CONTAINS".equals(match)
+                ? villageRepository.searchVillages(search,pattern,region,clean(localityType),clean(historicalStatus),district,pageable)
+                : villageRepository.searchAnchoredVillages(pattern,region,clean(localityType),clean(historicalStatus),district,pageable);
+        Page<VillageResponse> results = matches.map(this::toResponse);
 
         return new VillagePageResponse(
                 results.getContent(),

@@ -21,14 +21,25 @@ import com.group11.qaryati.review.EditDtos.VillageDraft;
 @Service
 public class EditRequestService {
     private final JdbcTemplate jdbc;
+    private final FactProposalService facts;
+    private final EvidenceService evidence;
+    private final jakarta.validation.Validator validator;
 
-    public EditRequestService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    public EditRequestService(JdbcTemplate jdbc, FactProposalService facts, EvidenceService evidence,
+            jakarta.validation.Validator validator) {
+        this.jdbc = jdbc; this.facts=facts; this.evidence=evidence; this.validator=validator;
+    }
 
     @Transactional
     @PreAuthorize("hasAnyRole('EDITOR','ADMIN')")
     public Long submit(SubmitRequest body, ApiPrincipal editor) {
         requireCurrentRole(editor, "EDITOR", "ADMIN");
+        validate(body);
         String type = body.changeType().trim().toUpperCase(Locale.ROOT);
+        if (body.fact()!=null) return submitFact(body,editor,type);
+        if (body.draft()==null || body.targetRecordId()!=null) {
+            throw EvidenceService.bad("A village proposal requires draft and cannot target a fact record");
+        }
         if (!type.equals("CREATE") && !type.equals("UPDATE")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Only CREATE and UPDATE are supported for now");
@@ -61,16 +72,41 @@ public class EditRequestService {
             }
             governorate=null;
         }
+        Long source=body.evidence()==null?null:evidence.resolve(body.evidence());
         return jdbc.queryForObject("""
-                INSERT INTO edit_requests(village_id, editor_id, change_type, base_hash, proposed_data)
-                VALUES (?, ?, ?, ?, jsonb_build_object(
+                INSERT INTO edit_requests(village_id, editor_id, change_type, base_hash, evidence_source_id, evidence_note, proposed_data)
+                VALUES (?, ?, ?, ?, ?, ?, jsonb_build_object(
                     'nameAr', CAST(? AS TEXT), 'nameEn', CAST(? AS TEXT), 'governorate', CAST(? AS TEXT),
                     'latitude', CAST(? AS NUMERIC), 'longitude', CAST(? AS NUMERIC),
                     'locationDescription', CAST(? AS TEXT), 'nameOrigin', CAST(? AS TEXT)))
                 RETURNING id
-                """, Long.class, body.villageId(), editor.id(), type, baseHash,
+                """, Long.class, body.villageId(), editor.id(), type, baseHash, source,
+                body.evidence()==null?null:body.evidence().note().trim(),
                 d.nameAr().trim(), d.nameEn(), governorate,
                 d.latitude(), d.longitude(), d.locationDescription(), d.nameOrigin());
+    }
+
+    private Long submitFact(SubmitRequest body, ApiPrincipal editor, String type) {
+        facts.lockVillage(body.villageId());
+        Long source=evidence.resolve(body.evidence());
+        var prepared=facts.prepare(body,source);
+        if (Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM edit_requests WHERE editor_id=? AND submission_key=? AND status='PENDING')",
+                Boolean.class,editor.id(),prepared.key()))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"An identical contribution is already pending");
+        }
+        Long id=jdbc.queryForObject("""
+            INSERT INTO edit_requests(village_id,editor_id,change_type,base_hash,proposed_data,
+                category,evidence_source_id,evidence_note,submission_key)
+            VALUES (?,?,?,?,'{}'::jsonb,?,?,?,?) RETURNING id
+            """,Long.class,body.villageId(),editor.id(),type,prepared.baseline(),prepared.category(),source,
+                body.evidence().note().trim(),prepared.key());
+        facts.store(id,body);
+        return id;
+    }
+
+    private void validate(Object body) {
+        var errors=validator.validate(body);
+        if(!errors.isEmpty()) throw EvidenceService.bad("Invalid contribution: "+errors.iterator().next().getPropertyPath());
     }
 
     public List<RequestItem> mine(Long editorId, int page, int size) {
@@ -92,7 +128,7 @@ public class EditRequestService {
         }
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     public EditDtos.RequestDetail detail(Long id, ApiPrincipal principal) {
         var items = jdbc.query(QUERY + " WHERE r.id = ?", REQUEST_MAPPER, id);
         if (items.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Request not found");
@@ -100,6 +136,14 @@ public class EditRequestService {
         if (!item.editorId().equals(principal.id())
                 && !List.of("VERIFIER", "ADMIN").contains(principal.role())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
+        }
+        var publication=jdbc.queryForList("SELECT category,record_id,source_id,before_data::text AS before_data,after_data::text AS after_data,published_at FROM contribution_publications WHERE request_id=?",id);
+        if (!"VILLAGE".equals(item.category())) {
+            Long target=facts.target(id,item.category());
+            String baseline=jdbc.queryForObject("SELECT base_hash FROM edit_requests WHERE id=?",String.class,id);
+            return new EditDtos.RequestDetail(item,null,null,"PENDING".equals(item.status()) && facts.stale(id,item.category(),item.villageId(),baseline),
+                facts.proposed(id,item.category()),target,baseline,evidence.get(id),facts.current(item.category(),item.villageId(),target),
+                publication.isEmpty()?null:publication.getFirst());
         }
         VillageDraft proposed = jdbc.queryForObject("""
                 SELECT proposed_data ->> 'nameAr' AS name_ar, proposed_data ->> 'nameEn' AS name_en,
@@ -119,14 +163,24 @@ public class EditRequestService {
                     FROM edit_requests r JOIN villages v ON v.id = r.village_id WHERE r.id = ?
                     """, Boolean.class, id));
         }
-        return new EditDtos.RequestDetail(item, proposed, current.isEmpty() ? null : current.get(0), conflict);
+        return new EditDtos.RequestDetail(item, proposed, current.isEmpty() ? null : current.get(0), conflict,
+            null,null,jdbc.queryForObject("SELECT base_hash FROM edit_requests WHERE id=?",String.class,id),evidence.get(id),null,
+            publication.isEmpty()?null:publication.getFirst());
     }
 
     @Transactional
     @PreAuthorize("hasAnyRole('VERIFIER','ADMIN')")
     public RequestItem review(Long requestId, String decisionInput,
             String comment, ApiPrincipal reviewer) {
+        return review(requestId,decisionInput,comment,reviewer,null);
+    }
+
+    @Transactional
+    @PreAuthorize("hasAnyRole('VERIFIER','ADMIN')")
+    public RequestItem review(Long requestId, String decisionInput,
+            String comment, ApiPrincipal reviewer, EditDtos.Evidence reviewEvidence) {
         requireCurrentRole(reviewer, "VERIFIER", "ADMIN");
+        validate(new EditDtos.ReviewRequest(decisionInput,comment,reviewEvidence));
         String decision = decisionInput.trim().toUpperCase(Locale.ROOT);
         if (!decision.equals("APPROVED") && !decision.equals("REJECTED")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid decision");
@@ -135,7 +189,7 @@ public class EditRequestService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Rejection requires a reason");
         }
         List<LockedRequest> found = jdbc.query("""
-                SELECT id, village_id, editor_id, change_type, status, base_hash,
+                SELECT id, village_id, editor_id, change_type, status, base_hash, category, evidence_source_id, evidence_note,
                        proposed_data ->> 'nameAr' AS name_ar,
                        proposed_data ->> 'nameEn' AS name_en,
                        proposed_data ->> 'governorate' AS governorate,
@@ -150,7 +204,8 @@ public class EditRequestService {
                 rs.getString("base_hash"), rs.getString("name_ar"), rs.getString("name_en"),
                 rs.getString("governorate"), rs.getString("latitude"),
                 rs.getString("longitude"), rs.getString("location_description"),
-                rs.getString("name_origin")), requestId);
+                rs.getString("name_origin"),rs.getString("category"),rs.getObject("evidence_source_id",Long.class),
+                rs.getString("evidence_note")), requestId);
         if (found.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Request not found");
         }
@@ -164,6 +219,20 @@ public class EditRequestService {
         }
         Long villageId = r.villageId();
         if (decision.equals("APPROVED")) {
+            Long source=r.sourceId();
+            if (source==null) {
+                source=evidence.resolve(reviewEvidence);
+                jdbc.update("UPDATE edit_requests SET evidence_source_id=?,evidence_note=? WHERE id=?",source,reviewEvidence.note().trim(),r.id());
+            } else {
+                if(reviewEvidence!=null) throw EvidenceService.bad("Evidence already recorded; review the submitted source");
+                evidence.resolve(new EditDtos.Evidence(source,null,null,null,null,r.evidenceNote()));
+            }
+            FactProposalService.Published publication;
+            if (!"VILLAGE".equals(r.category())) {
+                facts.lockVillage(villageId);
+                publication=facts.publish(r.id(),r.category(),villageId,source,r.baseHash());
+            } else {
+            String before=villageId==null?null:jdbc.queryForObject("SELECT to_jsonb(v)::text FROM villages v WHERE id=?",String.class,villageId);
             if ((r.governorate()==null || r.governorate().isBlank())
                     && (!r.type().equals("UPDATE") || !historicalWithoutGovernorate(villageId))) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Missing governorate without a documented historical locality");
@@ -206,7 +275,18 @@ public class EditRequestService {
             } else {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported type");
             }
-            updateVillageNames(villageId, r.nameAr(), r.nameEn());
+            updateVillageNames(villageId, r.nameAr(), r.nameEn(), source);
+            publication=new FactProposalService.Published(villageId,before,
+                jdbc.queryForObject("SELECT to_jsonb(v)::text FROM villages v WHERE id=?",String.class,villageId));
+            }
+            jdbc.update("""
+                INSERT INTO village_sources(village_id,source_id,reference_note) VALUES (?,?,?)
+                ON CONFLICT(village_id,source_id) DO NOTHING
+                """,villageId,source,"Published by contribution #"+r.id());
+            jdbc.update("""
+                INSERT INTO contribution_publications(request_id,village_id,category,record_id,source_id,before_data,after_data)
+                VALUES (?,?,?,?,?,CAST(? AS JSONB),CAST(? AS JSONB))
+                """,r.id(),villageId,r.category(),publication.recordId(),source,publication.before(),publication.after());
         }
         jdbc.update("UPDATE edit_requests SET status = ? WHERE id = ?", decision, r.id());
         jdbc.update("""
@@ -224,11 +304,11 @@ public class EditRequestService {
             """,Boolean.class,villageId));
     }
 
-    private void updateVillageNames(Long villageId, String arabicName, String englishName) {
+    private void updateVillageNames(Long villageId, String arabicName, String englishName, Long source) {
         // Keep the old Arabic name as a former name when a change is approved.
         jdbc.update("""
-                INSERT INTO village_names(village_id, name, language_code, name_kind)
-                SELECT village_id, name, 'ar', 'FORMER'
+                INSERT INTO village_names(village_id, name, language_code, name_kind, source_id)
+                SELECT village_id, name, 'ar', 'FORMER', source_id
                 FROM village_names
                 WHERE village_id = ? AND language_code = 'ar'
                   AND name_kind = 'CURRENT' AND name <> ?
@@ -237,16 +317,19 @@ public class EditRequestService {
         jdbc.update("""
                 DELETE FROM village_names
                 WHERE village_id = ? AND language_code = 'ar' AND name_kind = 'CURRENT'
-                """, villageId);
-        jdbc.update("""
-                INSERT INTO village_names(village_id, name, language_code, name_kind)
-                VALUES (?, ?, 'ar', 'CURRENT') ON CONFLICT DO NOTHING
+                  AND name <> ?
                 """, villageId, arabicName);
+        jdbc.update("""
+                INSERT INTO village_names(village_id, name, language_code, name_kind, source_id)
+                VALUES (?, ?, 'ar', 'CURRENT', ?) ON CONFLICT(village_id,name,language_code,name_kind)
+                DO UPDATE SET source_id=COALESCE(village_names.source_id,EXCLUDED.source_id)
+                """, villageId, arabicName, source);
         if (englishName != null && !englishName.isBlank()) {
             jdbc.update("""
-                INSERT INTO village_names(village_id, name, language_code, name_kind)
-                VALUES (?, ?, 'en', 'TRANSLITERATION') ON CONFLICT DO NOTHING
-                """, villageId, englishName.trim());
+                INSERT INTO village_names(village_id, name, language_code, name_kind, source_id)
+                VALUES (?, ?, 'en', 'TRANSLITERATION', ?) ON CONFLICT(village_id,name,language_code,name_kind)
+                DO UPDATE SET source_id=COALESCE(village_names.source_id,EXCLUDED.source_id)
+                """, villageId, englishName.trim(), source);
         }
     }
 
@@ -263,14 +346,14 @@ public class EditRequestService {
     private record LockedRequest(Long id, Long villageId, Long editorId,
             String type, String status, String baseHash, String nameAr, String nameEn,
             String governorate, String latitude, String longitude,
-            String locationDescription, String nameOrigin) { }
+            String locationDescription, String nameOrigin, String category, Long sourceId, String evidenceNote) { }
 
     private static final String QUERY = """
             SELECT r.id, r.village_id, r.editor_id, u.display_name AS editor_name,
                    r.change_type, r.status, r.created_at,
                    r.proposed_data ->> 'nameAr' AS proposed_name,
                    rv.decision, rv.comment, rv.reviewed_at, rv.reviewer_id,
-                   reviewer.display_name AS reviewer_name
+                   reviewer.display_name AS reviewer_name, r.category, r.evidence_source_id
             FROM edit_requests r
             JOIN app_users u ON u.id = r.editor_id
             LEFT JOIN edit_reviews rv ON rv.request_id = r.id
@@ -293,7 +376,7 @@ public class EditRequestService {
                     rs.getObject("created_at", java.time.OffsetDateTime.class),
                     rs.getString("decision"), rs.getString("comment"),
                     reviewed == null ? null : reviewed.toInstant().atOffset(java.time.ZoneOffset.UTC),
-                    rs.getObject("reviewer_id", Long.class), rs.getString("reviewer_name"));
+                    rs.getObject("reviewer_id", Long.class), rs.getString("reviewer_name"),rs.getString("category"),rs.getObject("evidence_source_id",Long.class));
         }
     };
 }
