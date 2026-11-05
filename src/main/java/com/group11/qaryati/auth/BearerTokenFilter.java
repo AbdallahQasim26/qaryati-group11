@@ -43,9 +43,7 @@ public class BearerTokenFilter extends OncePerRequestFilter {
                     // Expired or revoked: the visitor simply continues as anonymous.
                     cookies.clear(request, response);
                 } else if (!SAFE_METHODS.contains(request.getMethod()) && !isSameSiteRequest(request)) {
-                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                    response.setContentType("application/json;charset=UTF-8");
-                    response.getWriter().write("{\"error\":\"Cross-site request refused\"}");
+                    com.group11.qaryati.common.SecurityErrors.write(response,HttpServletResponse.SC_FORBIDDEN,"Cross-site request refused");
                     return;
                 } else {
                     authenticate(user.get());

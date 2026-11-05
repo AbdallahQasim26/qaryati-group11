@@ -6,7 +6,7 @@ let loadedRevision = null;
 const pages = {mine: 0, pending: 0, users: 0};
 const pageSize = 10;
 const $ = id => document.getElementById(id);
-const msg = (text, kind = '') => { $('message').textContent = text; $('message').className = 'sticky-message' + (kind ? ' is-' + kind : ''); };
+const msg = (text, kind = '') => { $('message').hidden = !text; $('message').textContent = text; $('message').className = 'sticky-message' + (kind ? ' is-' + kind : ''); };
 const roles = {VISITOR:'زائر',EDITOR:'محرر',VERIFIER:'مدقق',ADMIN:'مسؤول'};
 const statuses = {PENDING:'قيد المراجعة',APPROVED:'مقبول',REJECTED:'مرفوض'};
 const types = {CREATE:'إضافة',UPDATE:'تعديل'};
@@ -19,6 +19,7 @@ const EDITORS = ['EDITOR','ADMIN'];
 const requestedVillage = /^[1-9]\d*$/.test(new URLSearchParams(location.search).get('village') ?? '') ? new URLSearchParams(location.search).get('village') : null;
 
 for (const form of document.forms) {
+    if (['loginForm', 'registerForm'].includes(form.id)) continue;
     Qaryati.arabicValidation(form);
     for (const label of form.querySelectorAll('label')) {
         const input = label.nextElementSibling;
@@ -28,16 +29,14 @@ for (const form of document.forms) {
     }
     form.addEventListener('submit', () => { msg('جارٍ تنفيذ الطلب…'); });
 }
-for (const input of document.querySelectorAll('input[type=email]')) { input.maxLength = 254; input.autocomplete = 'email'; }
-for (const input of document.querySelectorAll('input[type=password]')) { input.maxLength = 72; input.autocomplete = input.form.id === 'registerForm' ? 'new-password' : 'current-password'; }
 for (const input of document.querySelectorAll('textarea')) input.maxLength = 10000;
 for (const option of $('roleForm').elements.role.options) option.textContent = roles[option.value];
 
 function resetSession() {
     current = null;
-    Qaryati.auth.set(null);
+    Qaryati.auth.set(null, {reason: 'expired'});
     clearAccountData();
-    showSections();
+    showSections(false);
 }
 function clearAccountData() {
     $('editForm').reset(); $('roleForm').reset(); changeType();
@@ -66,9 +65,8 @@ async function api(path, method = 'GET', body = null) {
             'Village no longer exists':'لم تعد هذا التجمع موجودة.','Village not found':'التجمع غير موجودة.','Request not found':'الطلب غير موجود.',
             'Village changed after the request was submitted':'تغيرت بيانات التجمع بعد إرسال الطلب. ارفض الطلب مع توضيح السبب واطلب اقتراحًا محدثًا.',
             'Village changed before the proposal was submitted':'تغيرت بيانات التجمع أثناء التحرير. حمّل البيانات الحالية ثم أعد التعديل.',
-            'Invalid email or password':'البريد الإلكتروني أو كلمة المرور غير صحيحة.','Email already registered':'هذا البريد مسجل مسبقًا.',
-            'Cannot remove your own admin role':'لا يمكنك إزالة صلاحية المسؤول عن حسابك.',
-            'Password must have at least 12 characters and at most 72 UTF-8 bytes':'كلمة المرور يجب أن تحتوي على 12 حرفًا على الأقل وألا تتجاوز 72 بايت.'};
+            'Cannot remove your own admin role':'لا يمكنك إزالة صلاحية المسؤول عن حسابك.'};
+
         throw Error(errors[data.message] || (response.status === 400 ? 'تحقق من الحقول المطلوبة وحدود القيم المدخلة.' : response.status === 404 ? 'السجل غير موجود.' : 'تعذر تنفيذ الطلب. حاول مجددًا.'));
     }
     return data;
@@ -78,9 +76,10 @@ async function busy(button, operation) {
     try { await operation(); } catch (error) { msg(error.message, 'error'); } finally { button.disabled = false; }
 }
 /** Explains a navigation link whose section this account cannot see. The backend enforces it either way. */
-function revealRequestedSection() {
+function revealRequestedSection(moveFocus = true) {
     const notice = $('accessNotice');
     const id = location.hash.slice(1);
+    if (['loginForm', 'registerForm', 'accountSection'].includes(id)) { notice.hidden = true; return; }
     const needs = {editorSection:{roles:EDITORS, login:'سجل الدخول بحساب محرر أو مسؤول لاقتراح تعديل.', denied:'اقتراح التعديلات متاح للمحرر والمسؤول. اطلب من مسؤول المنصة منحك صلاحية محرر.'},
         reviewSection:{roles:REVIEWERS, login:'سجل الدخول بحساب مدقق أو مسؤول لمراجعة الطلبات.', denied:'مراجعة الطلبات متاحة للمدقق والمسؤول فقط.'},
         adminSection:{roles:['ADMIN'], login:'سجل الدخول بحساب مسؤول لإدارة الصلاحيات.', denied:'إدارة الصلاحيات متاحة للمسؤول فقط.'}}[id];
@@ -88,9 +87,9 @@ function revealRequestedSection() {
     notice.hidden = allowed;
     if (!allowed) notice.textContent = current ? needs.denied : needs.login;
     const target = allowed ? document.getElementById(id) : $('accountSection');
-    if (target && !target.hidden && (id || location.hash)) { target.scrollIntoView({block:'start'}); target.focus({preventScroll:true}); }
+    if (moveFocus && target && !target.hidden && (id || location.hash)) { target.scrollIntoView({block:'start'}); target.focus({preventScroll:true}); }
 }
-addEventListener('hashchange', revealRequestedSection);
+addEventListener('hashchange', () => revealRequestedSection());
 async function loadVillageChoices() {
     const select = edit.elements.villageId;
     const villages = await api('/api/v1/villages');
@@ -127,38 +126,18 @@ async function openRequestedVillage() {
     edit.elements.villageId.value = requestedVillage;
     if (edit.elements.villageId.value === requestedVillage) await loadSelectedVillage();
 }
-function showSections() {
+function showSections(navigate = true) {
     const role = current?.role;
-    $('currentUser').textContent = current ? `${current.displayName} — ${roles[role]} — رقم الحساب: ${current.id}` : '';
-    $('roleDescription').textContent = ({VISITOR:'يمكنك تصفح التجمعات. تحتاج إلى صلاحية محرر لإرسال المساهمات.',EDITOR:'يمكنك إرسال مقترحات ومتابعة نتائج مراجعتها.',VERIFIER:'يمكنك مقارنة المقترحات بالمعلومات المنشورة واتخاذ قرار موثق.',ADMIN:'يمكنك إدارة الصلاحيات ومراجعة المساهمات، مع منع مراجعة طلباتك الشخصية.'})[role] || '';
-    // The cached account avoids a flash of the login forms while the server is being asked.
-    const loggedIn = Boolean(current || Qaryati.auth.cached());
-    $('registerForm').hidden = loggedIn; $('loginForm').hidden = loggedIn;
-    $('accountSummary').hidden = !current;
-    $('editorSection').hidden = !EDITORS.includes(role);
-    $('mineSection').hidden = !current;
-    $('reviewSection').hidden = !REVIEWERS.includes(role);
-    $('adminSection').hidden = role !== 'ADMIN';
+    const known = Qaryati.auth.snapshot().known;
+    $('editorSection').hidden = !known || !EDITORS.includes(role);
+    $('mineSection').hidden = !known || !current;
+    $('reviewSection').hidden = !known || !REVIEWERS.includes(role);
+    $('adminSection').hidden = !known || role !== 'ADMIN';
     const tabs = [['accountSection','حسابي'],['editorSection','اقتراح تعديل'],['mineSection','طلباتي'],['reviewSection','مراجعة الطلبات'],['adminSection','الصلاحيات']].filter(([id]) => !$(id).hidden);
-    $('accountTabs').hidden = !current;
+    $('accountTabs').hidden = !known || !current;
     $('accountTabs').replaceChildren(...tabs.map(([id, label]) => { const row = node('li'); const link = node('a', label); link.href = '#' + id; row.append(link); return row; }));
-    revealRequestedSection();
+    revealRequestedSection(navigate);
 }
-$('registerForm').addEventListener('submit', event => {
-    event.preventDefault(); busy(event.submitter, async () => {
-        await api('/api/v1/auth/register', 'POST', values(event.target));
-        event.target.reset(); msg('تم إنشاء حساب زائر. سجل الدخول الآن.', 'success');
-    });
-});
-$('loginForm').addEventListener('submit', event => {
-    event.preventDefault(); busy(event.submitter, async () => {
-        const result = await api('/api/v1/auth/login', 'POST', values(event.target));
-        current = result.user;
-        Qaryati.auth.set(current);
-        event.target.reset(); msg('تم تسجيل الدخول بنجاح.', 'success');
-        await enterSession();
-    });
-});
 async function enterSession() {
     showSections();
     await loadRequests('mine');
@@ -168,25 +147,26 @@ async function enterSession() {
 /** Follows the server's view of the session, including a logout from the header or another tab. */
 async function syncSession(user) {
     if (!user && current) {
-        current = null; clearAccountData(); showSections();
-        msg('تم تسجيل الخروج.');
+        current = null; clearAccountData(); showSections(false); msg('');
     } else if (user && (user.id !== current?.id || user.role !== current?.role)) {
+        if (current) clearAccountData();
         current = user;
-        msg('أنت مسجل الدخول.', 'success');
+        showSections(false);
         try { await enterSession(); } catch (error) { msg(error.message, 'error'); }
-    } else if (!user) {
-        showSections();
+    } else {
+        if (user) current = user;
+        showSections(false);
     }
 }
-document.addEventListener('qaryati:auth', event => syncSession(event.detail.user));
+document.addEventListener('qaryati:auth', event => { void syncSession(event.detail.user); });
+// A failed session check hides privileged controls without discarding an editor's draft.
+document.addEventListener('qaryati:auth-state', () => showSections(false));
 async function restoreSession() {
-    const {known, user} = await Qaryati.auth.ready;
-    if (!known) { showSections(); msg('تعذر الاتصال بالخادم للتحقق من جلستك. أعد تحميل الصفحة للمحاولة مجددًا.', 'error'); return; }
-    await syncSession(user);
-    if (!user) msg('سجّل الدخول أو أنشئ حسابًا للبدء.');
+    await Qaryati.auth.ready;
+    const {known, user} = Qaryati.auth.snapshot();
+    if (known) await syncSession(user);
+    else showSections();
 }
-// The cookie can only be removed by the server, so a failed request must not claim a logout.
-$('logout').addEventListener('click', event => busy(event.target, () => Qaryati.auth.logout()));
 const edit = $('editForm');
 function changeType() {
     loadedVillageId = null; loadedRevision = null;

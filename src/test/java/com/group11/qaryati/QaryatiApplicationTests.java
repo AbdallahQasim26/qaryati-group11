@@ -69,6 +69,10 @@ class QaryatiApplicationTests {
         properties.add("spring.datasource.url", () -> System.getenv("QARYATI_TEST_DB_URL"));
         properties.add("spring.datasource.username", () -> "qaryati_test");
         properties.add("spring.datasource.password", () -> "");
+        // Several independently configured test contexts share this owned cluster.
+        // Bound each pool while leaving enough connections for two-reviewer races.
+        properties.add("spring.datasource.hikari.maximum-pool-size", () -> "4");
+        properties.add("spring.datasource.hikari.minimum-idle", () -> "1");
         properties.add("app.bootstrap.enabled", () -> "false");
         properties.add("debug", () -> "false");
         properties.add("logging.level.root", () -> "WARN");
@@ -76,9 +80,9 @@ class QaryatiApplicationTests {
         properties.add("logging.level.org.hibernate", () -> "WARN");
     }
 
-    @Test void contextUsesOnlyCustomAuthenticationAndNineMigrations() {
+    @Test void contextUsesOnlyCustomAuthenticationAndCurrentMigrations() {
         assertThat(context.getBeansOfType(UserDetailsService.class)).isEmpty();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND version IS NOT NULL", Integer.class)).isEqualTo(9);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND version IS NOT NULL", Integer.class)).isEqualTo(11);
     }
 
     @Test void fiveVillagesAndRelationalProfileRemainPublic() throws Exception {
@@ -407,6 +411,7 @@ class QaryatiApplicationTests {
         jdbc.update("DELETE FROM edit_reviews WHERE request_id IN (?,?)", first, second);
         jdbc.update("DELETE FROM edit_requests WHERE id IN (?,?)", first, second);
         jdbc.update("DELETE FROM villages WHERE id=?", village);
+        jdbc.update("DELETE FROM sources WHERE url='https://example.test/identity-fixture'");
     }
 
     private int concurrentReview(long id, ApiPrincipal principal, CyclicBarrier barrier) throws Exception {
@@ -446,6 +451,7 @@ class QaryatiApplicationTests {
             jdbc.update("DELETE FROM edit_reviews WHERE request_id=?", request);
             jdbc.update("DELETE FROM edit_requests WHERE id=?", request);
             jdbc.update("DELETE FROM villages WHERE id=?", village);
+            jdbc.update("DELETE FROM sources WHERE url='https://example.test/identity-fixture'");
         }
     }
 
@@ -474,6 +480,7 @@ class QaryatiApplicationTests {
             jdbc.update("DELETE FROM edit_reviews WHERE request_id=?", request);
             jdbc.update("DELETE FROM edit_requests WHERE id=?", request);
             jdbc.update("DELETE FROM villages WHERE id=?", village);
+            jdbc.update("DELETE FROM sources WHERE url='https://example.test/identity-fixture'");
         }
     }
 
@@ -510,7 +517,8 @@ class QaryatiApplicationTests {
 
     private static String draft(String type, Long id, String name) {
         return "{\"changeType\":\"" + type + "\",\"villageId\":" + id
-                + ",\"draft\":{\"nameAr\":\"" + name + "\",\"governorate\":\"Nablus\"}}";
+                + ",\"draft\":{\"nameAr\":\"" + name + "\",\"governorate\":\"Nablus\"},"
+                + "\"evidence\":{\"title\":\"Synthetic identity fixture\",\"url\":\"https://example.test/identity-fixture\",\"note\":\"Synthetic evidence for identity tests\"}}";
     }
 
     private long submit(String token, String type, Long villageId, String name) throws Exception {

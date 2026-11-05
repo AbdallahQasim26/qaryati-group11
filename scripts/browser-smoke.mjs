@@ -11,6 +11,7 @@ import {randomBytes} from 'node:crypto';
 import {setTimeout as pause} from 'node:timers/promises';
 import {milestoneChecks} from './milestone-browser-checks.mjs';
 import {localityChecks} from './locality-browser-checks.mjs';
+import {authChecks, expectedAuthResponse} from './auth-browser-checks.mjs';
 
 const workspace = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const driver = join(workspace, 'target/browser-qa/node_modules/playwright/index.mjs');
@@ -56,7 +57,11 @@ const app = spawn('java', ['-jar', join(workspace, 'target/locality-build/qaryat
     '--app.bootstrap.enabled=true', '--logging.level.root=WARN', '--logging.level.org.springframework=WARN'],
     {cwd:workspace,env:childEnv,windowsHide:true,stdio:['ignore','pipe','pipe']});
 app.stdout.pipe(appLog, {end:false}); app.stderr.pipe(appLog, {end:false});
-let browser, phase = 'application startup', passed = 0;
+// Also stop only our own child if an asynchronous driver failure exits Node
+// before the ordinary try/finally can run. No existing local application is targeted.
+process.once('exit', () => { if (app.exitCode === null) app.kill(); });
+let browser, phase = 'application startup', passed = 0, finalAdminPage;
+const authOnly=process.env.QARYATI_AUTH_BROWSER_ONLY==='1';
 const runtimeErrors = [], unexpectedResponses = [], unexpectedConsole = [];
 async function check(name, action) { phase = name; await action(); passed++; console.log('PASS: ' + name); }
 async function until(action, message) {
@@ -89,7 +94,7 @@ async function newPage({allowTiles = false} = {}) {
             || (phase === 'invalid login feedback' && path === '/api/v1/auth/login' && response.status() === 401)
             || (phase === 'page failure states and retry' && response.status() === 500)
             || (phase === 'navigation follows the role, which never grants access' && path === '/api/v1/admin/users' && response.status() === 401);
-        if (!expected) unexpectedResponses.push({phase,path,status:response.status()});
+        if (!expected && !expectedAuthResponse(phase,path,response.status())) unexpectedResponses.push({phase,path,status:response.status()});
     });
     return page;
 }
@@ -108,17 +113,18 @@ async function login(page, email) {
     await page.goto(base + '/review.html');
     await page.locator('#loginForm [name=email]').fill(email);
     await page.locator('#loginForm [name=password]').fill(password);
-    await page.locator('#loginForm button').click();
+    await page.locator('#loginForm button[type=submit]').click();
     await page.locator('#loginForm').waitFor({state:'hidden'});
 }
 async function register(page, name) {
-    await page.goto(base + '/review.html');
+    await page.goto(base + '/review.html?mode=register#accountSection');
+    await page.locator('#registerForm').waitFor({state:'visible'});
     const email = name + '-' + runId + '@example.test';
     await page.locator('#registerForm [name=displayName]').fill('مستخدم اختبار ' + name);
     await page.locator('#registerForm [name=email]').fill(email);
     await page.locator('#registerForm [name=password]').fill(password);
     const created = page.waitForResponse(r => r.url().endsWith('/api/v1/auth/register') && r.request().method() === 'POST');
-    await page.locator('#registerForm button').click();
+    await page.locator('#registerForm button[type=submit]').click();
     const response = await created; assert.equal(response.status(), 201);
     const user = await response.json(); assert.equal(user.role, 'VISITOR');
     return {...user,email};
@@ -193,6 +199,7 @@ try {
     }
     assert.ok(ready, 'Application startup timeout');
     browser = await chromium.launch({channel:process.env.QARYATI_BROWSER_CHANNEL || 'msedge',headless:true,chromiumSandbox:true});
+    if(!authOnly) {
     const publicPage = await newPage();
     await check('public search filters sorting and navigation', async () => {
         await publicPage.goto(base + '/villages.html'); await until(async () => await publicPage.locator('.village-card').count() === 5, 'Expected five villages');
@@ -236,18 +243,19 @@ try {
     await check('homepage and navigation reach every feature', async () => {
         await sitePage.goto(base);
         assert.equal(await sitePage.locator('h1').count(), 1);
-        assert.deepEqual(await navLabels(sitePage), ['الرئيسية','استكشف التجمعات','خريطة التجمعات','مقارنة التجمعات','المفضلة','الإحصائيات','حسابي','اقتراح تعديل']);
+        assert.deepEqual(await navLabels(sitePage), ['الرئيسية','استكشف التجمعات','خريطة التجمعات','مقارنة التجمعات','المفضلة','الإحصائيات']);
         assert.equal(await sitePage.locator('#siteNav a[aria-current=page]').textContent(), 'الرئيسية');
         await until(() => sitePage.locator('#summaryTiles .tile').first().isVisible(), 'Home statistics');
         assert.ok((await sitePage.locator('#summaryTiles').textContent()).includes('5'));
-        for (const [label, heading] of [['استكشف التجمعات','استكشف المدن والبلدات والقرى'],['خريطة التجمعات','خريطة التجمعات الفلسطينية'],['مقارنة التجمعات','مقارنة التجمعات الفلسطينية'],['المفضلة','التجمعات المفضلة'],['الإحصائيات','إحصائيات التجمعات الفلسطينية'],['حسابي','حسابي والمساهمات'],['اقتراح تعديل','حسابي والمساهمات']]) {
+        for (const [label, heading] of [['استكشف التجمعات','استكشف المدن والبلدات والقرى'],['خريطة التجمعات','خريطة التجمعات الفلسطينية'],['مقارنة التجمعات','مقارنة التجمعات الفلسطينية'],['المفضلة','التجمعات المفضلة'],['الإحصائيات','إحصائيات التجمعات الفلسطينية']]) {
             await sitePage.goto(base);
             await sitePage.locator('#siteNav').getByRole('link', {name:label}).click();
             await until(async () => (await sitePage.locator('h1').textContent()) === heading, 'Navigation to ' + label);
             assert.equal(await sitePage.locator('#siteNav a[aria-current=page]').textContent(), label);
             await sitePage.locator('.site-footer').waitFor();
         }
-        assert.ok((await sitePage.locator('#accessNotice').textContent()).includes('سجل الدخول'));
+        await sitePage.goto(base+'/review.html#editorSection');
+        await until(async()=> (await sitePage.locator('#accessNotice').textContent()).includes('سجل الدخول'),'Anonymous edit deep link explains permission');
         await sitePage.goto(base);
         await sitePage.locator('#heroSearch').fill('battir'); await sitePage.locator('.hero-search button').click();
         await sitePage.waitForURL('**/villages.html?name=battir');
@@ -803,6 +811,17 @@ try {
     });
     await milestoneChecks({base,api,newPage,check,until,results});
     const visitorPage = await newPage(), editorPage = await newPage(), verifierPage = await newPage(), adminPage = await newPage();
+    finalAdminPage=adminPage;
+    // The unchanged legacy editor form has no evidence controls. Attach a clearly
+    // synthetic citation only in this disposable test harness; production requests
+    // and backend publication policy remain unchanged.
+    await editorPage.route('**/api/v1/edit-requests',async route=>{
+        if(route.request().method()!=='POST') return route.continue();
+        const body=route.request().postDataJSON();
+        body.evidence={title:'Synthetic browser workflow evidence',url:'https://example.invalid/browser-'+runId,
+            note:'Synthetic isolated browser fixture; no real-world factual claim'};
+        await route.continue({postData:JSON.stringify(body)});
+    });
     let visitor, editor, verifier;
     await check('registration login and visitor permissions', async () => {
         visitor = await register(visitorPage, 'visitor'); await login(visitorPage, visitor.email);
@@ -968,7 +987,7 @@ try {
     await check('a failed logout says so, and a real one ends the session everywhere', async () => {
         await visitorPage.route('**/api/v1/auth/logout', route => route.abort());
         await visitorPage.locator('#logout').click();
-        await until(async () => (await visitorPage.locator('#message').textContent()).includes('ما زلت مسجل الدخول'), 'Failed logout is honest');
+        await until(async () => (await visitorPage.locator('#authFeedback').textContent()).includes('لم نغيّر حالة حسابك'), 'Failed logout is honest');
         assert.ok(await visitorPage.locator('#mineSection').isVisible());
         await visitorPage.unroute('**/api/v1/auth/logout');
         const otherTab = await visitorPage.context().newPage();
@@ -986,7 +1005,7 @@ try {
         await page.context().clearCookies();
         await page.locator('#reloadMine').click();
         await page.locator('#loginForm').waitFor({state:'visible'});
-        assert.ok((await page.locator('#message').textContent()).includes('انتهت الجلسة'));
+        assert.ok(((await page.locator('#message').textContent())+(await page.locator('#authFeedback').textContent())).includes('جلستك'));
         await page.goto(base + '/statistics.html');
         await page.locator('.account-box').getByRole('link', {name:'تسجيل الدخول'}).waitFor();
         await page.context().close();
@@ -1005,8 +1024,8 @@ try {
     await check('invalid login feedback', async () => {
         await visitorPage.locator('#loginForm [name=email]').fill(visitor.email);
         await visitorPage.locator('#loginForm [name=password]').fill('incorrect-test-password');
-        await visitorPage.locator('#loginForm button').click();
-        await until(async () => (await visitorPage.locator('#message').textContent()).includes('غير صحيحة'), 'Invalid login feedback');
+        await visitorPage.locator('#loginForm button[type=submit]').click();
+        await until(async () => (await visitorPage.locator('#authFeedback').textContent()).includes('تعذر تسجيل الدخول'), 'Invalid login feedback');
     });
     await check('the edit link hides from accounts that cannot edit', async () => {
         await verifierPage.goto(base + '/village.html?id=1'); await verifierPage.locator('#profile').waitFor({state:'visible'});
@@ -1020,14 +1039,18 @@ try {
         assert.deepEqual(accessibilityProblems, []);
     });
     await localityChecks({base,api,newPage,check,until,audit,workspace,results,childEnv});
+    }
+    await authChecks({base,api,newPage,check,until,results,workspace,password,adminEmail,runId});
     await check('browser runtime and resource checks', async () => {
         assert.deepEqual(accessibilityProblems, []);
         assert.deepEqual(runtimeErrors, []); assert.deepEqual(unexpectedConsole, []); assert.deepEqual(unexpectedResponses, []);
-        await adminPage.setViewportSize({width:375,height:812});
-        assert.ok(await adminPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        await adminPage.screenshot({path:join(results,'review-mobile.png'),fullPage:true});
+        if(finalAdminPage) {
+            await finalAdminPage.setViewportSize({width:375,height:812});
+            assert.ok(await finalAdminPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+            await finalAdminPage.screenshot({path:join(results,'review-mobile.png'),fullPage:true});
+        }
     });
-    console.log('BROWSER VERIFIED: ' + passed + ' checks passed, 0 failed. Synthetic fixtures and curated batch in disposable PostgreSQL only.');
+    console.log('BROWSER VERIFIED: ' + passed + ' checks passed, 0 failed. '+(authOnly?'Focused authentication suite.':'Full browser suite.')+' Disposable PostgreSQL only.');
 } catch (error) {
     // Avoid dumping driver call logs, request bodies, passwords or tokens on failure.
     console.error('Browser verification failed during: ' + phase + ' (' + error.name + '). Inspect the local test code/artifacts.');
@@ -1035,7 +1058,7 @@ try {
     if (error.code === 'ERR_ASSERTION') console.error(error.message.slice(0, 1000));
     if (error.code === 'QARYATI_CHECK_TIMEOUT') console.error(error.message);
     console.error('Failed phase: ' + phase);
-    const location=error.stack?.split('\n').find(line=>line.includes('browser-smoke.mjs:') || line.includes('locality-browser-checks.mjs:') || line.includes('milestone-browser-checks.mjs:'));
+    const location=error.stack?.split('\n').find(line=>line.includes('browser-smoke.mjs:') || line.includes('locality-browser-checks.mjs:') || line.includes('milestone-browser-checks.mjs:') || line.includes('auth-browser-checks.mjs:'));
     if(location) console.error(location.trim());
     if (unexpectedResponses.length) console.error('Unexpected resource responses: ' + JSON.stringify(unexpectedResponses));
     process.exitCode = 1;

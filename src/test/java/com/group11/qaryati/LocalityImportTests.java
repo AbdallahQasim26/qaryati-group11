@@ -188,7 +188,7 @@ class LocalityImportTests {
         String editor=token("EDITOR"),verifier=token("VERIFIER");
         var response=mvc.perform(post("/api/v1/edit-requests").header("Authorization","Bearer "+editor).contentType("application/json").content(proposal("UPDATE",id,null))).andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         Number request=com.jayway.jsonpath.JsonPath.read(response,"$.id");
-        mvc.perform(post("/api/v1/edit-requests/"+request+"/review").header("Authorization","Bearer "+verifier).contentType("application/json").content("{\"decision\":\"APPROVED\",\"comment\":\"Synthetic historical edit\"}")).andExpect(status().isOk());
+        mvc.perform(post("/api/v1/edit-requests/"+request+"/review").header("Authorization","Bearer "+verifier).contentType("application/json").content("{\"decision\":\"APPROVED\",\"comment\":\"Synthetic historical edit\",\"evidence\":{\"title\":\"Synthetic historical source\",\"url\":\"https://example.test/historical-identity\",\"note\":\"Synthetic evidence assessed by verifier\"}}")).andExpect(status().isOk());
         assertThat(jdbc.queryForObject("SELECT governorate FROM villages WHERE id=?",String.class,id)).isNull();
         assertThat(jdbc.queryForObject("SELECT historical_district FROM locality_metadata WHERE village_id=?",String.class,id)).isEqualTo("Synthetic historical region");
     }

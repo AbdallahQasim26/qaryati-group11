@@ -16,6 +16,12 @@ class VillageServiceTests {
                 .isInstanceOf(ResponseStatusException.class);
         assertThatThrownBy(() -> service.searchVillages("", "", 0, 6, "passwordHash"))
                 .isInstanceOf(ResponseStatusException.class);
+        assertThatThrownBy(() -> service.searchVillages("", "", Integer.MAX_VALUE, 50, "id"))
+                .isInstanceOf(ResponseStatusException.class);
+        assertThatThrownBy(() -> service.searchVillages("x".repeat(181), "", 0, 6, "id"))
+                .isInstanceOf(ResponseStatusException.class);
+        assertThatThrownBy(() -> service.searchVillages("", "", 0, 6, "id","","","","FUZZY"))
+                .isInstanceOf(ResponseStatusException.class);
         verifyNoInteractions(repository);
     }
 

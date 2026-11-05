@@ -58,6 +58,6 @@ public class EditRequestController {
     public EditDtos.RequestItem review(@PathVariable Long id,
             @Valid @RequestBody EditDtos.ReviewRequest body,
             @AuthenticationPrincipal ApiPrincipal reviewer) {
-        return service.review(id, body.decision(), body.comment(), reviewer);
+        return service.review(id, body.decision(), body.comment(), reviewer, body.evidence());
     }
 }
