@@ -325,7 +325,7 @@ class QaryatiApplicationTests {
         mvc.perform(get("/api/v1/edit-requests/" + second).header("Authorization", bearer(verifier)))
                 .andExpect(jsonPath("$.conflict").value(true));
         mvc.perform(post("/api/v1/edit-requests/" + second + "/review").header("Authorization", bearer(verifier))
-                .contentType(APPLICATION_JSON).content("{\"decision\":\"APPROVED\"}")).andExpect(status().isConflict());
+                .contentType(APPLICATION_JSON).content("{\"decision\":\"APPROVED\",\"comment\":\"Synthetic baseline assessment\"}")).andExpect(status().isConflict());
         assertThat(jdbc.queryForObject("SELECT name_ar FROM villages WHERE id=1", String.class)).isEqualTo("First Approved");
         assertThat(jdbc.queryForObject("SELECT status FROM edit_requests WHERE id=?", String.class, second)).isEqualTo("PENDING");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM edit_reviews WHERE request_id=?", Integer.class, second)).isZero();

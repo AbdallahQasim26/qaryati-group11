@@ -10,6 +10,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -52,10 +53,14 @@ public class EditRequestService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "UPDATE requires villageId");
         }
+        VillageDraft d = body.draft();
+        if ((d.latitude() == null) != (d.longitude() == null)) {
+            throw EvidenceService.bad("Latitude and longitude must be supplied together");
+        }
         String baseHash = null;
         if (type.equals("UPDATE")) {
             var hashes = jdbc.queryForList(
-                    "SELECT md5(to_jsonb(v)::text) FROM villages v WHERE id = ? FOR SHARE",
+                    "SELECT md5(to_jsonb(v)::text) FROM villages v WHERE id = ? FOR UPDATE",
                     String.class, body.villageId());
             if (hashes.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Village not found");
             baseHash = hashes.get(0);
@@ -64,7 +69,6 @@ public class EditRequestService {
                         "Village changed before the proposal was submitted");
             }
         }
-        VillageDraft d = body.draft();
         String governorate=d.governorate()==null?null:d.governorate().trim();
         if (governorate==null || governorate.isEmpty()) {
             if (!type.equals("UPDATE") || !historicalWithoutGovernorate(body.villageId())) {
@@ -72,19 +76,83 @@ public class EditRequestService {
             }
             governorate=null;
         }
+        String data=villageData(d,governorate);
+        if (type.equals("CREATE")) {
+            lockCreation(data);
+            rejectPublishedCreation(data);
+        } else if (matchesVillage(data,body.villageId())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"Proposal does not change the village");
+        }
+        String key=FactProposalService.sha256("VILLAGE|"+type+"|"+body.villageId()+"|"+data);
+        if (Boolean.TRUE.equals(jdbc.queryForObject("""
+                SELECT EXISTS(SELECT 1 FROM edit_requests WHERE editor_id=? AND status='PENDING'
+                  AND (submission_key=? OR (category='VILLAGE' AND change_type=?
+                    AND village_id IS NOT DISTINCT FROM CAST(? AS BIGINT) AND %s=CAST(? AS JSONB))))
+                """.formatted(PENDING_VILLAGE_DATA),Boolean.class,editor.id(),key,type,body.villageId(),data))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"An identical contribution is already pending");
+        }
         Long source=body.evidence()==null?null:evidence.resolve(body.evidence());
         return jdbc.queryForObject("""
-                INSERT INTO edit_requests(village_id, editor_id, change_type, base_hash, evidence_source_id, evidence_note, proposed_data)
-                VALUES (?, ?, ?, ?, ?, ?, jsonb_build_object(
-                    'nameAr', CAST(? AS TEXT), 'nameEn', CAST(? AS TEXT), 'governorate', CAST(? AS TEXT),
-                    'latitude', CAST(? AS NUMERIC), 'longitude', CAST(? AS NUMERIC),
-                    'locationDescription', CAST(? AS TEXT), 'nameOrigin', CAST(? AS TEXT)))
+                INSERT INTO edit_requests(village_id, editor_id, change_type, base_hash, evidence_source_id, evidence_note, proposed_data, submission_key)
+                VALUES (?, ?, ?, ?, ?, ?, CAST(? AS JSONB), ?)
                 RETURNING id
                 """, Long.class, body.villageId(), editor.id(), type, baseHash, source,
                 body.evidence()==null?null:body.evidence().note().trim(),
-                d.nameAr().trim(), d.nameEn(), governorate,
-                d.latitude(), d.longitude(), d.locationDescription(), d.nameOrigin());
+                data,key);
     }
+
+    private String villageData(VillageDraft draft,String governorate) {
+        // Use the published coordinate precision for fingerprints and creation locks,
+        // including legacy requests whose JSON numbers have a different scale.
+        return jdbc.queryForObject("""
+                SELECT jsonb_build_object(
+                    'nameAr', CAST(? AS TEXT), 'nameEn', CAST(? AS TEXT), 'governorate', CAST(? AS TEXT),
+                    'latitude', CAST(? AS NUMERIC(9,6)), 'longitude', CAST(? AS NUMERIC(9,6)),
+                    'locationDescription', CAST(? AS TEXT), 'nameOrigin', CAST(? AS TEXT))::text
+                """,String.class,draft.nameAr().trim(),EvidenceService.clean(draft.nameEn()),governorate,
+                draft.latitude(),draft.longitude(),EvidenceService.clean(draft.locationDescription()),EvidenceService.clean(draft.nameOrigin()));
+    }
+
+    private VillageDraft villageDraft(LockedRequest request) {
+        return new VillageDraft(request.nameAr(),request.nameEn(),request.governorate(),
+                request.latitude()==null?null:new java.math.BigDecimal(request.latitude()),
+                request.longitude()==null?null:new java.math.BigDecimal(request.longitude()),
+                request.locationDescription(),request.nameOrigin());
+    }
+
+    private void lockCreation(String data) {
+        // There is no village row to lock yet. Only identical complete drafts share
+        // this transaction lock; a name alone never identifies or merges a locality.
+        jdbc.queryForList("SELECT pg_advisory_xact_lock(hashtextextended(?,71312))",data);
+    }
+
+    private boolean matchesVillage(String data,Long id) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM villages v WHERE v.id=? AND "
+                +VILLAGE_DATA+"=CAST(? AS JSONB))",Boolean.class,id,data));
+    }
+
+    private void rejectPublishedCreation(String data) {
+        if (Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM villages v WHERE "
+                +VILLAGE_DATA+"=CAST(? AS JSONB))",Boolean.class,data))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,"An identical village is already published; use its villageId");
+        }
+    }
+
+    private static final String VILLAGE_DATA = """
+            jsonb_build_object('nameAr',btrim(v.name_ar),'nameEn',nullif(btrim(v.name_en),''),'governorate',nullif(btrim(v.governorate),''),
+                'latitude',v.latitude,'longitude',v.longitude,
+                'locationDescription',nullif(btrim(v.location_description),''),'nameOrigin',nullif(btrim(v.name_origin),''))
+            """;
+
+    private static final String PENDING_VILLAGE_DATA = """
+            jsonb_build_object('nameAr',btrim(proposed_data->>'nameAr'),
+                'nameEn',nullif(btrim(proposed_data->>'nameEn'),''),
+                'governorate',nullif(btrim(proposed_data->>'governorate'),''),
+                'latitude',CAST(proposed_data->>'latitude' AS NUMERIC(9,6)),
+                'longitude',CAST(proposed_data->>'longitude' AS NUMERIC(9,6)),
+                'locationDescription',nullif(btrim(proposed_data->>'locationDescription'),''),
+                'nameOrigin',nullif(btrim(proposed_data->>'nameOrigin'),''))
+            """;
 
     private Long submitFact(SubmitRequest body, ApiPrincipal editor, String type) {
         facts.lockVillage(body.villageId());
@@ -109,7 +177,9 @@ public class EditRequestService {
         if(!errors.isEmpty()) throw EvidenceService.bad("Invalid contribution: "+errors.iterator().next().getPropertyPath());
     }
 
+    @PreAuthorize("isAuthenticated()")
     public List<RequestItem> mine(Long editorId, int page, int size) {
+        requireCaller(editorId);
         validatePage(page, size);
         return jdbc.query(QUERY + " WHERE r.editor_id = ? ORDER BY r.id DESC LIMIT ? OFFSET ?",
                 REQUEST_MAPPER, editorId, size, (long) page * size);
@@ -117,6 +187,7 @@ public class EditRequestService {
 
     @PreAuthorize("hasAnyRole('VERIFIER','ADMIN')")
     public List<RequestItem> pending(int page, int size) {
+        requireReadRole(caller(),"VERIFIER","ADMIN");
         validatePage(page, size);
         return jdbc.query(QUERY + " WHERE r.status = 'PENDING' ORDER BY r.id LIMIT ? OFFSET ?",
                 REQUEST_MAPPER, size, (long) page * size);
@@ -129,14 +200,13 @@ public class EditRequestService {
     }
 
     @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    @PreAuthorize("isAuthenticated()")
     public EditDtos.RequestDetail detail(Long id, ApiPrincipal principal) {
+        requireCaller(principal.id());
         var items = jdbc.query(QUERY + " WHERE r.id = ?", REQUEST_MAPPER, id);
         if (items.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Request not found");
         var item = items.get(0);
-        if (!item.editorId().equals(principal.id())
-                && !List.of("VERIFIER", "ADMIN").contains(principal.role())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
-        }
+        if (!item.editorId().equals(principal.id())) requireReadRole(principal,"VERIFIER","ADMIN");
         var publication=jdbc.queryForList("SELECT category,record_id,source_id,before_data::text AS before_data,after_data::text AS after_data,published_at FROM contribution_publications WHERE request_id=?",id);
         if (!"VILLAGE".equals(item.category())) {
             Long target=facts.target(id,item.category());
@@ -217,8 +287,26 @@ public class EditRequestService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                     "You cannot review your own request");
         }
+        if (comment == null || comment.isBlank()) {
+            throw EvidenceService.bad("Approval or rejection requires a reason");
+        }
+        comment=comment.trim();
         Long villageId = r.villageId();
         if (decision.equals("APPROVED")) {
+            // Match submission's lock order: locality/creation identity, then source.
+            // This also protects older pending requests that have no fingerprint.
+            if ("VILLAGE".equals(r.category()) && r.type().equals("CREATE")) {
+                VillageDraft draft=villageDraft(r);
+                validate(draft);
+                String data=villageData(draft,EvidenceService.clean(r.governorate()));
+                lockCreation(data);
+                rejectPublishedCreation(data);
+            } else {
+                facts.lockVillage(villageId);
+            }
+            if ("VILLAGE".equals(r.category()) && ((r.latitude()==null)!=(r.longitude()==null))) {
+                throw EvidenceService.bad("Latitude and longitude must be supplied together");
+            }
             Long source=r.sourceId();
             if (source==null) {
                 source=evidence.resolve(reviewEvidence);
@@ -229,10 +317,10 @@ public class EditRequestService {
             }
             FactProposalService.Published publication;
             if (!"VILLAGE".equals(r.category())) {
-                facts.lockVillage(villageId);
                 publication=facts.publish(r.id(),r.category(),villageId,source,r.baseHash());
             } else {
-            String before=villageId==null?null:jdbc.queryForObject("SELECT to_jsonb(v)::text FROM villages v WHERE id=?",String.class,villageId);
+            VillageDraft draft=villageDraft(r);
+            validate(draft);
             if ((r.governorate()==null || r.governorate().isBlank())
                     && (!r.type().equals("UPDATE") || !historicalWithoutGovernorate(villageId))) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Missing governorate without a documented historical locality");
@@ -248,6 +336,10 @@ public class EditRequestService {
                     throw new ResponseStatusException(HttpStatus.CONFLICT,
                             "Village changed after the request was submitted");
                 }
+            }
+            String before=villageId==null?null:jdbc.queryForObject("SELECT to_jsonb(v)::text FROM villages v WHERE id=?",String.class,villageId);
+            if (r.type().equals("UPDATE") && matchesVillage(villageData(draft,EvidenceService.clean(r.governorate())),villageId)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,"Proposal does not change the village");
             }
             if (r.type().equals("CREATE")) {
                 villageId = jdbc.queryForObject("""
@@ -334,12 +426,33 @@ public class EditRequestService {
     }
 
     private void requireCurrentRole(ApiPrincipal principal, String... allowed) {
+        requireCaller(principal.id());
         // Hold the role stable until this transaction finishes. Authentication may
         // have happened before a concurrent administrator revoked the permission.
         var roles = jdbc.queryForList("SELECT role FROM app_users WHERE id = ? FOR SHARE",
                 String.class, principal.id());
         if (roles.isEmpty() || !List.of(allowed).contains(roles.get(0))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
+        }
+    }
+
+    private ApiPrincipal caller() {
+        var authentication=SecurityContextHolder.getContext().getAuthentication();
+        if (authentication==null || !authentication.isAuthenticated()
+                || !(authentication.getPrincipal() instanceof ApiPrincipal principal)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Access denied");
+        }
+        return principal;
+    }
+
+    private void requireCaller(Long id) {
+        if (!caller().id().equals(id)) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Access denied");
+    }
+
+    private void requireReadRole(ApiPrincipal principal,String... allowed) {
+        var roles=jdbc.queryForList("SELECT role FROM app_users WHERE id=?",String.class,principal.id());
+        if (roles.isEmpty() || !List.of(allowed).contains(roles.getFirst())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Access denied");
         }
     }
 

@@ -13,6 +13,9 @@ another eligible review. VISITOR accounts cannot contribute or review. The
 authenticated contributor/reviewer IDs come from the session, not request JSON.
 Current database roles are locked `FOR SHARE` until the mutation transaction ends,
 so a revoked role captured earlier cannot authorize publication.
+Contribution service calls also bind their actor/owner argument to the authenticated
+security context. Private detail and pending-queue reads recheck current database
+roles, rather than trusting a previously captured reviewer role.
 
 ```mermaid
 stateDiagram-v2
@@ -51,7 +54,9 @@ The upper population year accommodates projections and matches existing schema.
 The domain layer permits future population years only for PROJECTION and refuses
 future historical events (relative to the current UTC year), on both submission
 and publication. Reviewers assess method and reference period. Coordinates are
-range-validated and never invented.
+range-validated and never invented. Identity coordinates must be supplied as a pair
+(or both omitted); this is checked again when publishing older pending drafts.
+Fractional JSON values for IDs, counts and years are rejected, never truncated.
 
 ## 2. Domain consistency and identity
 
@@ -84,8 +89,14 @@ values, exact target, category and source rejects repeated identical submissions
 A partial unique index backs this guarantee. Different contributors can propose
 the same fact, but publication rechecks duplicates under the locality lock, so
 only one can publish the same observation. Rejected proposals do not block a
-new submission. Identity CREATE deliberately permits homonyms and never merges
-records based on names; the human reviewer must investigate candidate identities.
+new submission. Identity CREATE/UPDATE also reject repeated complete pending drafts
+by the same editor, including matching older rows with no fingerprint. Unchanged
+UPDATEs and CREATEs identical to an already published complete draft return 409.
+Whitespace and coordinate precision are canonicalized for these checks. Creation
+checks run again at approval under a draft-specific transaction lock, so concurrent
+identical CREATE approvals publish one identity. Homonyms with different full
+identity data remain possible; no records are merged based on names, and the human
+reviewer must investigate near matches and differently worded duplicates.
 
 ## 3. Evidence and provenance
 
@@ -130,14 +141,14 @@ baseline conflict flag, citation and claim-specific note through request detail.
 The reviewer assesses evidence relevance, source credibility and whether the
 exact locality is intended. Population year/method, undated history and similarly
 named localities deserve particular attention. An approval action attests to that
-assessment; a nonblank approval comment is encouraged but not mandatory.
+assessment; both approval and rejection require a nonblank reason up to 2,000
+characters. The trimmed reason is retained in the unique review record.
 
 Approval requires: current eligible role; another person's pending request;
 traceable evidence; supported category; valid target; unchanged baseline for a
 correction; no duplicate/conflicting published observation. It applies one
 change, source association, publication snapshot, terminal status and review in
-one database transaction. For rejection, a nonblank reason up to 2,000 characters
-is mandatory; no published fact or source association is changed.
+one database transaction. Rejection changes no published fact or source association.
 
 ## 5. Concurrency, rollback and audit guarantees
 
@@ -145,7 +156,10 @@ is mandatory; no published fact or source association is changed.
 lock the exact locality during submission/publication, then lock correction rows
 before checking their baseline. This serializes duplicate checks and competing
 corrections for one locality; independent localities do not use a global lock.
-Identity UPDATE locks the village before checking its existing whole-row hash.
+Identity UPDATE locks the village during submission and before checking its existing
+whole-row hash at approval. CREATE uses a transaction advisory lock of the complete
+canonical draft because no target row exists yet. Locality/creation locks precede
+source resolution in both submission and publication, avoiding inverted lock order.
 V10/V11 leave that row shape unchanged to preserve pending V9 hashes.
 
 Unique `edit_reviews.request_id` and publication `request_id` permit one decision

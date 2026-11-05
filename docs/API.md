@@ -160,7 +160,15 @@ UPDATE is a **complete replacement of base fields**, so first fetch the profile 
 
 For UPDATE, also send the profile's `revision` as optional top-level `baseHash` (32 lowercase hexadecimal characters). If the published record changed after it was loaded, submission returns **409** without creating a request. The browser always sends it. Older clients omitting this additive field retain the existing snapshot-at-submission behavior, including conflict checks at approval. CREATE must not send `baseHash`. The revision is a change detector, not a security credential.
 
-Review details return both complete proposed and current base fields. For CREATE, current is null until publication. `conflict:true` indicates a pending UPDATE is stale; approval will fail. Reviewers cannot review their own requests. Rejection comments must be nonblank and at most 2,000 characters. Repeated or conflicting approvals return 409 and leave the pending request and published data consistent. The entire publication/review is transactional.
+Review details return both complete proposed and current base fields. For CREATE, current is null until publication. `conflict:true` indicates a pending UPDATE is stale; approval will fail. Reviewers cannot review their own requests. Approval and rejection comments must be nonblank and at most 2,000 characters; the trimmed reason is stored. Repeated or conflicting approvals return 409 and leave the pending request and published data consistent. The entire publication/review is transactional.
+
+Identity drafts require both coordinates or neither. Fractional JSON values for
+integer IDs/counts/years return 400 rather than being silently truncated. Identical
+complete pending identity drafts by one contributor, unchanged UPDATEs, and CREATEs
+identical to an existing complete village draft return 409. The creation check also
+runs at publication under a transaction lock. It compares complete canonical draft
+fields and never merges or globally forbids homonyms by name. Legacy evidence-free
+submission remains supported; evidence is still mandatory before approval.
 
 Typical errors: 400 invalid body/parameters/missing evidence; 401 missing/expired/revoked token or invalid login; 403 wrong role/self-review/another editor's proposal; 404 missing resource/source/target; 409 duplicate/conflicting fact, already reviewed, stale publication or database concurrency conflict. Errors contain `time`, `status`, `message`; security-filter errors retain `error` as a compatibility alias. SQL details, tokens, passwords and stack traces are not returned.
 
@@ -276,6 +284,10 @@ An independent VERIFIER/ADMIN posts:
 ```json
 {"decision":"APPROVED","comment":"Synthetic evidence and exact locality checked"}
 ```
+
+Both decisions require a nonblank `comment` of at most 2,000 characters. Pending
+approvals without a reason return **400** without publication or an audit decision.
+Existing endpoints, field names and response shapes are unchanged.
 
 Response **200** is the final request summary. In one transaction the service
 locks the request/locality, rechecks role/state/evidence/duplicates/baseline,

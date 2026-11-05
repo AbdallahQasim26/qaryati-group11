@@ -2,7 +2,7 @@
 
 Audit date: 2026-11-04 (Asia/Hebron). Starting commit `27b26e5`, branch
 `feature/palestinian-localities-data`. Initial working tree/staging area clean;
-no merge in progress. Java 21 / Spring Boot 4.1.1 / PostgreSQL / Maven wrapper.
+no merge in progress. Java 25 LTS / Spring Boot 4.1.2 / PostgreSQL / Maven wrapper.
 No frontend work, deployment, commit, push, bulk import or development database
 write is authorized by this milestone.
 

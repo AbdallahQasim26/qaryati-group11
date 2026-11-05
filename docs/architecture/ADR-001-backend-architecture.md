@@ -4,7 +4,7 @@ Status: Accepted. Date: 2026-11-04.
 
 ## Context
 
-The existing Spring Boot 4.1.1 / Java 21 application has working authentication,
+The existing Spring Boot 4.1.2 / Java 25 application has working authentication,
 public profiles, a PostgreSQL schema maintained by Flyway V1-V9, JPA read models
 and JDBC review services. The milestone needs sourced fact proposals, review
 conflict handling and an external evidence boundary. Rewriting these working

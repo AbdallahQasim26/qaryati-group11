@@ -56,6 +56,13 @@ class ContributionConcurrencyTests {
 
     @AfterEach void removeOnlyOwnedFixtures() {
         SecurityContextHolder.clearContext();
+        var createdVillages=new ArrayList<Long>();
+        for (Long id:userIds) {
+            createdVillages.addAll(jdbc.queryForList("SELECT village_id FROM edit_requests WHERE editor_id=? AND change_type='CREATE' AND village_id IS NOT NULL",Long.class,id));
+            jdbc.update("DELETE FROM edit_reviews WHERE request_id IN (SELECT id FROM edit_requests WHERE editor_id=? AND change_type='CREATE')",id);
+            jdbc.update("DELETE FROM edit_requests WHERE editor_id=? AND change_type='CREATE'",id);
+        }
+        for (Long id:createdVillages) jdbc.update("DELETE FROM villages WHERE id=?",id);
         if (village != null) {
             jdbc.update("DELETE FROM edit_reviews WHERE request_id IN (SELECT id FROM edit_requests WHERE village_id=?)", village);
             // Requests cascade their typed proposal rows and publication audit. Remove them
@@ -94,6 +101,13 @@ class ContributionConcurrencyTests {
     private EditDtos.SubmitRequest correct(long target, long value) {
         return new EditDtos.SubmitRequest("CORRECT_FACT", village, null, null,
                 new EditDtos.PopulationDraft(value, 2000, "CENSUS", "Synthetic correction"), target, citation(false));
+    }
+
+    private EditDtos.SubmitRequest identity(String type) {
+        return new EditDtos.SubmitRequest(type,type.equals("UPDATE")?village:null,
+            new EditDtos.VillageDraft(marker+" revised",null,"Synthetic concurrency fixtures",
+                new java.math.BigDecimal("31.5"),new java.math.BigDecimal("35.5"),null,null),
+            null,null,null,citation(false));
     }
 
     private <T> T as(ApiPrincipal principal, Callable<T> operation) throws Exception {
@@ -202,6 +216,39 @@ class ContributionConcurrencyTests {
         assertThat(submitOutcome(proposal, firstEditor).status()).isEqualTo(409);
         assertThat(sources()).isEqualTo(1);
         assertThat(count("village_population")).isEqualTo(1);
+    }
+
+    @Test void simultaneousIdenticalIdentityUpdatesCreateOnePendingRequest() throws Exception {
+        var proposal=identity("UPDATE");
+        var outcomes=race(()->submitOutcome(proposal,firstEditor),()->submitOutcome(proposal,firstEditor));
+        assertThat(outcomes).extracting(outcome->outcome.status()).containsExactlyInAnyOrder(201,409);
+        assertThat(count("edit_requests")).isEqualTo(1);
+        assertThat(count("contribution_publications")).isZero();
+        assertThat(jdbc.queryForObject("SELECT name_ar FROM villages WHERE id=?",String.class,village)).isEqualTo(marker);
+    }
+
+    @Test void simultaneousIdenticalCreationsCreateOnePendingRequest() throws Exception {
+        var proposal=identity("CREATE");
+        var outcomes=race(()->submitOutcome(proposal,firstEditor),()->submitOutcome(proposal,firstEditor));
+        assertThat(outcomes).extracting(outcome->outcome.status()).containsExactlyInAnyOrder(201,409);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM edit_requests WHERE editor_id=? AND change_type='CREATE'",Long.class,firstEditor.id())).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM villages WHERE name_ar=?",Long.class,marker+" revised")).isZero();
+        assertThat(sources()).isEqualTo(1);
+    }
+
+    @Test void differentEditorsCompetingToCreateIdenticalVillagePublishOneIdentity() throws Exception {
+        var proposal=identity("CREATE");
+        long first=submit(proposal,firstEditor),second=submit(proposal,secondEditor);
+        // Older pending rows also receive the publication guard; no backfill is needed.
+        jdbc.update("UPDATE edit_requests SET submission_key=NULL WHERE id IN (?,?)",first,second);
+        jdbc.update("UPDATE edit_requests SET proposed_data=proposed_data || '{\"latitude\":31.50000001,\"longitude\":35.5}'::jsonb WHERE id=?",second);
+        var outcomes=race(()->review(first,"APPROVED",firstVerifier),()->review(second,"APPROVED",secondVerifier));
+        assertThat(outcomes).extracting(outcome->outcome.status()).containsExactlyInAnyOrder(200,409);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM villages WHERE name_ar=?",Long.class,marker+" revised")).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM contribution_publications WHERE request_id IN (?,?)",Long.class,first,second)).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM edit_reviews WHERE request_id IN (?,?)",Long.class,first,second)).isEqualTo(1);
+        assertThat(jdbc.queryForList("SELECT status FROM edit_requests WHERE id IN (?,?)",String.class,first,second))
+            .containsExactlyInAnyOrder("APPROVED","PENDING");
     }
 
     private record Outcome(int status, Long id) { }

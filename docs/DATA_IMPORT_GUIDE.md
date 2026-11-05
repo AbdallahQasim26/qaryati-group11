@@ -1,6 +1,6 @@
 # Offline locality import
 
-Requirements: Java 21, Maven wrapper dependencies, local PostgreSQL, and a local `.env` containing DB_URL, DB_USER, DB_PASSWORD. Values are parsed as data and never echoed. The CLI refuses non-loopback URLs, embedded credentials, URL parameters, and cloud targets (including Neon). No passwords or database dumps belong in Git.
+Requirements: Java 25 LTS, Maven wrapper dependencies, local PostgreSQL, and a local `.env` containing DB_URL, DB_USER, DB_PASSWORD. Values are parsed as data and never echoed. The CLI refuses non-loopback URLs, embedded credentials, URL parameters, and cloud targets (including Neon). No passwords or database dumps belong in Git.
 
 ## Review first
 
@@ -13,7 +13,7 @@ Get-Content -LiteralPath .\target\locality-import-preview.json -Encoding UTF8
 
 This is read-only, including on a V8 development database. It does not run Flyway, bootstrap accounts or create import audit rows. `schemaReady: false` on V8 is expected. The report shows the exact file SHA-256, existing IDs, every planned field/fact/reference addition, skips, validation failures and manual-review issues. Nonzero validation/review counts cause a nonzero CLI exit.
 
-The script compiles with the `locality-tools` Maven profile into ignored `target/locality-build/`, keeping CLI verification separate from IDE-produced classes. The repository's Java target remains 21; `.vscode` is untouched.
+The script compiles with the `locality-tools` Maven profile into ignored `target/locality-build/`, keeping CLI verification separate from IDE-produced classes. The repository's Java target is 25; `.vscode` is untouched.
 
 ## Apply only after reviewing the file, sources and preview
 
