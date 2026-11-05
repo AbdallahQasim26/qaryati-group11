@@ -120,7 +120,7 @@ class AuthCookieTests {
         mvc.perform(post("/api/v1/edit-requests").cookie(cookie).header(CSRF, "1").header("Origin", "http://localhost")
                 .contentType(APPLICATION_JSON).content(DRAFT)).andExpect(status().isCreated());
         mvc.perform(post("/api/v1/edit-requests").cookie(cookie).header(CSRF, "1")
-                .contentType(APPLICATION_JSON).content(DRAFT)).andExpect(status().isCreated());
+                .contentType(APPLICATION_JSON).content(DRAFT.replace("Test", "Another synthetic governorate"))).andExpect(status().isCreated());
     }
 
     @Test void bearerClientsAreUnchangedAndABadBearerNeverFallsBackToTheCookie() throws Exception {

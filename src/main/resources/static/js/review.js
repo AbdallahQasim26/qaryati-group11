@@ -227,7 +227,7 @@ async function displayDetail(id, container, reviewable) {
     if (detail.conflict) { const warning = node('p', 'تغيرت البيانات المنشورة منذ إرسال الطلب. الموافقة ممنوعة؛ يمكنك رفضه مع بيان السبب.'); warning.className = 'notice'; container.append(warning); }
     if (!reviewable || request.status !== 'PENDING') return;
     if (request.editorId === current?.id) { container.append(node('p', 'لا يمكنك مراجعة طلبك الشخصي.')); return; }
-    const label = node('label', 'ملاحظة المراجعة (سبب الرفض إلزامي)'); const comment = node('textarea');
+    const label = node('label', 'سبب قرار المراجعة (إلزامي للموافقة والرفض)'); const comment = node('textarea');
     comment.id = 'review-comment-' + id; comment.maxLength = 2000; label.htmlFor = comment.id;
     container.append(label, comment);
     const actions = node('div'); actions.className = 'actions'; actions.style.marginTop = '10px';
@@ -243,7 +243,7 @@ async function displayDetail(id, container, reviewable) {
             // Both buttons stay disabled until this decision finishes, so it cannot be sent twice.
             setDecisionButtons(true);
             try {
-                if (!approving && !comment.value.trim()) throw Error('اكتب سبب الرفض أولًا.');
+                if (!comment.value.trim()) throw Error('اكتب سبب قرار المراجعة أولًا.');
                 const confirmed = await Qaryati.confirmAction(approving
                     ? `ستُنشر بيانات الطلب #${id} (${request.proposedName}) للجميع مباشرة. هل تريد المتابعة؟`
                     : `سيُرفض الطلب #${id} (${request.proposedName}) ولن يمكن التراجع عن القرار. هل تريد المتابعة؟`,

@@ -181,7 +181,7 @@ public class FactProposalService {
         return Objects.equals(source,current.get("source_id"));
     }
     private static String placeholders(int n) { return String.join(",",Collections.nCopies(n,"?")); }
-    private static String sha256(String value) {
+    static String sha256(String value) {
         try { return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8))); }
         catch(java.security.NoSuchAlgorithmException ex) { throw new IllegalStateException(ex); }
     }

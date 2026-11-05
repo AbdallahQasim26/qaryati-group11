@@ -36,6 +36,7 @@ class ContributionWorkflowTests {
     @Autowired AppUserRepository users;
     @Autowired SessionService sessions;
     @Autowired EditRequestService requests;
+    @Autowired jakarta.persistence.EntityManager entities;
     private final JsonMapper json=JsonMapper.builder().build();
     private long village;
     private AppUser editor, verifier;
@@ -66,6 +67,144 @@ class ContributionWorkflowTests {
             .andExpect(status().is(expected));
     }
     private long count(String table) { return jdbc.queryForObject("SELECT count(*) FROM "+table+" WHERE village_id=?",Long.class,village); }
+
+    private Map<String,Object> identity(String type, String name) {
+        var proposal=new LinkedHashMap<String,Object>();
+        proposal.put("changeType",type);
+        if (type.equals("UPDATE")) proposal.put("villageId",village);
+        proposal.put("draft",Map.of("nameAr",name,"governorate","Synthetic"));
+        proposal.put("evidence",citation());
+        return proposal;
+    }
+
+    private void expectSubmission(Map<String,Object> proposal,int expected) throws Exception {
+        mvc.perform(post("/api/v1/edit-requests").header("Authorization",bearer(editorToken))
+            .contentType(APPLICATION_JSON).content(json.writeValueAsString(proposal))).andExpect(status().is(expected));
+    }
+
+    @Test void approvalRequiresAnAssessmentAndStoresItsTrimmedReasonAtomically() throws Exception {
+        long request=submit(body(population(100,2000)));
+        for(var assessment:List.of(Map.of("decision","APPROVED"),Map.of("decision","APPROVED","comment","  "))) {
+            mvc.perform(post("/api/v1/edit-requests/"+request+"/review").header("Authorization",bearer(verifierToken))
+                .contentType(APPLICATION_JSON).content(json.writeValueAsString(assessment))).andExpect(status().isBadRequest());
+        }
+        assertThat(count("village_population")).isZero();
+        assertThat(count("contribution_publications")).isZero();
+        assertThat(jdbc.queryForObject("SELECT status FROM edit_requests WHERE id=?",String.class,request)).isEqualTo("PENDING");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM edit_reviews WHERE request_id=?",Long.class,request)).isZero();
+        mvc.perform(post("/api/v1/edit-requests/"+request+"/review").header("Authorization",bearer(verifierToken))
+            .contentType(APPLICATION_JSON).content("{\"decision\":\"APPROVED\",\"comment\":\"  Source and locality checked  \"}"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.reviewComment").value("Source and locality checked"));
+    }
+
+    @Test void identityPendingDuplicatesAreBlockedEvenForLegacyRowsWithoutFingerprint() throws Exception {
+        var proposal=identity("UPDATE","Synthetic revised identity");
+        long request=submit(proposal);
+        jdbc.update("UPDATE edit_requests SET submission_key=NULL,proposed_data=proposed_data || '{\"nameEn\":\"  \"}'::jsonb WHERE id=?",request);
+        expectSubmission(proposal,409);
+        assertThat(count("edit_requests")).isEqualTo(1);
+        review(request,"REJECTED",200);
+        long replacement=submit(proposal);
+        assertThat(replacement).isNotEqualTo(request);
+    }
+
+    @Test void unchangedIdentityCannotCreateAMisleadingPublication() throws Exception {
+        var proposal=identity("UPDATE","Synthetic fact locality");
+        var draft=new LinkedHashMap<String,Object>(Map.of("nameAr","Synthetic fact locality","nameEn","Synthetic fact locality","governorate","Synthetic"));
+        proposal.put("draft",draft);
+        expectSubmission(proposal,409);
+        assertThat(count("edit_requests")).isZero();
+    }
+
+    @Test void identicalPublishedCreationIsBlockedWithoutMergingHomonyms() throws Exception {
+        var proposal=identity("CREATE","Synthetic new identity");
+        long request=submit(proposal);review(request,"APPROVED",200);
+        expectSubmission(proposal,409);
+        var homonym=identity("CREATE","Synthetic new identity");
+        homonym.put("draft",Map.of("nameAr","Synthetic new identity","governorate","Different synthetic governorate"));
+        review(submit(homonym),"APPROVED",200);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM villages WHERE name_ar='Synthetic new identity'",Long.class)).isEqualTo(2);
+    }
+
+    @Test void identityCoordinatesMustBeAPair() throws Exception {
+        var partial=identity("UPDATE","Synthetic revised identity");
+        partial.put("draft",Map.of("nameAr","Synthetic revised identity","governorate","Synthetic","latitude",31.5));
+        expectSubmission(partial,400);
+        assertThat(count("edit_requests")).isZero();
+    }
+
+    @Test void fractionalIdentifiersAndCountsAreRejectedWithoutRounding() throws Exception {
+        var fractional=body(population(100,2000));fractional.put("villageId",new java.math.BigDecimal(village+".5"));
+        expectSubmission(fractional,400);
+        var fractionalCount=body(population(100,2000));
+        var fact=new LinkedHashMap<>(population(100,2000));fact.put("populationCount",1.5);fractionalCount.put("fact",fact);
+        expectSubmission(fractionalCount,400);
+        var fractionalYear=body(population(100,2000));
+        fact=new LinkedHashMap<>(population(100,2000));fact.put("referenceYear",2000.5);fractionalYear.put("fact",fact);
+        expectSubmission(fractionalYear,400);
+        var fractionalSource=body(population(100,2000));fractionalSource.put("evidence",Map.of("sourceId",1.5,"note","Synthetic evidence"));
+        expectSubmission(fractionalSource,400);
+        var fractionalTarget=body(population(100,2000));fractionalTarget.put("changeType","CORRECT_FACT");fractionalTarget.put("targetRecordId",1.5);
+        expectSubmission(fractionalTarget,400);
+        assertThat(count("edit_requests")).isZero();
+    }
+
+    private <T> T as(ApiPrincipal principal,Callable<T> operation) throws Exception {
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(principal,null,
+            List.of(new SimpleGrantedAuthority("ROLE_"+principal.role()))));
+        try { return operation.call(); } finally { SecurityContextHolder.clearContext(); }
+    }
+
+    @Test void serviceCannotAttributeAContributionOrDecisionToADifferentAuthenticatedUser() throws Exception {
+        var authenticated=new ApiPrincipal(editor.getId(),editor.getEmail(),editor.getRole());
+        AppUser another=user("EDITOR");var impersonated=new ApiPrincipal(another.getId(),another.getEmail(),another.getRole());
+        var proposal=new EditDtos.SubmitRequest("ADD_FACT",village,null,null,new EditDtos.PopulationDraft(100L,2000,"CENSUS",null),null,
+            new EditDtos.Evidence(null,"Synthetic citation",null,"https://example.test/identity-binding",null,"Synthetic evidence"));
+        assertThatThrownBy(()->as(authenticated,()->requests.submit(proposal,impersonated)))
+            .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,ex->assertThat(ex.getStatusCode().value()).isEqualTo(403));
+        long request=submit(body(population(100,2000)));
+        AppUser otherVerifier=user("VERIFIER");var forgedReviewer=new ApiPrincipal(otherVerifier.getId(),otherVerifier.getEmail(),otherVerifier.getRole());
+        var actualReviewer=new ApiPrincipal(verifier.getId(),verifier.getEmail(),verifier.getRole());
+        assertThatThrownBy(()->as(actualReviewer,()->requests.review(request,"APPROVED","Synthetic assessment",forgedReviewer)))
+            .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,ex->assertThat(ex.getStatusCode().value()).isEqualTo(403));
+        assertThat(count("village_population")).isZero();
+    }
+
+    @Test void serviceReadsBindOwnerAndRecheckRevokedReviewerRole() throws Exception {
+        long request=submit(body(population(100,2000)));
+        AppUser another=user("EDITOR");var other=new ApiPrincipal(another.getId(),another.getEmail(),another.getRole());
+        var owner=new ApiPrincipal(editor.getId(),editor.getEmail(),editor.getRole());
+        assertThatThrownBy(()->as(other,()->requests.detail(request,owner)))
+            .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,ex->assertThat(ex.getStatusCode().value()).isEqualTo(403));
+        assertThatThrownBy(()->as(other,()->requests.mine(editor.getId(),0,50)))
+            .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,ex->assertThat(ex.getStatusCode().value()).isEqualTo(403));
+        var stale=new ApiPrincipal(verifier.getId(),verifier.getEmail(),verifier.getRole());
+        jdbc.update("UPDATE app_users SET role='VISITOR' WHERE id=?",verifier.getId());
+        assertThatThrownBy(()->as(stale,()->requests.detail(request,stale)))
+            .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,ex->assertThat(ex.getStatusCode().value()).isEqualTo(403));
+        assertThatThrownBy(()->as(stale,()->requests.pending(0,50)))
+            .isInstanceOfSatisfying(org.springframework.web.server.ResponseStatusException.class,ex->assertThat(ex.getStatusCode().value()).isEqualTo(403));
+    }
+
+    @Test void cookieAuthenticatedSubmissionAndReviewKeepCsrfAndPublicVisibilityBoundaries() throws Exception {
+        var editorCookie=new jakarta.servlet.http.Cookie("qaryati_session",editorToken);
+        var reviewerCookie=new jakarta.servlet.http.Cookie("qaryati_session",verifierToken);
+        String response=mvc.perform(post("/api/v1/edit-requests").cookie(editorCookie).header("X-Qaryati-Request","1")
+            .contentType(APPLICATION_JSON).content(json.writeValueAsString(body(population(100,2000)))))
+            .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long request=((Number)JsonPath.read(response,"$.id")).longValue();
+        String assessment="{\"decision\":\"APPROVED\",\"comment\":\"Synthetic source and locality verified\"}";
+        mvc.perform(post("/api/v1/edit-requests/"+request+"/review").cookie(reviewerCookie)
+            .contentType(APPLICATION_JSON).content(assessment)).andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/edit-requests/"+request+"/review").cookie(reviewerCookie).header("X-Qaryati-Request","1")
+            .header("Origin","https://attacker.example").contentType(APPLICATION_JSON).content(assessment)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/villages/"+village+"/population")).andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
+        mvc.perform(post("/api/v1/edit-requests/"+request+"/review").cookie(reviewerCookie).header("X-Qaryati-Request","1")
+            .header("Origin","http://localhost").contentType(APPLICATION_JSON).content(assessment)).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/villages/"+village+"/population")).andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].populationCount").value(100)).andExpect(jsonPath("$[0].sourceUrl").value(citation().get("url")));
+        mvc.perform(get("/api/v1/edit-requests/"+request)).andExpect(status().isUnauthorized());
+    }
 
     @Test void editorFactRemainsPrivateUntilReviewThenPublishesExactlyOnceWithProvenance() throws Exception {
         long request=submit(body(population(123,2001)));
@@ -111,7 +250,15 @@ class ContributionWorkflowTests {
             Map.<String,Object>of("category","LANDMARK","name","Synthetic landmark","landmarkCategory","CULTURAL","description","Synthetic first account"),
             Map.<String,Object>of("category","ALTERNATIVE_NAME","name","Synthetic alias","languageCode","en","nameKind","ALTERNATIVE"));
         for(var fact:facts) {
+            String section=switch((String)fact.get("category")) {
+                case "HISTORY" -> "history";
+                case "LANDMARK" -> "landmarks";
+                default -> "names";
+            };
+            mvc.perform(get("/api/v1/villages/"+village+"/"+section)).andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
             long request=submit(body(fact));review(request,"APPROVED",200);
+            mvc.perform(get("/api/v1/villages/"+village+"/"+section)).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].sourceUrl").value(citation().get("url")));
             long target=jdbc.queryForObject("SELECT record_id FROM contribution_publications WHERE request_id=?",Long.class,request);
             var corrected=new LinkedHashMap<>(fact);
             corrected.put(fact.get("category").equals("ALTERNATIVE_NAME")?"name":"description","Synthetic corrected account");
@@ -120,6 +267,11 @@ class ContributionWorkflowTests {
             mvc.perform(get("/api/v1/edit-requests/"+correction).header("Authorization",bearer(verifierToken)))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.baseline").isString()).andExpect(jsonPath("$.currentFact.id").value(target));
             review(correction,"APPROVED",200);
+            // This rollback test shares an EntityManager across MockMvc calls.
+            // A real subsequent HTTP read gets a fresh persistence context.
+            entities.clear();
+            mvc.perform(get("/api/v1/villages/"+village+"/"+section)).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0]."+(section.equals("names")?"name":"description")).value("Synthetic corrected account"));
             assertThat(jdbc.queryForObject("SELECT record_id FROM contribution_publications WHERE request_id=?",Long.class,correction)).isEqualTo(target);
             assertThat(jdbc.queryForObject("SELECT before_data IS NOT NULL AND after_data<>before_data FROM contribution_publications WHERE request_id=?",Boolean.class,correction)).isTrue();
         }
