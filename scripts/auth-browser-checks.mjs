@@ -225,12 +225,12 @@ export async function authChecks({base,api,newPage,check,until,results,workspace
                 sessionStorage.setItem('qaryati.account',JSON.stringify({id:999999,displayName:'Untrusted fixture',email:'untrusted@example.invalid',role:'ADMIN'}));
                 globalThis.authPrivilegeFlashes=[];
                 new MutationObserver(()=>{
-                    if(document.querySelector('#siteNav a[href$="#adminSection"],#siteNav a[href$="#reviewSection"],.account-name')) globalThis.authPrivilegeFlashes.push(true);
+                    if(document.querySelector('#siteNav a[href="/admin.html"],#siteNav a[href$="#adminSection"],#siteNav a[href$="#reviewSection"],.account-name')) globalThis.authPrivilegeFlashes.push(true);
                 }).observe(document,{subtree:true,childList:true});
             });
             let release;const gate=new Promise(resolve=>{release=resolve;});await forged.route(pattern,async route=>{await gate;await route.fulfill({status:500,json:{message:'Synthetic failure'}});});
             await forged.goto(base+'/review.html',{waitUntil:'domcontentloaded'});await pause(100);assert.equal(await forged.locator('#authAccount').isVisible(),false);
-            assert.equal(await forged.locator('#siteNav a[href$="#adminSection"]').count(),0);release();await forged.locator('#headerSessionRetry').waitFor({state:'visible'});
+            assert.equal(await forged.locator('#siteNav a[href="/admin.html"],#siteNav a[href$="#adminSection"]').count(),0);release();await forged.locator('#headerSessionRetry').waitFor({state:'visible'});
             assert.deepEqual(await forged.evaluate(()=>globalThis.authPrivilegeFlashes),[]);assert.equal(await forged.evaluate(()=>sessionStorage.getItem('qaryati.account')),null);
             await forged.unroute(pattern);await forged.locator('#headerSessionRetry').click();await forged.locator('#loginForm').waitFor({state:'visible'});
         });

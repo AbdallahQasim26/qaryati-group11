@@ -13,6 +13,7 @@ import {milestoneChecks} from './milestone-browser-checks.mjs';
 import {localityChecks} from './locality-browser-checks.mjs';
 import {authChecks, expectedAuthResponse} from './auth-browser-checks.mjs';
 import {communityChecks} from './community-browser-checks.mjs';
+import {adminChecks} from './admin-browser-checks.mjs';
 
 const workspace = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const driver = join(workspace, 'target/browser-qa/node_modules/playwright/index.mjs');
@@ -845,8 +846,11 @@ try {
         assert.ok(await has(verifierPage, 'مراجعة الطلبات')); assert.equal(await has(verifierPage, 'الإدارة'), false);
         assert.ok(await has(adminPage, 'مراجعة الطلبات')); assert.ok(await has(adminPage, 'الإدارة'));
         await adminPage.locator('#siteNav').getByRole('link', {name:'الإدارة'}).click();
-        assert.ok(await adminPage.locator('#adminSection').isVisible());
+        await adminPage.locator('#adminSection').waitFor({state:'visible'});
         assert.equal(await adminPage.locator('#loginForm').isVisible(), false);
+        // Legacy contribution/role forms remain supported alongside the dashboard.
+        await adminPage.goto(base + '/review.html');
+        await adminPage.locator('#reviewSection').waitFor({state:'visible'});
         await visitorPage.evaluate(() => { location.hash = '#adminSection'; });
         await until(() => visitorPage.locator('#accessNotice').isVisible(), 'Denied section explained');
         assert.equal(await visitorPage.locator('#adminSection').isVisible(), false);
@@ -1045,6 +1049,7 @@ try {
     }
     if(!authOnly)await communityChecks({base,api,newPage,check,until,results,password,adminEmail,runId});
     if(!communityOnly)await authChecks({base,api,newPage,check,until,results,workspace,password,adminEmail,runId});
+    if(!authOnly && !communityOnly)await adminChecks({base,api,newPage,check,until,audit,password,adminEmail,runId});
     await check('browser runtime and resource checks', async () => {
         assert.deepEqual(accessibilityProblems, []);
         assert.deepEqual(runtimeErrors, []); assert.deepEqual(unexpectedConsole, []); assert.deepEqual(unexpectedResponses, []);
