@@ -25,10 +25,11 @@ public class EditRequestService {
     private final FactProposalService facts;
     private final EvidenceService evidence;
     private final jakarta.validation.Validator validator;
+    private final com.group11.qaryati.quality.ConflictDetectionService conflicts;
 
     public EditRequestService(JdbcTemplate jdbc, FactProposalService facts, EvidenceService evidence,
-            jakarta.validation.Validator validator) {
-        this.jdbc = jdbc; this.facts=facts; this.evidence=evidence; this.validator=validator;
+            jakarta.validation.Validator validator, com.group11.qaryati.quality.ConflictDetectionService conflicts) {
+        this.jdbc = jdbc; this.facts=facts; this.evidence=evidence; this.validator=validator; this.conflicts=conflicts;
     }
 
     @Transactional
@@ -403,6 +404,8 @@ public class EditRequestService {
                 INSERT INTO contribution_publications(request_id,village_id,category,record_id,source_id,before_data,after_data)
                 VALUES (?,?,?,?,?,CAST(? AS JSONB),CAST(? AS JSONB))
                 """,r.id(),villageId,r.category(),publication.recordId(),source,publication.before(),publication.after());
+            // Flags any disagreement this publication creates, for a person to review. Writes flags only.
+            conflicts.detectAfterPublication(villageId);
         }
         jdbc.update("UPDATE edit_requests SET status = ? WHERE id = ?", decision, r.id());
         jdbc.update("""
