@@ -1,5 +1,49 @@
 # Java diagnostics and local IDE configuration
 
+## Qais launch/build audit — 2026-11-06
+
+Verified on Qais's computer: Temurin **25.0.5**, Maven Wrapper **3.10.0**,
+PostgreSQL **18.6**. `mvn` is absent from PATH; use `.\mvnw.cmd`. The project
+still targets Java 25 and Spring Boot 4.1.2; no dependency upgrade was needed.
+
+The previous `ClassNotFoundException` could not be reproduced after Maven
+compilation. A direct Java class-loading check using the generated Maven
+dependency classpath loaded `com.group11.qaryati.QaryatiApplication`, resolved its
+`main(String[])` method and confirmed its code location as this workspace's
+`target/classes/`. The isolated integration suite also starts the real application.
+This verifies the compiled entry point; it does not claim that the live VS Code
+F5 session was exercised against a database.
+
+Two local problems were observed, rather than inferred from the exception alone:
+
+* Maven Central downloads initially failed with `PKIX path building failed`.
+  This computer's Windows certificate store succeeded with normal HTTPS validation.
+  Local `.mvn/jvm.config` selects `javax.net.ssl.trustStoreType=Windows-ROOT`
+  and `javax.net.ssl.trustStore=NONE`. It is excluded through the actual Git
+  metadata directory's `info/exclude`, not committed as a cross-platform setting.
+  No certificate, global trust configuration or TLS verification was removed.
+  See the [Java 25 JSSE guide](https://docs.oracle.com/en/java/javase/25/security/java-secure-socket-extension-jsse-reference-guide.html).
+* VS Code's logs show both the root repository and the untracked nested
+  `qaryati-group11/` checkout, plus an extension-bundle initialization failure
+  involving duplicate `org.objectweb.asm` 9.10.1. The nested checkout is preserved.
+  Ignored local `.vscode/settings.json` selects the installed JavaSE-25 runtime
+  and excludes the nested checkout from Java import. Its language-server VM
+  options retain the extension's default memory/GC settings and select the same
+  Windows trust store for Maven import. Extension caches and
+  installations were preserved; the existing bundle failure may require a
+  VS Code reload and Maven reimport. It is not evidence of a missing source class.
+
+The shared **Run Qaryati** launch now runs the wrapper `compile` task before
+debugging and explicitly includes `${workspaceFolder}/target/classes` before
+the automatic dependency classpath. The task stops a launch on compilation
+failure. Neither that build task nor the class-loading check starts Flyway or
+opens the development database. Launch arguments and `.env` handling are retained;
+an ordinary F5 launch still uses the developer's configured application settings.
+Machine-specific runtime/trust paths remain local. This follows the supported
+[VS Code launch/classpath configuration](https://code.visualstudio.com/docs/java/java-debugging).
+
+The earlier diagnostic/cleanup history below is retained as historical evidence.
+
 The canonical project language level is Java **25** in `pom.xml`. Maven and the
 local shell used Eclipse Adoptium **25.0.5** during this fix. The installed VS Code
 Java extension also includes a JDT compiler capable of Java 25; upgrading Spring

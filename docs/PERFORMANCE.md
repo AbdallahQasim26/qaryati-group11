@@ -1,6 +1,117 @@
 # Backend performance evidence
 
-## Current community milestone: 2026-11-05
+## Qais backend audit: 2026-11-06
+
+Current raw evidence: [qais-2026-11-06.json](performance/qais-2026-11-06.json),
+recorded at 18:00:54 +02:00 on Qais's computer. The report retains HTTP timings,
+SQL counts, actual prepared SQL and bindings, `EXPLAIN (ANALYZE, BUFFERS)` plans,
+verified fixture result counts and index inventory. This is a new measurement of
+the current implementation, not a before/after speedup claim.
+
+Environment: Windows 11, Intel i7-12700H (14 cores / 20 logical processors),
+Temurin 25.0.5, Maven Wrapper 3.10.0, Spring Boot 4.1.2 and PostgreSQL 18.6.
+The owned, disposable loopback cluster uses UTF-8 / locale C. No tests ran in
+parallel with the benchmark; ordinary desktop background activity was not disabled.
+Five warmups precede 20 sequential timed HTTP requests per workload. p50 is the
+11th sorted sample and p95 the 19th. Startup, fixture changes, ANALYZE and plan
+capture are excluded from timed samples. No development database or live upstream
+API is used. Historical measurements below used different runtime versions and
+must not be treated as a controlled comparison with this run.
+
+### Representative fixtures and HTTP results
+
+The existing common phases use 1,000 then 10,000 synthetic identities, an English
+alias and metadata per identity, followed by 100 Arabic aliases and 10,000 Arabic
+canonical names. Five Flyway seed identities and two contribution-test targets
+remain separate: the final database contains 10,007 localities. The added final
+phase models uneven and missing data across the 10,000 synthetic identities:
+
+* 6,000 Nablus, 2,000 Bethlehem and 2,000 null governorates;
+* 1,000 null English names, 100 homonyms with identical Arabic canonical names;
+* 2,000 CURRENT towns, 6,000 CURRENT villages, 1,500 DEPOPULATED villages and
+  500 without metadata (UNKNOWN);
+* 10,300 aliases: 10,000 English alternatives, 100 Arabic alternatives, plus
+  FORMER and TRANSLITERATION rows sharing one Arabic name across 100 identities.
+
+These are synthetic search distributions, not a claim about real-world locality
+counts or demographics. The final phase checks each API's expected total before
+timing: exact 1, prefix 10, selective contains 1, broad 10,000, filtered prefix 3,
+shared alias 100 and absent name 0. Matching multiple aliases never increases
+the identity count.
+
+All rows below use 10,000 synthetic identities. The English rows precede the
+mixed phase; the remaining rows use the mixed Arabic/English data. Times are ms.
+
+| HTTP workload | p50 | p95 | Median SQL statements |
+|---|---:|---:|---:|
+| English canonical EXACT | 30.56 | 36.02 | 1 |
+| English alternative name EXACT | 25.79 | 32.50 | 1 |
+| Mixed Arabic canonical EXACT | 23.38 | 29.26 | 1 |
+| Mixed Arabic PREFIX | 21.64 | 27.61 | 1 |
+| Mixed Arabic selective CONTAINS | 248.88 | 296.12 | 1 |
+| Mixed broad CONTAINS, page 5 + count | 268.66 | 282.28 | 2 |
+| Mixed PREFIX + governorate/type/status | 19.21 | 25.86 | 1 |
+| Shared Arabic alias EXACT, page 1 + count | 32.33 | 41.94 | 2 |
+| Absent EXACT term | 22.07 | 36.01 | 1 |
+| Mixed broad CONTAINS, English DESC, page 5 + count | 416.86 | 470.51 | 2 |
+
+The absent-name run includes a 289.83 ms maximum even though p95 is 36.01 ms;
+the raw report preserves this outlier. Twenty samples do not characterize rare
+tail latency. No blanket latency reduction is claimed.
+
+### Actual API SQL plans and index decision
+
+The added `actual-api-mixed-*` records replay the actual Hibernate SQL and bound
+values captured from an untimed request for each workload. `-1` is the content
+statement; `-2`, when present, is its total-count statement. Plans are separate
+executions after HTTP timing; their sum is not an HTTP measurement or a replay
+of a cached server-side generic plan. Both statements and buffers are retained.
+
+| Mixed workload | Content execution ms | Count execution ms | Top-level shared buffer hits, content / count |
+|---|---:|---:|---:|
+| Arabic EXACT | 0.239 | — | 18 / — |
+| Arabic PREFIX | 1.581 | — | 101 / — |
+| Arabic selective CONTAINS | 247.929 | — | 457 / — |
+| Broad CONTAINS page | 37.082 | 147.475 | 498 / 619 |
+| Filtered PREFIX | 0.679 | — | 65 / — |
+| Shared alias EXACT page | 5.875 | 3.191 | 797 / 212 |
+| Absent EXACT | 0.160 | — | 7 / — |
+| Broad CONTAINS with English DESC | 178.733 | 139.742 | 675 / 619 |
+
+Exact/prefix candidate plans use the existing `idx_search_normalized_ar`,
+`idx_search_normalized_en` and `idx_search_normalized_alias`, then load identities
+and optional metadata. The shared-alias case uses a bitmap index scan for 200
+matching alias rows but returns/counts only 100 identities. The selective
+substring plan scans/filter-evaluates names and aliases. An ordering index scan
+is not an indexed substring match. Broad counts and non-default sorting remain
+material costs even with a 20-row response.
+
+No application query, index, extension or migration was changed for performance.
+Existing anchored-name indexes demonstrably serve precise lookups. A simplified
+substring UNION probe was **82.907 ms vs 98.704 ms** for the compatibility probe
+at 10,000 rows, but **14.040 ms vs 11.848 ms** at 1,000. Those are single plan
+probes on the earlier English fixture phase, without the full API projection,
+metadata/filter/count workloads or repeated HTTP samples. They do not establish
+a consistent end-to-end improvement, so this rewrite was not adopted. No
+trigram index was evaluated; its storage, write cost and comparative latency
+remain unmeasured. The measured Arabic substring/descending paths remain an
+explicit limitation and a target for a separate controlled optimization exercise.
+
+The method follows PostgreSQL's [EXPLAIN guidance](https://www.postgresql.org/docs/18/sql-explain.html):
+ANALYZE executes the query and adds instrumentation overhead, so SQL execution
+and HTTP percentiles are reported separately. Reproduce using the owned-cluster
+runner, with Java 25 and PostgreSQL tools available:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-local.ps1 -BrowserTests
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\benchmark-local.ps1 -Label qais-current
+```
+
+Browser prerequisites remain in [README.md](../README.md). The benchmark's added
+final mutations affect only its synthetic records in its owned cluster. Each
+runner verifies the actual server data directory and stops only its own process.
+
+## Prior community milestone: 2026-11-05
 
 Raw measurements, SQL, bound values, actual plans and index inventory:
 [community-before.json](performance/community-before.json) and

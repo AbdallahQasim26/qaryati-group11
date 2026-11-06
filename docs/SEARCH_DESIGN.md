@@ -41,7 +41,8 @@ All filters combine with AND; name fields within a matching mode combine with OR
 
 An absent metadata row has unknown status and null type/district. A historical
 district is never substituted for a missing current governorate. Enum filters and
-match modes are trimmed/case-normalized in the directory; unsupported values return 400.
+match modes are trimmed/case-normalized in the directory; classification filters
+are trimmed/case-normalized in both directory and map APIs. Unsupported values return 400.
 
 `page` starts at zero; default `size=6`, accepted size 1–50. Negative pages,
 invalid sort fields, oversized terms/filters and a page offset above
@@ -92,9 +93,10 @@ three existing indexes after changing the immutable normalization function; an
 upgrade test forces index use and verifies old Unicode rows remain discoverable.
 No additional index was introduced for this milestone.
 
-No external search service, cache or trigram extension was added. The measured
-10,000-row substring path remained around tens of milliseconds locally; the
-targeted index improvement serves precise lookup without extra infrastructure.
+No external search service, cache or trigram extension was added. The current
+10,000-row mixed-data audit measured Arabic selective CONTAINS at HTTP p95
+296.12 ms and broad descending search at 470.51 ms; these scans/counts remain
+limitations. The existing targeted indexes serve precise lookup without extra infrastructure.
 See [PERFORMANCE.md](PERFORMANCE.md) for baseline/after measurements and actual
 query-plan evidence. The native profile collections are separate from paginated
 discovery and can grow; search does not fetch all facts for every result.
@@ -122,6 +124,15 @@ all filters, stable ID tie breaking, literal wildcard/escape characters,
 SQL-looking input, empty and marks-only terms, absent results, length/offset
 validation and Java/PostgreSQL Arabic-normalization parity. Existing importer,
 map and directory tests remain part of the isolated PostgreSQL suite.
+
+The 2026-11-06 audit adds forced-count pagination with canonical/alias fanout,
+out-of-range pages retaining nonzero totals, every allowlisted sort in both
+directions with null/equal values, missing metadata/UNKNOWN status, separate
+historical/current geography, Arabic former-name escape handling across all
+three discovery APIs, full empty-page contracts and malformed numeric inputs.
+A failing integration test reproduced map classification returning 400 for
+`localityType= town &historicalStatus= current `; normalization before validation
+fixes that discrepancy while preserving the same enum allowlist.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-local.ps1

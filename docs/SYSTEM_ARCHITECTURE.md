@@ -5,6 +5,13 @@ repository. It does not describe a deployed system. See [ADR-001](architecture/A
 [verification policy](VERIFICATION_POLICY.md), [API contract](API.md),
 [schema](ERD.md), [search design](SEARCH_DESIGN.md) and [measurements](PERFORMANCE.md).
 
+The Qais backend audit on 2026-11-06 retains this architecture and the fifteen
+existing migrations. Its only application behavior change normalizes map
+classification filters before enum validation, matching the directory contract.
+It adds search regression coverage and mixed-data PostgreSQL measurements;
+no dashboard feature, schema migration, search service or publication path is
+introduced. See [the milestone evidence](QAIS_BACKEND_MILESTONE_AR.md).
+
 ## Purpose and actors
 
 Qaryati stores source-attributed knowledge about Palestinian localities. The
@@ -259,6 +266,23 @@ relations deliberately; query-count/latency fixtures reveal repeated reads and
 N+1 regressions. Exact counts and offset pagination have growing cost on large
 datasets, and substring search is not an unlimited-scale search engine. Index
 choices and actual measured effects are in [PERFORMANCE.md](PERFORMANCE.md).
+
+Search read responsibilities remain explicit: `VillageService` validates directory
+pagination/sort/match inputs, `NameSearch` builds literal normalized patterns,
+and `VillageRepository` selects/counts identities with an entity graph for optional
+metadata. `VillageMapService` uses bounded parameterized JDBC and the same spelling
+and classification rules. `LocalityIdentityService` uses exact normalized candidate
+IDs and a repeatable-read transaction for its candidate/evidence response. Directory
+and map queries do not promise a shared snapshot across separate HTTP pages;
+their content/count statements also retain the existing READ COMMITTED behavior
+under concurrent publication. Stable ordering prevents arbitrary tie ordering,
+not changes caused by concurrent writers. Names and filters never authorize writes.
+
+The real ER diagram remains the 28 application tables and 44 FK relationships
+validated from PostgreSQL catalogs. No locality-to-locality FK is created by
+discovery; multiple matched names fan into one immutable locality ID, while
+homonyms remain independent. The candidate UNION removes name fanout before
+pagination; the substring path's EXISTS predicate avoids join multiplication.
 
 Known limitations: package/module boundaries are not enforced with separate Maven
 modules; DB audit rows are application-retained records, not tamper-proof storage
