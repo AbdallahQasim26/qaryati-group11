@@ -35,7 +35,8 @@ public final class AuthDtos {
 
     public record SessionResponse(boolean authenticated, UserResponse user) { }
 
-    public record ChangeRoleRequest(@NotBlank String role) { }
+    public record ChangeRoleRequest(@NotBlank @Size(max=20) String role,
+            @Size(max=2000) String reason, @jakarta.validation.constraints.PositiveOrZero Long expectedVersion) { }
 
     public record UserPageResponse(java.util.List<UserResponse> content, int number, int size,
             long totalElements, int totalPages, boolean first, boolean last) {

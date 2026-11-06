@@ -1,6 +1,6 @@
 # Qaryati backend architecture
 
-Updated: 2026-11-05. This document describes the implementation in this
+Updated: 2026-11-06. This document describes the implementation in this
 repository. It does not describe a deployed system. See [ADR-001](architecture/ADR-001-backend-architecture.md),
 [verification policy](VERIFICATION_POLICY.md), [API contract](API.md),
 [schema](ERD.md), [search design](SEARCH_DESIGN.md) and [measurements](PERFORMANCE.md).
@@ -20,8 +20,17 @@ contexts without inventing coordinates or governorates.
 | Authenticated VISITOR | Submit evidence-backed identity/fact proposals and inspect own requests; no publishing, review or role administration |
 | EDITOR | Community submission rights plus compatibility with legacy uncited identity drafts; these still require evidence before approval |
 | VERIFIER | Contribute with evidence; inspect pending proposals/evidence/current records and review another person's proposal |
-| ADMIN | Manage roles with audit/session revocation; contribute/review subject to the same self-review prohibition |
+| ADMIN | Dashboard statistics, user search/roles/activation, contribution filters, quality signals and unified audit; contribute/review subject to the same self-review prohibition |
 | Local dataset operator | Explicit offline reviewed-checksum import; no public import endpoint |
+
+The administration extension reuses `AdminService`, session authentication and
+`EditRequestService`; it does not add a direct publication path. V14 adds account
+activation/version fields and account-state audit while preserving all existing
+records. Serialized role/account changes revalidate the current active actor,
+retain an active administrator and revoke sessions atomically. All dashboard
+data endpoints enforce ADMIN authorization; their public static shell contains
+no account data. Read-only quality signals never merge localities or publish
+unverified information. See [administration contracts and limits](ADMINISTRATION.md).
 
 ## Architectural drivers and choice
 

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قريتي | لوحة الإدارة</title><link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/admin.css"></head>
+<body><script src="/js/site.js"></script>
+<main id="main" class="admin-page">
+ <div class="page-heading"><p class="eyebrow">قريتي · إدارة المعرفة</p><h1>لوحة الإدارة</h1><p>إدارة الحسابات والمساهمات، مع قرارات موثقة ومراجعة مستقلة.</p></div>
+ <p id="adminNotice" class="notice" role="status">جارٍ التحقق من صلاحية الإدارة…</p>
+ <p id="adminMessage" class="notice" role="status" aria-live="polite" hidden></p>
+ <div id="adminSection" hidden>
+  <nav class="admin-nav" aria-label="أقسام الإدارة"><a href="#overview">نظرة عامة</a><a href="#users">المستخدمون</a><a href="#contributions">المساهمات</a><a href="#quality">جودة البيانات</a><a href="#audit">سجل النشاط</a></nav>
+  <section id="overview" class="card"><div class="section-heading"><h2>نظرة عامة</h2><button type="button" id="refreshOverview" class="outline">تحديث الإحصاءات</button></div><div id="adminStats" class="admin-stats" aria-live="polite"></div><h3>آخر النشاطات</h3><div id="recentActivity"></div></section>
+  <section id="users" class="card"><h2>المستخدمون</h2><p class="field-hint">تغيير الدور أو حالة الحساب يُنهي جلساته. لا يمكنك تعطيل حسابك أو خفض صلاحيتك.</p>
+   <form id="usersFilter" class="admin-filters"><div><label for="userQuery">الاسم أو البريد</label><input id="userQuery" name="q" maxlength="200" type="search"></div><div><label for="userRole">الدور</label><select id="userRole" name="role"><option value="">الكل</option><option value="VISITOR">زائر</option><option value="EDITOR">محرر</option><option value="VERIFIER">مدقق</option><option value="ADMIN">مسؤول</option></select></div><div><label for="userActive">حالة الحساب</label><select id="userActive" name="active"><option value="">الكل</option><option value="true">نشط</option><option value="false">معطّل</option></select></div><button>بحث</button></form>
+   <div id="adminUsers" class="admin-list"></div><div id="usersPager" class="pager"></div>
+  </section>
+  <section id="contributions" class="card"><h2>إدارة المساهمات</h2><p class="field-hint">افحص الأدلة والفروق قبل اتخاذ القرار. السبب إلزامي، والمراجعة الذاتية ممنوعة.</p>
+   <form id="contributionsFilter" class="admin-filters"><div><label for="requestStatus">الحالة</label><select id="requestStatus" name="status"><option value="PENDING">قيد المراجعة</option><option value="APPROVED">مقبولة</option><option value="REJECTED">مرفوضة</option><option value="">الكل</option></select></div><div><label for="requestVillage">رقم التجمع</label><input id="requestVillage" name="villageId" type="number" min="1" step="1"></div><div><label for="requestContributor">رقم المساهم</label><input id="requestContributor" name="contributorId" type="number" min="1" step="1"></div><button>تصفية</button></form>
+   <div id="adminContributions" class="admin-list"></div><div id="contributionsPager" class="pager"></div>
+  </section>
+  <section id="quality" class="card"><h2>جودة البيانات</h2><p class="notice">هذه إشارات للفحص البشري، وليست حكمًا على صحة المعلومات. الأسماء المتشابهة لا تعني أن المكان واحد. لا يوجد دمج أو نشر تلقائي.</p>
+   <form id="qualityFilter" class="admin-filters"><div><label for="qualityQuery">اسم التجمع أو المنطقة</label><input id="qualityQuery" name="q" type="search" maxlength="200"></div><div><label for="qualityIssue">ما يحتاج الانتباه</label><select id="qualityIssue" name="issue"><option value="ALL">الكل</option><option value="INCOMPLETE">بيانات ناقصة</option><option value="MISSING_EVIDENCE">نقص في المصادر</option><option value="UNVERIFIED_LOCATION">موقع غير متحقق</option><option value="POSSIBLE_DUPLICATE">تشابه يحتاج فحصًا</option></select></div><button>تصفية</button></form>
+   <div id="qualityStats" class="admin-stats"></div><div id="adminQuality" class="admin-list"></div><div id="qualityPager" class="pager"></div>
+  </section>
+  <section id="audit" class="card"><h2>سجل النشاط</h2><p class="field-hint">السجل يعرض تاريخ القرارات والتغييرات المحفوظ، ولا يتيح تعديله أو حذفه.</p>
+   <form id="auditFilter" class="admin-filters"><div><label for="auditQuery">الفاعل أو السبب أو رقم السجل</label><input id="auditQuery" name="q" type="search" maxlength="200"></div><div><label for="auditAction">العملية</label><select id="auditAction" name="action"><option value="">الكل</option><option value="ROLE_CHANGED">تغيير دور</option><option value="ACCOUNT_CHANGED">حالة حساب</option><option value="SUBMITTED">إرسال مساهمة</option><option value="APPROVED">موافقة</option><option value="REJECTED">رفض</option><option value="LOCALITY_IMPORT">استيراد منسق</option><option value="SHARED_EXPORT">تصدير مشترك</option><option value="SHARED_IMPORT">استيراد مشترك</option></select></div><div><label for="auditActor">رقم الفاعل</label><input id="auditActor" name="actorId" type="number" min="1" step="1"></div><button>بحث</button></form>
+   <div id="adminAudit" class="admin-list"></div><div id="auditPager" class="pager"></div>
+  </section>
+ </div>
+ <noscript><p class="notice">فعّل JavaScript لاستخدام لوحة الإدارة.</p></noscript>
+</main><script src="/js/contributions.js" defer></script><script src="/js/admin.js" defer></script></body></html>

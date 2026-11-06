@@ -62,7 +62,7 @@ public class AuthController {
         // Unknown accounts still perform the BCrypt check to avoid a fast
         // existence oracle. The random dummy value is not an application account.
         boolean matches = passwords.matches(body.password(), user == null ? unmatchedPasswordHash : user.getPasswordHash());
-        if (!matches || user == null) {
+        if (!matches || user == null || !user.isActive()) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
                     "Invalid email or password");
         }

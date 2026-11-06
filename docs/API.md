@@ -26,8 +26,16 @@ All paths below start with `/api/v1`. JSON request/response bodies use English i
 | GET `/edit-requests/{id}` | Owner, VERIFIER, ADMIN | Proposal, current value, evidence, baseline/conflict and publication audit; other users 403 |
 | POST `/edit-requests/{id}/review` | VERIFIER, ADMIN | `{decision:"APPROVED" or "REJECTED",comment,evidence?}` → final summary; independent reviewer, atomic publication |
 | GET `/edit-requests/evidence/wikidata/{villageId}` | Registered user | Read-only name candidates for the stored external identity; never publishes or creates sources |
-| GET `/admin/users?page=0&size=20` | ADMIN | Stable page DTO (`content`, `number`, `size`, `totalElements`, `totalPages`, `first`, `last`); size 1–100 |
-| PATCH `/admin/users/{id}/role` | ADMIN | `{role:"VISITOR" or "EDITOR" or "VERIFIER" or "ADMIN"}`; audit and revoke target sessions |
+| GET `/admin/users?page=0&size=20` | ADMIN | Stable page DTO; optional `q`, `role`, `active`; size 1–100 |
+| PATCH `/admin/users/{id}/role` | ADMIN | Role, optional `reason`/`expectedVersion`; audit and revoke target sessions |
+| PATCH `/admin/users/{id}/active` | ADMIN | Required `active`, `reason`, `expectedVersion`; audit and revoke sessions |
+| GET `/admin/overview` | ADMIN | Database counts and latest ten audit events |
+| GET `/admin/contributions` | ADMIN | Paged contributions; `status`, `villageId`, `contributorId` filters |
+| GET `/admin/data-quality` | ADMIN | Paged attention signals and counts; `issue`, `q` filters |
+| GET `/admin/audit` | ADMIN | Paged unified audit; `q`, `action`, `actorId` filters |
+
+Full dashboard DTOs, filters, account version checks, security rules and quality
+signal definitions: [ADMINISTRATION.md](ADMINISTRATION.md).
 
 Search `sortBy` accepts `id`, `nameAr`, `nameEn`, `governorate`; `direction=ASC` (default) or `DESC` selects its direction. Non-ID sorts retain ascending ID as a deterministic tie-breaker. Page indexes start at zero. The compatibility `/villages` route is capped at 1,000; use `/search` for complete enumeration. `name` is limited to 180 characters; governorate/district to 100. Invalid modes, limits and offsets above Integer.MAX_VALUE return 400. Matching modes do not imply relevance ranking; see [SEARCH_DESIGN.md](SEARCH_DESIGN.md).
 
@@ -43,7 +51,7 @@ Profiles additionally expose `verifiedOn`, `externalIds: [{provider,value,source
 
 Statistics additionally expose `localityTypes` and `historicalStatuses` as `{value,count}` groups, `verifiedCoordinates`, `historicalDistricts` as `{governorate,villages}` (the compatibility key governorate here holds the explicitly historical district name), and `populationBySource` as `{year,observationType,sourceTitle,sourceUrl,records,localities}`. The two classification arrays independently partition distinct locality rows; do not add their totals together. Population groups count observations, not people.
 
-No importer/admin mutation endpoint is introduced. Offline import requires the reviewed checksum; see DATA_IMPORT_GUIDE.md.
+No HTTP locality-import or direct-publication mutation endpoint is introduced. Offline import requires the reviewed checksum; see DATA_IMPORT_GUIDE.md.
 
 ### Statistics calculation
 

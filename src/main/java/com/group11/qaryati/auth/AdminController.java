@@ -20,17 +20,28 @@ public class AdminController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public AuthDtos.UserPageResponse users(
+    public AdminDtos.Page<AdminDtos.User> users(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
-        return AuthDtos.UserPageResponse.of(service.users(page, size));
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(required=false) String q,
+            @RequestParam(required=false) String role,
+            @RequestParam(required=false) Boolean active) {
+        return service.users(page,size,q,role,active);
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}/role")
-    public AuthDtos.UserResponse changeRole(@PathVariable Long id,
+    public AdminDtos.User changeRole(@PathVariable Long id,
             @Valid @RequestBody AuthDtos.ChangeRoleRequest body,
             @AuthenticationPrincipal ApiPrincipal principal) {
-        return service.changeRole(id, body.role(), principal);
+        return service.changeRole(id, body, principal);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/{id}/active")
+    public AdminDtos.User changeActive(@PathVariable Long id,
+            @Valid @RequestBody AdminDtos.AccountChange body,
+            @AuthenticationPrincipal ApiPrincipal principal) {
+        return service.changeActive(id,body,principal);
     }
 }

@@ -1,0 +1,146 @@
+package com.group11.qaryati;
+
+import com.group11.qaryati.auth.*;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+import jakarta.servlet.http.Cookie;
+import static org.assertj.core.api.Assertions.*;
+import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureMockMvc(print=org.springframework.boot.webmvc.test.autoconfigure.MockMvcPrint.NONE)
+@Transactional
+@EnabledIfEnvironmentVariable(named="QARYATI_TEST_DB_URL",matches="jdbc:postgresql://127\\.0\\.0\\.1:[0-9]+/qaryati_test_db")
+class AdminDashboardTests {
+    @Autowired MockMvc mvc;
+    @Autowired JdbcTemplate jdbc;
+    @Autowired AppUserRepository users;
+    @Autowired SessionService sessions;
+    @Autowired org.springframework.security.crypto.password.PasswordEncoder passwords;
+    @Autowired AdminDashboardService dashboard;
+    @DynamicPropertySource static void database(DynamicPropertyRegistry p)throws Exception { QaryatiApplicationTests.database(p); }
+    private AppUser user(String role) { return users.saveAndFlush(new AppUser(UUID.randomUUID()+"@admin.example.test","Synthetic admin "+UUID.randomUUID(),passwords.encode("Synthetic-password-2026"),role)); }
+    private String token(AppUser user) { return sessions.issue(user).accessToken(); }
+    private String auth(String token) { return "Bearer "+token; }
+    private long contribution(AppUser editor,String status,Long village) {
+        return jdbc.queryForObject("INSERT INTO edit_requests(editor_id,village_id,change_type,proposed_data,status) VALUES (?,?,'CREATE','{\"nameAr\":\"Synthetic locality\",\"governorate\":\"Synthetic\"}'::jsonb,?) RETURNING id",Long.class,editor.getId(),village,status);
+    }
+
+    @Test void everyAdministrationEndpointRejectsAnonymousAndNonAdminRoles()throws Exception {
+        String[] endpoints={"/overview","/users","/contributions","/data-quality","/audit"};
+        for(String endpoint:endpoints)mvc.perform(get("/api/v1/admin"+endpoint)).andExpect(status().isUnauthorized());
+        for(String role:java.util.List.of("VISITOR","EDITOR","VERIFIER")){
+            String credential=token(user(role));
+            for(String endpoint:endpoints)mvc.perform(get("/api/v1/admin"+endpoint).header("Authorization",auth(credential))).andExpect(status().isForbidden());
+            mvc.perform(patch("/api/v1/admin/users/1/active").header("Authorization",auth(credential)).contentType(APPLICATION_JSON).content("{\"active\":false,\"reason\":\"Test\",\"expectedVersion\":0}")).andExpect(status().isForbidden());
+        }
+    }
+    @Test void overviewMatchesRealDatabaseAndNeverExposesCredentials()throws Exception {
+        var admin=user("ADMIN");var editor=user("VISITOR");String credential=token(admin);
+        contribution(editor,"PENDING",null);contribution(editor,"APPROVED",null);contribution(editor,"REJECTED",null);
+        String body=mvc.perform(get("/api/v1/admin/overview").header("Authorization",auth(credential)))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.users").value(jdbc.queryForObject("SELECT count(*) FROM app_users",Integer.class)))
+            .andExpect(jsonPath("$.localities").value(jdbc.queryForObject("SELECT count(*) FROM villages",Integer.class)))
+            .andExpect(jsonPath("$.pending").value(jdbc.queryForObject("SELECT count(*) FROM edit_requests WHERE status='PENDING'",Integer.class)))
+            .andExpect(jsonPath("$.approved").value(jdbc.queryForObject("SELECT count(*) FROM edit_requests WHERE status='APPROVED'",Integer.class)))
+            .andExpect(jsonPath("$.rejected").value(jdbc.queryForObject("SELECT count(*) FROM edit_requests WHERE status='REJECTED'",Integer.class)))
+            .andReturn().getResponse().getContentAsString();
+        assertThat(body).doesNotContain("password",credential,"token_hash","proposed_data");
+    }
+    @Test void usersAreSearchableFilteredPaginatedAndWildcardsAreLiteral()throws Exception {
+        String credential=token(user("ADMIN"));var target=user("EDITOR");
+        mvc.perform(get("/api/v1/admin/users").param("q",target.getEmail().toUpperCase()).param("role","EDITOR").param("active","true").param("size","1").header("Authorization",auth(credential)))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1)).andExpect(jsonPath("$.content[0].id").value(target.getId())).andExpect(jsonPath("$.content[0].version").value(0)).andExpect(jsonPath("$.last").value(true));
+        mvc.perform(get("/api/v1/admin/users").param("q","%' OR true --").header("Authorization",auth(credential))).andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(0));
+        mvc.perform(get("/api/v1/admin/users").param("page","1").param("size","1").header("Authorization",auth(credential))).andExpect(status().isOk()).andExpect(jsonPath("$.first").value(false));
+    }
+    @Test void accountDeactivationIsAuditedAndRevokesCookieAndBearerSessionsAndLogin()throws Exception {
+        var target=user("VISITOR");String credential=token(user("ADMIN")),old=token(target),other=token(target);
+        mvc.perform(patch("/api/v1/admin/users/"+target.getId()+"/active").header("Authorization",auth(credential)).contentType(APPLICATION_JSON).content("{\"active\":false,\"reason\":\"Synthetic account review\",\"expectedVersion\":0}"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.active").value(false)).andExpect(jsonPath("$.version").value(1));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM user_account_changes WHERE user_id=? AND previous_active AND NOT new_active AND reason='Synthetic account review'",Integer.class,target.getId())).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM auth_sessions WHERE user_id=?",Integer.class,target.getId())).isZero();
+        mvc.perform(get("/api/v1/auth/me").header("Authorization",auth(old))).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/auth/me").cookie(new Cookie("qaryati_session",other))).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/v1/auth/login").contentType(APPLICATION_JSON).content("{\"email\":\""+target.getEmail()+"\",\"password\":\"Synthetic-password-2026\"}")).andExpect(status().isUnauthorized());
+        mvc.perform(patch("/api/v1/admin/users/"+target.getId()+"/active").header("Authorization",auth(credential)).contentType(APPLICATION_JSON).content("{\"active\":true,\"reason\":\"Synthetic reactivation\",\"expectedVersion\":1}"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.active").value(true));
+        mvc.perform(get("/api/v1/auth/me").header("Authorization",auth(old))).andExpect(status().isUnauthorized());
+        mvc.perform(post("/api/v1/auth/login").contentType(APPLICATION_JSON).content("{\"email\":\""+target.getEmail()+"\",\"password\":\"Synthetic-password-2026\"}")).andExpect(status().isOk());
+    }
+    @Test void cookieAdministrationRequiresCsrfHeaderAndSameOrigin()throws Exception {
+        var admin=user("ADMIN");var target=user("VISITOR");var cookie=new Cookie("qaryati_session",token(admin));
+        String body="{\"role\":\"EDITOR\",\"expectedVersion\":0}";
+        mvc.perform(patch("/api/v1/admin/users/"+target.getId()+"/role").cookie(cookie).contentType(APPLICATION_JSON).content(body)).andExpect(status().isForbidden());
+        mvc.perform(patch("/api/v1/admin/users/"+target.getId()+"/role").cookie(cookie).header("X-Qaryati-Request","1").header("Origin","https://attacker.example").contentType(APPLICATION_JSON).content(body)).andExpect(status().isForbidden());
+        mvc.perform(patch("/api/v1/admin/users/"+target.getId()+"/role").cookie(cookie).header("X-Qaryati-Request","1").header("Origin","http://localhost").contentType(APPLICATION_JSON).content(body)).andExpect(status().isOk());
+    }
+    @Test void roleAndAccountChangesRejectStaleVersionsAndSelfRemoval()throws Exception {
+        var admin=user("ADMIN");var target=user("VISITOR");String credential=token(admin);
+        mvc.perform(patch("/api/v1/admin/users/"+target.getId()+"/role").header("Authorization",auth(credential)).contentType(APPLICATION_JSON).content("{\"role\":\"EDITOR\",\"reason\":\"Synthetic permission review\",\"expectedVersion\":0}"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(1));
+        mvc.perform(patch("/api/v1/admin/users/"+target.getId()+"/role").header("Authorization",auth(credential)).contentType(APPLICATION_JSON).content("{\"role\":\"ADMIN\",\"expectedVersion\":0}"))
+            .andExpect(status().isConflict());
+        mvc.perform(patch("/api/v1/admin/users/"+target.getId()+"/active").header("Authorization",auth(credential)).contentType(APPLICATION_JSON).content("{\"active\":false,\"reason\":\"stale\",\"expectedVersion\":0}"))
+            .andExpect(status().isConflict());
+        mvc.perform(patch("/api/v1/admin/users/"+admin.getId()+"/role").header("Authorization",auth(credential)).contentType(APPLICATION_JSON).content("{\"role\":\"VISITOR\"}")) .andExpect(status().isBadRequest());
+        mvc.perform(patch("/api/v1/admin/users/"+admin.getId()+"/active").header("Authorization",auth(credential)).contentType(APPLICATION_JSON).content("{\"active\":false,\"reason\":\"self\",\"expectedVersion\":0}")) .andExpect(status().isBadRequest());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM user_role_changes WHERE user_id=?",Integer.class,target.getId())).isEqualTo(1);
+    }
+    @Test void invalidOperationsAndUnknownTargetsDoNotWriteAudit()throws Exception {
+        String credential=token(user("ADMIN"));var target=user("VISITOR");
+        for(String body:java.util.List.of("{\"active\":false,\"reason\":\" \u0020\",\"expectedVersion\":0}","{\"active\":false,\"reason\":\"Reason\"}","{\"active\":null,\"reason\":\"Reason\",\"expectedVersion\":0}"))
+            mvc.perform(patch("/api/v1/admin/users/"+target.getId()+"/active").header("Authorization",auth(credential)).contentType(APPLICATION_JSON).content(body)).andExpect(status().isBadRequest());
+        mvc.perform(patch("/api/v1/admin/users/9223372036854775807/active").header("Authorization",auth(credential)).contentType(APPLICATION_JSON).content("{\"active\":false,\"reason\":\"Reason\",\"expectedVersion\":0}")).andExpect(status().isNotFound());
+        for(String path:java.util.List.of("/users?role=OWNER","/users?size=101","/users?page=-1","/audit?action=DELETE_ALL","/data-quality?issue=UNKNOWN","/contributions?status=DRAFT","/contributions?villageId=0"))
+            mvc.perform(get("/api/v1/admin"+path).header("Authorization",auth(credential))).andExpect(status().isBadRequest());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM user_account_changes WHERE user_id=?",Integer.class,target.getId())).isZero();
+    }
+    @Test void contributionFiltersAreBoundToRealVillageAndContributorAndPreserveReviewRules()throws Exception {
+        var admin=user("ADMIN");var editor=user("VISITOR");String credential=token(admin);
+        long village=jdbc.queryForObject("SELECT min(id) FROM villages",Long.class),request=contribution(editor,"PENDING",village);
+        contribution(editor,"REJECTED",village);contribution(user("VISITOR"),"PENDING",village);
+        mvc.perform(get("/api/v1/admin/contributions").header("Authorization",auth(credential)).param("status","PENDING").param("villageId",""+village).param("contributorId",""+editor.getId()))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1)).andExpect(jsonPath("$.content[0].id").value(request));
+        mvc.perform(get("/api/v1/edit-requests/"+request).header("Authorization",auth(credential))).andExpect(status().isOk()).andExpect(jsonPath("$.request.editorId").value(editor.getId()));
+        mvc.perform(post("/api/v1/edit-requests/"+request+"/review").header("Authorization",auth(credential)).contentType(APPLICATION_JSON).content("{\"decision\":\"APPROVED\",\"comment\":\" \"}")).andExpect(status().isBadRequest());
+        long own=contribution(admin,"PENDING",null);
+        mvc.perform(post("/api/v1/edit-requests/"+own+"/review").header("Authorization",auth(credential)).contentType(APPLICATION_JSON).content("{\"decision\":\"REJECTED\",\"comment\":\"Synthetic reason\"}")).andExpect(status().isForbidden());
+        mvc.perform(post("/api/v1/edit-requests/"+request+"/review").header("Authorization",auth(credential)).contentType(APPLICATION_JSON).content("{\"decision\":\"REJECTED\",\"comment\":\"Synthetic missing evidence\"}")).andExpect(status().isOk());
+        mvc.perform(post("/api/v1/edit-requests/"+request+"/review").header("Authorization",auth(credential)).contentType(APPLICATION_JSON).content("{\"decision\":\"REJECTED\",\"comment\":\"Repeat\"}")).andExpect(status().isConflict());
+        mvc.perform(get("/api/v1/admin/audit").header("Authorization",auth(credential)).param("q","Synthetic missing evidence").param("action","REJECTED").param("actorId",""+admin.getId()))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1)).andExpect(jsonPath("$.content[0].targetId").value(request));
+    }
+    @Test void dataQualityFlagsIncompleteUnsourcedUnverifiedAndQualifiedDuplicatesWithoutMutation()throws Exception {
+        String credential=token(user("ADMIN")),name="Synthetic quality "+UUID.randomUUID();
+        long id=jdbc.queryForObject("INSERT INTO villages(name_ar,governorate,latitude,longitude) VALUES (?,'Synthetic A',31,35) RETURNING id",Long.class,name);
+        jdbc.update("INSERT INTO villages(name_ar,governorate) VALUES (?,'Synthetic A'),(?,'Synthetic B')",name,name);
+        String before=jdbc.queryForObject("SELECT to_jsonb(v)::text FROM villages v WHERE id=?",String.class,id);
+        mvc.perform(get("/api/v1/admin/data-quality").header("Authorization",auth(credential)).param("q",name))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.records.totalElements").value(3)).andExpect(jsonPath("$.possibleDuplicates").value(2))
+            .andExpect(jsonPath("$.records.content[0].incomplete").value(true)).andExpect(jsonPath("$.records.content[0].missingEvidence").value(true)).andExpect(jsonPath("$.records.content[0].unverifiedLocation").value(true));
+        assertThat(jdbc.queryForObject("SELECT to_jsonb(v)::text FROM villages v WHERE id=?",String.class,id)).isEqualTo(before);
+    }
+    @Test void inactiveOrDemotedPrincipalCannotUseStaleServiceAuthorities() {
+        var admin=user("ADMIN");var principal=new ApiPrincipal(admin.getId(),admin.getEmail(),"ADMIN");
+        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(principal,null,java.util.List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
+        try {
+            jdbc.update("UPDATE app_users SET active=false WHERE id=?",admin.getId());
+            assertThatThrownBy(()->dashboard.overview()).isInstanceOf(org.springframework.web.server.ResponseStatusException.class).hasMessageContaining("403");
+        } finally { SecurityContextHolder.clearContext(); }
+    }
+}
