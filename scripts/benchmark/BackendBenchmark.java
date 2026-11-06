@@ -53,13 +53,16 @@ class BackendBenchmark {
             benchmark.run(1,1000);
             benchmark.run(1001,10000);
             benchmark.measureCommunityQueries();
+            benchmark.measureDiverseSearches();
             var output=new LinkedHashMap<String,Object>();
             output.put("label",System.getenv("QARYATI_BENCHMARK_LABEL"));
+            output.put("recordedAt",java.time.OffsetDateTime.now().toString());
             output.put("java",System.getProperty("java.version"));
             output.put("postgres",benchmark.jdbc.queryForObject("SHOW server_version",String.class));
             output.put("os",System.getProperty("os.name")+" "+System.getProperty("os.version"));
             output.put("processors",Runtime.getRuntime().availableProcessors());
             output.put("warmups",WARMUPS); output.put("samples",SAMPLES);
+            output.put("fixturePhases", "1,000 then 10,000 English synthetic localities; 100 Arabic aliases; 10,000 Arabic canonical names; final mixed phase with nullable English names/governorates, missing metadata, homonyms, multiple alias kinds and skewed classifications/regions. Five Flyway seed localities remain unchanged.");
             output.put("httpClient","JDK HttpClient, loopback HTTP/1.1, sequential requests; application startup and fixture generation excluded");
             output.put("sqlCount","Benchmark-only DataSource proxy counts connection.prepareStatement/createStatement calls, including JPA, JDBC and authentication; transaction commit/rollback is excluded");
             output.put("measurements",benchmark.measurements);
@@ -187,19 +190,90 @@ class BackendBenchmark {
         // Capture real Hibernate SQL and bound values outside timed samples. Only
         // anonymous public search statements containing villages are retained.
         for(String mode:List.of("EXACT","CONTAINS")) {
-            SEARCH_SQL.clear();captureSearchSql=true;
-            try {
-                var response=http.send(HttpRequest.newBuilder(URI.create(base+"/api/v1/villages/search?name=Synthetic%20benchmark%20fixture-000042&match="+mode+"&size=20")).GET().build(),HttpResponse.BodyHandlers.discarding());
-                if(response.statusCode()!=200)throw new IllegalStateException("Search SQL capture failed");
-            } finally {captureSearchSql=false;}
-            if(SEARCH_SQL.isEmpty())throw new IllegalStateException("No actual search SQL was captured");
-            int sequence=0;
-            for(var trace:SEARCH_SQL) {
-                var row=new LinkedHashMap<String,Object>();row.put("syntheticLocalities",10000);row.put("operation","actual-api-"+mode.toLowerCase(Locale.ROOT)+"-"+(++sequence));
-                row.put("sql",trace.sql());row.put("bindings",trace.bindings());
-                row.put("plan",jdbc.queryForList("EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT) "+trace.sql(),String.class,trace.bindings().toArray()));
-                measurements.add(row);
-            }
+            capturePlan("actual-api-"+mode.toLowerCase(Locale.ROOT),
+                "/api/v1/villages/search?name=Synthetic%20benchmark%20fixture-000042&match="+mode+"&size=20");
+        }
+    }
+
+    private void measureDiverseSearches() throws Exception {
+        // Only the synthetic Arabic phase is changed. No development connection,
+        // seed identity, applied migration or production index is modified.
+        jdbc.update("""
+            UPDATE villages SET
+                governorate=CASE WHEN right(name_ar,6)::int % 10 < 6 THEN 'Nablus'
+                    WHEN right(name_ar,6)::int % 10 < 8 THEN 'Bethlehem' ELSE NULL END,
+                name_en=CASE WHEN right(name_ar,6)::int % 10=0 THEN NULL ELSE name_en END
+            WHERE name_ar LIKE 'تجمع قياس اصطناعي-%'
+            """);
+        jdbc.update("""
+            UPDATE locality_metadata m SET
+                locality_type=CASE WHEN right(v.name_ar,6)::int % 4=0 THEN 'TOWN' ELSE 'VILLAGE' END,
+                historical_status=CASE WHEN right(v.name_ar,6)::int % 5=0 THEN 'DEPOPULATED' ELSE 'CURRENT' END
+            FROM villages v WHERE v.id=m.village_id AND v.name_ar LIKE 'تجمع قياس اصطناعي-%'
+            """);
+        jdbc.update("""
+            INSERT INTO village_names(village_id,name,language_code,name_kind,source_id)
+            SELECT id,'اسم قياس مشترك','ar',kind,? FROM villages
+            CROSS JOIN (VALUES ('FORMER'),('TRANSLITERATION')) kinds(kind)
+            WHERE name_ar LIKE 'تجمع قياس اصطناعي-%' AND substring(name_ar from '([0-9]{6})$')::int <= 100
+            """,sourceId);
+        jdbc.update("""
+            DELETE FROM locality_metadata m USING villages v
+            WHERE v.id=m.village_id AND v.name_ar LIKE 'تجمع قياس اصطناعي-%'
+                AND substring(v.name_ar from '([0-9]{6})$')::int % 20=0
+            """);
+        jdbc.update("UPDATE villages SET name_ar='تجمع قياس متشابه' WHERE name_ar LIKE 'تجمع قياس اصطناعي-%' AND substring(name_ar from '([0-9]{6})$')::int % 100=0");
+        jdbc.execute("ANALYZE villages");
+        jdbc.execute("ANALYZE village_names");
+        jdbc.execute("ANALYZE locality_metadata");
+        String arabic=java.net.URLEncoder.encode("تجمع قياس اصطناعي-000042",java.nio.charset.StandardCharsets.UTF_8);
+        String prefix=java.net.URLEncoder.encode("تجمع قياس اصطناعي-00004",java.nio.charset.StandardCharsets.UTF_8);
+        String broad=java.net.URLEncoder.encode("تجمع قياس",java.nio.charset.StandardCharsets.UTF_8);
+        String alias=java.net.URLEncoder.encode("اسم قياس مشترك",java.nio.charset.StandardCharsets.UTF_8);
+        var workloads=new LinkedHashMap<String,String>();
+        workloads.put("mixed-arabic-exact","name="+arabic+"&match=EXACT&size=20");
+        workloads.put("mixed-arabic-prefix","name="+prefix+"&match=PREFIX&size=20");
+        workloads.put("mixed-arabic-contains","name="+arabic+"&size=20");
+        workloads.put("mixed-broad-page-count","name="+broad+"&size=20&page=5");
+        workloads.put("mixed-filtered-prefix","name="+prefix+"&match=PREFIX&governorate=Nablus&localityType=VILLAGE&historicalStatus=CURRENT&size=20");
+        workloads.put("mixed-alias-page-count","name="+alias+"&match=EXACT&size=20&page=1");
+        workloads.put("mixed-empty","name=SyntheticAbsentName&match=EXACT&size=20");
+        workloads.put("mixed-null-descending","name="+broad+"&sortBy=nameEn&direction=DESC&size=20&page=5");
+        var expectedTotals=Map.of("mixed-arabic-exact",1L,"mixed-arabic-prefix",10L,
+            "mixed-arabic-contains",1L,"mixed-broad-page-count",10000L,
+            "mixed-filtered-prefix",3L,"mixed-alias-page-count",100L,
+            "mixed-empty",0L,"mixed-null-descending",10000L);
+        for (var workload:workloads.entrySet()) {
+            String path="/api/v1/villages/search?"+workload.getValue();
+            var response=http.send(HttpRequest.newBuilder(URI.create(base+path)).timeout(Duration.ofSeconds(30)).GET().build(),HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode()!=200 || JsonMapper.builder().build().readTree(response.body()).get("totalElements").asLong()!=expectedTotals.get(workload.getKey()))
+                throw new IllegalStateException("Unexpected fixture matches for "+workload.getKey());
+            measure(10000,workload.getKey(),path,false);
+            capturePlan("actual-api-"+workload.getKey(),path);
+        }
+        var fixture=new LinkedHashMap<String,Object>();
+        fixture.put("operation","mixed-fixture-inventory");
+        fixture.put("expectedAndVerifiedTotals",expectedTotals);
+        fixture.put("localities",jdbc.queryForList("SELECT governorate,count(*) AS localities,count(name_en) AS english_names FROM villages WHERE name_ar LIKE 'تجمع قياس%' GROUP BY governorate ORDER BY governorate NULLS LAST"));
+        fixture.put("aliases",jdbc.queryForObject("SELECT count(*) FROM village_names WHERE name LIKE 'Synthetic alias fixture-%' OR name LIKE 'تجمع قياس%' OR name='اسم قياس مشترك'",Long.class));
+        fixture.put("classifications",jdbc.queryForList("SELECT m.locality_type,coalesce(m.historical_status,'UNKNOWN') AS historical_status,count(*) AS localities FROM villages v LEFT JOIN locality_metadata m ON m.village_id=v.id WHERE v.name_ar LIKE 'تجمع قياس%' GROUP BY m.locality_type,m.historical_status ORDER BY m.locality_type,m.historical_status"));
+        measurements.add(fixture);
+    }
+
+    private void capturePlan(String operation,String path) throws Exception {
+        SEARCH_SQL.clear();captureSearchSql=true;
+        try {
+            var response=http.send(HttpRequest.newBuilder(URI.create(base+path)).timeout(Duration.ofSeconds(30)).GET().build(),HttpResponse.BodyHandlers.discarding());
+            if(response.statusCode()!=200)throw new IllegalStateException("Search SQL capture failed");
+        } finally {captureSearchSql=false;}
+        if(SEARCH_SQL.isEmpty())throw new IllegalStateException("No actual search SQL was captured");
+        int sequence=0;
+        for(var trace:SEARCH_SQL) {
+            var row=new LinkedHashMap<String,Object>();row.put("syntheticLocalities",10000);row.put("operation",operation+"-"+(++sequence));
+            row.put("requestPath",path);
+            row.put("sql",trace.sql());row.put("bindings",trace.bindings());
+            row.put("plan",jdbc.queryForList("EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT) "+trace.sql(),String.class,trace.bindings().toArray()));
+            measurements.add(row);
         }
     }
 

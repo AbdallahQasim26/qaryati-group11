@@ -1,5 +1,12 @@
 # PostgreSQL entity relationship diagram
 
+Reviewed on 2026-11-06 for Qais's backend milestone against PostgreSQL 18.6
+with all fifteen migrations in an owned disposable cluster. Search changes add
+no tables, columns, relationships, constraints or indexes. Catalog verification
+still checks the complete 28-table diagram below, including every FK edge.
+Name/alias matches select locality IDs; they create no relationship between
+homonymous localities and impose no global name uniqueness.
+
 Schema source: unchanged Flyway V1-V9 plus
 [`V10__sourced_fact_contributions.sql`](../src/main/resources/db/migration/V10__sourced_fact_contributions.sql)
 and [`V11__anchored_name_search_indexes.sql`](../src/main/resources/db/migration/V11__anchored_name_search_indexes.sql).
@@ -46,9 +53,9 @@ erDiagram
     }
     villages {
         bigint id PK
-        varchar name_ar
-        varchar name_en
-        varchar governorate
+        varchar name_ar "required; not unique"
+        varchar name_en "nullable; not unique"
+        varchar governorate "nullable; current governorate"
         numeric latitude
         numeric longitude
         text location_description
@@ -190,7 +197,7 @@ erDiagram
         bigint village_id PK,FK
         varchar locality_type
         varchar historical_status
-        varchar historical_district
+        varchar historical_district "nullable; separate from governorate"
         date verified_on
         bigint identity_source_id FK
         bigint classification_source_id FK

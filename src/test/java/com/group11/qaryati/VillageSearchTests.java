@@ -142,4 +142,133 @@ class VillageSearchTests {
             .andExpect(status().isOk()).andExpect(jsonPath("$.villages[0].id").value(page==0?first:second));
         mvc.perform(get("/api/v1/villages/search").param("direction","DESC; DROP TABLE villages")).andExpect(status().isBadRequest());
     }
+
+    @Test void aliasFanoutDoesNotInflateCountsOrDisplaceHomonymsOnAnyPage() throws Exception {
+        long first=village("Synthetic paged alias", "Synthetic paged alias", "Synthetic paging");
+        long second=village("Synthetic paged alias", "Synthetic paged alias", "Synthetic paging");
+        for (long id : java.util.List.of(first,second)) {
+            for (String kind : java.util.List.of("FORMER","ALTERNATIVE","TRANSLITERATION")) {
+                jdbc.update("INSERT INTO village_names(village_id,name,language_code,name_kind) VALUES (?,'Synthetic paged alias','en',?)",id,kind);
+            }
+        }
+        for (String mode : java.util.List.of("EXACT","PREFIX","CONTAINS")) {
+            for (int page=0;page<3;page++) {
+                var result=mvc.perform(get("/api/v1/villages/search").param("name","Synthetic paged alias")
+                    .param("match",mode).param("size","1").param("page",String.valueOf(page)))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.page").value(page))
+                    .andExpect(jsonPath("$.size").value(1)).andExpect(jsonPath("$.totalElements").value(2))
+                    .andExpect(jsonPath("$.totalPages").value(2));
+                if (page<2) result.andExpect(jsonPath("$.villages.length()").value(1))
+                    .andExpect(jsonPath("$.villages[0].id").value(page==0?first:second));
+                else result.andExpect(jsonPath("$.villages").isEmpty());
+            }
+        }
+        mvc.perform(get("/api/v1/villages/map").param("name","Synthetic paged alias").param("limit","1").param("offset","1"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(2))
+            .andExpect(jsonPath("$.villages[0].id").value(second)).andExpect(jsonPath("$.truncated").value(false));
+    }
+
+    @Test void everySortKeepsNullAndEqualValuesStableAcrossPagesInBothDirections() throws Exception {
+        long first=village("Synthetic null ordering","Synthetic null ordering","Synthetic null ordering");
+        long second=village("Synthetic null ordering","Synthetic null ordering","Synthetic null ordering");
+        long missing=village("Synthetic null ordering",null,null);
+        for (String field : java.util.List.of("id","nameAr","nameEn","governorate")) {
+            for (String direction : java.util.List.of("ASC","DESC")) {
+                java.util.List<Long> expected;
+                if (field.equals("id") && direction.equals("DESC")) expected=java.util.List.of(missing,second,first);
+                else if (!field.equals("nameAr") && direction.equals("DESC")) expected=java.util.List.of(missing,first,second);
+                else expected=java.util.List.of(first,second,missing);
+                for (int page=0;page<3;page++) {
+                    mvc.perform(get("/api/v1/villages/search").param("name","Synthetic null ordering").param("match","EXACT")
+                        .param("sortBy",field).param("direction",direction).param("size","1").param("page",String.valueOf(page)))
+                        .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(3))
+                        .andExpect(jsonPath("$.villages[0].id").value(expected.get(page)));
+                }
+            }
+        }
+    }
+
+    @Test void missingMetadataIsUnknownAndHistoricalDistrictNeverReplacesGovernorate() throws Exception {
+        long unknown=village("Synthetic metadata gap",null,null);
+        long classified=village("Synthetic metadata gap",null,"Jenin");
+        long source=jdbc.queryForObject("INSERT INTO sources(title) VALUES ('Synthetic metadata evidence') RETURNING id",Long.class);
+        jdbc.update("INSERT INTO locality_metadata(village_id,locality_type,historical_status,historical_district,verified_on,identity_source_id) VALUES (?,'VILLAGE','CURRENT','Nablus',CURRENT_DATE,?)",classified,source);
+        for (String endpoint : java.util.List.of("search","map")) {
+            mvc.perform(get("/api/v1/villages/"+endpoint).param("name","Synthetic metadata gap").param("historicalStatus","UNKNOWN"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.villages.length()").value(1))
+                .andExpect(jsonPath("$.villages[0].id").value(unknown))
+                .andExpect(jsonPath("$.villages[0].historicalStatus").value("UNKNOWN"));
+            mvc.perform(get("/api/v1/villages/"+endpoint).param("name","Synthetic metadata gap").param("governorate","Nablus"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.villages").isEmpty());
+            mvc.perform(get("/api/v1/villages/"+endpoint).param("name","Synthetic metadata gap")
+                    .param("governorate","Jenin").param("historicalDistrict","نابلس"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.villages[0].id").value(classified));
+        }
+    }
+
+    @Test void mapAndDirectoryNormalizeClassificationFiltersBeforeValidation() throws Exception {
+        long id=village("Synthetic filter consistency","Synthetic filter consistency","Jenin");
+        long source=jdbc.queryForObject("INSERT INTO sources(title) VALUES ('Synthetic filter evidence') RETURNING id",Long.class);
+        jdbc.update("INSERT INTO locality_metadata(village_id,locality_type,historical_status,verified_on,identity_source_id) VALUES (?,'TOWN','CURRENT',CURRENT_DATE,?)",id,source);
+        for (String endpoint : java.util.List.of("search","map")) {
+            mvc.perform(get("/api/v1/villages/"+endpoint).param("name","Synthetic filter consistency")
+                    .param("localityType"," town ").param("historicalStatus"," current "))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.villages.length()").value(1))
+                .andExpect(jsonPath("$.villages[0].id").value(id));
+        }
+    }
+
+    @Test void arabicFormerNamesAndLiteralEscapesAgreeAcrossDiscoveryApis() throws Exception {
+        long id=village("تجمع اختبار التسمية",null,"Synthetic alias region");
+        jdbc.update("INSERT INTO village_names(village_id,name,language_code,name_kind) VALUES (?,'إِسْمٌ سابق 100%_!\\','ar','FORMER')",id);
+        village("اسم سابق 100XXX",null,"Synthetic alias region");
+        for (String mode : java.util.List.of("EXACT","PREFIX","CONTAINS")) {
+            String term=mode.equals("EXACT")?"اسم سابق 100%_!\\":"اسم سابق 100%_!";
+            mvc.perform(get("/api/v1/villages/search").param("name",term).param("match",mode))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.villages[0].id").value(id));
+        }
+        mvc.perform(get("/api/v1/villages/map").param("name","اسم سابق 100%_!\\"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+            .andExpect(jsonPath("$.villages[0].id").value(id));
+        mvc.perform(get("/api/v1/villages/identity-candidates").param("name","اسم سابق 100%_!\\"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.candidates.length()").value(1))
+            .andExpect(jsonPath("$.candidates[0].id").value(id));
+    }
+
+    @Test void allModesReturnCompleteEmptyPageContractsForAbsentAndMarksOnlyTerms() throws Exception {
+        for (String mode : java.util.List.of("EXACT","PREFIX","CONTAINS")) {
+            for (String term : java.util.List.of("Synthetic impossible absent locality","َُِّ\u200f")) {
+                mvc.perform(get("/api/v1/villages/search").param("name",term).param("match",mode))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.villages").isEmpty())
+                    .andExpect(jsonPath("$.page").value(0)).andExpect(jsonPath("$.size").value(6))
+                    .andExpect(jsonPath("$.totalElements").value(0)).andExpect(jsonPath("$.totalPages").value(0));
+            }
+        }
+        mvc.perform(get("/api/v1/villages/identity-candidates").param("name","Synthetic impossible absent locality"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.candidates").isEmpty())
+            .andExpect(jsonPath("$.hasMore").value(false)).andExpect(jsonPath("$.requiresHumanReview").value(true));
+    }
+
+    @Test void malformedNumbersAndUnsupportedFiltersReturn400AcrossDiscoveryApis() throws Exception {
+        for (String endpoint : java.util.List.of("search","map")) {
+            for (String field : java.util.List.of("localityType","historicalStatus")) {
+                mvc.perform(get("/api/v1/villages/"+endpoint).param(field,"unsupported"))
+                    .andExpect(status().isBadRequest());
+            }
+        }
+        for (String value : java.util.List.of("-1","not-a-number","2147483648")) {
+            mvc.perform(get("/api/v1/villages/search").param("page",value)).andExpect(status().isBadRequest());
+            mvc.perform(get("/api/v1/villages/map").param("offset",value)).andExpect(status().isBadRequest());
+        }
+        for (String value : java.util.List.of("0","51","not-a-number")) {
+            mvc.perform(get("/api/v1/villages/search").param("size",value)).andExpect(status().isBadRequest());
+        }
+        for (String value : java.util.List.of("0","1001","not-a-number")) {
+            mvc.perform(get("/api/v1/villages/map").param("limit",value)).andExpect(status().isBadRequest());
+        }
+        mvc.perform(get("/api/v1/villages/identity-candidates").param("name","x".repeat(181))).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/v1/villages/identity-candidates").param("name","Synthetic").param("governorate","x".repeat(101)))
+            .andExpect(status().isBadRequest());
+    }
 }

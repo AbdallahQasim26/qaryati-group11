@@ -46,6 +46,8 @@ public class VillageMapService {
 
     public MapResponse getMapVillages(String name, String governorate, String localityType,
             String historicalStatus, String historicalDistrict, int limit, int offset) {
+        localityType=clean(localityType).toUpperCase(java.util.Locale.ROOT);
+        historicalStatus=clean(historicalStatus).toUpperCase(java.util.Locale.ROOT);
         com.group11.qaryati.village.VillageService.validateClassification(localityType,historicalStatus);
         if(limit<1 || limit>1000 || offset<0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid map pagination");
         String search = com.group11.qaryati.village.NameSearch.clean(name,180,"name");

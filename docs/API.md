@@ -47,6 +47,25 @@ Search `sortBy` accepts `id`, `nameAr`, `nameEn`, `governorate`; `direction=ASC`
 
 Both paginated search and map search treat `%` and `_` literally and match Arabic أ/إ/آ/ا, ى/ي and ة/ه equivalently. V12 adds NFKC normalization, repeated-whitespace collapse and removal of directional/zero-width marks, without changing stored names. Search parameters are bound values; sort fields are allowlisted. Governorate/district matching accepts mapped Arabic/English labels (for example نابلس/Nablus), while preserving these as separate filters.
 
+Search contract verified on 2026-11-06:
+
+* Directory and map `localityType`/`historicalStatus` filters trim surrounding
+  whitespace and accept either letter case; unsupported values still return 400.
+  All supplied filters combine with AND, including when a name matches an alias.
+* Canonical and multiple alias matches count as one locality. Homonymous rows
+  retain separate IDs, even when all their displayed names are identical.
+* A directory page is `{villages,page,size,totalElements,totalPages}`. No matches
+  returns 200 with an empty list and zero totals. A page beyond the last match
+  returns an empty list while retaining the actual nonzero totals.
+* Empty/omitted names browse the filtered directory. A nonempty term containing
+  only removed Arabic/format marks returns no matches. Identity-candidate lookup
+  requires a nonempty normalized name and returns 400 for marks-only input.
+* Null English names/governorates sort last in ASC and first in DESC. ID remains
+  ascending within equal/null groups for every non-ID sort. These guarantees
+  apply to an unchanged dataset; separate requests do not share a snapshot.
+
+See [the backend audit](QAIS_BACKEND_MILESTONE_AR.md) for verification and limits.
+
 ### Locality extensions (V9)
 
 All village route names and existing JSON fields remain. A basic/search/map locality adds `localityType` (CITY/TOWN/VILLAGE/HAMLET/OTHER or null), `historicalStatus` (CURRENT/HISTORICAL/DEPOPULATED/DESTROYED/UNKNOWN), and nullable `historicalDistrict`. An absent metadata record returns null type and UNKNOWN status. `governorate` may be null for a historical locality and must not be replaced by its historical district.
