@@ -14,7 +14,7 @@ V12 changes search/filter functions and rebuilds those existing indexes; it adds
 no table, column, relationship or new index. V13 adds local sharing identity/history
 tables; V14 adds account activation/version fields, optional legacy role-change reasons,
 and account-state audit history. V15 adds private local Admin credential-change
-audit without storing password hashes or secrets. The 28-table diagram below represents V1–V15.
+audit without storing password hashes or secrets. V16 adds source classification with its history, and conflict flags for human review. The 31-table diagram below represents V1–V16.
 This is the application schema produced in the disposable test database, not a
 claim that migrations were applied to the developer database. The diagram lists
 all application tables and every column; Flyway's bookkeeping table and V8
@@ -253,6 +253,43 @@ erDiagram
         jsonb after_data
         timestamptz published_at
     }
+    source_classifications {
+        bigint source_id PK,FK
+        varchar source_type
+        varchar provenance_level
+        varchar note
+        bigint classified_by FK
+        timestamptz classified_at
+        bigint version
+    }
+    source_classification_changes {
+        bigint id PK
+        bigint source_id FK
+        bigint changed_by FK
+        varchar previous_type
+        varchar previous_level
+        varchar new_type
+        varchar new_level
+        varchar reason
+        timestamptz changed_at
+    }
+    fact_conflict_flags {
+        bigint id PK
+        bigint village_id FK
+        varchar category
+        varchar conflict_type
+        bigint_array record_ids
+        jsonb details
+        char fingerprint
+        varchar status
+        timestamptz detected_at
+        timestamptz last_detected_at
+        bigint reviewed_by FK
+        timestamptz reviewed_at
+        varchar review_note
+        bigint linked_request_id FK
+        timestamptz obsolete_at
+    }
 
     villages ||--o{ village_names : names
     villages ||--o{ village_population : observations
@@ -298,6 +335,13 @@ erDiagram
     village_history_events |o--o{ edit_history_proposals : optional_correction_target
     village_landmarks |o--o{ edit_landmark_proposals : optional_correction_target
     village_names |o--o{ edit_name_proposals : optional_correction_target
+    sources ||--o| source_classifications : reviewer_classification
+    app_users ||--o{ source_classifications : classifier
+    sources ||--o{ source_classification_changes : classification_history
+    app_users ||--o{ source_classification_changes : classifier
+    villages ||--o{ fact_conflict_flags : review_flags
+    app_users |o--o{ fact_conflict_flags : optional_reviewer
+    edit_requests |o--o{ fact_conflict_flags : optional_correction_request
 ```
 
 ## Keys, consistency and normalization
@@ -318,6 +362,8 @@ erDiagram
 | `edit_reviews` | Unique request FK means at most one terminal decision per request. Required reviewer/decision/time; rejection reason and no-self-review are service rules. |
 | `contribution_publications` | Request PK/FK means at most one publication per request. Required locality/category/record/source/after snapshot/time; before snapshot null for addition. `record_id` is qualified by category and **is not a polymorphic foreign key**. The transactional publication service creates the valid pointer. |
 | `app_users`, `auth_sessions` | Unique email; checked role; only hashed session credentials stored. Sessions require user and expiry; deletion of a user cascades sessions. Role administration records administrator, old/new roles and time. |
+| `source_classifications`, `source_classification_changes` | V16. One reviewer classification per source (type and PRIMARY/SECONDARY/TERTIARY provenance) with an optimistic `version`; every decision, including the first, is kept with its reason. Separate from `sources`, so its shared-data row shape is unchanged. |
+| `fact_conflict_flags` | V16. A detected disagreement between two or more published records (`record_ids`, category-qualified, not FKs). Partial unique index on `fingerprint` for OPEN/DISMISSED/CORRECTION_REQUESTED keeps one live flag per exact disagreement. Checks tie reviewer, time and note to human decisions and `obsolete_at` to OBSOLETE. A flag never changes a fact. |
 | `locality_import_runs` | Successful explicit offline apply audit contains exact checksum/time/report. Repeated reviewed applies can add another run; dataset checksum is intentionally not unique. |
 
 Published knowledge stays relational. Separate proposal tables avoid an arbitrary

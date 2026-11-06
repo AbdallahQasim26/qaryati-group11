@@ -33,6 +33,18 @@ All paths below start with `/api/v1`. JSON request/response bodies use English i
 | GET `/admin/contributions` | ADMIN | Paged contributions; `status`, `villageId`, `contributorId` filters |
 | GET `/admin/data-quality` | ADMIN | Paged attention signals and counts; `issue`, `q` filters |
 | GET `/admin/audit` | ADMIN | Paged unified audit; `q`, `action`, `actorId` filters |
+| GET `/quality/summary` | VERIFIER, ADMIN | Counts of incomplete localities, records missing sources, source provenance issues and unresolved conflicts |
+| GET `/quality/missing-sources?category=&villageId=&page=0&size=20` | VERIFIER, ADMIN | Published records without a citation (see [data quality](#source-verification-and-data-quality-v16)) |
+| GET `/quality/incomplete-localities?missing=&page=0&size=20` | VERIFIER, ADMIN | Localities and the fields they lack |
+| GET `/quality/sources?issue=&page=0&size=20` | VERIFIER, ADMIN | Sources with their classification, provenance issues and usage count |
+| GET `/quality/sources/{id}` | VERIFIER, ADMIN | Provenance report, retrieval metadata, usage by table and classification history |
+| PUT `/quality/sources/{id}/classification` | VERIFIER, ADMIN | `{sourceType, provenanceLevel, note?, reason, expectedVersion?}`; audited, versioned; never edits the source |
+| POST `/quality/conflicts/scan?villageId=` | VERIFIER, ADMIN | Detects disagreements between published facts and records flags; changes no fact |
+| GET `/quality/conflicts?status=&category=&villageId=&page=0&size=20` | VERIFIER, ADMIN | Conflict flags; unresolved (OPEN, CORRECTION_REQUESTED) by default |
+| GET `/quality/conflicts/{id}` | VERIFIER, ADMIN | One flag with the disagreeing values |
+| POST `/quality/conflicts/{id}/review` | VERIFIER, ADMIN | `{decision: DISMISSED or CORRECTION_REQUESTED, note, linkedRequestId?}` on an OPEN flag; final; changes no fact |
+| GET `/quality/edit-requests/{id}/conflicts` | VERIFIER, ADMIN | Published records a proposal would disagree with if approved; read-only |
+| GET `/quality/villages/{id}/versions?category=&recordId=&page=0&size=20` | VERIFIER, ADMIN | Read-only history of approved changes with reviewer, evidence, times and reasons |
 
 Full dashboard DTOs, filters, account version checks, security rules and quality
 signal definitions: [ADMINISTRATION.md](ADMINISTRATION.md).
@@ -382,6 +394,55 @@ Validation/domain errors use 400, not 422; nonexisting referenced IDs use 404;
 duplicates/stale state/constraint/concurrency conflicts use 409. No partial
 publication is retained on a failing transaction. Security errors use the same
 three fields plus the legacy `error` alias. API tests cover every status class.
+
+## Source verification and data quality (V16)
+
+Every endpoint under `/quality` needs a VERIFIER or ADMIN account. The role is read from the database on each request, so a token issued before a demotion or deactivation is refused. Cookie requests that change data need `X-Qaryati-Request: 1` like every other write. Pages take `page` from 0 and `size` 1–100; other values, and unknown filter values, return 400. Unknown IDs return 404.
+
+**Nothing here publishes or edits a fact.** A published fact still changes only through an approved `CORRECT_FACT` request in the existing review workflow, under its existing rules.
+
+### Source classification and provenance
+
+A source can be classified by a reviewer. `sourceType` is one of OFFICIAL_STATISTICS, GOVERNMENT_RECORD, ARCHIVAL_DOCUMENT, ACADEMIC_PUBLICATION, REFERENCE_WORK, GEOGRAPHIC_DATABASE, NEWS_MEDIA, ORAL_TESTIMONY, COMMUNITY_CONTRIBUTION or OTHER, and `provenanceLevel` is PRIMARY, SECONDARY or TERTIARY. A `reason` is required. The first classification omits `expectedVersion`; later ones must send the current `version`, otherwise 409, and an unchanged classification is also 409. Every decision is kept, with its reason, in the source's `history`. Unclassified sources are reported as such; no classification is inferred.
+
+The provenance report derives these issues from what is recorded:
+
+| Issue | Meaning |
+| --- | --- |
+| `UNCLASSIFIED` | No reviewer classification |
+| `NOT_TRACEABLE` | No URL, and no publisher with a publication year |
+| `INVALID_URL` | A URL that is not HTTP(S) with a host |
+| `INSECURE_URL` | An `http://` URL |
+| `NO_RETRIEVAL_DATE` | An online source without retrieval metadata in `source_metadata` |
+| `NO_PUBLISHER` | No publisher |
+
+### Conflicting facts
+
+A scan compares published records within each locality:
+
+| Type | Records that disagree |
+| --- | --- |
+| `POPULATION_VALUE_DISAGREEMENT` | Population records for the same year with different counts |
+| `HISTORY_DATE_DISAGREEMENT` | History events with the same normalized title and different years (undated events are not compared) |
+| `LANDMARK_CATEGORY_DISAGREEMENT` | Landmarks with the same normalized name and different categories |
+
+Each disagreement becomes one flag with the records and their values in `details`. Scanning again does not duplicate it. Approving a fact runs the same detection for that locality after publication, so a new disagreement is flagged at once; this never blocks or alters the approval.
+
+A reviewer decides an OPEN flag once, with a note:
+- `DISMISSED`: the values can stand together, for example a census and an estimate. The same disagreement is not raised again while the values are unchanged.
+- `CORRECTION_REQUESTED`: a record needs correcting. `linkedRequestId` may name a `CORRECT_FACT` request for one of the flagged records in the same locality and category.
+
+When a later scan no longer finds the disagreement, because an approved correction changed the values, OPEN and CORRECTION_REQUESTED flags become `OBSOLETE`. Unresolved means OPEN or CORRECTION_REQUESTED.
+
+`GET /quality/edit-requests/{id}/conflicts` shows a reviewer, before deciding, which published records a pending population, history or landmark proposal would disagree with, and any unresolved flags on its target.
+
+### Version history
+
+`GET /quality/villages/{id}/versions` lists approved changes to a locality, newest first, from the workflow's own records. Each version has the request and change type, the record and its version number, the contributor and reviewer (ID and display name only), submission, approval and publication times, the reviewer's reason, the evidence (source, its classification and the claim note), and the before and after snapshots. Approvals made before snapshots existed have `snapshotAvailable:false` and no snapshots. Pending and rejected requests are not versions. `recordId` requires `category`.
+
+### Data quality
+
+`missing-sources` lists published records without a citation: LOCALITY (no source link at all), LOCATION (coordinates with no citation holding exactly that pair), ALTERNATIVE_NAME, LANDMARK, AGRICULTURE and FACILITY. Population and history always have a source in the schema. `incomplete-localities` lists the fields each locality lacks: NAME_EN, COORDINATES, LOCATION_DESCRIPTION, NAME_ORIGIN, LOCALITY_TYPE (missing or OTHER), HISTORICAL_STATUS (missing or UNKNOWN), REGION (no governorate and no historical district), POPULATION and HISTORY. These are the same definitions as the Admin dashboard's incomplete flag.
 
 ## External evidence API
 
