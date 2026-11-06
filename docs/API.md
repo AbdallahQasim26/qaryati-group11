@@ -37,6 +37,12 @@ All paths below start with `/api/v1`. JSON request/response bodies use English i
 Full dashboard DTOs, filters, account version checks, security rules and quality
 signal definitions: [ADMINISTRATION.md](ADMINISTRATION.md).
 
+There is no public Admin password/email reset endpoint. Explicit local DB-owner
+maintenance uses the [secure local reset procedure](LOCAL_ADMIN_RESET_AR.md),
+which preserves the account ID/role/activation, revokes sessions and records a
+private `CREDENTIAL_RESET` audit event (V15). Admin audit action filters accept
+that action; its `actorId` is null because no application session performs it.
+
 Search `sortBy` accepts `id`, `nameAr`, `nameEn`, `governorate`; `direction=ASC` (default) or `DESC` selects its direction. Non-ID sorts retain ascending ID as a deterministic tie-breaker. Page indexes start at zero. The compatibility `/villages` route is capped at 1,000; use `/search` for complete enumeration. `name` is limited to 180 characters; governorate/district to 100. Invalid modes, limits and offsets above Integer.MAX_VALUE return 400. Matching modes do not imply relevance ranking; see [SEARCH_DESIGN.md](SEARCH_DESIGN.md).
 
 Both paginated search and map search treat `%` and `_` literally and match Arabic أ/إ/آ/ا, ى/ي and ة/ه equivalently. V12 adds NFKC normalization, repeated-whitespace collapse and removal of directional/zero-width marks, without changing stored names. Search parameters are bound values; sort fields are allowlisted. Governorate/district matching accepts mapped Arabic/English labels (for example نابلس/Nablus), while preserving these as separate filters.

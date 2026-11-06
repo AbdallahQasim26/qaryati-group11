@@ -32,6 +32,14 @@ data endpoints enforce ADMIN authorization; their public static shell contains
 no account data. Read-only quality signals never merge localities or publish
 unverified information. See [administration contracts and limits](ADMINISTRATION.md).
 
+Existing Admin email/password maintenance is an explicit offline DB-owner tool,
+separate from first-account bootstrap. It reuses the project password policy and
+encoder, targets the exact existing active Admin ID/email/version, serializes with
+role administration, and commits the credential change, session revocation and
+V15 private audit together. It has no HTTP endpoint, automatic migration or startup
+reset. See [local maintenance](LOCAL_ADMIN_RESET_AR.md) and
+[Java 25 / IDE verification](JAVA_DIAGNOSTICS.md).
+
 ## Architectural drivers and choice
 
 The backend is an **evolutionary modular monolith**: one Spring Boot process,

@@ -27,7 +27,7 @@ final class SharedTables {
         return new Table(name,words(keys),words(columns),references,new HashSet<>(words(required)));
     }
     static Table get(String name){return ALL.stream().filter(t->t.name().equals(name)).findFirst().orElseThrow(()->new IllegalArgumentException("Unsupported public entity"));}
-    static String names(){return String.join(",",ALL.stream().map(Table::name).toList());}
+    static String names(){return String.join(",",ALL.stream().map(table->table.name()).toList());}
     static List<String> natural(Table table,Map<String,Object> values){return switch(table.name()){
         case "sources"->values.get("url")!=null?List.of("url"):List.of("title","publisher","published_year");
         case "village_names"->List.of("village_id","name","language_code","name_kind");

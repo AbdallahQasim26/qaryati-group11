@@ -1,7 +1,5 @@
 .admin-page .page-heading { margin-block:2rem; }
 .admin-page section { scroll-margin-top:1rem; margin-block:1.5rem; }
-.admin-nav { display:flex; flex-wrap:wrap; gap:.75rem 1.5rem; padding:1rem; background:var(--forest-tint); border-radius:var(--radius); }
-.admin-nav a { font-weight:600; }
 .admin-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:1rem; margin-block:1rem; }
 .admin-stat { padding:1rem; background:var(--sand); border-radius:var(--radius); }
 .admin-stat strong { display:block; font-size:1.75rem; color:var(--forest); }
@@ -12,6 +10,10 @@
 .admin-list { display:grid; gap:1rem; }
 .admin-row { border:1px solid var(--line); border-radius:var(--radius); padding:1rem; overflow-wrap:anywhere; }
 .admin-row h3 { margin-block-start:0; }
+.admin-page #recentActivity { display:grid; gap:var(--space-2); }
+.admin-page #recentActivity .admin-row { padding:var(--space-3) var(--space-4); background:var(--ivory); }
+.admin-page #recentActivity h3 { font-size:1rem; margin-block:0 var(--space-1); }
+.admin-page #recentActivity p { font-size:.8125rem; line-height:1.8; margin-block:var(--space-1); }
 .admin-row .actions { display:flex; flex-wrap:wrap; gap:.75rem; align-items:end; }
 .admin-row .actions > label { flex:1 1 180px; }
 .admin-row textarea { min-height:5rem; }
@@ -20,4 +22,4 @@
 .admin-page .table-scroll { max-width:100%; overflow:auto; }
 .admin-page table { min-width:480px; }
 .admin-page .pager { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:1rem; margin-block-start:1.5rem; }
-@media(max-width:640px) { .admin-page .card { padding:1rem; } .admin-filters > div { flex-basis:100%; } .admin-nav { gap:1rem; } }
+@media(max-width:640px) { .admin-page .card { padding:1rem; } .admin-filters > div { flex-basis:100%; } }

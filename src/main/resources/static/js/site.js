@@ -549,7 +549,9 @@ window.Qaryati = (() => {
         const [path, hash] = item.href.split('#');
         const here = location.pathname === '/index.html' ? '/' : location.pathname;
         if (path !== here) return false;
-        return !hash || (location.hash || '#accountSection') === '#' + hash;
+        const aliases = {account:'accountSection','edit-request':'editorSection','my-requests':'mineSection','review-queue':'reviewSection',permissions:'adminSection'};
+        const currentHash = location.hash.slice(1) || 'accountSection';
+        return !hash || (aliases[currentHash] || currentHash) === hash;
     }
     let navSignature;
     function renderNav() {
@@ -629,6 +631,7 @@ window.Qaryati = (() => {
     renderNav();
     renderAccount();
     addEventListener('hashchange', renderNav);
+    document.addEventListener('qaryati:tabchange', renderNav);
     auth.ready = auth.refresh();
     // A page restored by the back button, or a tab returned to, may show a login that has since ended.
     addEventListener('pageshow', event => { if (event.persisted) auth.refresh(); });

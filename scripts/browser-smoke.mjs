@@ -14,6 +14,7 @@ import {localityChecks} from './locality-browser-checks.mjs';
 import {authChecks, expectedAuthResponse} from './auth-browser-checks.mjs';
 import {communityChecks} from './community-browser-checks.mjs';
 import {adminChecks} from './admin-browser-checks.mjs';
+import {openSection,tabChecks} from './tab-browser-checks.mjs';
 
 const workspace = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const driver = join(workspace, 'target/browser-qa/node_modules/playwright/index.mjs');
@@ -133,6 +134,7 @@ async function register(page, name) {
     return {...user,email};
 }
 async function setRole(page, id, role) {
+    await openSection(page,'permissions');
     await page.locator('#roleForm [name=userId]').fill(String(id));
     await page.locator('#roleForm [name=role]').selectOption(role);
     const changed = page.waitForResponse(r => r.url().endsWith('/users/' + id + '/role'));
@@ -166,6 +168,7 @@ async function audit(page, path, name, ready) {
     await page.setViewportSize({width:1280,height:900});
 }
 async function submit(page, name) {
+    await openSection(page,'edit-request');
     await page.locator('#editForm [name=nameAr]').fill(name);
     await page.locator('#editForm [name=nameEn]').fill('Synthetic browser fixture');
     await page.locator('#editForm [name=governorate]').fill('Test');
@@ -180,6 +183,7 @@ async function submit(page, name) {
     return (await response.json()).id;
 }
 async function review(page, id, decision) {
+    await openSection(page,'review-queue');
     await page.locator('#reloadPending').click();
     const item = page.locator('#pendingList .item').filter({hasText:'#' + id + ' —'});
     await item.getByRole('button', {name:'عرض التفاصيل والمقارنة'}).click();
@@ -821,23 +825,26 @@ try {
     let visitor, editor, verifier;
     await check('registration login and visitor permissions', async () => {
         visitor = await register(visitorPage, 'visitor'); await login(visitorPage, visitor.email);
+        await openSection(visitorPage,'edit-request');
         assert.equal(await visitorPage.locator('#editorSection').isVisible(), true);
         assert.equal(await visitorPage.locator('#reviewSection').isVisible(), false);
         assert.equal(await visitorPage.locator('#adminSection').isVisible(), false);
         editor = await register(editorPage, 'editor'); verifier = await register(verifierPage, 'verifier');
     });
     await check('admin role management and role-specific interfaces', async () => {
-        await login(adminPage, adminEmail); await adminPage.locator('#reloadUsers').click();
+        await login(adminPage, adminEmail); await openSection(adminPage,'permissions');await adminPage.locator('#reloadUsers').click();
         assert.deepEqual(await adminPage.locator('#roleForm [name=role] option').evaluateAll(options => options.map(option => option.value)),
             ['VISITOR','EDITOR','VERIFIER','ADMIN']);
         const listed=await adminPage.evaluate(async()=>(await(await fetch('/api/v1/admin/users?size=10&page=0')).json()).content);
         await until(async () => (await adminPage.locator('#userList').textContent()).includes('#'+listed[0].id+' —'), 'Admin first user page');
         await setRole(adminPage, editor.id, 'EDITOR'); await setRole(adminPage, verifier.id, 'VERIFIER');
         await login(editorPage, editor.email); await login(verifierPage, verifier.email);
+        await openSection(editorPage,'edit-request');await openSection(verifierPage,'review-queue');
         assert.ok(await editorPage.locator('#editorSection').isVisible());
         assert.equal(await editorPage.locator('#reviewSection').isVisible(), false);
         assert.ok(await verifierPage.locator('#reviewSection').isVisible());
-        assert.equal(await verifierPage.locator('#editorSection').isVisible(), true);
+        assert.equal(await verifierPage.locator('#editorSection').isVisible(), false);
+        assert.equal(await verifierPage.locator('[data-tab-target="edit-request"]').isVisible(), true);
     });
     await check('navigation follows the role, which never grants access', async () => {
         const has = async (page, label) => (await navLabels(page)).includes(label);
@@ -849,7 +856,7 @@ try {
         await adminPage.locator('#adminSection').waitFor({state:'visible'});
         assert.equal(await adminPage.locator('#loginForm').isVisible(), false);
         // Legacy contribution/role forms remain supported alongside the dashboard.
-        await adminPage.goto(base + '/review.html');
+        await adminPage.goto(base + '/review.html#review-queue');
         await adminPage.locator('#reviewSection').waitFor({state:'visible'});
         await visitorPage.evaluate(() => { location.hash = '#adminSection'; });
         await until(() => visitorPage.locator('#accessNotice').isVisible(), 'Denied section explained');
@@ -893,7 +900,7 @@ try {
         await verifierPage.reload();
         await verifierPage.locator('#reviewSection').waitFor({state:'visible'});
         const otherTab = await verifierPage.context().newPage();
-        await otherTab.goto(base + '/review.html');
+        await otherTab.goto(base + '/review.html#review-queue');
         await otherTab.locator('#reviewSection').waitFor({state:'visible'});
         assert.ok((await navLabels(otherTab)).includes('مراجعة الطلبات'));
         await otherTab.close();
@@ -910,7 +917,7 @@ try {
         assert.equal((await api('/api/v1/villages')).length, 5);
         await review(verifierPage, approved, 'APPROVED');
         assert.equal((await api('/api/v1/villages')).length, 6);
-        await editorPage.locator('#reloadMine').click();
+        await openSection(editorPage,'my-requests');await editorPage.locator('#reloadMine').click();
         await until(async () => (await editorPage.locator('#mineList').textContent()).includes('مقبول'), 'Editor approval history');
     });
     await check('required rejection reason and unchanged publication', async () => {
@@ -986,16 +993,18 @@ try {
         assert.equal(await editorPage.locator('#accessNotice').isVisible(), false);
     });
     await check('role revocation and draft clearing', async () => {
-        await setRole(adminPage, editor.id, 'VISITOR'); await editorPage.locator('#reloadMine').click();
+        await openSection(editorPage,'my-requests');await setRole(adminPage, editor.id, 'VISITOR'); await editorPage.locator('#reloadMine').click();
         await editorPage.locator('#loginForm').waitFor({state:'visible'});
         assert.equal(await editorPage.locator('#editForm [name=nameAr]').inputValue(), '');
         assert.equal(await editorPage.locator('#editorSection').isVisible(), false);
     });
     await check('a failed logout says so, and a real one ends the session everywhere', async () => {
+        await openSection(visitorPage,'account');
         await visitorPage.route('**/api/v1/auth/logout', route => route.abort());
         await visitorPage.locator('#logout').click();
         await until(async () => (await visitorPage.locator('#authFeedback').textContent()).includes('لم نغيّر حالة حسابك'), 'Failed logout is honest');
-        assert.ok(await visitorPage.locator('#mineSection').isVisible());
+        assert.ok(await visitorPage.locator('#authAccount').isVisible());
+        assert.ok(await visitorPage.locator('[data-tab-target="my-requests"]').isVisible());
         await visitorPage.unroute('**/api/v1/auth/logout');
         const otherTab = await visitorPage.context().newPage();
         await otherTab.goto(base + '/statistics.html'); await otherTab.locator('.account-name').waitFor();
@@ -1009,6 +1018,7 @@ try {
     await check('session expiry on the server returns the page to logged out', async () => {
         const page = await newPage();
         await login(page, visitor.email);
+        await openSection(page,'my-requests');
         await page.context().clearCookies();
         await page.locator('#reloadMine').click();
         await page.locator('#loginForm').waitFor({state:'visible'});
@@ -1050,6 +1060,7 @@ try {
     if(!authOnly)await communityChecks({base,api,newPage,check,until,results,password,adminEmail,runId});
     if(!communityOnly)await authChecks({base,api,newPage,check,until,results,workspace,password,adminEmail,runId});
     if(!authOnly && !communityOnly)await adminChecks({base,api,newPage,check,until,audit,password,adminEmail,runId});
+    if(!authOnly && !communityOnly)await tabChecks({base,api,newPage,check,until,audit,password,adminEmail,results,runId});
     await check('browser runtime and resource checks', async () => {
         assert.deepEqual(accessibilityProblems, []);
         assert.deepEqual(runtimeErrors, []); assert.deepEqual(unexpectedConsole, []); assert.deepEqual(unexpectedResponses, []);

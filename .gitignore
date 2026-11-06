@@ -4,14 +4,19 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
-### STS ###
+### Eclipse / STS / generated VS Code Java metadata ###
+# VS Code Java also uses JDT/m2e; generated metadata is not shared build input.
 .apt_generated
+.apt_generated_tests/
 .classpath
 .factorypath
 .project
 .settings
 .springBeans
 .sts4-cache
+/.metadata/
+/.recommenders/
+/.externalToolBuilders/
 
 ### IntelliJ IDEA ###
 .idea

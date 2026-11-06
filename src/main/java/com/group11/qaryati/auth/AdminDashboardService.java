@@ -43,7 +43,7 @@ public class AdminDashboardService {
         }
         if(action!=null && !action.isBlank()) {
             action=action.trim().toUpperCase(Locale.ROOT);
-            if(!Set.of("ROLE_CHANGED","ACCOUNT_CHANGED","SUBMITTED","APPROVED","REJECTED","LOCALITY_IMPORT","SHARED_EXPORT","SHARED_IMPORT").contains(action)) throw AdminService.bad("Invalid audit action");
+            if(!Set.of("ROLE_CHANGED","ACCOUNT_CHANGED","CREDENTIAL_RESET","SUBMITTED","APPROVED","REJECTED","LOCALITY_IMPORT","SHARED_EXPORT","SHARED_IMPORT").contains(action)) throw AdminService.bad("Invalid audit action");
             where+=" AND action=?";args.add(action);
         }
         if(actor!=null) { if(actor<1)throw AdminService.bad("Invalid actor ID");where+=" AND actor_id=?";args.add(actor); }
@@ -87,6 +87,8 @@ public class AdminDashboardService {
             new_role::text AS new_value,changed_at AS occurred_at FROM user_role_changes
           UNION ALL SELECT 'account:'||id,'ACCOUNT_CHANGED',changed_by,'USER',user_id,reason,
             previous_active::text,new_active::text,changed_at FROM user_account_changes
+          UNION ALL SELECT 'credential:'||id,'CREDENTIAL_RESET',NULL,'USER',user_id,
+            'Explicit local DB-owner credential reset',previous_email,new_email,changed_at FROM admin_credential_changes
           UNION ALL SELECT 'submission:'||id,'SUBMITTED',editor_id,'CONTRIBUTION',id,NULL,NULL,'PENDING',created_at FROM edit_requests
           UNION ALL SELECT 'review:'||id,decision,reviewer_id,'CONTRIBUTION',request_id,comment,'PENDING',decision,reviewed_at FROM edit_reviews
           UNION ALL SELECT 'import:'||id,'LOCALITY_IMPORT',NULL,'IMPORT_RUN',id,'Reviewed offline dataset',NULL,dataset_sha256,applied_at FROM locality_import_runs

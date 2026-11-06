@@ -102,7 +102,7 @@
         const url = new URL(location.href);
         url.searchParams.set('mode', next);
         // Keep a requested contribution/review section and the village query intact.
-        if (!url.hash || ['#loginForm', '#registerForm', '#accountSection'].includes(url.hash)) {
+        if (!url.hash || ['#loginForm', '#registerForm', '#accountSection', '#account'].includes(url.hash)) {
             url.hash = next === 'register' ? 'registerForm' : 'loginForm';
         }
         history.replaceState(history.state, '', url);
@@ -232,8 +232,7 @@
             if (action === 'login') {
                 clearPasswords();
                 auth.set(result.user, {reason: 'login'});
-                feedback('تم تسجيل الدخول بنجاح. أهلًا بك في قريتي.', 'success',
-                    !['#editorSection', '#mineSection', '#reviewSection', '#adminSection'].includes(location.hash));
+                feedback('تم تسجيل الدخول بنجاح. أهلًا بك في قريتي.', 'success', !byId('accountSection').hidden);
             } else {
                 form.reset();
                 clearPasswords();
@@ -296,7 +295,7 @@
     addEventListener('hashchange', () => {
         const state = snapshot();
         if (state.pending) return;
-        if (['#loginForm', '#registerForm', '#accountSection'].includes(location.hash)) {
+        if (['#loginForm', '#registerForm', '#accountSection', '#account'].includes(location.hash)) {
             setMode(requestedMode(), {updateUrl: false, moveFocus: false});
             focus(state.status === 'authenticated' ? byId('accountSection') : byId('authHeading'));
         }

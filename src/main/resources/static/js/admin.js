@@ -3,14 +3,15 @@
     const $=id=>document.getElementById(id), el=Qaryati.element;
     const roles={VISITOR:'زائر',EDITOR:'محرر',VERIFIER:'مدقق',ADMIN:'مسؤول'};
     const status={PENDING:'قيد المراجعة',APPROVED:'مقبولة',REJECTED:'مرفوضة'};
-    const actions={ROLE_CHANGED:'تغيير دور',ACCOUNT_CHANGED:'حالة حساب',SUBMITTED:'إرسال مساهمة',APPROVED:'موافقة',REJECTED:'رفض',LOCALITY_IMPORT:'استيراد منسق',SHARED_EXPORT:'تصدير مشترك',SHARED_IMPORT:'استيراد مشترك'};
+    const actions={ROLE_CHANGED:'تغيير دور',ACCOUNT_CHANGED:'حالة حساب',CREDENTIAL_RESET:'إعادة ضبط اعتماد مدير محليًا',SUBMITTED:'إرسال مساهمة',APPROVED:'موافقة',REJECTED:'رفض',LOCALITY_IMPORT:'استيراد منسق',SHARED_EXPORT:'تصدير مشترك',SHARED_IMPORT:'استيراد مشترك'};
     const categories={VILLAGE:'بيانات التجمع',POPULATION:'السكان',HISTORY:'التاريخ',LANDMARK:'معلم',ALTERNATIVE_NAME:'اسم بديل'};
     const dates=value=>value?new Date(value).toLocaleString('ar-u-nu-latn'):'';
     const page={users:0,contributions:0,quality:0,audit:0}, revision={};
     let current=null,epoch=0;
+    const sectionTabs=new QaryatiSectionTabs($('adminSection'),{defaultTab:'overview',isAvailable:()=>current?.role==='ADMIN'});
     function message(text) { $('adminMessage').textContent=text; $('adminMessage').hidden=!text; }
     function clear() {
-        epoch++;current=null;$('adminSection').hidden=true;
+        epoch++;current=null;$('adminSection').hidden=true;sectionTabs.refresh();
         for(const id of ['adminStats','recentActivity','adminUsers','adminContributions','adminQuality','qualityStats','adminAudit']) $(id).replaceChildren();
         message('');
     }
@@ -155,6 +156,7 @@
     function state(snapshot) {
         if(snapshot.status==='authenticated' && snapshot.user.role==='ADMIN'){
             if(current?.id===snapshot.user.id)return;current=snapshot.user;epoch++;$('adminSection').hidden=false;$('adminNotice').hidden=true;
+            sectionTabs.refresh();
             Promise.all([overview(),...Object.keys(page).map(load)]).catch(e=>message(e.message));
         }else{
             clear();$('adminNotice').hidden=false;

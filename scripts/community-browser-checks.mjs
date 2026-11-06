@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {join} from 'node:path';
+import {openSection} from './tab-browser-checks.mjs';
 
 /** Real forms, cookies, CSRF, PostgreSQL and reviewer actions; no request-body overrides. */
 export async function communityChecks({base,api,newPage,check,until,results,password,adminEmail,runId}) {
@@ -8,7 +9,7 @@ export async function communityChecks({base,api,newPage,check,until,results,pass
     const admin=await api('/api/v1/auth/login','POST',{email:adminEmail,password});
     await api('/api/v1/admin/users/'+verifier.id+'/role','PATCH',{role:'VERIFIER'},admin.accessToken);
     const memberPage=await newPage(),reviewerPage=await newPage();
-    async function login(page,email){await page.goto(base+'/review.html');await page.locator('#loginForm [name=email]').fill(email);await page.locator('#loginForm [name=password]').fill(password);await page.locator('#loginForm button[type=submit]').click();await page.locator('#editorSection').waitFor({state:'visible'});}
+    async function login(page,email){await page.goto(base+'/review.html');await page.locator('#loginForm [name=email]').fill(email);await page.locator('#loginForm [name=password]').fill(password);await page.locator('#loginForm button[type=submit]').click();await openSection(page,'edit-request');}
     async function citation(page,mode='URL') {
         await page.locator('#submission-evidenceMode').selectOption(mode);
         if(mode!=='EXISTING')await page.locator('#submission-evidence-title').fill('Synthetic community source '+runId);
@@ -18,6 +19,7 @@ export async function communityChecks({base,api,newPage,check,until,results,pass
     }
     async function submit(){const saved=memberPage.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/api/v1/edit-requests'));await memberPage.locator('#editForm button[type=submit]').click();const response=await saved;assert.equal(response.status(),201);const result=await response.json();await until(async()=>!(await memberPage.locator('#editForm button[type=submit]').isDisabled()),'Community submission finished');return result.id;}
     async function review(id,decision='APPROVED'){
+        await openSection(reviewerPage,'review-queue');
         await reviewerPage.locator('#reloadPending').click();
         const item=reviewerPage.locator('#pendingList .item').filter({hasText:'#'+id+' —'});
         await item.getByRole('button',{name:'عرض التفاصيل والمقارنة'}).click();await item.locator('table').waitFor();

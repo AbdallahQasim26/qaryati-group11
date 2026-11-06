@@ -22,7 +22,7 @@ public final class SharedDataCodec {
     public byte[] encode(SharedDataset dataset) {
         validate(dataset);
         var rows=dataset.records().stream().map(row->new SharedDataset.Row(row.key(),row.entity(),values(SharedTables.get(row.entity()),row.values()),row.ancestors().stream().sorted().toList()))
-            .sorted(Comparator.comparing(SharedDataset.Row::entity).thenComparing(SharedDataset.Row::key)).toList();
+            .sorted(Comparator.comparing((SharedDataset.Row row)->row.entity()).thenComparing(row->row.key())).toList();
         return (json.writerWithDefaultPrettyPrinter().writeValueAsString(new SharedDataset(2,"qaryati-public",rows)).replace("\r\n","\n")+"\n").getBytes(StandardCharsets.UTF_8);
     }
     String hash(Map<String,Object> values){return LocalityImporter.sha256(json.writeValueAsBytes(new TreeMap<>(values)));}
@@ -40,7 +40,7 @@ public final class SharedDataCodec {
         }
         Map<String,List<String>> externalByVillage=new HashMap<>();Map<String,String> districts=new HashMap<>();
         for(var row:dataset.records()){
-            if(row.entity().equals("locality_external_ids"))externalByVillage.computeIfAbsent((String)row.values().get("village_id"),_ ->new ArrayList<>()).add(row.values().get("provider")+":"+row.values().get("external_id"));
+            if(row.entity().equals("locality_external_ids"))externalByVillage.computeIfAbsent((String)row.values().get("village_id"),ignoredVillageId ->new ArrayList<>()).add(row.values().get("provider")+":"+row.values().get("external_id"));
             if(row.entity().equals("locality_metadata"))districts.put((String)row.values().get("village_id"),Objects.toString(row.values().get("historical_district"),""));
         }
         Set<String> external=new HashSet<>(),observations=new HashSet<>(),contents=new HashSet<>(),urls=new HashSet<>(),naturalKeys=new HashSet<>();

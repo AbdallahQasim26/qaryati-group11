@@ -1,7 +1,6 @@
 package com.group11.qaryati;
 
 import com.group11.qaryati.locality.*;
-import java.nio.file.*;
 import java.util.*;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.*;

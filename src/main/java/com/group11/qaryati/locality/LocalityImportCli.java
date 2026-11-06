@@ -62,7 +62,7 @@ public final class LocalityImportCli {
         if(!preview.ready()) System.exit(2);
     }
 
-    static DriverManagerDataSource localDataSource() {
+    public static DriverManagerDataSource localDataSource() {
         String url=System.getenv("DB_URL");
         if(url==null || !url.matches("jdbc:postgresql://(localhost|127\\.0\\.0\\.1|\\[::1\\]):[0-9]+/[A-Za-z0-9_]+"))
             throw new IllegalArgumentException("Only explicit loopback PostgreSQL targets without URL parameters are permitted");
