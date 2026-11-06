@@ -4,8 +4,9 @@ Schema source: unchanged Flyway V1-V9 plus
 [`V10__sourced_fact_contributions.sql`](../src/main/resources/db/migration/V10__sourced_fact_contributions.sql)
 and [`V11__anchored_name_search_indexes.sql`](../src/main/resources/db/migration/V11__anchored_name_search_indexes.sql).
 V12 changes search/filter functions and rebuilds those existing indexes; it adds
-no table, column, relationship or new index. The 24-table diagram below therefore
-remains the real migrated relational schema, verified again on 2026-11-05.
+no table, column, relationship or new index. V13 adds local sharing identity/history
+tables; V14 adds account activation/version fields, optional legacy role-change reasons,
+and account-state audit history. The 27-table diagram below represents V1–V14.
 This is the application schema produced in the disposable test database, not a
 claim that migrations were applied to the developer database. The diagram lists
 all application tables and every column; Flyway's bookkeeping table and V8
@@ -111,6 +112,8 @@ erDiagram
         varchar password_hash
         varchar role
         timestamptz created_at
+        boolean active
+        bigint admin_version
     }
     edit_requests {
         bigint id PK
@@ -146,6 +149,16 @@ erDiagram
         bigint changed_by FK
         varchar previous_role
         varchar new_role
+        timestamptz changed_at
+        varchar reason
+    }
+    user_account_changes {
+        bigint id PK
+        bigint user_id FK
+        bigint changed_by FK
+        boolean previous_active
+        boolean new_active
+        varchar reason
         timestamptz changed_at
     }
     village_location_sources {
@@ -255,6 +268,8 @@ erDiagram
     app_users ||--o{ edit_reviews : reviews
     app_users ||--o{ user_role_changes : target_user
     app_users ||--o{ user_role_changes : administrator
+    app_users ||--o{ user_account_changes : account_target
+    app_users ||--o{ user_account_changes : administrator
     edit_requests ||--o| edit_reviews : terminal_decision
     edit_requests ||--o| edit_population_proposals : typed_population
     edit_requests ||--o| edit_history_proposals : typed_history

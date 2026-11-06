@@ -87,4 +87,7 @@ public final class EditDtos {
             Long targetRecordId, String baseline, Evidence evidence,
             java.util.Map<String, Object> currentFact,
             java.util.Map<String, Object> publication) { }
+
+    public record RequestPage(java.util.List<RequestItem> content,int number,int size,
+            long totalElements,long totalPages,boolean first,boolean last) { }
 }

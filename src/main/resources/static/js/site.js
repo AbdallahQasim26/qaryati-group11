@@ -538,7 +538,7 @@ window.Qaryati = (() => {
         {href: '/statistics.html', label: 'الإحصائيات'},
         {href: '/review.html#editorSection', label: 'اقتراح تعديل', roles: ['VISITOR', 'EDITOR', 'VERIFIER', 'ADMIN']},
         {href: '/review.html#reviewSection', label: 'مراجعة الطلبات', roles: ['VERIFIER', 'ADMIN']},
-        {href: '/review.html#adminSection', label: 'الإدارة', roles: ['ADMIN']},
+        {href: '/admin.html', label: 'الإدارة', roles: ['ADMIN']},
     ];
     const SEARCHLESS_PAGES = ['/', '/index.html', '/villages.html'];
     const nav = element('nav', '', 'site-nav');
@@ -562,7 +562,7 @@ window.Qaryati = (() => {
             if (item.roles && !item.roles.includes(role)) continue;
             const link = element('a', item.label);
             link.href = item.href;
-            link.dataset.navPage = ({'/':'home','/villages.html':'discover','/map.html':'map','/compare.html':'compare','/favorites.html':'favorites','/statistics.html':'statistics','/review.html#accountSection':'account','/review.html#editorSection':'editor','/review.html#reviewSection':'review','/review.html#adminSection':'admin'})[item.href];
+            link.dataset.navPage = ({'/':'home','/villages.html':'discover','/map.html':'map','/compare.html':'compare','/favorites.html':'favorites','/statistics.html':'statistics','/review.html#accountSection':'account','/review.html#editorSection':'editor','/review.html#reviewSection':'review','/review.html#adminSection':'admin','/admin.html':'admin'})[item.href];
             if (isCurrent(item)) link.setAttribute('aria-current', 'page');
             const row = element('li');
             row.append(link);

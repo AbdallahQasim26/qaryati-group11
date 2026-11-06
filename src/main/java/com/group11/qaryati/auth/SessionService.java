@@ -22,14 +22,21 @@ public class SessionService {
         this.jdbc = jdbc;
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public AuthDtos.LoginResponse issue(AppUser user) {
+        // Serialize login with role/account changes; deactivation cannot leave a new session behind.
+        var current = jdbc.queryForList("SELECT role FROM app_users WHERE id=? AND active FOR SHARE",
+                String.class, user.getId());
+        if (current.isEmpty()) throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.UNAUTHORIZED, "Invalid email or password");
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         Instant expires = Instant.now().plus(12, ChronoUnit.HOURS);
         jdbc.update("INSERT INTO auth_sessions(token_hash, user_id, expires_at) VALUES (?, ?, ?)",
                 hash(token), user.getId(), java.sql.Timestamp.from(expires));
-        return new AuthDtos.LoginResponse("Bearer", token, expires, AuthDtos.UserResponse.of(user));
+        return new AuthDtos.LoginResponse("Bearer", token, expires, new AuthDtos.UserResponse(
+                user.getId(), user.getEmail(), user.getDisplayName(), current.getFirst()));
     }
 
     public Optional<ApiPrincipal> findUser(String token) {
@@ -39,7 +46,7 @@ public class SessionService {
         return jdbc.query("""
                 SELECT u.id, u.email, u.role
                 FROM auth_sessions s JOIN app_users u ON u.id = s.user_id
-                WHERE s.token_hash = ? AND s.expires_at > CURRENT_TIMESTAMP
+                WHERE s.token_hash = ? AND s.expires_at > CURRENT_TIMESTAMP AND u.active
                 """, (rs, index) -> new ApiPrincipal(rs.getLong("id"),
                 rs.getString("email"), rs.getString("role")), hash(token))
                 .stream().findFirst();

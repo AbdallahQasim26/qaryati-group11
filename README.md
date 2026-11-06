@@ -174,7 +174,14 @@ Create `.env` from `.env.example`, then:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-local.ps1
 ```
 
-Open <http://localhost:8081/>. The local runner checks `.env` for a loopback development database. Flyway installs pending schema migrations through V9 on application startup; it does not import the starter JSON. Review the separate importer preview/apply instructions before adding data. If port 8081 already has your running application, the test runner preserves it and uses a disposable application on another port.
+Open <http://localhost:8081/>. The local runner checks `.env` for a loopback development database. Flyway installs pending schema migrations through V14 on application startup; it does not import the starter JSON. Review the separate importer preview/apply instructions before adding data. If port 8081 already has your running application, the test runner preserves it and uses a disposable application on another port.
+
+Active administrators can use `/admin.html` for database statistics, user and
+contribution management, quality signals and audit history. See
+[the administration guide](docs/ADMINISTRATION.md) for V14, API contracts,
+concurrency protection and isolated verification. The legacy account/review
+page remains available. Normal application startup applies any pending Flyway
+migrations through V14; tests use only their own disposable database.
 
 ### Test
 

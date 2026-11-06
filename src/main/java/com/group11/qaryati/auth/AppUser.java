@@ -26,6 +26,9 @@ public class AppUser {
     @Column(nullable = false)
     private String role;
 
+    @Column(nullable = false)
+    private boolean active = true;
+
     protected AppUser() { }
 
     public AppUser(String email, String displayName, String passwordHash, String role) {
@@ -40,5 +43,6 @@ public class AppUser {
     public String getDisplayName() { return displayName; }
     public String getPasswordHash() { return passwordHash; }
     public String getRole() { return role; }
+    public boolean isActive() { return active; }
     public void setRole(String role) { this.role = role; }
 }

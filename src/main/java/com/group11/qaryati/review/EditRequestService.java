@@ -204,6 +204,25 @@ public class EditRequestService {
         }
     }
 
+    @Transactional(readOnly=true, isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
+    @PreAuthorize("hasRole('ADMIN')")
+    public EditDtos.RequestPage adminSearch(String status,Long village,Long contributor,int page,int size) {
+        requireReadRole(caller(),"ADMIN"); validatePage(page,size);
+        var args=new java.util.ArrayList<Object>(); String where=" WHERE true";
+        if(status!=null && !status.isBlank()) {
+            status=status.trim().toUpperCase(Locale.ROOT);
+            if(!List.of("PENDING","APPROVED","REJECTED").contains(status)) throw EvidenceService.bad("Invalid status");
+            where+=" AND r.status=?";args.add(status);
+        }
+        if(village!=null) { if(village<1) throw EvidenceService.bad("Invalid village ID");where+=" AND r.village_id=?";args.add(village); }
+        if(contributor!=null) { if(contributor<1) throw EvidenceService.bad("Invalid contributor ID");where+=" AND r.editor_id=?";args.add(contributor); }
+        long total=jdbc.queryForObject("SELECT count(*) FROM edit_requests r"+where,Long.class,args.toArray());
+        args.add(size);args.add((long)page*size);
+        var items=jdbc.query(QUERY+where+" ORDER BY r.id DESC LIMIT ? OFFSET ?",REQUEST_MAPPER,args.toArray());
+        long pages=(total+size-1)/size;
+        return new EditDtos.RequestPage(items,page,size,total,pages,page==0,(long)page+1>=pages);
+    }
+
     @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     @PreAuthorize("isAuthenticated()")
     public EditDtos.RequestDetail detail(Long id, ApiPrincipal principal) {
@@ -434,7 +453,7 @@ public class EditRequestService {
         requireCaller(principal.id());
         // Hold the role stable until this transaction finishes. Authentication may
         // have happened before a concurrent administrator revoked the permission.
-        var roles = jdbc.queryForList("SELECT role FROM app_users WHERE id = ? FOR SHARE",
+        var roles = jdbc.queryForList("SELECT role FROM app_users WHERE id = ? AND active FOR SHARE",
                 String.class, principal.id());
         if (roles.isEmpty() || !List.of(allowed).contains(roles.get(0))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
@@ -456,7 +475,7 @@ public class EditRequestService {
     }
 
     private void requireReadRole(ApiPrincipal principal,String... allowed) {
-        var roles=jdbc.queryForList("SELECT role FROM app_users WHERE id=?",String.class,principal.id());
+        var roles=jdbc.queryForList("SELECT role FROM app_users WHERE id=? AND active",String.class,principal.id());
         if (roles.isEmpty() || !List.of(allowed).contains(roles.getFirst())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Access denied");
         }
