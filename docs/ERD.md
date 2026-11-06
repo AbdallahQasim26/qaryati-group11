@@ -6,7 +6,8 @@ and [`V11__anchored_name_search_indexes.sql`](../src/main/resources/db/migration
 V12 changes search/filter functions and rebuilds those existing indexes; it adds
 no table, column, relationship or new index. V13 adds local sharing identity/history
 tables; V14 adds account activation/version fields, optional legacy role-change reasons,
-and account-state audit history. The 27-table diagram below represents V1–V14.
+and account-state audit history. V15 adds private local Admin credential-change
+audit without storing password hashes or secrets. The 28-table diagram below represents V1–V15.
 This is the application schema produced in the disposable test database, not a
 claim that migrations were applied to the developer database. The diagram lists
 all application tables and every column; Flyway's bookkeeping table and V8
@@ -20,6 +21,15 @@ is inferred merely from a similarly named column.
 
 ```mermaid
 erDiagram
+    admin_credential_changes {
+        bigint id PK
+        bigint user_id FK
+        varchar previous_email
+        varchar new_email
+        bigint previous_version
+        bigint new_version
+        timestamptz changed_at
+    }
     shared_data_keys {
         text entity_type PK
         text local_key PK
@@ -270,6 +280,7 @@ erDiagram
     app_users ||--o{ user_role_changes : administrator
     app_users ||--o{ user_account_changes : account_target
     app_users ||--o{ user_account_changes : administrator
+    app_users ||--o{ admin_credential_changes : local_credential_maintenance
     edit_requests ||--o| edit_reviews : terminal_decision
     edit_requests ||--o| edit_population_proposals : typed_population
     edit_requests ||--o| edit_history_proposals : typed_history

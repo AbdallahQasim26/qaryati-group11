@@ -7,6 +7,11 @@ forms and all existing API paths remain supported. Only the empty static shell
 is public; every data endpoint checks authorization on the server. Hiding a
 section or forging browser storage never grants access.
 
+Both administration and account pages use top section tabs with one visible panel,
+hash deep links, RTL keyboard navigation and retained form/filter state. Existing
+hashes remain aliases. See [section navigation](UI_SECTION_TABS.md) for the shared
+controller, canonical URLs and browser checks.
+
 ## Accounts and concurrency
 
 All existing users remain active. V14 only adds `active` and `admin_version` to
@@ -76,6 +81,13 @@ invent one. The unified history reads original role/review/submission/import
 tables rather than copying or changing old audit rows. A submission event
 always describes its original PENDING state. Historical missing reasons remain
 null. Audit cannot be changed through this interface.
+
+V15 adds the private `admin_credential_changes` table and `CREDENTIAL_RESET`
+action for an explicit local DB-owner operation. It stores identity/version/time
+history only, with no secret or password hash. The actor is null and target is
+USER. The existing Admin account is updated in place, its sessions are revoked,
+and prior audit remains intact. No public reset endpoint or automatic startup
+reset is added. See [the local recovery procedure](LOCAL_ADMIN_RESET_AR.md).
 
 Unknown users return 404; invalid filters/body/roles/self-removal return 400;
 stale versions and storage/concurrency conflicts return 409. No successful

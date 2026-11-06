@@ -9,18 +9,19 @@
 <body class="auth-page">
 <script src="/js/site.js"></script>
 <main id="main">
+ <header class="account-page-heading"><p class="eyebrow">قريتي · مساهمات المجتمع</p><h1>حسابي والمساهمات</h1></header>
  <div class="sticky-message" id="message" role="status" aria-live="polite" hidden></div>
  <p id="accessNotice" class="notice" role="alert" hidden></p>
- <ul id="accountTabs" class="account-tabs" aria-label="أقسام الحساب" hidden></ul>
+ <nav id="accountTabs" class="account-tabs section-tabs" data-tab-list aria-label="أقسام الحساب"><a href="#account" data-tab-target="account">حسابي</a><a href="#edit-request" data-tab-target="edit-request" hidden>اقتراح تعديل</a><a href="#my-requests" data-tab-target="my-requests" hidden>طلباتي وقراراتي</a><a href="#review-queue" data-tab-target="review-queue" hidden>مراجعة الطلبات</a><a href="#permissions" data-tab-target="permissions" hidden>الصلاحيات</a></nav>
  <noscript><p class="notice">فعّل JavaScript لاستخدام تسجيل الدخول وإنشاء الحساب وإدارة مساهماتك.</p></noscript>
- <section id="accountSection" class="auth-experience" tabindex="-1" aria-labelledby="authHeading">
+ <section id="accountSection" class="auth-experience" data-tab-panel="account" data-tab-aliases="loginForm registerForm" tabindex="-1" aria-labelledby="authHeading">
   <div id="authExperience" class="auth-card" aria-busy="true">
    <a class="auth-brand" href="/" aria-label="قريتي — الصفحة الرئيسية">
     <span class="auth-brand-symbol" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 27V13L16 5l11 8v14M3 27h26M12 27V17h8v10"/><path d="M12 11h8"/></svg></span>
     <span>قريتي<small>معرفةٌ نحفظها معًا</small></span>
    </a>
    <header class="auth-intro">
-    <h1 id="authHeading" tabindex="-1">أهلًا بعودتك</h1>
+    <h2 id="authHeading" tabindex="-1">أهلًا بعودتك</h2>
     <p id="authDescription">سجّل دخولك لمتابعة مساهماتك في توثيق المعرفة الفلسطينية.</p>
    </header>
    <div id="authFeedback" class="auth-feedback" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" hidden></div>
@@ -106,7 +107,7 @@
   </div>
   <a class="auth-back-link" href="/villages.html">العودة إلى استكشاف القرى <span aria-hidden="true">←</span></a>
  </section>
- <section id="editorSection" class="card" tabindex="-1" hidden>
+ <section id="editorSection" class="card" data-tab-panel="edit-request" tabindex="-1" hidden>
   <h2>اقتراح تعديل</h2>
   <p class="notice">لا يُنشر اقتراحك فورًا: يبقى قيد المراجعة حتى يوافق عليه مدقق. أضف فقط ما له مصدر موثوق.</p>
   <form id="editForm">
@@ -131,14 +132,15 @@
     <button type="submit">إرسال للمراجعة</button>
   </form>
  </section>
- <section id="mineSection" class="card" tabindex="-1" hidden><h2>طلباتي وقرارات المراجعة</h2><button id="reloadMine" class="outline">تحديث طلباتي</button><div id="mineList"></div><div class="pager"><button id="minePrevious" class="secondary" disabled>السابق</button> <span id="minePage"></span> <button id="mineNext" class="secondary" disabled>التالي</button></div></section>
- <section id="reviewSection" class="card" tabindex="-1" hidden><h2>مراجعة الطلبات المعلقة</h2><button id="reloadPending" class="outline">تحديث القائمة</button><div id="pendingList"></div><div class="pager"><button id="pendingPrevious" class="secondary" disabled>السابق</button> <span id="pendingPage"></span> <button id="pendingNext" class="secondary" disabled>التالي</button></div></section>
- <section id="adminSection" class="card" tabindex="-1" hidden><h2>إدارة الصلاحيات</h2>
+ <section id="mineSection" class="card" data-tab-panel="my-requests" tabindex="-1" hidden><h2>طلباتي وقرارات المراجعة</h2><button id="reloadMine" class="outline">تحديث طلباتي</button><div id="mineList"></div><div class="pager"><button id="minePrevious" class="secondary" disabled>السابق</button> <span id="minePage"></span> <button id="mineNext" class="secondary" disabled>التالي</button></div></section>
+ <section id="reviewSection" class="card" data-tab-panel="review-queue" tabindex="-1" hidden><h2>مراجعة الطلبات المعلقة</h2><button id="reloadPending" class="outline">تحديث القائمة</button><div id="pendingList"></div><div class="pager"><button id="pendingPrevious" class="secondary" disabled>السابق</button> <span id="pendingPage"></span> <button id="pendingNext" class="secondary" disabled>التالي</button></div></section>
+ <section id="adminSection" class="card" data-tab-panel="permissions" tabindex="-1" hidden><h2>إدارة الصلاحيات</h2>
    <p><a class="btn" href="/admin.html">فتح لوحة الإدارة الكاملة</a></p>
    <form id="roleForm"><div class="grid"><div><label>رقم المستخدم <span class="required">(مطلوب)</span></label><input name="userId" type="number" min="1" required></div>
    <div><label>الصلاحية</label><select name="role"><option value="VISITOR">VISITOR</option><option value="EDITOR">EDITOR</option><option value="VERIFIER">VERIFIER</option><option value="ADMIN">ADMIN</option></select></div></div>
    <p><button>تغيير الصلاحية</button></p></form><p><button id="reloadUsers" class="outline">عرض المستخدمين</button></p><div id="userList"></div><div class="pager"><button id="usersPrevious" class="secondary" disabled>السابق</button> <span id="usersPage"></span> <button id="usersNext" class="secondary" disabled>التالي</button></div></section>
 </main>
+<script src="/js/section-tabs.js" defer></script>
 <script src="/js/auth.js" defer></script>
 <script src="/js/contributions.js" defer></script>
 <script src="/js/review.js" defer></script>

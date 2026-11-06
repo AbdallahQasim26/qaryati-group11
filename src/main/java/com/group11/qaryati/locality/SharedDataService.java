@@ -107,7 +107,7 @@ public final class SharedDataService {
     private <T>T transaction(boolean readOnly,java.util.function.Supplier<T> work){
         var tx=new TransactionTemplate(new DataSourceTransactionManager(Objects.requireNonNull(jdbc.getDataSource())));
         tx.setReadOnly(readOnly);tx.setIsolationLevel(TransactionDefinition.ISOLATION_SERIALIZABLE);
-        return tx.execute(_->work.get());
+        return tx.execute(ignoredTransaction->work.get());
     }
     private void locks(boolean importing){
         jdbc.execute("SET LOCAL lock_timeout='5s'");jdbc.execute("SET LOCAL statement_timeout='60s'");
@@ -124,7 +124,7 @@ public final class SharedDataService {
             var columns=new LinkedHashSet<>(table.columns());columns.addAll(table.keys());
             String key=keySql(table,"t.");String where=table.name().equals("sources")?" WHERE t.id IN ("+publicSources+")":table.name().equals("source_metadata")?" WHERE t.source_id IN ("+publicSources+")":"";
             var rows=jdbc.query("SELECT "+String.join(",",columns.stream().map(c->"t."+c).toList())+","+key+" AS local_key,k.share_id::text,k.known_hashes FROM "+table.name()+" t JOIN shared_data_keys k ON k.entity_type=? AND k.local_key="+key+" AND NOT k.deleted"+where+" ORDER BY "+key,
-                (rs,_)->{Map<String,Object> data=new LinkedHashMap<>();for(String column:columns)data.put(column,rs.getObject(column));return new Local(table,rs.getString("local_key"),rs.getString("share_id"),hashes(rs.getArray("known_hashes")),data,false);},table.name());
+                (rs,rowIndex)->{Map<String,Object> data=new LinkedHashMap<>();for(String column:columns)data.put(column,rs.getObject(column));return new Local(table,rs.getString("local_key"),rs.getString("share_id"),hashes(rs.getArray("known_hashes")),data,false);},table.name());
             Long expected=jdbc.queryForObject("SELECT count(*) FROM "+table.name()+" t"+where,Long.class);
             if(expected==null||expected!=rows.size())throw new IllegalStateException("Missing public identity registry entries; repair schema before sharing");
             result.put(table.name(),rows);
@@ -155,7 +155,7 @@ public final class SharedDataService {
         }
         return UUID.nameUUIDFromBytes(("qaryati-public-v2|"+local.table().name()+"|"+codec.json(identity)).getBytes(StandardCharsets.UTF_8)).toString();
     }
-    private List<SharedDataset.Row> ordered(SharedDataset data){List<SharedDataset.Row> rows=new ArrayList<>();for(var table:SharedTables.ALL)data.records().stream().filter(r->r.entity().equals(table.name())).sorted(Comparator.comparing(SharedDataset.Row::key)).forEach(rows::add);return rows;}
+    private List<SharedDataset.Row> ordered(SharedDataset data){List<SharedDataset.Row> rows=new ArrayList<>();for(var table:SharedTables.ALL)data.records().stream().filter(r->r.entity().equals(table.name())).sorted(Comparator.comparing((SharedDataset.Row row)->row.key())).forEach(rows::add);return rows;}
 
     private List<Local> candidates(SharedDataset.Row row,Map<String,List<Local>> tables,Map<String,String> nativeKeys,SharedDataset data){
         var table=SharedTables.get(row.entity());var values=codec.values(table,row.values());List<Local> all=tables.get(table.name());

@@ -22,6 +22,16 @@ const REVIEWERS = ['VERIFIER','ADMIN'];
 const EDITORS = ['VISITOR','EDITOR','VERIFIER','ADMIN'];
 const {definitions,field,evidenceFields} = QaryatiContributions;
 const requestedVillage = /^[1-9]\d*$/.test(new URLSearchParams(location.search).get('village') ?? '') ? new URLSearchParams(location.search).get('village') : null;
+const sectionRoles = {'edit-request':EDITORS,'review-queue':REVIEWERS,permissions:['ADMIN']};
+const sectionTabs = new QaryatiSectionTabs($('main'), {
+    defaultTab:'account',
+    isAvailable(key) {
+        if (key === 'account') return true;
+        const {known,user} = Qaryati.auth.snapshot();
+        return known && !!user && (key === 'my-requests' || sectionRoles[key]?.includes(user.role));
+    },
+    onUnavailable: revealRequestedSection
+});
 
 for (const form of document.forms) {
     if (['loginForm', 'registerForm'].includes(form.id)) continue;
@@ -81,20 +91,15 @@ async function busy(button, operation) {
     try { await operation(); } catch (error) { msg(error.message, 'error'); } finally { button.disabled = false; }
 }
 /** Explains a navigation link whose section this account cannot see. The backend enforces it either way. */
-function revealRequestedSection(moveFocus = true) {
+function revealRequestedSection(key) {
     const notice = $('accessNotice');
-    const id = location.hash.slice(1);
-    if (['loginForm', 'registerForm', 'accountSection'].includes(id)) { notice.hidden = true; return; }
-    const needs = {editorSection:{roles:EDITORS, login:'سجل الدخول لإرسال مساهمة موثقة للمراجعة.', denied:'سجل الدخول لإرسال مساهمة موثقة.'},
-        reviewSection:{roles:REVIEWERS, login:'سجل الدخول بحساب مدقق أو مسؤول لمراجعة الطلبات.', denied:'مراجعة الطلبات متاحة للمدقق والمسؤول فقط.'},
-        adminSection:{roles:['ADMIN'], login:'سجل الدخول بحساب مسؤول لإدارة الصلاحيات.', denied:'إدارة الصلاحيات متاحة للمسؤول فقط.'}}[id];
-    const allowed = !needs || needs.roles.includes(current?.role);
-    notice.hidden = allowed;
-    if (!allowed) notice.textContent = current ? needs.denied : needs.login;
-    const target = allowed ? document.getElementById(id) : $('accountSection');
-    if (moveFocus && target && !target.hidden && (id || location.hash)) { target.scrollIntoView({block:'start'}); target.focus({preventScroll:true}); }
+    const needs = {'edit-request':{login:'سجل الدخول لإرسال مساهمة موثقة للمراجعة.',denied:'سجل الدخول لإرسال مساهمة موثقة.'},
+        'my-requests':{login:'سجل الدخول لمتابعة طلباتك وقرارات المراجعة.'},
+        'review-queue':{login:'سجل الدخول بحساب مدقق أو مسؤول لمراجعة الطلبات.',denied:'مراجعة الطلبات متاحة للمدقق والمسؤول فقط.'},
+        permissions:{login:'سجل الدخول بحساب مسؤول لإدارة الصلاحيات.',denied:'إدارة الصلاحيات متاحة للمسؤول فقط.'}}[key];
+    notice.hidden = !needs;
+    if (needs) notice.textContent = Qaryati.auth.snapshot().user ? needs.denied : needs.login;
 }
-addEventListener('hashchange', () => revealRequestedSection());
 async function loadVillageChoices() {
     const select = edit.elements.villageId;
     const villages = await api('/api/v1/villages');
@@ -134,16 +139,7 @@ async function openRequestedVillage() {
     if (edit.elements.villageId.value === requestedVillage) await loadSelectedVillage();
 }
 function showSections(navigate = true) {
-    const role = current?.role;
-    const known = Qaryati.auth.snapshot().known;
-    $('editorSection').hidden = !known || !EDITORS.includes(role);
-    $('mineSection').hidden = !known || !current;
-    $('reviewSection').hidden = !known || !REVIEWERS.includes(role);
-    $('adminSection').hidden = !known || role !== 'ADMIN';
-    const tabs = [['accountSection','حسابي'],['editorSection','اقتراح تعديل'],['mineSection','طلباتي'],['reviewSection','مراجعة الطلبات'],['adminSection','الصلاحيات']].filter(([id]) => !$(id).hidden);
-    $('accountTabs').hidden = !known || !current;
-    $('accountTabs').replaceChildren(...tabs.map(([id, label]) => { const row = node('li'); const link = node('a', label); link.href = '#' + id; row.append(link); return row; }));
-    revealRequestedSection(navigate);
+    sectionTabs.refresh({focus:navigate});
 }
 async function enterSession() {
     showSections();

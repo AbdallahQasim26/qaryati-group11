@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {existsSync,mkdirSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {setTimeout as pause} from 'node:timers/promises';
+import {openSection} from './tab-browser-checks.mjs';
 
 const expectedFailures={
     'auth: incorrect credentials are safe and recoverable':[['/api/v1/auth/login',401]],
@@ -248,7 +249,7 @@ export async function authChecks({base,api,newPage,check,until,results,workspace
             await login(view,email);
             const denied=await view.evaluate(async()=> (await fetch('/api/v1/edit-requests/pending')).status);assert.equal(denied,403);
             assert.equal(await view.locator('#reviewSection').isVisible(),false);assert.equal(await view.locator('#adminSection').isVisible(),false);
-            await view.context().clearCookies();await view.locator('#reloadMine').click();await view.locator('#loginForm').waitFor({state:'visible'});
+            await openSection(view,'my-requests');await view.context().clearCookies();await view.locator('#reloadMine').click();await view.locator('#loginForm').waitFor({state:'visible'});
             assert.equal(await view.locator('#mineSection').isVisible(),false);assert.equal(await view.locator('#authAccount').isVisible(),false);
             assert.ok(((await view.locator('#message').textContent())+(await feedback(view).textContent())).includes('الجلسة'));
         });
@@ -263,14 +264,15 @@ export async function authChecks({base,api,newPage,check,until,results,workspace
             for(const fixture of fixtures) {
                 const account=await page();await login(account,fixture.email);
                 const session=await account.evaluate(async()=> (await (await fetch('/api/v1/auth/session')).json()).user);assert.equal(session.role,fixture.role);
-                assert.equal(await account.locator('#editorSection').isVisible(),true);
-                assert.equal(await account.locator('#reviewSection').isVisible(),['VERIFIER','ADMIN'].includes(fixture.role));
-                assert.equal(await account.locator('#adminSection').isVisible(),fixture.role==='ADMIN');
+                assert.equal(await account.locator('[data-tab-panel]:visible').count(),1);
+                assert.equal(await account.locator('[data-tab-target="edit-request"]').isVisible(),true);
+                assert.equal(await account.locator('[data-tab-target="review-queue"]').isVisible(),['VERIFIER','ADMIN'].includes(fixture.role));
+                assert.equal(await account.locator('[data-tab-target="permissions"]').isVisible(),fixture.role==='ADMIN');
                 assert.equal(await account.locator('#siteNav a[href$="#editorSection"]').count(),1);
                 assert.equal(await account.locator('#siteNav a[href$="#reviewSection"]').count(),['VERIFIER','ADMIN'].includes(fixture.role)?1:0);
                 await shot(account,'account-role-'+fixture.role.toLowerCase());await axe(account,'Account role '+fixture.role);
                 if(fixture.role==='EDITOR') {
-                    await account.goto(base+'/review.html#editorSection');await account.locator('#editorSection').waitFor({state:'visible'});
+                    await account.goto(base+'/review.html#editorSection');await account.locator('#editorSection').waitFor({state:'visible'});await openSection(account,'my-requests');
                     await account.context().clearCookies();await account.locator('#reloadMine').click();
                     await account.locator('#loginForm').waitFor({state:'visible'});
                     assert.equal(await account.evaluate(()=>document.activeElement.id),'authFeedback','Expiry announcement keeps focus on a protected deep link');

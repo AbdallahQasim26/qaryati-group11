@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {openSection} from './tab-browser-checks.mjs';
 
 /** Admin UI uses real cookies, CSRF and owned PostgreSQL; all accounts/data are synthetic. */
 export async function adminChecks({base,api,newPage,check,until,audit,password,adminEmail,runId}) {
@@ -13,10 +14,12 @@ export async function adminChecks({base,api,newPage,check,until,audit,password,a
         await view.locator('#loginForm').waitFor({state:'hidden'});
     }
     async function users() {
+        await openSection(page,'users');
         await page.locator('#userQuery').fill(email);await page.locator('#usersFilter button').click();
         const row=page.locator(`[data-user-id="${member.id}"]`);await row.waitFor();return row;
     }
     async function contributions(status='PENDING') {
+        await openSection(page,'contributions');
         await page.locator('#requestStatus').selectOption(status);await page.locator('#requestContributor').fill(String(member.id));
         await page.locator('#contributionsFilter button').click();
     }
@@ -38,7 +41,7 @@ export async function adminChecks({base,api,newPage,check,until,audit,password,a
             const saved=page.waitForResponse(r=>r.url().endsWith(`/users/${member.id}/role`)&&r.request().method()==='PATCH');
             await row.getByRole('button',{name:'حفظ الدور'}).click();await page.locator('.confirm-accept').click();assert.equal((await saved).status(),200);
             await until(async()=>(await page.locator(`[data-user-id="${member.id}"] select`).inputValue())==='EDITOR','Role rendered after saving');
-            await page.locator('#auditQuery').fill('Synthetic dashboard role review '+runId);await page.locator('#auditFilter button').click();
+            await openSection(page,'activity');await page.locator('#auditQuery').fill('Synthetic dashboard role review '+runId);await page.locator('#auditFilter button').click();
             await until(async()=>(await page.locator('#adminAudit').textContent()).includes('Synthetic dashboard role review '+runId),'Role audit shown');
         });
         await check('admin dashboard deactivates and reactivates without restoring sessions',async()=>{
@@ -74,14 +77,14 @@ export async function adminChecks({base,api,newPage,check,until,audit,password,a
             const row=page.locator(`[data-request-id="${own.id}"]`);await row.waitFor();await row.getByRole('button',{name:'فحص المساهمة والأدلة'}).click();
             await until(async()=>(await row.textContent()).includes('لا يمكنك مراجعة مساهمتك الشخصية'),'Self-review blocked in UI');
             assert.equal(await row.getByRole('button',{name:'موافقة ونشر'}).count(),0);
-            await page.locator('#qualityIssue').selectOption('MISSING_EVIDENCE');await page.locator('#qualityFilter button').click();
+            await openSection(page,'quality');await page.locator('#qualityIssue').selectOption('MISSING_EVIDENCE');await page.locator('#qualityFilter button').click();
             await until(async()=>await page.locator('#qualityPager button').count()===2,'Quality pagination available');
-            await page.locator('#auditAction').selectOption('APPROVED');await page.locator('#auditQuery').fill('Synthetic dashboard independent approval '+runId);await page.locator('#auditFilter button').click();
+            await openSection(page,'activity');await page.locator('#auditAction').selectOption('APPROVED');await page.locator('#auditQuery').fill('Synthetic dashboard independent approval '+runId);await page.locator('#auditFilter button').click();
             await until(async()=>(await page.locator('#adminAudit').textContent()).includes('Synthetic dashboard independent approval '+runId),'Approval audit displayed');
             assert.equal(await page.locator('#adminAudit .admin-row').count(),1);
         });
         await check('admin dashboard is responsive and accessible',async()=>{
-            await audit(page,'/admin.html','admin-dashboard',()=>page.locator('#adminUsers .admin-row').first().waitFor());
+            await audit(page,'/admin.html#users','admin-dashboard',()=>page.locator('#adminUsers .admin-row').first().waitFor());
         });
         await check('admin dashboard conceals private content from ordinary accounts',async()=>{
             const visitor=await newPage();try {
