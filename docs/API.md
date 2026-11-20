@@ -26,13 +26,13 @@ All paths below start with `/api/v1`. JSON request/response bodies use English i
 | GET `/edit-requests/{id}` | Owner, VERIFIER, ADMIN | Proposal, current value, evidence, baseline/conflict and publication audit; other users 403 |
 | POST `/edit-requests/{id}/review` | VERIFIER, ADMIN | `{decision:"APPROVED" or "REJECTED",comment,evidence?}` → final summary; independent reviewer, atomic publication |
 | GET `/edit-requests/evidence/wikidata/{villageId}` | Registered user | Read-only name candidates for the stored external identity; never publishes or creates sources |
-| GET `/admin/users?page=0&size=20` | ADMIN | Stable page DTO; optional `q`, `role`, `active`; size 1–100 |
+| GET `/admin/users?page=0&size=20` | ADMIN | Page of users. Supports `q`, `role`, `active` and `sort`. Size 1–100 |
 | PATCH `/admin/users/{id}/role` | ADMIN | Role, optional `reason`/`expectedVersion`; audit and revoke target sessions |
 | PATCH `/admin/users/{id}/active` | ADMIN | Required `active`, `reason`, `expectedVersion`; audit and revoke sessions |
-| GET `/admin/overview` | ADMIN | Database counts and latest ten audit events |
-| GET `/admin/contributions` | ADMIN | Paged contributions; `status`, `villageId`, `contributorId` filters |
+| GET `/admin/overview?days=7` | ADMIN | All-time totals, latest ten audit events and daily submitted/approved/rejected counts. Accepts 1–90 UTC calendar days |
+| GET `/admin/contributions` | ADMIN | Page of contributions. Supports `q`, `status`, `villageId`, `contributorId` and `sort` |
 | GET `/admin/data-quality` | ADMIN | Paged attention signals and counts; `issue`, `q` filters |
-| GET `/admin/audit` | ADMIN | Paged unified audit; `q`, `action`, `actorId` filters |
+| GET `/admin/audit` | ADMIN | Page of audit events. Supports `q`, `action`, `actorId`, `targetType`, `targetId` and `sort`. See [sort fields and response shapes](ADMINISTRATION.md#api-contract) |
 | GET `/quality/summary` | VERIFIER, ADMIN | Counts of incomplete localities, records missing sources, source provenance issues and unresolved conflicts |
 | GET `/quality/missing-sources?category=&villageId=&page=0&size=20` | VERIFIER, ADMIN | Published records without a citation (see [data quality](#source-verification-and-data-quality-v16)) |
 | GET `/quality/incomplete-localities?missing=&page=0&size=20` | VERIFIER, ADMIN | Localities and the fields they lack |

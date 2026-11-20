@@ -1,6 +1,6 @@
 # Qaryati backend architecture
 
-Updated: 2026-11-06. This document describes the implementation in this
+Updated 2026-11-20. This document describes the implementation in this
 repository. It does not describe a deployed system. See [ADR-001](architecture/ADR-001-backend-architecture.md),
 [verification policy](VERIFICATION_POLICY.md), [API contract](API.md),
 [schema](ERD.md), [search design](SEARCH_DESIGN.md) and [measurements](PERFORMANCE.md).
@@ -38,6 +38,18 @@ retain an active administrator and revoke sessions atomically. All dashboard
 data endpoints enforce ADMIN authorization; their public static shell contains
 no account data. Read-only quality signals never merge localities or publish
 unverified information. See [administration contracts and limits](ADMINISTRATION.md).
+
+`AdminDashboardService` reads totals, recent events and daily activity from one
+PostgreSQL repeatable-read snapshot. Submissions use `edit_requests.created_at`
+and decisions use `edit_reviews.reviewed_at`. V17 indexes both timestamps for
+bounded range scans. The database groups events by UTC date and fills quiet days
+with zeroes. The browser renders the returned buckets on a shared count scale.
+
+Account and moderation transactions write their original history tables. The
+audit query combines those tables by event ID and projects the actor, target,
+time and reason. Credential-reset events identify the target by user ID. Admin
+list queries bind filter values and map sort fields to predefined SQL columns.
+Each page count and its rows share a transaction snapshot.
 
 Existing Admin email/password maintenance is an explicit offline DB-owner tool,
 separate from first-account bootstrap. It reuses the project password policy and

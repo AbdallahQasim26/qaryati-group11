@@ -15,7 +15,8 @@ export async function adminChecks({base,api,newPage,check,until,audit,password,a
     }
     async function users() {
         await openSection(page,'users');
-        await page.locator('#userQuery').fill(email);await page.locator('#usersFilter button').click();
+        await page.locator('#userQuery').fill(email);await page.locator('#userSort').selectOption('displayName');
+        await page.locator('#usersFilter button').click();
         const row=page.locator(`[data-user-id="${member.id}"]`);await row.waitFor();return row;
     }
     async function contributions(status='PENDING') {
@@ -30,7 +31,15 @@ export async function adminChecks({base,api,newPage,check,until,audit,password,a
             await page.locator('#adminSection').waitFor({state:'visible'});await page.locator('#adminStats .admin-stat').first().waitFor();
             const totals=await api('/api/v1/admin/overview','GET',undefined,root.accessToken);
             const values=await page.locator('#adminStats strong').allTextContents();
-            assert.deepEqual(values.map(v=>Number(v.replaceAll(',',''))),[totals.users,totals.activeUsers,totals.localities,totals.pending,totals.approved,totals.rejected]);
+            assert.deepEqual(values.map(v=>Number(v.replaceAll(',',''))),[totals.users,totals.activeUsers,totals.localities,totals.contributions,totals.pending,totals.approved,totals.rejected,totals.moderationDecisions]);
+            assert.deepEqual(await page.locator('#adminTrend tbody th').allTextContents(),totals.dailyActivity.map(day=>day.date));
+            const counts=await page.locator('#adminTrend td span:first-child').allTextContents();
+            assert.deepEqual(counts.map(v=>Number(v.replaceAll(',',''))),totals.dailyActivity.flatMap(day=>[day.submitted,day.approved,day.rejected]));
+            await page.locator('#trendDays').selectOption('30');
+            await until(async()=>await page.locator('#adminTrend tbody tr').count()===30,'30-day trend rendered');
+            await api('/api/v1/auth/register','POST',{email:'overview-'+runId+'@example.test',displayName:'Overview fixture',password});
+            await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+            await until(async()=>Number((await page.locator('#adminStats strong').first().textContent()).replaceAll(',',''))===totals.users+1,'Overview refreshed after another account registered');
             assert.equal(await page.locator('.admin-nav a').count(),5);
             assert.equal(await page.locator('#siteNav a[href="/admin.html"]').getAttribute('data-nav-page'),'admin');
             assert.equal(await page.locator('#siteNav a[href="/admin.html"]').getAttribute('aria-current'),'page');
@@ -73,13 +82,18 @@ export async function adminChecks({base,api,newPage,check,until,audit,password,a
         });
         await check('admin dashboard blocks self-review and renders quality and audit filters',async()=>{
             const own=await api('/api/v1/edit-requests','POST',{changeType:'CREATE',draft:{nameAr:'Synthetic own dashboard '+runId,governorate:'Synthetic'}},root.accessToken);
-            await page.locator('#requestStatus').selectOption('PENDING');await page.locator('#requestContributor').fill(String(root.user.id));await page.locator('#contributionsFilter button').click();
+            await page.locator('#requestStatus').selectOption('PENDING');await page.locator('#requestContributor').fill(String(root.user.id));
+            await page.locator('#contributionQuery').fill('Synthetic own dashboard '+runId);
+            await page.locator('#contributionSort').selectOption('id');await page.locator('#contributionsFilter button').click();
             const row=page.locator(`[data-request-id="${own.id}"]`);await row.waitFor();await row.getByRole('button',{name:'فحص المساهمة والأدلة'}).click();
             await until(async()=>(await row.textContent()).includes('لا يمكنك مراجعة مساهمتك الشخصية'),'Self-review blocked in UI');
             assert.equal(await row.getByRole('button',{name:'موافقة ونشر'}).count(),0);
             await openSection(page,'quality');await page.locator('#qualityIssue').selectOption('MISSING_EVIDENCE');await page.locator('#qualityFilter button').click();
             await until(async()=>await page.locator('#qualityPager button').count()===2,'Quality pagination available');
-            await openSection(page,'activity');await page.locator('#auditAction').selectOption('APPROVED');await page.locator('#auditQuery').fill('Synthetic dashboard independent approval '+runId);await page.locator('#auditFilter button').click();
+            await openSection(page,'activity');await page.locator('#auditAction').selectOption('APPROVED');
+            await page.locator('#auditTargetType').selectOption('CONTRIBUTION');await page.locator('#auditTargetId').fill(String(request.id));
+            await page.locator('#auditSort').selectOption('occurredAt');
+            await page.locator('#auditQuery').fill('Synthetic dashboard independent approval '+runId);await page.locator('#auditFilter button').click();
             await until(async()=>(await page.locator('#adminAudit').textContent()).includes('Synthetic dashboard independent approval '+runId),'Approval audit displayed');
             assert.equal(await page.locator('#adminAudit .admin-row').count(),1);
         });

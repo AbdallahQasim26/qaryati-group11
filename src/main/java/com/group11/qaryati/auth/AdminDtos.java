@@ -21,7 +21,9 @@ public final class AdminDtos {
         }
     }
     public record Overview(long users, long activeUsers, long localities, long pending,
-            long approved, long rejected, List<Activity> recentActivity) { }
+            long approved, long rejected, List<Activity> recentActivity, long contributions,
+            long moderationDecisions, List<DailyActivity> dailyActivity) { }
+    public record DailyActivity(java.time.LocalDate date, long submitted, long approved, long rejected) { }
     public record Activity(String eventId, String action, Long actorId, String actorName,
             String targetType, Long targetId, String reason, String previousValue,
             String newValue, OffsetDateTime occurredAt) { }

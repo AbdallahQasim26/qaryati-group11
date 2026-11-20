@@ -68,6 +68,87 @@ class AdminDashboardTests {
         mvc.perform(get("/api/v1/admin/users").param("q","%' OR true --").header("Authorization",auth(credential))).andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(0));
         mvc.perform(get("/api/v1/admin/users").param("page","1").param("size","1").header("Authorization",auth(credential))).andExpect(status().isOk()).andExpect(jsonPath("$.first").value(false));
     }
+    @Test void trendUsesUtcSubmissionAndDecisionTimesAndIncludesQuietDays() throws Exception {
+        var admin=user("ADMIN");
+        var editor=user("VISITOR");
+        String credential=auth(token(admin));
+        jdbc.execute("SET LOCAL TIME ZONE 'Asia/Hebron'");
+        var today=jdbc.queryForObject("SELECT (now() AT TIME ZONE 'UTC')::date",java.time.LocalDate.class);
+        var start=today.minusDays(3).atStartOfDay().atOffset(java.time.ZoneOffset.UTC);
+        long approved=contribution(editor,"APPROVED",null), rejected=contribution(editor,"REJECTED",null);
+        jdbc.update("UPDATE edit_requests SET created_at=? WHERE id=?",start.minusSeconds(1),approved);
+        jdbc.update("UPDATE edit_requests SET created_at=? WHERE id=?",start,rejected);
+        jdbc.update("INSERT INTO edit_reviews(request_id,reviewer_id,decision,reviewed_at) VALUES (?,?,'APPROVED',?),(?,?,'REJECTED',?)",
+                approved,admin.getId(),start.plusDays(3).minusSeconds(1),rejected,admin.getId(),start.plusDays(3));
+        mvc.perform(get("/api/v1/admin/overview").param("days","4").header("Authorization",credential))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.contributions").value(jdbc.queryForObject("SELECT count(*) FROM edit_requests",Integer.class)))
+                .andExpect(jsonPath("$.moderationDecisions").value(jdbc.queryForObject("SELECT count(*) FROM edit_reviews",Integer.class)))
+                .andExpect(jsonPath("$.dailyActivity.length()").value(4))
+                .andExpect(jsonPath("$.dailyActivity[0].date").value(today.minusDays(3).toString()))
+                .andExpect(jsonPath("$.dailyActivity[0].submitted").value(1))
+                .andExpect(jsonPath("$.dailyActivity[0].rejected").value(0))
+                .andExpect(jsonPath("$.dailyActivity[1].submitted").value(0))
+                .andExpect(jsonPath("$.dailyActivity[1].approved").value(0))
+                .andExpect(jsonPath("$.dailyActivity[1].rejected").value(0))
+                .andExpect(jsonPath("$.dailyActivity[2].approved").value(1))
+                .andExpect(jsonPath("$.dailyActivity[3].date").value(today.toString()))
+                .andExpect(jsonPath("$.dailyActivity[3].rejected").value(1));
+    }
+
+    @Test void userAndContributionSortsBreakTiesAcrossPagesAndSearchLiteralText() throws Exception {
+        String credential=auth(token(user("ADMIN")));
+        var a=user("EDITOR");
+        var b=user("EDITOR");
+        String name="Synthetic %_! "+UUID.randomUUID();
+        jdbc.update("UPDATE app_users SET display_name=? WHERE id IN (?,?)",name,a.getId(),b.getId());
+        long first=contribution(a,"PENDING",null), second=contribution(b,"PENDING",null);
+        contribution(a,"REJECTED",null);
+        for (int page=0;page<2;page++) {
+            mvc.perform(get("/api/v1/admin/users").param("q",name).param("sort","-displayName")
+                    .param("size","1").param("page",""+page).header("Authorization",credential))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(2))
+                    .andExpect(jsonPath("$.content[0].id").value(page==0?b.getId():a.getId()));
+            mvc.perform(get("/api/v1/admin/contributions").param("q",name).param("status","PENDING")
+                    .param("sort","createdAt").param("size","1").param("page",""+page).header("Authorization",credential))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(2))
+                    .andExpect(jsonPath("$.content[0].id").value(page==0?first:second));
+        }
+        mvc.perform(get("/api/v1/admin/contributions").param("q",name.replace("%_!","XYZ"))
+                .header("Authorization",credential)).andExpect(jsonPath("$.totalElements").value(0));
+    }
+
+    @Test void auditFiltersTargetAndSortsWithoutDisclosingResetIdentities() throws Exception {
+        var admin=user("ADMIN");
+        var target=user("VISITOR");
+        String credential=auth(token(admin));
+        String privateEmail="old-"+UUID.randomUUID()+"@example.test";
+        jdbc.update("INSERT INTO admin_credential_changes(user_id,previous_email,new_email,previous_version,new_version) VALUES (?,?,?,0,1)",
+                target.getId(),privateEmail,target.getEmail());
+        mvc.perform(patch("/api/v1/admin/users/"+target.getId()+"/role").header("Authorization",credential)
+                .contentType(APPLICATION_JSON).content("{\"role\":\"EDITOR\",\"reason\":\"Approved assignment\"}")).andExpect(status().isOk());
+        for (int page=0;page<2;page++) {
+            var body=mvc.perform(get("/api/v1/admin/audit").param("targetType","USER").param("targetId",""+target.getId())
+                    .param("sort","action").param("size","1").param("page",""+page).header("Authorization",credential))
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(2))
+                    .andExpect(jsonPath("$.content[0].action").value(page==0?"CREDENTIAL_RESET":"ROLE_CHANGED"))
+                    .andReturn().getResponse().getContentAsString();
+            assertThat(body).doesNotContain(privateEmail,target.getEmail(),credential);
+        }
+        mvc.perform(get("/api/v1/admin/audit").param("q",privateEmail).header("Authorization",credential))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(0));
+    }
+
+    @Test void newFiltersUseTheSafeErrorEnvelopeAndRequireAdmin() throws Exception {
+        String admin=auth(token(user("ADMIN"))), verifier=auth(token(user("VERIFIER")));
+        for (String path:java.util.List.of("/overview?days=91","/overview?days=0","/overview?days=x",
+                "/contributions?sort=email","/users?sort=-password_hash","/audit?targetType=SESSION",
+                "/audit?targetId=-1","/audit?sort=actor_email","/contributions?q="+"x".repeat(201))) {
+            mvc.perform(get("/api/v1/admin"+path).header("Authorization",admin)).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.status").value(400)).andExpect(jsonPath("$.message").isString());
+            mvc.perform(get("/api/v1/admin"+path).header("Authorization",verifier)).andExpect(status().isForbidden());
+        }
+    }
     @Test void accountDeactivationIsAuditedAndRevokesCookieAndBearerSessionsAndLogin()throws Exception {
         var target=user("VISITOR");String credential=token(user("ADMIN")),old=token(target),other=token(target);
         mvc.perform(patch("/api/v1/admin/users/"+target.getId()+"/active").header("Authorization",auth(credential)).contentType(APPLICATION_JSON).content("{\"active\":false,\"reason\":\"Synthetic account review\",\"expectedVersion\":0}"))
@@ -140,7 +221,7 @@ class AdminDashboardTests {
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(principal,null,java.util.List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
         try {
             jdbc.update("UPDATE app_users SET active=false WHERE id=?",admin.getId());
-            assertThatThrownBy(()->dashboard.overview()).isInstanceOf(org.springframework.web.server.ResponseStatusException.class).hasMessageContaining("403");
+            assertThatThrownBy(()->dashboard.overview(7)).isInstanceOf(org.springframework.web.server.ResponseStatusException.class).hasMessageContaining("403");
         } finally { SecurityContextHolder.clearContext(); }
     }
 }

@@ -2,7 +2,9 @@ package com.group11.qaryati.auth;
 
 import java.util.ArrayList;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import com.group11.qaryati.common.ListQuery;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,28 +20,63 @@ public class AdminDashboardService {
     private final AdminService admins;
     public AdminDashboardService(JdbcTemplate jdbc,AdminService admins) { this.jdbc=jdbc;this.admins=admins; }
 
-    public AdminDtos.Overview overview() {
+    public AdminDtos.Overview overview(int days) {
         admins.requireAdmin(false);
+        if (days < 1 || days > 90) throw AdminService.bad("Invalid days (1-90)");
         var totals=jdbc.queryForMap("""
-            SELECT (SELECT count(*) FROM app_users) AS users,
-              (SELECT count(*) FROM app_users WHERE active) AS active_users,
+            SELECT accounts.*, requests.*,
               (SELECT count(*) FROM villages) AS localities,
-              count(*) FILTER(WHERE status='PENDING') AS pending,
+              (SELECT count(*) FROM edit_reviews) AS decisions
+            FROM (SELECT count(*) AS users, count(*) FILTER(WHERE active) AS active_users FROM app_users) accounts
+            CROSS JOIN (SELECT count(*) AS contributions, count(*) FILTER(WHERE status='PENDING') AS pending,
               count(*) FILTER(WHERE status='APPROVED') AS approved,
-              count(*) FILTER(WHERE status='REJECTED') AS rejected FROM edit_requests
+              count(*) FILTER(WHERE status='REJECTED') AS rejected FROM edit_requests) requests
             """);
         return new AdminDtos.Overview(number(totals,"users"),number(totals,"active_users"),number(totals,"localities"),
                 number(totals,"pending"),number(totals,"approved"),number(totals,"rejected"),
-                jdbc.query(ACTIVITY+" SELECT * FROM activity ORDER BY occurred_at DESC,event_id DESC LIMIT 10",ACTIVITY_MAPPER));
+                jdbc.query(ACTIVITY+" SELECT * FROM activity ORDER BY occurred_at DESC,event_id DESC LIMIT 10",ACTIVITY_MAPPER),
+                number(totals,"contributions"),number(totals,"decisions"),
+                jdbc.query(DAILY_ACTIVITY,(r,i)->new AdminDtos.DailyActivity(r.getObject("day",java.time.LocalDate.class),
+                        r.getLong("submitted"),r.getLong("approved"),r.getLong("rejected")),days));
     }
+
+    private static final String DAILY_ACTIVITY = """
+        WITH window_dates AS (
+          SELECT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC')::date + 1 AS until, CAST(? AS integer) AS days
+        ), bounds AS (
+          SELECT until-days AS first_day, days,
+                 (until-days)::timestamp AT TIME ZONE 'UTC' AS start_time,
+                 until::timestamp AT TIME ZONE 'UTC' AS end_time FROM window_dates
+        ), submissions AS (
+          SELECT (created_at AT TIME ZONE 'UTC')::date AS day, count(*) AS submitted
+          FROM edit_requests, bounds WHERE created_at >= start_time AND created_at < end_time GROUP BY 1
+        ), decisions AS (
+          SELECT (reviewed_at AT TIME ZONE 'UTC')::date AS day,
+                 count(*) FILTER (WHERE decision='APPROVED') AS approved,
+                 count(*) FILTER (WHERE decision='REJECTED') AS rejected
+          FROM edit_reviews, bounds WHERE reviewed_at >= start_time AND reviewed_at < end_time GROUP BY 1
+        )
+        SELECT day, coalesce(submitted,0) AS submitted, coalesce(approved,0) AS approved,
+               coalesce(rejected,0) AS rejected
+        FROM (SELECT first_day + n AS day FROM bounds, generate_series(0,days-1) n) calendar
+        LEFT JOIN submissions USING(day) LEFT JOIN decisions USING(day) ORDER BY day
+        """;
     private long number(java.util.Map<String,Object> values,String key) { return ((Number)values.get(key)).longValue(); }
 
-    public AdminDtos.Page<AdminDtos.Activity> audit(String q,String action,Long actor,int page,int size) {
-        admins.requireAdmin(false);AdminService.validatePage(page,size);q=AdminService.search(q);
+    public AdminDtos.Page<AdminDtos.Activity> audit(String q,String action,Long actor,String targetType,
+            Long targetId,String sort,int page,int size) {
+        admins.requireAdmin(false);AdminService.validatePage(page,size);q=ListQuery.search(q);
+        String order = ListQuery.orderBy(sort,Map.of("occurredAt","occurred_at","action","action",
+                "targetId","target_id"),"event_id");
         String where=" WHERE true";var args=new ArrayList<Object>();
         if(!q.isEmpty()) {
-            where+=" AND concat_ws(' ',actor_name,reason,target_id::text,event_id,previous_value,new_value) ILIKE ? ESCAPE '!'";
-            args.add(AdminService.like(q));
+            where+="""
+                 AND (concat_ws(' ',actor_name,reason,target_id::text,event_id,previous_value,new_value) ILIKE ? ESCAPE '!'
+                      OR (action='CREDENTIAL_RESET' AND EXISTS (
+                          SELECT 1 FROM app_users target WHERE target.id=activity.target_id AND lower(target.email)=lower(?))))
+                """;
+            args.add(ListQuery.like(q));
+            args.add(q);
         }
         if(action!=null && !action.isBlank()) {
             action=action.trim().toUpperCase(Locale.ROOT);
@@ -47,14 +84,23 @@ public class AdminDashboardService {
             where+=" AND action=?";args.add(action);
         }
         if(actor!=null) { if(actor<1)throw AdminService.bad("Invalid actor ID");where+=" AND actor_id=?";args.add(actor); }
+        if (targetType!=null && !targetType.isBlank()) {
+            String type=targetType.strip().toUpperCase(Locale.ROOT);
+            if (!Set.of("USER","CONTRIBUTION","IMPORT_RUN","SHARED_RUN").contains(type)) throw AdminService.bad("Invalid target type");
+            where+=" AND target_type=?";args.add(type);
+        }
+        if (targetId!=null) {
+            if (targetId<1) throw AdminService.bad("Invalid target ID");
+            where+=" AND target_id=?";args.add(targetId);
+        }
         long total=jdbc.queryForObject(ACTIVITY+" SELECT count(*) FROM activity"+where,Long.class,args.toArray());
         args.add(size);args.add((long)page*size);
         return AdminDtos.Page.of(jdbc.query(ACTIVITY+" SELECT * FROM activity"+where+
-                " ORDER BY occurred_at DESC,event_id DESC LIMIT ? OFFSET ?",ACTIVITY_MAPPER,args.toArray()),page,size,total);
+                order+" LIMIT ? OFFSET ?",ACTIVITY_MAPPER,args.toArray()),page,size,total);
     }
 
     public AdminDtos.QualityOverview quality(String issue,String q,int page,int size) {
-        admins.requireAdmin(false);AdminService.validatePage(page,size);q=AdminService.search(q);
+        admins.requireAdmin(false);AdminService.validatePage(page,size);q=ListQuery.search(q);
         issue=issue.trim().toUpperCase(Locale.ROOT);
         String condition=switch(issue) {
             case "ALL" -> "(incomplete OR missing_evidence OR unverified_location OR possible_duplicate)";
@@ -63,7 +109,7 @@ public class AdminDashboardService {
             default -> throw AdminService.bad("Invalid data quality issue");
         };
         var args=new ArrayList<Object>();String search="";
-        if(!q.isEmpty()) { search=" AND concat_ws(' ',name_ar,name_en,governorate,historical_district) ILIKE ? ESCAPE '!'";args.add(AdminService.like(q)); }
+        if(!q.isEmpty()) { search=" AND concat_ws(' ',name_ar,name_en,governorate,historical_district) ILIKE ? ESCAPE '!'";args.add(ListQuery.like(q)); }
         var counts=jdbc.queryForMap(QUALITY+"""
             SELECT count(*) FILTER(WHERE incomplete) AS incomplete,
               count(*) FILTER(WHERE missing_evidence) AS missing,
@@ -88,7 +134,7 @@ public class AdminDashboardService {
           UNION ALL SELECT 'account:'||id,'ACCOUNT_CHANGED',changed_by,'USER',user_id,reason,
             previous_active::text,new_active::text,changed_at FROM user_account_changes
           UNION ALL SELECT 'credential:'||id,'CREDENTIAL_RESET',NULL,'USER',user_id,
-            'Explicit local DB-owner credential reset',previous_email,new_email,changed_at FROM admin_credential_changes
+            'Explicit local DB-owner credential reset',NULL,NULL,changed_at FROM admin_credential_changes
           UNION ALL SELECT 'submission:'||id,'SUBMITTED',editor_id,'CONTRIBUTION',id,NULL,NULL,'PENDING',created_at FROM edit_requests
           UNION ALL SELECT 'review:'||id,decision,reviewer_id,'CONTRIBUTION',request_id,comment,'PENDING',decision,reviewed_at FROM edit_reviews
           UNION ALL SELECT 'import:'||id,'LOCALITY_IMPORT',NULL,'IMPORT_RUN',id,'Reviewed offline dataset',NULL,dataset_sha256,applied_at FROM locality_import_runs

@@ -1,4 +1,4 @@
-# Secure administration (V14)
+# Secure administration
 
 The Arabic dashboard is `/admin.html`, linked as **الإدارة** for authenticated
 ADMIN accounts. It uses the existing Qaryati fonts, colors, session owner,
@@ -31,11 +31,13 @@ The dashboard sends the loaded user's `version` as `expectedVersion`. Role and
 activation changes share this version, increment it once per actual change and
 return 409 on stale input, including a stale repeated action. An unchanged,
 current-version request is a no-op. The legacy role endpoint accepts a body
-containing only `role`; its operations remain serialized and audited, but clients
-should send `expectedVersion` to detect changes since they loaded the user.
+containing only `role`. It reads the target version before waiting for the admin
+lock and returns 409 if another writer commits a change while it waits.
+Clients should send `expectedVersion` to detect changes since they loaded the user.
 The new activation endpoint always requires it. Dashboard changes require a
 reason; activation reasons are also mandatory on the server. Role reasons stay
-optional for existing clients and historical records.
+optional for existing clients. A new role change without a reason records
+`No reason provided`. Historical rows retain their original values.
 
 Changes and their audit insert commit together with deletion of all target
 sessions. Inactive users cannot log in, authenticate with an existing bearer or
@@ -51,21 +53,38 @@ All paths below have prefix `/api/v1`, require active ADMIN authorization and
 return 401 for an absent/revoked session or 403 for insufficient permissions.
 Search text is at most 200 characters. `%`, `_` and `!` are treated literally;
 SQL parameters are bound. Page defaults are `page=0&size=20`; page must be
-nonnegative and size 1–100. Results use a stable ID order, with an internally
+nonnegative and size 1–100. Results use a unique ID to break sort ties, with an internally
 consistent repeatable-read snapshot for counts and records. Pages fetched at
 different times may reflect intervening changes.
 
 | Method/path | Parameters/body | Response |
 | --- | --- | --- |
-| GET `/admin/overview` | None | `{users,activeUsers,localities,pending,approved,rejected,recentActivity}`; counts query real tables, latest ten events ordered by time then unique event key |
-| GET `/admin/users` | `q` searches display name/email, optional `role`, `active=true/false`, page/size | Page of `{id,email,displayName,role,active,version,createdAt}`; ID ascending |
+| GET `/admin/overview` | `days` from 1 to 90, default 7 | `{users,activeUsers,localities,pending,approved,rejected,recentActivity,contributions,moderationDecisions,dailyActivity}` |
+| GET `/admin/users` | `q` searches display name/email, optional `role`, `active=true/false`, page/size, sort | Page of `{id,email,displayName,role,active,version,createdAt}`. Default sort `id` |
 | PATCH `/admin/users/{id}/role` | `{role,reason?,expectedVersion?}` | Updated admin user DTO; valid roles VISITOR/EDITOR/VERIFIER/ADMIN |
 | PATCH `/admin/users/{id}/active` | `{active:boolean,reason:string,expectedVersion:integer}` | Updated admin user DTO; reason trimmed and nonblank, ≤2,000; version ≥0 |
-| GET `/admin/contributions` | Optional `status=PENDING/APPROVED/REJECTED`, positive `villageId`, positive `contributorId`, page/size | Page of existing request summaries, newest request ID first |
-| GET `/admin/audit` | `q` searches actor display name/reason/target ID/event key/before-after values; optional `action`, positive `actorId`, page/size | Page of audit events, timestamp descending then event key descending |
+| GET `/admin/contributions` | `q` searches contributor display name and published or proposed Arabic/English locality names. Optional `status=PENDING/APPROVED/REJECTED`, positive `villageId`, positive `contributorId`, page/size, sort | Page of request summaries. Default sort `-id` |
+| GET `/admin/audit` | `q` searches actor display name, reason, target ID, event key and displayed before/after values. Optional `action`, positive `actorId`, `targetType`, positive `targetId`, page/size, sort | Page of audit events. Default sort `-occurredAt` |
 | GET `/admin/data-quality` | Optional `q` searches locality names/regions, `issue` below, page/size | `{incomplete,missingEvidence,unverifiedLocation,possibleDuplicates,records:Page<Quality>}`; summary counts respect `q` across all issue categories; records additionally respect `issue` |
 
 Page shape remains `{content,number,size,totalElements,totalPages,first,last}`.
+Use a field name for ascending order and prefix it with `-` for descending
+order. Users accept `id`, `displayName`, `role` and `createdAt`. Contributions
+accept `id`, `status` and `createdAt`. Audit accepts `occurredAt`, `action` and
+`targetId`. Unsupported sorts return HTTP 400. For example,
+`/api/v1/admin/audit?targetType=USER&targetId=42&sort=occurredAt` returns that
+account's events in chronological order.
+
+Overview totals cover all stored records. `contributions` counts requests,
+`pending`, `approved` and `rejected` describe their current status, and
+`moderationDecisions` counts recorded reviews. `recentActivity` contains up to
+ten events, newest first. `dailyActivity` contains one
+`{date,submitted,approved,rejected}` entry per UTC day through today, oldest
+first, including days with zero activity. A later review counts on its own date.
+The time window applies to the chart alone. A visible overview refreshes every
+minute and when the browser tab becomes visible again. The refresh button and
+successful dashboard mutations also request fresh data.
+
 The existing users GET and role PATCH retain all previous response fields and
 add activation/version metadata. Password hashes, session hashes/raw tokens,
 configuration and private proposal payloads never appear in these DTOs.
@@ -85,7 +104,9 @@ null. Audit cannot be changed through this interface.
 V15 adds the private `admin_credential_changes` table and `CREDENTIAL_RESET`
 action for an explicit local DB-owner operation. It stores identity/version/time
 history only, with no secret or password hash. The actor is null and target is
-USER. The existing Admin account is updated in place, its sessions are revoked,
+USER. Admins can find reset events by target ID or exact current email. The
+event response returns null for both credential values. Historical email
+addresses stay in the private audit table. The existing Admin account is updated in place, its sessions are revoked,
 and prior audit remains intact. No public reset endpoint or automatic startup
 reset is added. See [the local recovery procedure](LOCAL_ADMIN_RESET_AR.md).
 

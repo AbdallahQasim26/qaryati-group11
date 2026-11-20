@@ -12,7 +12,7 @@
     function message(text) { $('adminMessage').textContent=text; $('adminMessage').hidden=!text; }
     function clear() {
         epoch++;current=null;$('adminSection').hidden=true;sectionTabs.refresh();
-        for(const id of ['adminStats','recentActivity','adminUsers','adminContributions','adminQuality','qualityStats','adminAudit']) $(id).replaceChildren();
+        for(const id of ['adminStats','adminTrend','recentActivity','adminUsers','adminContributions','adminQuality','qualityStats','adminAudit']) $(id).replaceChildren();
         message('');
     }
     async function api(path,method='GET',body) {
@@ -41,15 +41,37 @@
         const row=el('article','', 'admin-row');row.append(el('h3',actions[item.action]||item.action),
             el('p',`${item.actorName||'أداة محلية'}${item.actorId?' #'+item.actorId:''} · ${dates(item.occurredAt)} · ${item.eventId}`));
         const target=el('p',`${item.targetType==='USER'?'المستخدم':item.targetType==='CONTRIBUTION'?'المساهمة':'عملية البيانات'} #${item.targetId}`);
-        if(item.targetType==='CONTRIBUTION') { const link=el('a',' فتح قائمة المساهمات');link.href='#contributions';link.addEventListener('click',()=>{ $('requestStatus').value='';$('requestVillage').value='';$('requestContributor').value='';page.contributions=0;load('contributions'); });target.append(link); }
+        if(item.targetType==='CONTRIBUTION') { const link=el('a',' فتح قائمة المساهمات');link.href='#contributions';link.addEventListener('click',()=>{ $('contributionsFilter').reset();$('requestStatus').value='';page.contributions=0;load('contributions'); });target.append(link); }
         row.append(target);
         if(item.previousValue!==null || item.newValue!==null) row.append(el('p',`${item.previousValue??'—'} ← ${item.newValue??'—'}`));
         if(item.reason)row.append(el('p',item.reason,'admin-value'));return row;
     }
+    function dailyChart(days) {
+        const fields=['submitted','approved','rejected'];
+        const maximum=Math.max(1,...days.flatMap(day=>fields.map(field=>day[field])));
+        const table=el('table');
+        table.append(el('caption','عدد المساهمات والقرارات لكل يوم بتوقيت UTC'));
+        const headings=table.createTHead().insertRow();
+        for(const label of ['اليوم','مرسلة','مقبولة','مرفوضة']) {
+            const heading=el('th',label);heading.scope='col';headings.append(heading);
+        }
+        const body=table.createTBody();
+        for(const day of days) {
+            const row=body.insertRow(),date=el('th',day.date);date.scope='row';row.append(date);
+            for(const field of fields) {
+                const cell=row.insertCell();
+                cell.append(el('span',Qaryati.formatNumber(day[field])));
+                const bar=el('span','','trend-bar '+field);
+                bar.style.width=(100*day[field]/maximum)+'%';bar.setAttribute('aria-hidden','true');cell.append(bar);
+            }
+        }
+        $('adminTrend').replaceChildren(table);
+    }
     async function overview() {
         const ticket=epoch,seq=revision.overview=(revision.overview||0)+1;
-        const result=await api('/api/v1/admin/overview');if(ticket!==epoch || revision.overview!==seq)return;
-        stats($('adminStats'),[['المستخدمون',result.users],['الحسابات النشطة',result.activeUsers],['التجمعات',result.localities],['قيد المراجعة',result.pending],['مقبولة',result.approved],['مرفوضة',result.rejected]]);
+        const result=await api('/api/v1/admin/overview?days='+$('trendDays').value);if(ticket!==epoch || revision.overview!==seq)return;
+        stats($('adminStats'),[['المستخدمون',result.users],['الحسابات النشطة',result.activeUsers],['التجمعات',result.localities],['إجمالي المساهمات',result.contributions],['قيد المراجعة',result.pending],['مقبولة',result.approved],['مرفوضة',result.rejected],['قرارات المراجعة',result.moderationDecisions]]);
+        dailyChart(result.dailyActivity);
         $('recentActivity').replaceChildren(...result.recentActivity.map(activity));
         if(!result.recentActivity.length)$('recentActivity').append(el('p','لا توجد نشاطات مسجلة بعد.'));
     }
@@ -153,6 +175,17 @@
     }
     for(const kind of Object.keys(page))$(kind+'Filter').addEventListener('submit',event=>{event.preventDefault();page[kind]=0;load(kind);});
     $('refreshOverview').addEventListener('click',event=>busy(event.target,overview));
+    $('trendDays').addEventListener('change',event=>{
+        $('adminTrend').replaceChildren();
+        busy(event.target,overview);
+    });
+    function refreshVisibleOverview() {
+        if(current && !document.hidden && sectionTabs.active==='overview') {
+            overview().catch(error=>message(error.message));
+        }
+    }
+    window.setInterval(refreshVisibleOverview,60000);
+    document.addEventListener('visibilitychange',refreshVisibleOverview);
     function state(snapshot) {
         if(snapshot.status==='authenticated' && snapshot.user.role==='ADMIN'){
             if(current?.id===snapshot.user.id)return;current=snapshot.user;epoch++;$('adminSection').hidden=false;$('adminNotice').hidden=true;

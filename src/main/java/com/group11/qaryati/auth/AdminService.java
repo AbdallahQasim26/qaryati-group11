@@ -2,7 +2,9 @@ package com.group11.qaryati.auth;
 
 import java.util.ArrayList;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
+import com.group11.qaryati.common.ListQuery;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -25,30 +27,39 @@ public class AdminService {
     private static final String USER_COLUMNS="id,email,display_name,role,active,admin_version,created_at";
 
     @Transactional(readOnly=true,isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
-    public AdminDtos.Page<AdminDtos.User> users(int page,int size,String q,String role,Boolean active) {
+    public AdminDtos.Page<AdminDtos.User> users(int page,int size,String q,String role,Boolean active,String sort) {
         requireAdmin(false); validatePage(page,size);
+        String order = ListQuery.orderBy(sort, Map.of("id","id","displayName","display_name",
+                "role","role","createdAt","created_at"), "id");
         var args=new ArrayList<Object>(); String where=" WHERE true";
-        q=search(q);
+        q=ListQuery.search(q);
         if (!q.isEmpty()) { where+=" AND (display_name ILIKE ? ESCAPE '!' OR email ILIKE ? ESCAPE '!')";
-            args.add(like(q));args.add(like(q)); }
+            args.add(ListQuery.like(q));args.add(ListQuery.like(q)); }
         if (role!=null && !role.isBlank()) { where+=" AND role=?"; args.add(role(role)); }
         if (active!=null) { where+=" AND active=?";args.add(active); }
         long total=jdbc.queryForObject("SELECT count(*) FROM app_users"+where,Long.class,args.toArray());
         args.add(size);args.add((long)page*size);
-        var content=jdbc.query("SELECT "+USER_COLUMNS+" FROM app_users"+where+" ORDER BY id LIMIT ? OFFSET ?",USER,args.toArray());
+        var content=jdbc.query("SELECT "+USER_COLUMNS+" FROM app_users"+where+order+" LIMIT ? OFFSET ?",USER,args.toArray());
         return AdminDtos.Page.of(content,page,size,total);
     }
 
     @Transactional
     public AdminDtos.User changeRole(Long id,AuthDtos.ChangeRoleRequest body,ApiPrincipal principal) {
         String role=role(body.role());
+        String reason=body.reason()==null || body.reason().isBlank() ? "No reason provided" : reason(body.reason());
+        // Legacy clients omit the version. Observe it before waiting for a competing
+        // writer, so an overlapping role request cannot overwrite that writer.
+        Long expectedVersion=body.expectedVersion();
+        if (expectedVersion==null) {
+            expectedVersion=jdbc.queryForObject("SELECT (SELECT admin_version FROM app_users WHERE id=?)",Long.class,id);
+        }
         lockActor(principal);
         if (principal.id().equals(id) && !role.equals("ADMIN")) throw bad("Cannot remove your own admin role");
-        var target=target(id); checkVersion(target,body.expectedVersion());
+        var target=target(id); checkVersion(target,expectedVersion);
         if (!role.equals(target.role())) {
             protectLastAdmin(target,role,target.active());
             jdbc.update("INSERT INTO user_role_changes(user_id,changed_by,previous_role,new_role,reason) VALUES (?,?,?,?,?)",
-                    id,principal.id(),target.role(),role,reason(body.reason(),false));
+                    id,principal.id(),target.role(),role,reason);
             jdbc.update("UPDATE app_users SET role=?,admin_version=admin_version+1 WHERE id=?",role,id);
             jdbc.update("DELETE FROM auth_sessions WHERE user_id=?",id);
         }
@@ -60,7 +71,7 @@ public class AdminService {
         lockActor(principal);
         if (principal.id().equals(id) && !body.active()) throw bad("Cannot deactivate your own account");
         var target=target(id); checkVersion(target,body.expectedVersion());
-        String reason=reason(body.reason(),true);
+        String reason=reason(body.reason());
         if (target.active()!=body.active()) {
             protectLastAdmin(target,target.role(),body.active());
             jdbc.update("INSERT INTO user_account_changes(user_id,changed_by,previous_active,new_active,reason) VALUES (?,?,?,?,?)",
@@ -84,6 +95,7 @@ public class AdminService {
         return principal;
     }
     private AdminDtos.User target(Long id) {
+        if (id < 1) throw bad("Invalid user ID");
         var result=jdbc.query("SELECT "+USER_COLUMNS+" FROM app_users WHERE id=? FOR UPDATE",USER,id);
         if(result.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"User not found");
         return result.getFirst();
@@ -101,20 +113,14 @@ public class AdminService {
         if (!ROLES.contains(role)) throw bad("Unknown role");
         return role;
     }
-    private String reason(String value,boolean required) {
-        String text=value==null?null:value.trim();
-        if ((text!=null && text.length()>2000) || (required && (text==null || text.isBlank()))) throw bad("A reason of 1-2000 characters is required");
-        return text==null || text.isBlank()?null:text;
+    private String reason(String value) {
+        String text=value==null?"":value.strip();
+        if (text.isBlank() || text.length()>2000 || text.indexOf(0)>=0) throw bad("A reason of 1-2000 characters is required");
+        return text;
     }
     static void validatePage(int page,int size) {
         if(page<0 || size<1 || size>100) throw bad("Invalid page or size (1-100)");
     }
-    static String search(String text) {
-        text=text==null?"":text.trim();
-        if(text.length()>200) throw bad("Search exceeds 200 characters");
-        return text;
-    }
-    static String like(String text) { return "%"+text.replace("!","!!").replace("%","!%").replace("_","!_")+"%"; }
     static ResponseStatusException bad(String text) { return new ResponseStatusException(HttpStatus.BAD_REQUEST,text); }
     private static ResponseStatusException forbidden() { return new ResponseStatusException(HttpStatus.FORBIDDEN,"Access denied"); }
 }

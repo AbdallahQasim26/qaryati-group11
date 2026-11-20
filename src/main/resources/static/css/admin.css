@@ -3,6 +3,13 @@
 .admin-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:1rem; margin-block:1rem; }
 .admin-stat { padding:1rem; background:var(--sand); border-radius:var(--radius); }
 .admin-stat strong { display:block; font-size:1.75rem; color:var(--forest); }
+.admin-page #trendDays { width:auto; margin-inline:.5rem; }
+.admin-trend { margin-block:1rem; max-height:24rem; overflow:auto; }
+.admin-page .admin-trend table { min-width:0; width:100%; }
+.admin-trend td { width:22%; font-variant-numeric:tabular-nums; }
+.admin-trend .trend-bar { display:block; height:.35rem; border-radius:.2rem; background:var(--forest); }
+.admin-trend .submitted { background:#536b85; }
+.admin-trend .rejected { background:#995342; }
 .admin-filters { display:flex; flex-wrap:wrap; align-items:end; gap:1rem; margin-block:1.5rem; }
 .admin-filters > div { flex:1 1 160px; min-width:0; }
 .admin-filters label { display:block; }
