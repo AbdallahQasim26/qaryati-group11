@@ -4,6 +4,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import com.group11.qaryati.common.ListQuery;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -207,8 +209,9 @@ public class EditRequestService {
 
     @Transactional(readOnly=true, isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     @PreAuthorize("hasRole('ADMIN')")
-    public EditDtos.RequestPage adminSearch(String status,Long village,Long contributor,int page,int size) {
+    public EditDtos.RequestPage adminSearch(String status,Long village,Long contributor,String q,String sort,int page,int size) {
         requireReadRole(caller(),"ADMIN"); validatePage(page,size);
+        String order=ListQuery.orderBy(sort,Map.of("id","r.id","createdAt","r.created_at","status","r.status"),"r.id");
         var args=new java.util.ArrayList<Object>(); String where=" WHERE true";
         if(status!=null && !status.isBlank()) {
             status=status.trim().toUpperCase(Locale.ROOT);
@@ -217,9 +220,18 @@ public class EditRequestService {
         }
         if(village!=null) { if(village<1) throw EvidenceService.bad("Invalid village ID");where+=" AND r.village_id=?";args.add(village); }
         if(contributor!=null) { if(contributor<1) throw EvidenceService.bad("Invalid contributor ID");where+=" AND r.editor_id=?";args.add(contributor); }
-        long total=jdbc.queryForObject("SELECT count(*) FROM edit_requests r"+where,Long.class,args.toArray());
+        String search=ListQuery.search(q);
+        String countFrom=" FROM edit_requests r";
+        String villageJoin="";
+        if (!search.isEmpty()) {
+            villageJoin=" LEFT JOIN villages v ON v.id=r.village_id";
+            countFrom+=" JOIN app_users u ON u.id=r.editor_id"+villageJoin;
+            where+=" AND concat_ws(' ',u.display_name,v.name_ar,v.name_en,r.proposed_data->>'nameAr',r.proposed_data->>'nameEn') ILIKE ? ESCAPE '!'";
+            args.add(ListQuery.like(search));
+        }
+        long total=jdbc.queryForObject("SELECT count(*)"+countFrom+where,Long.class,args.toArray());
         args.add(size);args.add((long)page*size);
-        var items=jdbc.query(QUERY+where+" ORDER BY r.id DESC LIMIT ? OFFSET ?",REQUEST_MAPPER,args.toArray());
+        var items=jdbc.query(QUERY+villageJoin+where+order+" LIMIT ? OFFSET ?",REQUEST_MAPPER,args.toArray());
         long pages=(total+size-1)/size;
         return new EditDtos.RequestPage(items,page,size,total,pages,page==0,(long)page+1>=pages);
     }

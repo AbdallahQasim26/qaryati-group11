@@ -25,8 +25,9 @@ public class AdminController {
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required=false) String q,
             @RequestParam(required=false) String role,
-            @RequestParam(required=false) Boolean active) {
-        return service.users(page,size,q,role,active);
+            @RequestParam(required=false) Boolean active,
+            @RequestParam(defaultValue="id") String sort) {
+        return service.users(page,size,q,role,active,sort);
     }
 
     @PreAuthorize("hasRole('ADMIN')")

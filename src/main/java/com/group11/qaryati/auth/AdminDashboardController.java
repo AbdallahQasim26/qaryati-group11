@@ -15,18 +15,21 @@ public class AdminDashboardController {
         this.dashboard=dashboard;this.requests=requests;
     }
     @GetMapping("/overview")
-    public AdminDtos.Overview overview() { return dashboard.overview(); }
+    public AdminDtos.Overview overview(@RequestParam(defaultValue="7") int days) { return dashboard.overview(days); }
     @GetMapping("/contributions")
     public EditDtos.RequestPage contributions(@RequestParam(required=false) String status,
             @RequestParam(required=false) Long villageId,@RequestParam(required=false) Long contributorId,
+            @RequestParam(required=false) String q,@RequestParam(defaultValue="-id") String sort,
             @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size) {
-        return requests.adminSearch(status,villageId,contributorId,page,size);
+        return requests.adminSearch(status,villageId,contributorId,q,sort,page,size);
     }
     @GetMapping("/audit")
     public AdminDtos.Page<AdminDtos.Activity> audit(@RequestParam(required=false) String q,
             @RequestParam(required=false) String action,@RequestParam(required=false) Long actorId,
+            @RequestParam(required=false) String targetType,@RequestParam(required=false) Long targetId,
+            @RequestParam(defaultValue="-occurredAt") String sort,
             @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size) {
-        return dashboard.audit(q,action,actorId,page,size);
+        return dashboard.audit(q,action,actorId,targetType,targetId,sort,page,size);
     }
     @GetMapping("/data-quality")
     public AdminDtos.QualityOverview quality(@RequestParam(defaultValue="ALL") String issue,

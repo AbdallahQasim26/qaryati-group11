@@ -23,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class AdminConcurrencyTests {
     @Autowired AdminService admins;
     @Autowired JdbcTemplate jdbc;
+    @Autowired org.springframework.transaction.support.TransactionTemplate transactions;
     private final List<Long> owned=new ArrayList<>();
     @DynamicPropertySource static void database(DynamicPropertyRegistry p)throws Exception {QaryatiApplicationTests.database(p);}
     private ApiPrincipal user(String role) {
@@ -75,5 +76,46 @@ class AdminConcurrencyTests {
         assertThat(result).containsExactlyInAnyOrder(200,409);
         assertThat(jdbc.queryForObject("SELECT admin_version FROM app_users WHERE id=?",Long.class,target.id())).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM user_role_changes WHERE user_id=?",Long.class,target.id())).isEqualTo(1);
+    }
+    @Test void concurrentAccountAndRoleChangesCommitOnlyTheWinningAudit()throws Exception {
+        var admin=user("ADMIN");
+        var target=user("VISITOR");
+        var result=race(()->as(admin,()->admins.changeRole(target.id(),new AuthDtos.ChangeRoleRequest("EDITOR","Role review",0L),admin)),
+                ()->as(admin,()->admins.changeActive(target.id(),new AdminDtos.AccountChange(false,"Account review",0L),admin)));
+        assertThat(result).containsExactlyInAnyOrder(200,409);
+        var account=jdbc.queryForMap("SELECT role,active,admin_version FROM app_users WHERE id=?",target.id());
+        assertThat(account.get("admin_version")).isEqualTo(1L);
+        boolean roleWon=result.getFirst()==200;
+        assertThat(account).containsEntry("role",roleWon?"EDITOR":"VISITOR").containsEntry("active",roleWon);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM user_role_changes WHERE user_id=? AND changed_by=?",Integer.class,target.id(),admin.id()))
+                .isEqualTo(roleWon?1:0);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM user_account_changes WHERE user_id=? AND changed_by=?",Integer.class,target.id(),admin.id()))
+                .isEqualTo(roleWon?0:1);
+    }
+
+    @Test void overlappingLegacyRoleChangeCannotOverwriteACommittingRoleChange() throws Exception {
+        var admin=user("ADMIN");
+        var target=user("VISITOR");
+        try (var pool=Executors.newSingleThreadExecutor()) {
+            Future<Integer> waiting=transactions.execute(tx->{
+                try {
+                    as(admin,()->admins.changeRole(target.id(),new AuthDtos.ChangeRoleRequest("EDITOR","First decision",0L),admin));
+                    var result=pool.submit(()->as(admin,()->admins.changeRole(target.id(),
+                            new AuthDtos.ChangeRoleRequest("VERIFIER",null,null),admin)));
+                    // Hold the first change uncommitted until PostgreSQL confirms the second is waiting.
+                    long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(10);
+                    while (!jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM pg_locks WHERE locktype='advisory' AND objid=71311 AND NOT granted)",Boolean.class)) {
+                        if (System.nanoTime()>deadline) throw new AssertionError("Second writer did not reach the admin lock");
+                        Thread.sleep(20);
+                    }
+                    return result;
+                } catch (Exception ex) {
+                    throw new IllegalStateException(ex);
+                }
+            });
+            assertThat(waiting.get(10,TimeUnit.SECONDS)).isEqualTo(409);
+        }
+        assertThat(jdbc.queryForObject("SELECT role FROM app_users WHERE id=?",String.class,target.id())).isEqualTo("EDITOR");
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM user_role_changes WHERE user_id=?",Integer.class,target.id())).isOne();
     }
 }
