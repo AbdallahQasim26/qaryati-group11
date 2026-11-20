@@ -52,8 +52,10 @@ class AdminDashboardTests {
     @Test void overviewMatchesRealDatabaseAndNeverExposesCredentials()throws Exception {
         var admin=user("ADMIN");var editor=user("VISITOR");String credential=token(admin);
         contribution(editor,"PENDING",null);contribution(editor,"APPROVED",null);contribution(editor,"REJECTED",null);
+        jdbc.update("UPDATE app_users SET active=false WHERE id=?",editor.getId());
         String body=mvc.perform(get("/api/v1/admin/overview").header("Authorization",auth(credential)))
             .andExpect(status().isOk()).andExpect(jsonPath("$.users").value(jdbc.queryForObject("SELECT count(*) FROM app_users",Integer.class)))
+            .andExpect(jsonPath("$.activeUsers").value(jdbc.queryForObject("SELECT count(*) FROM app_users WHERE active",Integer.class)))
             .andExpect(jsonPath("$.localities").value(jdbc.queryForObject("SELECT count(*) FROM villages",Integer.class)))
             .andExpect(jsonPath("$.pending").value(jdbc.queryForObject("SELECT count(*) FROM edit_requests WHERE status='PENDING'",Integer.class)))
             .andExpect(jsonPath("$.approved").value(jdbc.queryForObject("SELECT count(*) FROM edit_requests WHERE status='APPROVED'",Integer.class)))
@@ -170,6 +172,23 @@ class AdminDashboardTests {
         mvc.perform(patch("/api/v1/admin/users/"+target.getId()+"/role").cookie(cookie).header("X-Qaryati-Request","1").header("Origin","https://attacker.example").contentType(APPLICATION_JSON).content(body)).andExpect(status().isForbidden());
         mvc.perform(patch("/api/v1/admin/users/"+target.getId()+"/role").cookie(cookie).header("X-Qaryati-Request","1").header("Origin","http://localhost").contentType(APPLICATION_JSON).content(body)).andExpect(status().isOk());
     }
+    @Test void cookieAdministrationChecksTheOriginSchemeAndDocumentedHeaderValue() throws Exception {
+        var target=user("VISITOR");
+        var cookie=new Cookie("qaryati_session",token(user("ADMIN")));
+        var url=java.net.URI.create("https://localhost:8443/api/v1/admin/users/"+target.getId()+"/role");
+        String body="{\"role\":\"EDITOR\",\"expectedVersion\":0}";
+        mvc.perform(patch(url).secure(true).cookie(cookie).contentType(APPLICATION_JSON).content(body)
+                .header("Origin","http://localhost:8443").header("X-Qaryati-Request","1"))
+                .andExpect(status().isForbidden());
+        mvc.perform(patch(url).secure(true).cookie(cookie).contentType(APPLICATION_JSON).content(body)
+                .header("Origin","https://localhost:8443").header("X-Qaryati-Request","0"))
+                .andExpect(status().isForbidden());
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM user_role_changes WHERE user_id=?",Integer.class,target.getId())).isZero();
+        mvc.perform(patch(url).secure(true).cookie(cookie).contentType(APPLICATION_JSON).content(body)
+                .header("Origin","https://localhost:8443").header("X-Qaryati-Request","1"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(1));
+    }
+
     @Test void roleAndAccountChangesRejectStaleVersionsAndSelfRemoval()throws Exception {
         var admin=user("ADMIN");var target=user("VISITOR");String credential=token(admin);
         mvc.perform(patch("/api/v1/admin/users/"+target.getId()+"/role").header("Authorization",auth(credential)).contentType(APPLICATION_JSON).content("{\"role\":\"EDITOR\",\"reason\":\"Synthetic permission review\",\"expectedVersion\":0}"))
