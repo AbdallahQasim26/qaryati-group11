@@ -12,7 +12,10 @@ import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.json.JsonMapper;
 import com.group11.qaryati.review.EditDtos.*;
 
-/** Typed relational proposal adapters. All SQL identifiers below are server-owned constants. */
+/** 
+ * Typed relational proposal adapters. All SQL identifiers below are server-owned constants.
+ * @author AliFoq
+ */
 @Service
 public class FactProposalService {
     private final JdbcTemplate jdbc;
@@ -33,7 +36,15 @@ public class FactProposalService {
         new Definition("ALTERNATIVE_NAME", "village_names", "edit_name_proposals",
             List.of("name","language_code","name_kind"), List.of("name","language_code"),
             NameDraft.class, d -> { var n=(NameDraft)d; return Arrays.asList(clean(n.name()),n.languageCode(),n.nameKind()); },
-            (rs,i) -> new NameDraft(rs.getString("name"),rs.getString("language_code"),rs.getString("name_kind")))
+            (rs,i) -> new NameDraft(rs.getString("name"),rs.getString("language_code"),rs.getString("name_kind"))),
+        new Definition("AGRICULTURE", "village_agriculture", "edit_agriculture_proposals",
+            List.of("item_name","description"), List.of("item_name","source_id"),
+            AgricultureDraft.class, d -> { var a=(AgricultureDraft)d; return Arrays.asList(clean(a.itemName()),clean(a.description())); },
+            (rs,i) -> new AgricultureDraft(rs.getString("item_name"),rs.getString("description"))),
+        new Definition("FACILITY", "village_facilities", "edit_facility_proposals",
+            List.of("facility_name","facility_type","description"), List.of("facility_name","facility_type","source_id"),
+            FacilityDraft.class, d -> { var f=(FacilityDraft)d; return Arrays.asList(clean(f.facilityName()),clean(f.facilityType()),clean(f.description())); },
+            (rs,i) -> new FacilityDraft(rs.getString("facility_name"),rs.getString("facility_type"),rs.getString("description")))
     );
 
     public FactProposalService(JdbcTemplate jdbc) { this.jdbc=jdbc; }
@@ -176,7 +187,7 @@ public class FactProposalService {
         List<String> clauses=new ArrayList<>();
         for(String column:d.keyColumns()) {
             Object value=column.equals("source_id")?source:values.get(d.columns().indexOf(column));
-            if(column.equals("name") || column.equals("title")) {
+            if(column.equals("name") || column.equals("title") || column.equals("item_name") || column.equals("facility_name")) {
                 clauses.add("qaryati_normalize("+column+")=qaryati_normalize(?)");
             } else clauses.add(column+" IS NOT DISTINCT FROM ?");
             args.add(value);

@@ -14,7 +14,7 @@ V12 changes search/filter functions and rebuilds those existing indexes; it adds
 no table, column, relationship or new index. V13 adds local sharing identity/history
 tables; V14 adds account activation/version fields, optional legacy role-change reasons,
 and account-state audit history. V15 adds private local Admin credential-change
-audit without storing password hashes or secrets. V16 adds source classification with its history, and conflict flags for human review. The 31-table diagram below represents V1–V16.
+audit without storing password hashes or secrets. V16 adds source classification with its history, and conflict flags for human review. V17 adds admin activity time indexes. V18 (by AliFoq) adds typed agriculture and facility proposals. The 33-table diagram below represents V1–V18.
 This is the application schema produced in the disposable test database, not a
 claim that migrations were applied to the developer database. The diagram lists
 all application tables and every column; Flyway's bookkeeping table and V8
@@ -243,6 +243,19 @@ erDiagram
         varchar language_code
         varchar name_kind
     }
+    edit_agriculture_proposals {
+        bigint request_id PK,FK
+        bigint target_id FK
+        varchar item_name
+        text description
+    }
+    edit_facility_proposals {
+        bigint request_id PK,FK
+        bigint target_id FK
+        varchar facility_name
+        varchar facility_type
+        text description
+    }
     contribution_publications {
         bigint request_id PK,FK
         bigint village_id FK
@@ -330,11 +343,15 @@ erDiagram
     edit_requests ||--o| edit_history_proposals : typed_history
     edit_requests ||--o| edit_landmark_proposals : typed_landmark
     edit_requests ||--o| edit_name_proposals : typed_alias
+    edit_requests ||--o| edit_agriculture_proposals : typed_agriculture
+    edit_requests ||--o| edit_facility_proposals : typed_facility
     edit_requests ||--o| contribution_publications : publication
     village_population |o--o{ edit_population_proposals : optional_correction_target
     village_history_events |o--o{ edit_history_proposals : optional_correction_target
     village_landmarks |o--o{ edit_landmark_proposals : optional_correction_target
     village_names |o--o{ edit_name_proposals : optional_correction_target
+    village_agriculture |o--o{ edit_agriculture_proposals : optional_correction_target
+    village_facilities |o--o{ edit_facility_proposals : optional_correction_target
     sources ||--o| source_classifications : reviewer_classification
     app_users ||--o{ source_classifications : classifier
     sources ||--o{ source_classification_changes : classification_history

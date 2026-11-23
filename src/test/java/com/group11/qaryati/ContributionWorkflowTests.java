@@ -496,6 +496,63 @@ class ContributionWorkflowTests {
             assertThat(jdbc.queryForObject("SELECT status FROM edit_requests WHERE id=?",String.class,request)).isEqualTo("PENDING");
         } finally { SecurityContextHolder.clearContext();cleanup(request); }
     }
+    // Implemented by: AliFoq
+    @Test void submittingAndApprovingAgricultureFactPublishesToVillageAgriculture() throws Exception {
+        Map<String, Object> fact = Map.of(
+            "category", "AGRICULTURE",
+            "itemName", "Olive oil and citrus",
+            "description", "Renowned for traditional cold-press olive oil and citrus groves"
+        );
+        long request = submit(body(fact));
+        assertThat(count("village_agriculture")).isZero();
+        
+        review(request, "APPROVED", 200);
+        assertThat(count("village_agriculture")).isEqualTo(1);
+        assertThat(count("contribution_publications")).isEqualTo(1);
+        
+        var rows = jdbc.queryForList("SELECT item_name, description FROM village_agriculture WHERE village_id=?", village);
+        assertThat(rows).hasSize(1);
+        assertThat(rows.getFirst().get("item_name")).isEqualTo("Olive oil and citrus");
+        assertThat(rows.getFirst().get("description")).isEqualTo("Renowned for traditional cold-press olive oil and citrus groves");
+    }
+
+    // Implemented by: AliFoq
+    @Test void submittingAndApprovingFacilityFactPublishesToVillageFacilities() throws Exception {
+        Map<String, Object> fact = Map.of(
+            "category", "FACILITY",
+            "facilityName", "Al-Quds Secondary School",
+            "facilityType", "SCHOOL",
+            "description", "Public secondary school serving the village and neighboring hamlets"
+        );
+        long request = submit(body(fact));
+        assertThat(count("village_facilities")).isZero();
+        
+        review(request, "APPROVED", 200);
+        assertThat(count("village_facilities")).isEqualTo(1);
+        assertThat(count("contribution_publications")).isEqualTo(1);
+        
+        var rows = jdbc.queryForList("SELECT facility_name, facility_type FROM village_facilities WHERE village_id=?", village);
+        assertThat(rows).hasSize(1);
+        assertThat(rows.getFirst().get("facility_name")).isEqualTo("Al-Quds Secondary School");
+        assertThat(rows.getFirst().get("facility_type")).isEqualTo("SCHOOL");
+    }
+
+    // Implemented by: AliFoq
+    @Test void duplicateAgricultureFactIsRejectedWithConflict() throws Exception {
+        Map<String, Object> fact = Map.of(
+            "category", "AGRICULTURE",
+            "itemName", "Grapes and Vineyards",
+            "description", "Ancient stone terraces cultivated with heirloom grape vines"
+        );
+        long request = submit(body(fact));
+        review(request, "APPROVED", 200);
+        
+        // Submitting duplicate with same item_name and source returns 409
+        mvc.perform(post("/api/v1/edit-requests").header("Authorization", bearer(editorToken))
+            .contentType(APPLICATION_JSON).content(json.writeValueAsString(body(fact))))
+            .andExpect(status().isConflict());
+    }
+
     private void cleanup(long request) {
         jdbc.update("DELETE FROM edit_reviews WHERE request_id=?",request);jdbc.update("DELETE FROM edit_requests WHERE id=?",request);
         jdbc.update("DELETE FROM village_population WHERE village_id=?",village);jdbc.update("DELETE FROM villages WHERE id=?",village);
