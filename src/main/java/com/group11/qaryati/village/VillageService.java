@@ -6,17 +6,31 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.core.PropertyPath;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
+import com.group11.qaryati.common.exception.ResourceNotFoundException;
+import com.group11.qaryati.common.exception.ValidationException;
+import com.group11.qaryati.config.QaryatiProperties;
 
+/**
+ * Service orchestrating locality queries, searches, and profile mappings.
+ * Configured with type-safe parameters via QaryatiProperties by AliFoq.
+ * 
+ * @author AliFoq
+ */
 @Service
 public class VillageService {
 
     private final VillageRepository villageRepository;
+    private final QaryatiProperties properties;
 
     public VillageService(VillageRepository villageRepository) {
+        this(villageRepository, new QaryatiProperties(null, null, null));
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public VillageService(VillageRepository villageRepository, QaryatiProperties properties) {
         this.villageRepository = villageRepository;
+        this.properties = properties != null ? properties : new QaryatiProperties(null, null, null);
     }
 
     public List<VillageResponse> getVillages() {
@@ -29,8 +43,7 @@ public class VillageService {
     public VillageResponse getVillageById(Long id) {
         return villageRepository.findById(id)
                 .map(this::toResponse)
-                .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Village not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Village not found"));
     }
 
     public VillagePageResponse searchVillages(
@@ -55,9 +68,9 @@ public class VillageService {
         match=clean(match).toUpperCase(java.util.Locale.ROOT);
         validateClassification(localityType, historicalStatus);
 
-        if (page < 0 || size < 1 || size > 50 || (long)page*size>Integer.MAX_VALUE) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Invalid page or size");
+        int maxPageSize = properties.search().maxPageSize();
+        if (page < 0 || size < 1 || size > maxPageSize || (long)page*size>Integer.MAX_VALUE) {
+            throw new ValidationException("Invalid page or size");
         }
 
         Sort order = switch (sortBy) {
@@ -65,15 +78,15 @@ public class VillageService {
             case "nameAr" -> Sort.by(PropertyPath.of((Village village) -> village.getNameAr())).ascending();
             case "nameEn" -> Sort.by(PropertyPath.of((Village village) -> village.getNameEn())).ascending();
             case "governorate" -> Sort.by(PropertyPath.of((Village village) -> village.getGovernorate())).ascending();
-            default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid sort field");
+            default -> throw new ValidationException("Invalid sort field");
         };
         if ("DESC".equalsIgnoreCase(direction)) order=order.descending();
-        else if (!"ASC".equalsIgnoreCase(direction)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid sort direction (ASC, DESC)");
+        else if (!"ASC".equalsIgnoreCase(direction)) throw new ValidationException("Invalid sort direction (ASC, DESC)");
 
         PageRequest pageable = PageRequest.of(
                 page, size, sortBy.equals("id")?order:order.and(Sort.by(PropertyPath.of((Village village) -> village.getId())).ascending()));
 
-        String search = NameSearch.clean(name,180,"name");
+        String search = NameSearch.clean(name, properties.search().maxNameLength(), "name");
         String region = NameSearch.clean(governorate,100,"governorate");
         String district = NameSearch.clean(historicalDistrict,100,"historicalDistrict");
         String pattern=NameSearch.pattern(search,match);
@@ -99,7 +112,7 @@ public class VillageService {
     public static void validateClassification(String type, String status) {
         if ((!clean(type).isEmpty() && !List.of("CITY","TOWN","VILLAGE","HAMLET","OTHER").contains(type))
                 || (!clean(status).isEmpty() && !List.of("CURRENT","HISTORICAL","DEPOPULATED","DESTROYED","UNKNOWN").contains(status))) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid locality classification");
+            throw new ValidationException("Invalid locality classification");
         }
     }
 

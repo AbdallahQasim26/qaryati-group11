@@ -1,10 +1,11 @@
 package com.group11.qaryati.integration;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
+import com.group11.qaryati.common.exception.ExternalServiceException;
+import com.group11.qaryati.common.exception.ResourceNotFoundException;
+import com.group11.qaryati.common.exception.ValidationException;
 
 @Service
 public class ExternalEvidenceService {
@@ -20,21 +21,21 @@ public class ExternalEvidenceService {
     @PreAuthorize("hasAnyRole('VISITOR','EDITOR','VERIFIER','ADMIN')")
     public CandidateResponse names(Long villageId) {
         if (villageId == null || villageId <= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid locality identifier");
+            throw new ValidationException("Invalid locality identifier");
         }
         if (!Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM villages WHERE id=?)",
                 Boolean.class, villageId))) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Village not found");
+            throw new ResourceNotFoundException("Village not found");
         }
         var ids = jdbc.queryForList("SELECT external_id FROM locality_external_ids WHERE village_id=? AND provider='WIKIDATA'",
                 String.class, villageId);
         if (ids.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Locality has no documented Wikidata identifier");
+            throw new ResourceNotFoundException("Locality has no documented Wikidata identifier");
         }
         var result = evidence.fetchNames(ids.getFirst());
         if (result==null || !"WIKIDATA".equals(result.provider()) || !ids.getFirst().equals(result.externalId())
                 || result.source()==null || result.revision()<=0) {
-            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY,"External evidence source returned an unexpected identity");
+            throw new ExternalServiceException("External evidence source returned an unexpected identity");
         }
         var source = result.source();
         var suggested = new SuggestedEvidence(source.title(), source.publisher(), source.url(),
