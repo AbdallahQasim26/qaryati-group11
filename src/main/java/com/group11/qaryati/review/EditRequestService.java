@@ -6,15 +6,17 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import com.group11.qaryati.common.ListQuery;
+import com.group11.qaryati.common.exception.ConflictException;
+import com.group11.qaryati.common.exception.ForbiddenOperationException;
+import com.group11.qaryati.common.exception.ResourceNotFoundException;
+import com.group11.qaryati.common.exception.ValidationException;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import com.group11.qaryati.auth.ApiPrincipal;
 import com.group11.qaryati.review.EditDtos.RequestItem;
@@ -67,15 +69,15 @@ public class EditRequestService {
             throw EvidenceService.bad("A village proposal requires draft and cannot target a fact record");
         }
         if (!type.equals("CREATE") && !type.equals("UPDATE")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+            throw new ValidationException(
                     "Only CREATE and UPDATE are supported for now");
         }
         if (type.equals("CREATE") && (body.villageId() != null || body.baseHash() != null)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+            throw new ValidationException(
                     "CREATE cannot have villageId or baseHash");
         }
         if (type.equals("UPDATE") && body.villageId() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+            throw new ValidationException(
                     "UPDATE requires villageId");
         }
         VillageDraft d = body.draft();
@@ -87,10 +89,10 @@ public class EditRequestService {
             var hashes = jdbc.queryForList(
                     "SELECT md5(to_jsonb(v)::text) FROM villages v WHERE id = ? FOR UPDATE",
                     String.class, body.villageId());
-            if (hashes.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Village not found");
+            if (hashes.isEmpty()) throw new ResourceNotFoundException("Village not found");
             baseHash = hashes.get(0);
             if (body.baseHash() != null && !body.baseHash().equals(baseHash)) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                throw new ConflictException(
                         "Village changed before the proposal was submitted");
             }
         }
@@ -102,7 +104,7 @@ public class EditRequestService {
                 || (type.equals("UPDATE") && historicalWithoutGovernorate(body.villageId()));
         if (governorate==null || governorate.isEmpty()) {
             if (!isHistoricalLocality) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Governorate is required for current localities and new proposals");
+                throw new ValidationException("Governorate is required for current localities and new proposals");
             }
             governorate=null;
         }
@@ -111,7 +113,7 @@ public class EditRequestService {
             lockCreation(data);
             rejectPublishedCreation(data);
         } else if (matchesVillage(data,body.villageId())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"Proposal does not change the village");
+            throw new ConflictException("Proposal does not change the village");
         }
         String key=FactProposalService.sha256("VILLAGE|"+type+"|"+body.villageId()+"|"+data);
         if (Boolean.TRUE.equals(jdbc.queryForObject("""
@@ -119,7 +121,7 @@ public class EditRequestService {
                   AND (submission_key=? OR (category='VILLAGE' AND change_type=?
                     AND village_id IS NOT DISTINCT FROM CAST(? AS BIGINT) AND %s=CAST(? AS JSONB))))
                 """.formatted(PENDING_VILLAGE_DATA),Boolean.class,editor.id(),key,type,body.villageId(),data))) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"An identical contribution is already pending");
+            throw new ConflictException("An identical contribution is already pending");
         }
         Long source=body.evidence()==null?null:evidence.resolve(body.evidence());
         return jdbc.queryForObject("""
@@ -172,7 +174,7 @@ public class EditRequestService {
     private void rejectPublishedCreation(String data) {
         if (Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM villages v LEFT JOIN locality_metadata m ON m.village_id=v.id WHERE "
                 +VILLAGE_DATA+"=CAST(? AS JSONB))",Boolean.class,data))) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"An identical village is already published; use its villageId");
+            throw new ConflictException("An identical village is already published; use its villageId");
         }
     }
 
@@ -204,7 +206,7 @@ public class EditRequestService {
         var prepared=facts.prepare(body,source);
         if (Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM edit_requests WHERE editor_id=? AND submission_key=? AND status='PENDING')",
                 Boolean.class,editor.id(),prepared.key()))) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"An identical contribution is already pending");
+            throw new ConflictException("An identical contribution is already pending");
         }
         Long id=jdbc.queryForObject("""
             INSERT INTO edit_requests(village_id,editor_id,change_type,base_hash,proposed_data,
@@ -239,7 +241,7 @@ public class EditRequestService {
 
     private void validatePage(int page, int size) {
         if (page < 0 || size < 1 || size > 100) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid page or size (1-100)");
+            throw new ValidationException("Invalid page or size (1-100)");
         }
     }
 
@@ -277,7 +279,7 @@ public class EditRequestService {
     public EditDtos.RequestDetail detail(Long id, ApiPrincipal principal) {
         requireCaller(principal.id());
         var items = jdbc.query(QUERY + " WHERE r.id = ?", REQUEST_MAPPER, id);
-        if (items.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Request not found");
+        if (items.isEmpty()) throw new ResourceNotFoundException("Request not found");
         var item = items.get(0);
         if (!item.editorId().equals(principal.id())) requireReadRole(principal,"VERIFIER","ADMIN");
         var publication=jdbc.queryForList("SELECT category,record_id,source_id,before_data::text AS before_data,after_data::text AS after_data,published_at FROM contribution_publications WHERE request_id=?",id);
@@ -335,10 +337,10 @@ public class EditRequestService {
         validate(new EditDtos.ReviewRequest(decisionInput,comment,reviewEvidence));
         String decision = decisionInput.trim().toUpperCase(Locale.ROOT);
         if (!decision.equals("APPROVED") && !decision.equals("REJECTED")) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid decision");
+            throw new ValidationException("Invalid decision");
         }
         if (decision.equals("REJECTED") && (comment == null || comment.isBlank())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Rejection requires a reason");
+            throw new ValidationException("Rejection requires a reason");
         }
         List<LockedRequest> found = jdbc.query("""
                 SELECT id, village_id, editor_id, change_type, status, base_hash, category, evidence_source_id, evidence_note,
@@ -365,15 +367,14 @@ public class EditRequestService {
                 rs.getString("category"),rs.getObject("evidence_source_id",Long.class),
                 rs.getString("evidence_note")), requestId);
         if (found.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Request not found");
+            throw new ResourceNotFoundException("Request not found");
         }
         LockedRequest r = found.get(0);
         if (!r.status().equals("PENDING")) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Request already reviewed");
+            throw new ConflictException("Request already reviewed");
         }
         if (r.editorId().equals(reviewer.id())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "You cannot review your own request");
+            throw new ForbiddenOperationException("You cannot review your own request");
         }
         if (comment == null || comment.isBlank()) {
             throw EvidenceService.bad("Approval or rejection requires a reason");
@@ -419,7 +420,7 @@ public class EditRequestService {
                     || (r.historicalDistrict() != null && !r.historicalDistrict().isBlank()
                         && r.historicalStatus() != null && List.of("HISTORICAL", "DEPOPULATED", "DESTROYED").contains(r.historicalStatus()));
             if ((r.governorate()==null || r.governorate().isBlank()) && !historicalLocality) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Missing governorate without a documented historical locality");
+                throw new ValidationException("Missing governorate without a documented historical locality");
             }
             if (r.type().equals("UPDATE")) {
                 // Different proposals can target the same village. Lock that row before
@@ -429,13 +430,13 @@ public class EditRequestService {
                         String.class, villageId);
                 String currentHash = hashes.isEmpty() ? null : hashes.get(0);
                 if (currentHash == null || !currentHash.equals(r.baseHash())) {
-                    throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    throw new ConflictException(
                             "Village changed after the request was submitted");
                 }
             }
             String before=villageId==null?null:jdbc.queryForObject("SELECT to_jsonb(v)::text FROM villages v WHERE id=?",String.class,villageId);
             if (r.type().equals("UPDATE") && matchesVillage(villageData(draft,EvidenceService.clean(r.governorate())),villageId)) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT,"Proposal does not change the village");
+                throw new ConflictException("Proposal does not change the village");
             }
             if (r.type().equals("CREATE")) {
                 villageId = jdbc.queryForObject("""
@@ -471,7 +472,7 @@ public class EditRequestService {
                     r.latitude(), r.longitude(), r.locationDescription(),
                     r.nameOrigin(), villageId);
                 if (updated != 1) {
-                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Village no longer exists");
+                    throw new ConflictException("Village no longer exists");
                 }
                 if (r.historicalDistrict() != null || r.historicalStatus() != null || r.localityType() != null) {
                     String status = r.historicalStatus() != null ? r.historicalStatus() : (r.historicalDistrict() != null ? "HISTORICAL" : "UNKNOWN");
@@ -487,7 +488,7 @@ public class EditRequestService {
                         """, villageId, r.localityType(), status, r.historicalDistrict(), source, source);
                 }
             } else {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported type");
+                throw new ValidationException("Unsupported type");
             }
             updateVillageNames(villageId, r.nameAr(), r.nameEn(), source);
             publication=new FactProposalService.Published(villageId,before,
@@ -556,7 +557,7 @@ public class EditRequestService {
         var roles = jdbc.queryForList("SELECT role FROM app_users WHERE id = ? AND active FOR SHARE",
                 String.class, principal.id());
         if (roles.isEmpty() || !List.of(allowed).contains(roles.get(0))) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied");
+            throw new ForbiddenOperationException("Access denied");
         }
         return roles.getFirst();
     }
@@ -565,19 +566,19 @@ public class EditRequestService {
         var authentication=SecurityContextHolder.getContext().getAuthentication();
         if (authentication==null || !authentication.isAuthenticated()
                 || !(authentication.getPrincipal() instanceof ApiPrincipal principal)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Access denied");
+            throw new ForbiddenOperationException("Access denied");
         }
         return principal;
     }
 
     private void requireCaller(Long id) {
-        if (!caller().id().equals(id)) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Access denied");
+        if (!caller().id().equals(id)) throw new ForbiddenOperationException("Access denied");
     }
 
     private void requireReadRole(ApiPrincipal principal,String... allowed) {
         var roles=jdbc.queryForList("SELECT role FROM app_users WHERE id=? AND active",String.class,principal.id());
         if (roles.isEmpty() || !List.of(allowed).contains(roles.getFirst())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Access denied");
+            throw new ForbiddenOperationException("Access denied");
         }
     }
 

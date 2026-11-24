@@ -3,11 +3,10 @@ package com.group11.qaryati.review.strategy;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
-import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
-import org.springframework.web.server.ResponseStatusException;
+import com.group11.qaryati.common.exception.ConflictException;
 import com.group11.qaryati.review.EditDtos.FactDraft;
 import com.group11.qaryati.review.EditDtos.NameDraft;
 import com.group11.qaryati.review.EvidenceService;
@@ -90,7 +89,7 @@ public class NamePublicationStrategy extends AbstractFactPublicationStrategy {
         if (Boolean.TRUE.equals(jdbc.queryForObject(
                 "SELECT qaryati_normalize(" + column + ")=qaryati_normalize(?) FROM villages WHERE id=?",
                 Boolean.class, name.name(), villageId))) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Name already matches this locality's canonical name");
+            throw new ConflictException("Name already matches this locality's canonical name");
         }
     }
 }

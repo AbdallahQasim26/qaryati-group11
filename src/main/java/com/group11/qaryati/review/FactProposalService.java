@@ -3,13 +3,13 @@ package com.group11.qaryati.review;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.*;
-import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.json.JsonMapper;
+import com.group11.qaryati.common.exception.ConflictException;
+import com.group11.qaryati.common.exception.ResourceNotFoundException;
 import com.group11.qaryati.review.EditDtos.*;
 import com.group11.qaryati.review.strategy.FactPublicationStrategy;
 
@@ -56,7 +56,7 @@ public class FactProposalService {
     public void lockVillage(Long village) {
         if (village == null) throw EvidenceService.bad("A fact requires an exact villageId");
         if (jdbc.queryForList("SELECT id FROM villages WHERE id=? FOR UPDATE", Long.class, village).isEmpty())
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Village not found");
+            throw new ResourceNotFoundException("Village not found");
     }
 
     public Prepared prepare(SubmitRequest body, Long source) {
@@ -74,11 +74,11 @@ public class FactProposalService {
         String before = target == null ? null : strategy.snapshot(body.villageId(), target);
         String hash = target == null ? null : strategy.computeHash(body.villageId(), target);
         if (target != null && body.baseHash() != null && !body.baseHash().equals(hash))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Published fact changed before submission");
+            throw new ConflictException("Published fact changed before submission");
         strategy.protectPreconditions(body.villageId(), target, body.fact());
         strategy.checkConflicts(body.villageId(), target, body.fact(), source);
         if (target != null && strategy.sameValues(body.fact(), source, strategy.getCurrent(body.villageId(), target)))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Correction does not change the published fact");
+            throw new ConflictException("Correction does not change the published fact");
         String key = sha256(json.writeValueAsString(Arrays.asList(body.villageId(), strategy.category(), target, source, strategy.extractValues(body.fact()))));
         return new Prepared(strategy.category(), hash, key, before);
     }

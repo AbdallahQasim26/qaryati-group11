@@ -1,0 +1,148 @@
+package com.group11.qaryati.common;
+
+import java.net.URI;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.slf4j.MDC;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.server.ResponseStatusException;
+import com.group11.qaryati.common.exception.*;
+import static org.assertj.core.api.Assertions.*;
+
+/**
+ * Unit test suite verifying RFC 7807 Problem Details and domain exception handling.
+ * 
+ * @author AliFoq
+ */
+class ApiErrorHandlerTests {
+
+    private ApiErrorHandler handler;
+    private MockHttpServletRequest request;
+
+    @BeforeEach
+    void setUp() {
+        handler = new ApiErrorHandler();
+        request = new MockHttpServletRequest("GET", "/api/v1/test-endpoint");
+        MDC.put(CorrelationIdFilter.MDC_KEY, "test-corr-12345");
+    }
+
+    @AfterEach
+    void tearDown() {
+        MDC.clear();
+    }
+
+    @Test
+    @DisplayName("ResourceNotFoundException generates RFC 7807 ProblemDetail with 404")
+    void testResourceNotFoundException() {
+        ResourceNotFoundException ex = new ResourceNotFoundException("Village not found");
+        ResponseEntity<ProblemDetail> response = handler.handleDomainException(ex, request);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        ProblemDetail body = response.getBody();
+        assertThat(body).isNotNull();
+        assertThat(body.getStatus()).isEqualTo(404);
+        assertThat(body.getTitle()).isEqualTo("Resource Not Found");
+        assertThat(body.getDetail()).isEqualTo("Village not found");
+        assertThat(body.getType()).isEqualTo(URI.create("about:blank"));
+        assertThat(body.getInstance()).isEqualTo(URI.create("/api/v1/test-endpoint"));
+        assertThat(body.getProperties()).containsEntry("message", "Village not found");
+        assertThat(body.getProperties()).containsEntry("correlationId", "test-corr-12345");
+        assertThat(body.getProperties()).containsKey("time");
+        assertThat(body.getProperties()).containsKey("timestamp");
+    }
+
+    @Test
+    @DisplayName("ConflictException generates RFC 7807 ProblemDetail with 409")
+    void testConflictException() {
+        ConflictException ex = new ConflictException("An identical contribution is already pending");
+        ResponseEntity<ProblemDetail> response = handler.handleDomainException(ex, request);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        ProblemDetail body = response.getBody();
+        assertThat(body).isNotNull();
+        assertThat(body.getStatus()).isEqualTo(409);
+        assertThat(body.getTitle()).isEqualTo("Conflict");
+        assertThat(body.getDetail()).isEqualTo("An identical contribution is already pending");
+        assertThat(body.getProperties()).containsEntry("message", "An identical contribution is already pending");
+        assertThat(body.getProperties()).containsEntry("correlationId", "test-corr-12345");
+    }
+
+    @Test
+    @DisplayName("ValidationException generates RFC 7807 ProblemDetail with 400")
+    void testValidationException() {
+        ValidationException ex = new ValidationException("Invalid page or size (1-100)");
+        ResponseEntity<ProblemDetail> response = handler.handleDomainException(ex, request);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        ProblemDetail body = response.getBody();
+        assertThat(body).isNotNull();
+        assertThat(body.getStatus()).isEqualTo(400);
+        assertThat(body.getTitle()).isEqualTo("Bad Request");
+        assertThat(body.getDetail()).isEqualTo("Invalid page or size (1-100)");
+        assertThat(body.getProperties()).containsEntry("message", "Invalid page or size (1-100)");
+    }
+
+    @Test
+    @DisplayName("UnauthorizedException generates RFC 7807 ProblemDetail with 401")
+    void testUnauthorizedException() {
+        UnauthorizedException ex = new UnauthorizedException("Invalid email or password");
+        ResponseEntity<ProblemDetail> response = handler.handleDomainException(ex, request);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+        ProblemDetail body = response.getBody();
+        assertThat(body).isNotNull();
+        assertThat(body.getStatus()).isEqualTo(401);
+        assertThat(body.getTitle()).isEqualTo("Unauthorized");
+        assertThat(body.getDetail()).isEqualTo("Invalid email or password");
+        assertThat(body.getProperties()).containsEntry("message", "Invalid email or password");
+    }
+
+    @Test
+    @DisplayName("ForbiddenOperationException generates RFC 7807 ProblemDetail with 403")
+    void testForbiddenOperationException() {
+        ForbiddenOperationException ex = new ForbiddenOperationException("Access denied");
+        ResponseEntity<ProblemDetail> response = handler.handleDomainException(ex, request);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+        ProblemDetail body = response.getBody();
+        assertThat(body).isNotNull();
+        assertThat(body.getStatus()).isEqualTo(403);
+        assertThat(body.getTitle()).isEqualTo("Forbidden");
+        assertThat(body.getDetail()).isEqualTo("Access denied");
+        assertThat(body.getProperties()).containsEntry("message", "Access denied");
+    }
+
+    @Test
+    @DisplayName("ExternalServiceException generates RFC 7807 ProblemDetail with 502/504")
+    void testExternalServiceException() {
+        ExternalServiceException ex = new ExternalServiceException("External evidence source timed out");
+        ResponseEntity<ProblemDetail> response = handler.handleDomainException(ex, request);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_GATEWAY);
+        ProblemDetail body = response.getBody();
+        assertThat(body).isNotNull();
+        assertThat(body.getStatus()).isEqualTo(502);
+        assertThat(body.getTitle()).isEqualTo("Bad Gateway");
+        assertThat(body.getDetail()).isEqualTo("External evidence source timed out");
+        assertThat(body.getProperties()).containsEntry("message", "External evidence source timed out");
+    }
+
+    @Test
+    @DisplayName("Legacy ResponseStatusException generates RFC 7807 ProblemDetail seamlessly")
+    void testLegacyResponseStatusException() {
+        ResponseStatusException ex = new ResponseStatusException(HttpStatus.NOT_FOUND, "Target not found");
+        ResponseEntity<ProblemDetail> response = handler.handleStatus(ex, request);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+        ProblemDetail body = response.getBody();
+        assertThat(body).isNotNull();
+        assertThat(body.getStatus()).isEqualTo(404);
+        assertThat(body.getDetail()).isEqualTo("Target not found");
+        assertThat(body.getProperties()).containsEntry("message", "Target not found");
+    }
+}

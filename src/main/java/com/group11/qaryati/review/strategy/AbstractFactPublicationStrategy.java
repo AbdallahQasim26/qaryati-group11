@@ -1,9 +1,9 @@
 package com.group11.qaryati.review.strategy;
 
 import java.util.*;
-import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.web.server.ResponseStatusException;
+import com.group11.qaryati.common.exception.ConflictException;
+import com.group11.qaryati.common.exception.ResourceNotFoundException;
 import com.group11.qaryati.review.EditDtos.FactDraft;
 import com.group11.qaryati.review.EvidenceService;
 import com.group11.qaryati.review.FactProposalService.Published;
@@ -68,7 +68,7 @@ public abstract class AbstractFactPublicationStrategy implements FactPublication
 
         if (!existing.isEmpty()) {
             boolean same = sameValues(draft, sourceId, existing.getFirst());
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
+            throw new ConflictException(
                     same ? "Fact is already published"
                          : "Conflicting fact exists for this source and observation; propose a correction");
         }
@@ -93,7 +93,7 @@ public abstract class AbstractFactPublicationStrategy implements FactPublication
         String before = null;
         if (target != null) {
             if (!Objects.equals(baseHash, computeHash(villageId, target))) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Published fact changed after submission");
+                throw new ConflictException("Published fact changed after submission");
             }
             before = snapshot(villageId, target);
         }
@@ -117,7 +117,7 @@ public abstract class AbstractFactPublicationStrategy implements FactPublication
             values.add(villageId);
             int changed = jdbc.update("UPDATE " + targetTable() + " SET " + set + " WHERE id=? AND village_id=?", values.toArray());
             if (changed != 1) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "Published fact no longer exists");
+                throw new ConflictException("Published fact no longer exists");
             }
             record = target;
         }
@@ -153,7 +153,7 @@ public abstract class AbstractFactPublicationStrategy implements FactPublication
                         rowMapper().mapRow(rs, rowNum), rs.getString("baseline")),
                 villageId, recordId);
         if (rows.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Published fact not found in target village");
+            throw new ResourceNotFoundException("Published fact not found in target village");
         }
         return rows.getFirst();
     }
@@ -163,7 +163,7 @@ public abstract class AbstractFactPublicationStrategy implements FactPublication
         if (targetId == null) return null;
         var rows = jdbc.queryForList("SELECT * FROM " + targetTable() + " WHERE id=? AND village_id=?", targetId, villageId);
         if (rows.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Published fact not found in target village");
+            throw new ResourceNotFoundException("Published fact not found in target village");
         }
         return rows.getFirst();
     }
@@ -184,7 +184,7 @@ public abstract class AbstractFactPublicationStrategy implements FactPublication
                 "SELECT md5(to_jsonb(t)::text) FROM " + targetTable() + " t WHERE id=? AND village_id=? FOR UPDATE",
                 String.class, targetId, villageId);
         if (hashes.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Published fact not found in target village");
+            throw new ResourceNotFoundException("Published fact not found in target village");
         }
         return hashes.getFirst();
     }
@@ -195,7 +195,7 @@ public abstract class AbstractFactPublicationStrategy implements FactPublication
                 "SELECT to_jsonb(t)::text FROM " + targetTable() + " t WHERE id=? AND village_id=?",
                 String.class, targetId, villageId);
         if (rows.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Published fact not found in target village");
+            throw new ResourceNotFoundException("Published fact not found in target village");
         }
         return rows.getFirst();
     }

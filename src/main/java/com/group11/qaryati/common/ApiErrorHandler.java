@@ -1,58 +1,99 @@
 package com.group11.qaryati.common;
 
+import java.net.URI;
 import java.time.Instant;
-import java.util.Map;
+import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.MDC;
+import org.springframework.dao.ConcurrencyFailureException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
+import com.group11.qaryati.common.exception.BaseDomainException;
 
+/**
+ * Global REST controller advice standardizing error responses using RFC 7807 Problem Details
+ * while providing correlation ID tracing and full backward compatibility.
+ * 
+ * @author AliFoq
+ */
 @RestControllerAdvice
 public class ApiErrorHandler {
-    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
-    public ResponseEntity<Map<String, Object>> integrity(Exception ex) {
-        return error(HttpStatus.CONFLICT, "The operation conflicts with stored data");
+
+    @ExceptionHandler(BaseDomainException.class)
+    public ResponseEntity<ProblemDetail> handleDomainException(BaseDomainException ex, HttpServletRequest request) {
+        return buildProblem(ex.getStatusCode(), ex.getTitle(), ex.getReason(), ex.getType(), request);
     }
 
-    @ExceptionHandler(org.springframework.dao.ConcurrencyFailureException.class)
-    public ResponseEntity<Map<String, Object>> concurrent(Exception ex) {
-        return error(HttpStatus.CONFLICT, "Concurrent change detected; reload and retry");
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ProblemDetail> handleStatus(ResponseStatusException ex, HttpServletRequest request) {
+        String detail = ex.getReason() == null ? "Request failed" : ex.getReason();
+        HttpStatus status = HttpStatus.resolve(ex.getStatusCode().value());
+        String title = status != null ? status.getReasonPhrase() : "Error";
+        return buildProblem(ex.getStatusCode(), title, detail, null, request);
     }
-    @ExceptionHandler({org.springframework.http.converter.HttpMessageNotReadableException.class,
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ProblemDetail> handleIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
+        return buildProblem(HttpStatus.CONFLICT, "Conflict", "The operation conflicts with stored data", null, request);
+    }
+
+    @ExceptionHandler(ConcurrencyFailureException.class)
+    public ResponseEntity<ProblemDetail> handleConcurrent(ConcurrencyFailureException ex, HttpServletRequest request) {
+        return buildProblem(HttpStatus.CONFLICT, "Conflict", "Concurrent change detected; reload and retry", null, request);
+    }
+
+    @ExceptionHandler({
+            org.springframework.http.converter.HttpMessageNotReadableException.class,
             org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class,
             org.springframework.web.bind.MissingServletRequestParameterException.class,
-            org.springframework.web.bind.MissingRequestHeaderException.class})
-    public ResponseEntity<Map<String, Object>> malformed(Exception ex) {
-        return error(HttpStatus.BAD_REQUEST, "Invalid request format or parameter");
+            org.springframework.web.bind.MissingRequestHeaderException.class
+    })
+    public ResponseEntity<ProblemDetail> handleMalformed(Exception ex, HttpServletRequest request) {
+        return buildProblem(HttpStatus.BAD_REQUEST, "Bad Request", "Invalid request format or parameter", null, request);
     }
 
-    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
-    public ResponseEntity<Map<String, Object>> forbidden(Exception ex) {
-        return error(HttpStatus.FORBIDDEN, "Access denied");
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ProblemDetail> handleForbidden(AccessDeniedException ex, HttpServletRequest request) {
+        return buildProblem(HttpStatus.FORBIDDEN, "Forbidden", "Access denied", null, request);
     }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> validation(MethodArgumentNotValidException ex) {
+    public ResponseEntity<ProblemDetail> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
         String message = ex.getBindingResult().getFieldErrors().stream()
                 .findFirst()
                 .map(e -> e.getField() + ": " + e.getDefaultMessage())
                 .orElse("Invalid request");
-        return error(HttpStatus.BAD_REQUEST, message);
+        return buildProblem(HttpStatus.BAD_REQUEST, "Bad Request", message, null, request);
     }
 
-    @ExceptionHandler(ResponseStatusException.class)
-    public ResponseEntity<Map<String, Object>> status(ResponseStatusException ex) {
-        return ResponseEntity.status(ex.getStatusCode()).body(Map.of(
-                "time", Instant.now().toString(),
-                "status", ex.getStatusCode().value(),
-                "message", ex.getReason() == null ? "Request failed" : ex.getReason()));
-    }
+    private ResponseEntity<ProblemDetail> buildProblem(HttpStatusCode status, String title, String detail, URI type, HttpServletRequest request) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail != null ? detail : "Request failed");
+        problem.setTitle(title != null ? title : "Error");
+        problem.setType(type != null ? type : URI.create("about:blank"));
+        if (request != null) {
+            try {
+                problem.setInstance(URI.create(request.getRequestURI()));
+            } catch (Exception ignored) { }
+        }
 
-    private ResponseEntity<Map<String, Object>> error(HttpStatus status, String message) {
-        return ResponseEntity.status(status).body(Map.of(
-                "time", Instant.now().toString(),
-                "status", status.value(),
-                "message", message));
+        Instant now = Instant.now();
+        // RFC 7807 extension properties (flattened at root by Jackson via @JsonAnyGetter)
+        problem.setProperty("time", now.toString());
+        problem.setProperty("timestamp", now.toString());
+        problem.setProperty("message", detail != null ? detail : "Request failed");
+
+        String correlationId = MDC.get(CorrelationIdFilter.MDC_KEY);
+        if (correlationId != null && !correlationId.isBlank()) {
+            problem.setProperty("correlationId", correlationId);
+        }
+
+        return ResponseEntity.status(status).body(problem);
     }
 }
