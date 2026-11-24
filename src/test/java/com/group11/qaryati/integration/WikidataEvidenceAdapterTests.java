@@ -10,9 +10,13 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.IntFunction;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +24,12 @@ import org.springframework.web.server.ResponseStatusException;
 
 import static org.assertj.core.api.Assertions.*;
 
+/**
+ * Unit and resilience fixture tests for {@link WikidataEvidenceAdapter}.
+ * Verifies retry backoff, jitter, Retry-After header adherence, and fast failure.
+ *
+ * @author AliFoq
+ */
 class WikidataEvidenceAdapterTests {
     private static final String SUCCESS = """
             {"success":1,"entities":{"Q5252508":{"id":"Q5252508","lastrevid":123456,
@@ -38,9 +48,16 @@ class WikidataEvidenceAdapterTests {
     private volatile String query;
     private volatile String userAgent;
     private volatile java.util.concurrent.CountDownLatch bodyGate;
+    private volatile IntFunction<Integer> statusSupplier;
+    private volatile String retryAfterHeader;
+    private volatile WikidataEvidenceAdapter.Sleeper sleeper = millis -> {};
     private final AtomicInteger calls = new AtomicInteger();
 
     @BeforeEach void startFixture() throws Exception {
+        statusSupplier = null;
+        retryAfterHeader = null;
+        sleeper = millis -> {};
+        calls.set(0);
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         executor = Executors.newCachedThreadPool(task -> {
             Thread thread = new Thread(task, "wikidata-fixture");
@@ -49,15 +66,19 @@ class WikidataEvidenceAdapterTests {
         });
         server.setExecutor(executor);
         server.createContext("/api", exchange -> {
-            calls.incrementAndGet();
+            int callNum = calls.incrementAndGet();
             query = exchange.getRequestURI().getRawQuery();
             userAgent = exchange.getRequestHeaders().getFirst("User-Agent");
             exchange.getResponseHeaders().set("Content-Type", contentType);
-            if (responseStatus == 302) exchange.getResponseHeaders().set("Location", endpoint.toString());
-            exchange.sendResponseHeaders(responseStatus, 0); // Also exercises chunked body limits.
+            if (retryAfterHeader != null) {
+                exchange.getResponseHeaders().set("Retry-After", retryAfterHeader);
+            }
+            int status = statusSupplier != null ? statusSupplier.apply(callNum) : responseStatus;
+            if (status == 302) exchange.getResponseHeaders().set("Location", endpoint.toString());
+            exchange.sendResponseHeaders(status, 0); // Also exercises chunked body limits.
             try {
                 if (bodyDelayMillis > 0) Thread.sleep(bodyDelayMillis);
-                if(bodyGate!=null)bodyGate.await(5,java.util.concurrent.TimeUnit.SECONDS);
+                if (bodyGate != null) bodyGate.await(5, java.util.concurrent.TimeUnit.SECONDS);
                 exchange.getResponseBody().write(payload.getBytes(StandardCharsets.UTF_8));
             } catch (InterruptedException interrupted) {
                 Thread.currentThread().interrupt();
@@ -76,7 +97,7 @@ class WikidataEvidenceAdapterTests {
 
     private WikidataEvidenceAdapter adapter(Duration timeout) {
         return new WikidataEvidenceAdapter(HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(1))
-                .followRedirects(HttpClient.Redirect.NEVER).build(), endpoint, timeout, clock);
+                .followRedirects(HttpClient.Redirect.NEVER).build(), endpoint, timeout, clock, sleeper);
     }
     private WikidataEvidenceAdapter adapter() { return adapter(Duration.ofSeconds(3)); }
     private void failsWith(int expected) {
@@ -177,7 +198,7 @@ class WikidataEvidenceAdapterTests {
             @Override public Clock withZone(java.time.ZoneId zone){return this;}
             @Override public Instant instant(){return now.get();}
         };
-        var adapter=new WikidataEvidenceAdapter(HttpClient.newHttpClient(),endpoint,Duration.ofSeconds(3),mutable);
+        var adapter=new WikidataEvidenceAdapter(HttpClient.newHttpClient(),endpoint,Duration.ofSeconds(3),mutable,sleeper);
         var first=adapter.fetchNames("Q5252508");now.set(now.get().plusSeconds(30));
         assertThat(adapter.fetchNames("Q5252508")).isEqualTo(first);
         assertThat(calls.get()).isEqualTo(1);
@@ -191,7 +212,7 @@ class WikidataEvidenceAdapterTests {
         assertThatThrownBy(()->adapter.fetchNames("Q5252508")).isInstanceOf(ResponseStatusException.class);
         responseStatus=200;
         assertThat(adapter.fetchNames("Q5252508").names()).isNotEmpty();
-        assertThat(calls.get()).isEqualTo(2);
+        assertThat(calls.get()).isEqualTo(4); // 3 attempts for first failure (1 initial + 2 retries), then 1 success
     }
 
     @Test void concurrentUpstreamRequestsAreBoundedAndExcessCallsFailWithoutNetworkIo() throws Exception {
@@ -210,5 +231,48 @@ class WikidataEvidenceAdapterTests {
             assertThat(calls.get()).isEqualTo(WikidataEvidenceAdapter.MAX_CONCURRENT_REQUESTS);
             } finally {bodyGate.countDown();}
         }
+    }
+
+    @Test void successfulRecoveryOnSecondAttemptAfterTransient503() {
+        statusSupplier = call -> call == 1 ? 503 : 200;
+        var evidence = adapter().fetchNames("Q5252508");
+        assertThat(evidence.names()).isNotEmpty();
+        assertThat(calls.get()).isEqualTo(2);
+    }
+
+    @Test void immediateFailureWithoutRetryOn404() {
+        responseStatus = 404;
+        failsWith(404);
+        assertThat(calls.get()).isEqualTo(1);
+    }
+
+    @Test void exhaustionOfRetriesOnContinuous503CallsExactlyThreeTimes() {
+        responseStatus = 503;
+        failsWith(502);
+        assertThat(calls.get()).isEqualTo(3);
+    }
+
+    @Test void exhaustionOfRetriesOn504ThrowsGatewayTimeout() {
+        responseStatus = 504;
+        failsWith(504);
+        assertThat(calls.get()).isEqualTo(3);
+    }
+
+    @Test void respectsRetryAfterHeaderWithinCeiling() {
+        statusSupplier = call -> call == 1 ? 503 : 200;
+        retryAfterHeader = "1";
+        List<Long> delays = Collections.synchronizedList(new ArrayList<>());
+        sleeper = delays::add;
+        var evidence = adapter().fetchNames("Q5252508");
+        assertThat(evidence.names()).isNotEmpty();
+        assertThat(calls.get()).isEqualTo(2);
+        assertThat(delays).contains(1000L);
+    }
+
+    @Test void exceedingRetryAfterCeilingFailsImmediatelyWithoutRetry() {
+        responseStatus = 503;
+        retryAfterHeader = "5";
+        failsWith(502);
+        assertThat(calls.get()).isEqualTo(1);
     }
 }

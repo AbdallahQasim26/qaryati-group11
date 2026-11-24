@@ -16,11 +16,12 @@ import com.group11.qaryati.quality.QualityDtos.*;
 /**
  * Read-only history of approved changes to a locality, assembled from the review workflow's own
  * records: the request, its review, the publication snapshot and the evidence. Nothing is written.
+ * @author AliFoq
  */
 @Service
 @PreAuthorize("hasAnyRole('VERIFIER','ADMIN')")
 public class LocalityVersionService {
-    static final Set<String> CATEGORIES = Set.of("VILLAGE", "POPULATION", "HISTORY", "LANDMARK", "ALTERNATIVE_NAME");
+    static final Set<String> CATEGORIES = Set.of("VILLAGE", "POPULATION", "HISTORY", "LANDMARK", "ALTERNATIVE_NAME", "AGRICULTURE", "FACILITY");
 
     // The version number counts every approval of the same record, before any filter is applied.
     private static final String VERSIONS = """

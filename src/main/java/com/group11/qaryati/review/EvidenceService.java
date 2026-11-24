@@ -1,10 +1,10 @@
 package com.group11.qaryati.review;
 
 import java.net.URI;
-import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
+import com.group11.qaryati.common.exception.ResourceNotFoundException;
+import com.group11.qaryati.common.exception.ValidationException;
 
 /** Resolves a citation; never downloads a user-supplied URL or asserts its truth. */
 @Service
@@ -21,7 +21,7 @@ public class EvidenceService {
                 throw bad("Use sourceId or inline source fields, not both");
             }
             var sources = jdbc.queryForList("SELECT * FROM sources WHERE id=?", evidence.sourceId());
-            if (sources.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Evidence source not found");
+            if (sources.isEmpty()) throw new ResourceNotFoundException("Evidence source not found");
             var source = sources.getFirst();
             traceable((String)source.get("title"), (String)source.get("publisher"), (String)source.get("url"), (Integer)source.get("published_year"));
             return evidence.sourceId();
@@ -61,6 +61,6 @@ public class EvidenceService {
             """, (rs,i) -> new EditDtos.Evidence(rs.getLong(1),rs.getString(2),rs.getString(3),
                 rs.getString(4),rs.getObject(5,Integer.class),rs.getString(6)),request).stream().findFirst().orElse(null);
     }
-    static String clean(String value) { return value == null || value.isBlank() ? null : value.trim(); }
-    static ResponseStatusException bad(String reason) { return new ResponseStatusException(HttpStatus.BAD_REQUEST, reason); }
+    public static String clean(String value) { return value == null || value.isBlank() ? null : value.trim(); }
+    public static ValidationException bad(String reason) { return new ValidationException(reason); }
 }

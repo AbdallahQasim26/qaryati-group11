@@ -1,6 +1,7 @@
 package com.group11.qaryati.integration;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -11,8 +12,8 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -20,9 +21,10 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Flow;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.concurrent.Semaphore;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -30,32 +32,52 @@ import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
-/** One bounded, read-only Action API request to a fixed provider; no credentials or redirects. */
+/**
+ * Resilient, read-only Action API request adapter to Wikidata with bounded retries,
+ * exponential backoff, jitter, and Retry-After ceiling enforcement.
+ *
+ * @author AliFoq
+ */
 @Component
 public class WikidataEvidenceAdapter implements LocalityEvidencePort {
     static final int MAX_RESPONSE_BYTES = 262_144;
+    static final int MAX_CONCURRENT_REQUESTS = 4;
+    static final int MAX_RETRIES = 2;
+    private static final long INITIAL_BACKOFF_MILLIS = 100L;
+    private static final long RETRY_AFTER_CEILING_SECONDS = 2L;
     private static final URI API = URI.create("https://www.wikidata.org/w/api.php");
+
     private final HttpClient client;
     private final URI api;
     private final Duration timeout;
     private final Clock clock;
+    private final Sleeper sleeper;
     private final JsonMapper json = JsonMapper.builder().build();
-    static final int MAX_CONCURRENT_REQUESTS=4;
-    private final Semaphore slots=new Semaphore(MAX_CONCURRENT_REQUESTS);
-    private final Map<String,NameEvidence> cache=new LinkedHashMap<>(16,.75f,true);
+    private final Semaphore slots = new Semaphore(MAX_CONCURRENT_REQUESTS);
+    private final Map<String, NameEvidence> cache = new LinkedHashMap<>(16, .75f, true);
+
+    @FunctionalInterface
+    interface Sleeper {
+        void sleep(long millis) throws InterruptedException;
+    }
 
     public WikidataEvidenceAdapter() {
         this(HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2))
                 .followRedirects(HttpClient.Redirect.NEVER).build(), API,
-                Duration.ofSeconds(5), Clock.systemUTC());
+                Duration.ofSeconds(5), Clock.systemUTC(), Thread::sleep);
     }
 
     // Package-private fixture seam. Production callers cannot choose a host or arbitrary URL.
     WikidataEvidenceAdapter(HttpClient client, URI api, Duration timeout, Clock clock) {
+        this(client, api, timeout, clock, Thread::sleep);
+    }
+
+    WikidataEvidenceAdapter(HttpClient client, URI api, Duration timeout, Clock clock, Sleeper sleeper) {
         this.client = client;
         this.api = api;
         this.timeout = timeout;
         this.clock = clock;
+        this.sleeper = sleeper != null ? sleeper : Thread::sleep;
     }
 
     @Override
@@ -63,23 +85,27 @@ public class WikidataEvidenceAdapter implements LocalityEvidencePort {
         if (externalId == null || !externalId.matches("Q[1-9][0-9]{0,18}")) {
             throw failure(HttpStatus.BAD_REQUEST, "Invalid Wikidata entity identifier");
         }
-        synchronized(cache) {
-            var cached=cache.get(externalId);
-            if(cached!=null) {
-                Duration age=Duration.between(cached.fetchedAt(),clock.instant());
-                if(!age.isNegative() && age.compareTo(Duration.ofMinutes(1))<0) return cached;
+        synchronized (cache) {
+            var cached = cache.get(externalId);
+            if (cached != null) {
+                Duration age = Duration.between(cached.fetchedAt(), clock.instant());
+                if (!age.isNegative() && age.compareTo(Duration.ofMinutes(1)) < 0) return cached;
                 cache.remove(externalId);
             }
         }
-        if(!slots.tryAcquire()) throw failure(HttpStatus.SERVICE_UNAVAILABLE,"External evidence service is busy; retry later");
+        if (!slots.tryAcquire()) {
+            throw failure(HttpStatus.SERVICE_UNAVAILABLE, "External evidence service is busy; retry later");
+        }
         try {
-            NameEvidence result=fetch(externalId);
-            synchronized(cache) {
-                cache.put(externalId,result);
-                if(cache.size()>256) cache.remove(cache.keySet().iterator().next());
+            NameEvidence result = fetch(externalId);
+            synchronized (cache) {
+                cache.put(externalId, result);
+                if (cache.size() > 256) cache.remove(cache.keySet().iterator().next());
             }
             return result;
-        } finally { slots.release(); }
+        } finally {
+            slots.release();
+        }
     }
 
     private NameEvidence fetch(String externalId) {
@@ -89,36 +115,106 @@ public class WikidataEvidenceAdapter implements LocalityEvidencePort {
                 .header("Accept", "application/json")
                 .header("User-Agent", "Qaryati-locality-evidence/1.0 (academic; https://github.com/AbdallahQasim26/qaryati-group11)")
                 .GET().build();
-        CompletableFuture<HttpResponse<byte[]>> pending = client.sendAsync(request,
-                ignored -> new LimitedBodySubscriber(MAX_RESPONSE_BYTES));
-        HttpResponse<byte[]> response;
+
+        for (int attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+            CompletableFuture<HttpResponse<byte[]>> pending = client.sendAsync(request,
+                    ignored -> new LimitedBodySubscriber(MAX_RESPONSE_BYTES));
+            HttpResponse<byte[]> response;
+            try {
+                // The deadline includes the complete response body, not just receipt of its headers.
+                response = pending.get(timeout.toMillis(), TimeUnit.MILLISECONDS);
+            } catch (TimeoutException timeoutFailure) {
+                pending.cancel(true);
+                throw failure(HttpStatus.GATEWAY_TIMEOUT, "External evidence source timed out");
+            } catch (InterruptedException interrupted) {
+                pending.cancel(true);
+                Thread.currentThread().interrupt();
+                throw failure(HttpStatus.SERVICE_UNAVAILABLE, "External evidence request interrupted");
+            } catch (ExecutionException transportFailure) {
+                Throwable cause = transportFailure.getCause();
+                while (cause instanceof CompletionException && cause.getCause() != null) cause = cause.getCause();
+                if (cause instanceof java.net.http.HttpTimeoutException) {
+                    throw failure(HttpStatus.GATEWAY_TIMEOUT, "External evidence source timed out");
+                }
+                if (cause instanceof IllegalStateException && "External response exceeded cap".equals(cause.getMessage())) {
+                    throw failure(HttpStatus.BAD_GATEWAY, "External evidence source unavailable or response too large");
+                }
+                if (cause instanceof IOException && attempt < MAX_RETRIES) {
+                    long delay = calculateBackoff(attempt, null);
+                    pause(delay);
+                    continue;
+                }
+                throw failure(HttpStatus.BAD_GATEWAY, "External evidence source unavailable or response too large");
+            }
+
+            int status = response.statusCode();
+            // Upstream 429 and client errors: fail immediately without retry
+            if (status == 429) {
+                throw failure(HttpStatus.SERVICE_UNAVAILABLE, "External evidence source rate limited; retry later");
+            }
+            if (status == 404) {
+                throw failure(HttpStatus.NOT_FOUND, "External evidence entity not found");
+            }
+            if (status >= 400 && status < 500) {
+                throw failure(HttpStatus.BAD_GATEWAY, "External evidence source returned an unsuccessful response");
+            }
+
+            // Transient upstream errors (503 / 504): retry with bounded exponential backoff and jitter
+            if (status == 503 || status == 504) {
+                if (attempt < MAX_RETRIES) {
+                    String retryAfterHeader = response.headers().firstValue("Retry-After").orElse(null);
+                    long delay = calculateBackoff(attempt, retryAfterHeader);
+                    if (delay >= 0) {
+                        pause(delay);
+                        continue;
+                    }
+                }
+                if (status == 504) {
+                    throw failure(HttpStatus.GATEWAY_TIMEOUT, "External evidence source timed out");
+                }
+                throw failure(HttpStatus.BAD_GATEWAY, "External evidence source returned an unsuccessful response");
+            }
+
+            if (status != 200) {
+                throw failure(HttpStatus.BAD_GATEWAY, "External evidence source returned an unsuccessful response");
+            }
+
+            String mediaType = response.headers().firstValue("Content-Type").orElse("").split(";", 2)[0].trim();
+            if (!"application/json".equalsIgnoreCase(mediaType)) {
+                throw failure(HttpStatus.BAD_GATEWAY, "External evidence source returned an unexpected content type");
+            }
+            return map(externalId, response.body());
+        }
+
+        throw failure(HttpStatus.BAD_GATEWAY, "External evidence source unavailable");
+    }
+
+    private void pause(long millis) {
         try {
-            // The deadline includes the complete response body, not just receipt of its headers.
-            response = pending.get(timeout.toMillis(), TimeUnit.MILLISECONDS);
-        } catch (TimeoutException timeoutFailure) {
-            pending.cancel(true);
-            throw failure(HttpStatus.GATEWAY_TIMEOUT, "External evidence source timed out");
-        } catch (InterruptedException interrupted) {
-            pending.cancel(true);
+            sleeper.sleep(millis);
+        } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw failure(HttpStatus.SERVICE_UNAVAILABLE, "External evidence request interrupted");
-        } catch (ExecutionException transportFailure) {
-            Throwable cause = transportFailure.getCause();
-            while (cause instanceof CompletionException && cause.getCause() != null) cause = cause.getCause();
-            if (cause instanceof java.net.http.HttpTimeoutException) {
-                throw failure(HttpStatus.GATEWAY_TIMEOUT, "External evidence source timed out");
+        }
+    }
+
+    private long calculateBackoff(int attempt, String retryAfter) {
+        if (retryAfter != null && !retryAfter.isBlank()) {
+            try {
+                long seconds = Long.parseLong(retryAfter.trim());
+                if (seconds > 0) {
+                    if (seconds <= RETRY_AFTER_CEILING_SECONDS) {
+                        return seconds * 1000L;
+                    }
+                    return -1L; // Exceeds acceptable ceiling; fail immediately without retry
+                }
+            } catch (NumberFormatException ignored) {
+                // Non-integer format; fallback to standard exponential backoff
             }
-            throw failure(HttpStatus.BAD_GATEWAY, "External evidence source unavailable or response too large");
         }
-        int status = response.statusCode();
-        if (status == 429) throw failure(HttpStatus.SERVICE_UNAVAILABLE, "External evidence source rate limited; retry later");
-        if (status == 404) throw failure(HttpStatus.NOT_FOUND, "External evidence entity not found");
-        if (status != 200) throw failure(HttpStatus.BAD_GATEWAY, "External evidence source returned an unsuccessful response");
-        String mediaType=response.headers().firstValue("Content-Type").orElse("").split(";",2)[0].trim();
-        if (!"application/json".equalsIgnoreCase(mediaType)) {
-            throw failure(HttpStatus.BAD_GATEWAY, "External evidence source returned an unexpected content type");
-        }
-        return map(externalId, response.body());
+        long base = INITIAL_BACKOFF_MILLIS * (1L << attempt);
+        long jitter = ThreadLocalRandom.current().nextLong(10, 31);
+        return base + jitter;
     }
 
     private NameEvidence map(String externalId, byte[] body) {

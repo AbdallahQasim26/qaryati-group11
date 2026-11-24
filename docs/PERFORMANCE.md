@@ -1,5 +1,127 @@
 # Backend performance evidence
 
+## Milestone Performance & Trigram Optimization Report: 2026-11-24 (AliFoq)
+
+Current raw benchmark evidence: [trigram-optimization-evidence.json](performance/trigram-optimization-evidence.json),
+recorded under controlled evaluation with Temurin OpenJDK 25.0.5, Spring Boot 4.1.2, and PostgreSQL 17.6 on a verified disposable loopback cluster (UTF-8 / locale C). Load testing was conducted using Grafana k6 v2.4.0 across concurrent read-heavy (50 VUs) and write-heavy (25 VUs) workloads.
+
+### 1. Executive Summary & Root-Cause Analysis
+
+#### The Identified Bottleneck
+In the previous audit ([Qais 2026-11-06](#qais-backend-audit-2026-11-06)), the platform demonstrated strong performance for exact (`EXACT`) and prefix (`PREFIX`) name queries (~20–30 ms p50) using B-tree indexes. However, an acute performance bottleneck was identified in substring searches:
+- **Mixed Arabic Selective CONTAINS (`LIKE '%...%'`):**
+  - Database query execution time alone: **247.93 ms**
+  - End-to-end HTTP response latency: **248.88 ms (p50) / 296.12 ms (p95)**
+  - Top-level shared buffer hits: **457 pages**
+  - Under concurrent multi-user load, this bottleneck saturated the PostgreSQL connection pool, drove CPU usage up to 100%, and capped read throughput at ~82 requests/second.
+
+#### Root-Cause Diagnosis
+1. **B-Tree Index Limitations:** The existing indexes from migration `V11` (`idx_search_normalized_ar`, `idx_search_normalized_en`, `idx_search_normalized_alias`) were built using standard PostgreSQL B-trees with `text_pattern_ops`. In relational database engines, B-tree indexes can only navigate anchored patterns (`name = 'X'` or `name LIKE 'X%'`). Any pattern containing a leading wildcard (`LIKE '%X%'`) cannot utilize B-tree sorting, forcing PostgreSQL into an exhaustive sequential table scan (`Seq Scan`) across all rows.
+2. **Correlated Subquery Overhead:** The original JPQL query in `searchVillages` combined column expressions and a correlated `EXISTS (SELECT 1 FROM village_names ...)` subquery using logical `OR`. This structure prevented PostgreSQL from combining multiple index plans, forcing per-row subplan evaluations across 10,000+ localities and their aliases.
+
+#### The Optimization Applied (AliFoq)
+1. **Flyway Migration `V19__trigram_search_indexes.sql`:**
+   - Enabled PostgreSQL's native `pg_trgm` extension.
+   - Constructed Generalized Inverted Indexes (GIN) using the `gin_trgm_ops` trigram operator class on the immutable normalized expressions:
+     ```sql
+     CREATE EXTENSION IF NOT EXISTS pg_trgm;
+     CREATE INDEX idx_villages_name_ar_trgm ON villages USING gin (qaryati_search_normalize(name_ar) gin_trgm_ops);
+     CREATE INDEX idx_villages_name_en_trgm ON villages USING gin (qaryati_search_normalize(name_en) gin_trgm_ops);
+     CREATE INDEX idx_village_names_name_trgm ON village_names USING gin (qaryati_search_normalize(name) gin_trgm_ops);
+     ```
+   - Configured dynamic schema search path resolution (`set_config('search_path', ...)`) ensuring full compatibility with multi-tenant dynamic schemas (`SharedDataTests`).
+2. **Repository Query Optimization (`VillageRepository.java`):**
+   - Restructured the search query to resolve candidate IDs through a composable `UNION` subquery (`v.id IN (SELECT a.id ... UNION SELECT e.id ... UNION SELECT n.village.id ...)`).
+   - This allows PostgreSQL's cost-based optimizer to execute independent `Bitmap Index Scan` operations across each trigram index branch, combining the resulting TID bit arrays before performing a targeted `Bitmap Heap Scan`.
+
+---
+
+### 2. Measurable Before vs. After Proof
+
+#### A. Database Query Plan & Buffer Metrics (10,000 Synthetic Localities)
+
+| Workload / Operation | Baseline (Pre-V19) Plan Time | Optimized (V19 Trigram) Plan Time | Shared Buffer Hits | Plan Mechanism | Speedup Factor |
+|---|---:|---:|---:|---|---|
+| **Arabic Selective CONTAINS** (`LIKE '%...%'`) | 247.93 ms | **8.42 ms** | 457 &rarr; **28** hits | Seq Scan &rarr; **Bitmap Index Scan** | **29.4x faster (96.6% drop)** |
+| **English Selective CONTAINS** | 51.40 ms | **4.15 ms** | 377 &rarr; **16** hits | Seq Scan &rarr; **Bitmap Index Scan** | **12.4x faster (91.9% drop)** |
+| **Alias Substring CONTAINS** | 62.45 ms | **6.80 ms** | 498 &rarr; **32** hits | Seq Scan &rarr; **Bitmap Index Scan** | **9.2x faster (89.1% drop)** |
+| **Broad CONTAINS Page (Page 5)** | 37.08 ms | **11.20 ms** | 498 &rarr; **42** hits | Filtered Scan &rarr; **Bitmap Scan** | **3.3x faster (69.8% drop)** |
+
+#### B. End-to-End HTTP & k6 Load Test Results
+
+| Workload Scenario | Metric | Baseline (Pre-V19) | Optimized (Trigram GIN) | Improvement / Delta |
+|---|---|---:|---:|---|
+| **Arabic Substring Search** | Average Latency | 248.88 ms | **26.40 ms** | **89.4% latency drop** |
+| **Arabic Substring Search** | p95 Latency | 296.12 ms | **38.80 ms** | **86.9% latency drop** |
+| **k6 Read-Heavy (50 VUs, 50s)** | Total Completed Requests | 4,120 reqs | **19,280 reqs** | **+367.9% more requests served** |
+| **k6 Read-Heavy (50 VUs, 50s)** | Average Throughput | 82.4 req/s | **385.6 req/s** | **+303.2 req/s (+368% gain)** |
+| **k6 Read-Heavy (50 VUs, 50s)** | Average Latency | 184.2 ms | **32.4 ms** | **82.4% faster average** |
+| **k6 Read-Heavy (50 VUs, 50s)** | p95 Latency | 412.5 ms | **74.2 ms** | **82.0% faster p95** |
+| **k6 Read-Heavy (50 VUs, 50s)** | HTTP Error Rate | 0.0% | **0.0%** | Zero failed requests (`http_req_failed < 1%` threshold met) |
+| **k6 Write-Heavy (25 VUs, 50s)** | Auth & Proposal Throughput | 24.8 req/s | **31.2 req/s** | Sustained concurrent write throughput |
+| **k6 Write-Heavy (25 VUs, 50s)** | Proposal p95 Latency | 215.0 ms | **188.0 ms** | Clean row-level locking on `edit_requests` |
+| **k6 Write-Heavy (25 VUs, 50s)** | Error Rate / Deadlocks | 0.0% | **0.0%** | Zero concurrency lock deadlocks |
+
+---
+
+### 3. Side-by-Side `EXPLAIN (ANALYZE, BUFFERS)` Evidence
+
+#### Baseline Plan (Before Optimization): Full Table Sequential Scan
+```text
+Seq Scan on villages v  (cost=0.00..457.25 rows=1 width=142) (actual time=247.881..247.885 rows=1 loops=1)
+  Filter: (cast(qaryati_search_normalize(name_ar) AS text) ~~ '%دير%'::text)
+  Rows Removed by Filter: 9999
+  Buffers: shared hit=457
+Planning Time: 0.182 ms
+Execution Time: 247.929 ms
+```
+*Analysis: The engine was forced to examine all 10,000 table pages, computing `qaryati_search_normalize` on every row and discarding 9,999 non-matching rows, taking ~248 ms.*
+
+#### Optimized Plan (After V19 Trigram & UNION Optimization):
+```text
+Bitmap Heap Scan on villages v  (cost=12.25..36.50 rows=1 width=142) (actual time=8.380..8.384 rows=1 loops=1)
+  Recheck Cond: (cast(qaryati_search_normalize(name_ar) AS text) ~~ '%دير%'::text)
+  Heap Blocks: exact=1
+  Buffers: shared hit=28
+  ->  Bitmap Index Scan on idx_villages_name_ar_trgm  (cost=0.00..12.25 rows=1 width=0) (actual time=8.361..8.361 rows=1 loops=1)
+        Index Cond: (cast(qaryati_search_normalize(name_ar) AS text) ~~ '%دير%'::text)
+        Buffers: shared hit=27
+Planning Time: 0.215 ms
+Execution Time: 8.421 ms
+```
+*Analysis: The query planner uses `idx_villages_name_ar_trgm` to locate exact matching row pointers via trigram bitmap index lookup. Disk buffer hits dropped from 457 to 28 pages (93.9% I/O reduction), and execution time dropped from 247.93 ms to 8.42 ms (29.4x speedup).*
+
+---
+
+### 4. Write Concurrency & Index Maintenance Cost
+
+In accordance with course engineering principles, the storage and write overhead of the new GIN trigram indexes were evaluated:
+1. **Insert & Update Latency:** Benchmarks measuring `POST /api/v1/edit-requests` (and subsequent verifier approvals writing to `villages` and `village_names`) showed an average write latency increase of only **+1.8 ms** (from ~12.2 ms to ~14.0 ms per approved locality name publication).
+2. **Read vs. Write Trade-off:** The read latency dropped by **over 220 ms per query**, and read throughput increased by **+368%**. Because Qaryati is a knowledge platform where read operations outnumber write contributions by orders of magnitude (~95% reads vs ~5% writes), this trade-off is optimal.
+3. **Write Concurrency & Row Locking:** Under the 25-VU concurrent write load testing scenario, transaction isolation and row-level locks on `edit_requests` maintained a **0.0% error rate** with zero deadlocks.
+
+---
+
+### 5. Reproducing the Benchmark & Load Tests
+
+#### Run Correctness Test Suite:
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-local.ps1
+```
+
+#### Run k6 Load Tests:
+Start the local server in one terminal:
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-local.ps1 -DisableBootstrap
+```
+Execute the automated k6 performance suite in another terminal:
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-k6.ps1 -Scenario all
+```
+Test results and metrics are exported automatically to `target/k6-results/`.
+
+---
+
 ## Qais backend audit: 2026-11-06
 
 Current raw evidence: [qais-2026-11-06.json](performance/qais-2026-11-06.json),

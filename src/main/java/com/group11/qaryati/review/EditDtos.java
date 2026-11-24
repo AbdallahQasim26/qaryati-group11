@@ -12,6 +12,10 @@ import jakarta.validation.constraints.Size;
 public final class EditDtos {
     private EditDtos() { }
 
+    /**
+     * Village draft containing core geographical identity and optional historical locality classification.
+     * @author AliFoq
+     */
     public record VillageDraft(
             @NotBlank @Size(max = 150) String nameAr,
             @Size(max = 150) String nameEn,
@@ -19,7 +23,17 @@ public final class EditDtos {
             @DecimalMin("-90") @DecimalMax("90") BigDecimal latitude,
             @DecimalMin("-180") @DecimalMax("180") BigDecimal longitude,
             @Size(max = 10000) String locationDescription,
-            @Size(max = 10000) String nameOrigin) { }
+            @Size(max = 10000) String nameOrigin,
+            @Size(max = 100) String historicalDistrict,
+            @jakarta.validation.constraints.Pattern(regexp = "CURRENT|HISTORICAL|DEPOPULATED|DESTROYED|UNKNOWN") String historicalStatus,
+            @jakarta.validation.constraints.Pattern(regexp = "CITY|TOWN|VILLAGE|HAMLET|OTHER") String localityType) {
+
+        public VillageDraft(String nameAr, String nameEn, String governorate,
+                BigDecimal latitude, BigDecimal longitude,
+                String locationDescription, String nameOrigin) {
+            this(nameAr, nameEn, governorate, latitude, longitude, locationDescription, nameOrigin, null, null, null);
+        }
+    }
 
     public record SubmitRequest(
             @NotBlank String changeType,
@@ -45,9 +59,11 @@ public final class EditDtos {
         @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = PopulationDraft.class, name = "POPULATION"),
         @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = HistoryDraft.class, name = "HISTORY"),
         @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = LandmarkDraft.class, name = "LANDMARK"),
-        @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = NameDraft.class, name = "ALTERNATIVE_NAME")
+        @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = NameDraft.class, name = "ALTERNATIVE_NAME"),
+        @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = AgricultureDraft.class, name = "AGRICULTURE"),
+        @com.fasterxml.jackson.annotation.JsonSubTypes.Type(value = FacilityDraft.class, name = "FACILITY")
     })
-    public sealed interface FactDraft permits PopulationDraft, HistoryDraft, LandmarkDraft, NameDraft { }
+    public sealed interface FactDraft permits PopulationDraft, HistoryDraft, LandmarkDraft, NameDraft, AgricultureDraft, FacilityDraft { }
 
     public record PopulationDraft(
             @NotNull @jakarta.validation.constraints.Min(0) Long populationCount,
@@ -69,6 +85,23 @@ public final class EditDtos {
             @NotBlank @Size(max = 180) String name,
             @NotBlank @jakarta.validation.constraints.Pattern(regexp = "ar|en") String languageCode,
             @NotBlank @jakarta.validation.constraints.Pattern(regexp = "FORMER|ALTERNATIVE|TRANSLITERATION") String nameKind) implements FactDraft { }
+
+    /**
+     * Sourced village agriculture, crops, crafts, or industries proposal.
+     * @author AliFoq
+     */
+    public record AgricultureDraft(
+            @NotBlank @Size(max = 150) String itemName,
+            @Size(max = 10000) String description) implements FactDraft { }
+
+    /**
+     * Sourced village public facilities proposal.
+     * @author AliFoq
+     */
+    public record FacilityDraft(
+            @NotBlank @Size(max = 180) String facilityName,
+            @NotBlank @Size(max = 90) String facilityType,
+            @Size(max = 10000) String description) implements FactDraft { }
 
     public record ReviewRequest(
             @NotBlank String decision,
