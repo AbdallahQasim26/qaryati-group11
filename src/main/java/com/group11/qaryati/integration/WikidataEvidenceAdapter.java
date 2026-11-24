@@ -26,34 +26,47 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import com.group11.qaryati.common.exception.BaseDomainException;
+import com.group11.qaryati.common.exception.ConflictException;
+import com.group11.qaryati.common.exception.ExternalServiceException;
+import com.group11.qaryati.common.exception.ForbiddenOperationException;
+import com.group11.qaryati.common.exception.ResourceNotFoundException;
+import com.group11.qaryati.common.exception.ValidationException;
+import com.group11.qaryati.config.QaryatiProperties;
 
 /**
  * Resilient, read-only Action API request adapter to Wikidata with bounded retries,
  * exponential backoff, jitter, and Retry-After ceiling enforcement.
+ * Decoupled from hardcoded timeouts and limits via QaryatiProperties by AliFoq.
  *
  * @author AliFoq
  */
 @Component
 public class WikidataEvidenceAdapter implements LocalityEvidencePort {
-    static final int MAX_RESPONSE_BYTES = 262_144;
-    static final int MAX_CONCURRENT_REQUESTS = 4;
-    static final int MAX_RETRIES = 2;
-    private static final long INITIAL_BACKOFF_MILLIS = 100L;
-    private static final long RETRY_AFTER_CEILING_SECONDS = 2L;
-    private static final URI API = URI.create("https://www.wikidata.org/w/api.php");
+    public static final int MAX_RESPONSE_BYTES = 262_144;
+    public static final int MAX_CONCURRENT_REQUESTS = 4;
+    public static final int MAX_RETRIES = 2;
 
     private final HttpClient client;
     private final URI api;
     private final Duration timeout;
     private final Clock clock;
     private final Sleeper sleeper;
+    private final QaryatiProperties properties;
     private final JsonMapper json = JsonMapper.builder().build();
-    private final Semaphore slots = new Semaphore(MAX_CONCURRENT_REQUESTS);
+    private final Semaphore slots;
+    private final Duration cacheTtl;
+    private final int maxCacheSize;
+    private final int maxResponseBytes;
+    private final int maxRetries;
+    private final long initialBackoffMillis;
+    private final long retryAfterCeilingSeconds;
     private final Map<String, NameEvidence> cache = new LinkedHashMap<>(16, .75f, true);
 
     @FunctionalInterface
@@ -61,23 +74,45 @@ public class WikidataEvidenceAdapter implements LocalityEvidencePort {
         void sleep(long millis) throws InterruptedException;
     }
 
+    @Autowired
+    public WikidataEvidenceAdapter(QaryatiProperties properties) {
+        this(HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(properties.external().connectTimeoutSeconds()))
+                .followRedirects(HttpClient.Redirect.NEVER).build(),
+             properties.external().wikidataUrl(),
+             Duration.ofSeconds(properties.external().readTimeoutSeconds()),
+             Clock.systemUTC(),
+             Thread::sleep,
+             properties);
+    }
+
     public WikidataEvidenceAdapter() {
-        this(HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2))
-                .followRedirects(HttpClient.Redirect.NEVER).build(), API,
-                Duration.ofSeconds(5), Clock.systemUTC(), Thread::sleep);
+        this(new QaryatiProperties(null, null, null));
     }
 
     // Package-private fixture seam. Production callers cannot choose a host or arbitrary URL.
     WikidataEvidenceAdapter(HttpClient client, URI api, Duration timeout, Clock clock) {
-        this(client, api, timeout, clock, Thread::sleep);
+        this(client, api, timeout, clock, Thread::sleep, new QaryatiProperties(null, null, null));
     }
 
     WikidataEvidenceAdapter(HttpClient client, URI api, Duration timeout, Clock clock, Sleeper sleeper) {
+        this(client, api, timeout, clock, sleeper, new QaryatiProperties(null, null, null));
+    }
+
+    WikidataEvidenceAdapter(HttpClient client, URI api, Duration timeout, Clock clock, Sleeper sleeper, QaryatiProperties properties) {
         this.client = client;
         this.api = api;
         this.timeout = timeout;
         this.clock = clock;
         this.sleeper = sleeper != null ? sleeper : Thread::sleep;
+        this.properties = properties != null ? properties : new QaryatiProperties(null, null, null);
+        this.slots = new Semaphore(this.properties.external().maxConcurrentRequests());
+        this.cacheTtl = Duration.ofSeconds(this.properties.external().cacheTtlSeconds());
+        this.maxCacheSize = this.properties.external().maxCacheSize();
+        this.maxResponseBytes = this.properties.external().maxResponseBytes();
+        this.maxRetries = this.properties.external().maxRetries();
+        this.initialBackoffMillis = this.properties.external().initialBackoffMillis();
+        this.retryAfterCeilingSeconds = this.properties.external().retryAfterCeilingSeconds();
     }
 
     @Override
@@ -89,7 +124,7 @@ public class WikidataEvidenceAdapter implements LocalityEvidencePort {
             var cached = cache.get(externalId);
             if (cached != null) {
                 Duration age = Duration.between(cached.fetchedAt(), clock.instant());
-                if (!age.isNegative() && age.compareTo(Duration.ofMinutes(1)) < 0) return cached;
+                if (!age.isNegative() && age.compareTo(cacheTtl) < 0) return cached;
                 cache.remove(externalId);
             }
         }
@@ -100,7 +135,7 @@ public class WikidataEvidenceAdapter implements LocalityEvidencePort {
             NameEvidence result = fetch(externalId);
             synchronized (cache) {
                 cache.put(externalId, result);
-                if (cache.size() > 256) cache.remove(cache.keySet().iterator().next());
+                if (cache.size() > maxCacheSize) cache.remove(cache.keySet().iterator().next());
             }
             return result;
         } finally {
@@ -116,9 +151,9 @@ public class WikidataEvidenceAdapter implements LocalityEvidencePort {
                 .header("User-Agent", "Qaryati-locality-evidence/1.0 (academic; https://github.com/AbdallahQasim26/qaryati-group11)")
                 .GET().build();
 
-        for (int attempt = 0; attempt <= MAX_RETRIES; attempt++) {
+        for (int attempt = 0; attempt <= maxRetries; attempt++) {
             CompletableFuture<HttpResponse<byte[]>> pending = client.sendAsync(request,
-                    ignored -> new LimitedBodySubscriber(MAX_RESPONSE_BYTES));
+                    ignored -> new LimitedBodySubscriber(maxResponseBytes));
             HttpResponse<byte[]> response;
             try {
                 // The deadline includes the complete response body, not just receipt of its headers.
@@ -139,7 +174,7 @@ public class WikidataEvidenceAdapter implements LocalityEvidencePort {
                 if (cause instanceof IllegalStateException && "External response exceeded cap".equals(cause.getMessage())) {
                     throw failure(HttpStatus.BAD_GATEWAY, "External evidence source unavailable or response too large");
                 }
-                if (cause instanceof IOException && attempt < MAX_RETRIES) {
+                if (cause instanceof IOException && attempt < maxRetries) {
                     long delay = calculateBackoff(attempt, null);
                     pause(delay);
                     continue;
@@ -161,7 +196,7 @@ public class WikidataEvidenceAdapter implements LocalityEvidencePort {
 
             // Transient upstream errors (503 / 504): retry with bounded exponential backoff and jitter
             if (status == 503 || status == 504) {
-                if (attempt < MAX_RETRIES) {
+                if (attempt < maxRetries) {
                     String retryAfterHeader = response.headers().firstValue("Retry-After").orElse(null);
                     long delay = calculateBackoff(attempt, retryAfterHeader);
                     if (delay >= 0) {
@@ -203,7 +238,7 @@ public class WikidataEvidenceAdapter implements LocalityEvidencePort {
             try {
                 long seconds = Long.parseLong(retryAfter.trim());
                 if (seconds > 0) {
-                    if (seconds <= RETRY_AFTER_CEILING_SECONDS) {
+                    if (seconds <= retryAfterCeilingSeconds) {
                         return seconds * 1000L;
                     }
                     return -1L; // Exceeds acceptable ceiling; fail immediately without retry
@@ -212,7 +247,7 @@ public class WikidataEvidenceAdapter implements LocalityEvidencePort {
                 // Non-integer format; fallback to standard exponential backoff
             }
         }
-        long base = INITIAL_BACKOFF_MILLIS * (1L << attempt);
+        long base = initialBackoffMillis * (1L << attempt);
         long jitter = ThreadLocalRandom.current().nextLong(10, 31);
         return base + jitter;
     }
@@ -273,12 +308,16 @@ public class WikidataEvidenceAdapter implements LocalityEvidencePort {
         if (seen.add(language + "|" + value)) candidates.add(new NameCandidate(value, language, origin));
     }
 
-    private static ResponseStatusException invalid() {
+    private static BaseDomainException invalid() {
         return failure(HttpStatus.BAD_GATEWAY, "External evidence source returned an unexpected payload");
     }
 
-    private static ResponseStatusException failure(HttpStatus status, String message) {
-        return new ResponseStatusException(status, message);
+    private static BaseDomainException failure(HttpStatus status, String message) {
+        if (status == HttpStatus.BAD_REQUEST) return new ValidationException(message);
+        if (status == HttpStatus.NOT_FOUND) return new ResourceNotFoundException(message);
+        if (status == HttpStatus.CONFLICT) return new ConflictException(message);
+        if (status == HttpStatus.FORBIDDEN) return new ForbiddenOperationException(message);
+        return new ExternalServiceException(status, message);
     }
 
     /** Cancel as soon as the cap is crossed, including chunked responses without Content-Length. */
