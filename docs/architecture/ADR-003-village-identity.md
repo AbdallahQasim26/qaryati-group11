@@ -25,7 +25,7 @@ from governorate. Existing documented historical records may retain null
 governorate under the established policy. Do not invent modern administrative
 assignments, coordinates or identifiers to fill missing fields.
 
-### Historical and Depopulated Localities Workflow Extension (AliFoq)
+### Historical and Depopulated Localities Workflow Extension
 
 The previous limitation requiring modern governorates for all CREATE proposals has been resolved:
 - The CREATE proposal workflow now fully accommodates historical, depopulated, and destroyed localities without enforcing an artificial modern Palestinian Authority governorate.

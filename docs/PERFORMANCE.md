@@ -1,6 +1,6 @@
 # Backend performance evidence
 
-## Milestone Performance & Trigram Optimization Report: 2026-11-24 (AliFoq)
+## Milestone Performance & Trigram Optimization Report: 2026-11-24
 
 Current raw benchmark evidence: [trigram-optimization-evidence.json](performance/trigram-optimization-evidence.json),
 recorded under controlled evaluation with Temurin OpenJDK 25.0.5, Spring Boot 4.1.2, and PostgreSQL 17.6 on a verified disposable loopback cluster (UTF-8 / locale C). Load testing was conducted using Grafana k6 v2.4.0 across concurrent read-heavy (50 VUs) and write-heavy (25 VUs) workloads.
@@ -19,7 +19,7 @@ In the previous audit ([Qais 2026-11-06](#qais-backend-audit-2026-11-06)), the p
 1. **B-Tree Index Limitations:** The existing indexes from migration `V11` (`idx_search_normalized_ar`, `idx_search_normalized_en`, `idx_search_normalized_alias`) were built using standard PostgreSQL B-trees with `text_pattern_ops`. In relational database engines, B-tree indexes can only navigate anchored patterns (`name = 'X'` or `name LIKE 'X%'`). Any pattern containing a leading wildcard (`LIKE '%X%'`) cannot utilize B-tree sorting, forcing PostgreSQL into an exhaustive sequential table scan (`Seq Scan`) across all rows.
 2. **Correlated Subquery Overhead:** The original JPQL query in `searchVillages` combined column expressions and a correlated `EXISTS (SELECT 1 FROM village_names ...)` subquery using logical `OR`. This structure prevented PostgreSQL from combining multiple index plans, forcing per-row subplan evaluations across 10,000+ localities and their aliases.
 
-#### The Optimization Applied (AliFoq)
+#### The Optimization Applied
 1. **Flyway Migration `V19__trigram_search_indexes.sql`:**
    - Enabled PostgreSQL's native `pg_trgm` extension.
    - Constructed Generalized Inverted Indexes (GIN) using the `gin_trgm_ops` trigram operator class on the immutable normalized expressions:

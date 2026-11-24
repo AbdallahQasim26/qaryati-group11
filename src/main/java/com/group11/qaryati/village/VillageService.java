@@ -6,17 +6,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.core.PropertyPath;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import com.group11.qaryati.common.exception.ResourceNotFoundException;
 import com.group11.qaryati.common.exception.ValidationException;
 import com.group11.qaryati.config.QaryatiProperties;
+import com.group11.qaryati.village.spec.VillageSpecifications;
 
-/**
- * Service orchestrating locality queries, searches, and profile mappings.
- * Configured with type-safe parameters via QaryatiProperties by AliFoq.
- * 
- * @author AliFoq
- */
 @Service
 public class VillageService {
 
@@ -89,12 +85,17 @@ public class VillageService {
         String search = NameSearch.clean(name, properties.search().maxNameLength(), "name");
         String region = NameSearch.clean(governorate,100,"governorate");
         String district = NameSearch.clean(historicalDistrict,100,"historicalDistrict");
-        String pattern=NameSearch.pattern(search,match);
-        // Keep the compatibility substring path. Anchored lookups use independent
-        // indexed candidate sets so an alias predicate cannot force a village scan.
-        Page<Village> matches=search.isEmpty() || "CONTAINS".equals(match)
-                ? villageRepository.searchVillages(search,pattern,region,clean(localityType),clean(historicalStatus),district,pageable)
-                : villageRepository.searchAnchoredVillages(pattern,region,clean(localityType),clean(historicalStatus),district,pageable);
+
+        // Dynamically compose specifications using allOf (.and() logic)
+        Specification<Village> spec = Specification.allOf(
+                VillageSpecifications.withNormalizedName(search, match),
+                VillageSpecifications.withGovernorate(region),
+                VillageSpecifications.withHistoricalDistrict(district),
+                VillageSpecifications.withLocalityType(clean(localityType)),
+                VillageSpecifications.withHistoricalStatus(clean(historicalStatus))
+        );
+
+        Page<Village> matches = villageRepository.findAll(spec, pageable);
         Page<VillageResponse> results = matches.map(this::toResponse);
 
         return new VillagePageResponse(

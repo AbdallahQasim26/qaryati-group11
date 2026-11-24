@@ -496,7 +496,7 @@ class ContributionWorkflowTests {
             assertThat(jdbc.queryForObject("SELECT status FROM edit_requests WHERE id=?",String.class,request)).isEqualTo("PENDING");
         } finally { SecurityContextHolder.clearContext();cleanup(request); }
     }
-    // Implemented by: AliFoq
+
     @Test void submittingAndApprovingAgricultureFactPublishesToVillageAgriculture() throws Exception {
         Map<String, Object> fact = Map.of(
             "category", "AGRICULTURE",
@@ -516,7 +516,6 @@ class ContributionWorkflowTests {
         assertThat(rows.getFirst().get("description")).isEqualTo("Renowned for traditional cold-press olive oil and citrus groves");
     }
 
-    // Implemented by: AliFoq
     @Test void submittingAndApprovingFacilityFactPublishesToVillageFacilities() throws Exception {
         Map<String, Object> fact = Map.of(
             "category", "FACILITY",
@@ -537,7 +536,6 @@ class ContributionWorkflowTests {
         assertThat(rows.getFirst().get("facility_type")).isEqualTo("SCHOOL");
     }
 
-    // Implemented by: AliFoq
     @Test void duplicateAgricultureFactIsRejectedWithConflict() throws Exception {
         Map<String, Object> fact = Map.of(
             "category", "AGRICULTURE",
@@ -553,9 +551,6 @@ class ContributionWorkflowTests {
             .andExpect(status().isConflict());
     }
 
-    /**
-     * @author AliFoq
-     */
     @Test void historicalDepopulatedLocalityCreationWorkflowEndToEnd() throws Exception {
         // 1. Prepare historical locality draft without modern governorate
         var draft = new LinkedHashMap<String, Object>();

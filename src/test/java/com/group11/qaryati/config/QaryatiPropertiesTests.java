@@ -60,8 +60,9 @@ class QaryatiPropertiesTests {
         );
 
         VillageRepository repo = Mockito.mock(VillageRepository.class);
-        Mockito.when(repo.searchVillages(
-                Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()))
+        Mockito.when(repo.findAll(
+                Mockito.any(org.springframework.data.jpa.domain.Specification.class),
+                Mockito.any(org.springframework.data.domain.Pageable.class)))
                 .thenReturn(org.springframework.data.domain.Page.empty());
         VillageService service = new VillageService(repo, custom);
 
@@ -97,6 +98,6 @@ class QaryatiPropertiesTests {
         var response = sessionService.issue(user);
         // Expiration should be ~24 hours from now
         Duration diff = Duration.between(java.time.Instant.now(), response.expiresAt());
-        assertThat(diff.toHours()).isEqualTo(24);
+        assertThat(diff.toMinutes()).isBetween(24L * 60 - 2, 24L * 60);
     }
 }

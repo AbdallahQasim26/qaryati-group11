@@ -15,12 +15,6 @@ import org.springframework.stereotype.Service;
 import com.group11.qaryati.common.exception.UnauthorizedException;
 import com.group11.qaryati.config.QaryatiProperties;
 
-/**
- * Service managing user session issuance, lookup, and revocation.
- * Decoupled from hardcoded expiration using QaryatiProperties by AliFoq.
- * 
- * @author AliFoq
- */
 @Service
 public class SessionService {
     private final JdbcTemplate jdbc;

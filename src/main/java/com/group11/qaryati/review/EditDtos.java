@@ -12,10 +12,7 @@ import jakarta.validation.constraints.Size;
 public final class EditDtos {
     private EditDtos() { }
 
-    /**
-     * Village draft containing core geographical identity and optional historical locality classification.
-     * @author AliFoq
-     */
+    /** Village draft containing core geographical identity and optional historical locality classification. */
     public record VillageDraft(
             @NotBlank @Size(max = 150) String nameAr,
             @Size(max = 150) String nameEn,
@@ -86,18 +83,12 @@ public final class EditDtos {
             @NotBlank @jakarta.validation.constraints.Pattern(regexp = "ar|en") String languageCode,
             @NotBlank @jakarta.validation.constraints.Pattern(regexp = "FORMER|ALTERNATIVE|TRANSLITERATION") String nameKind) implements FactDraft { }
 
-    /**
-     * Sourced village agriculture, crops, crafts, or industries proposal.
-     * @author AliFoq
-     */
+    /** Sourced village agriculture, crops, crafts, or industries proposal. */
     public record AgricultureDraft(
             @NotBlank @Size(max = 150) String itemName,
             @Size(max = 10000) String description) implements FactDraft { }
 
-    /**
-     * Sourced village public facilities proposal.
-     * @author AliFoq
-     */
+    /** Sourced village public facilities proposal. */
     public record FacilityDraft(
             @NotBlank @Size(max = 180) String facilityName,
             @NotBlank @Size(max = 90) String facilityType,

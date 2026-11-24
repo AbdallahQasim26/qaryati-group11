@@ -1,7 +1,9 @@
 # Qaryati backend architecture
 
-Updated 2026-11-20. This document describes the implementation in this
-repository. It does not describe a deployed system. See [ADR-001](architecture/ADR-001-backend-architecture.md),
+Updated 2026-11-24. This document describes the implementation in this
+repository. See [Deliverable B System Architecture Report](deliverables/B_SYSTEM_DOCUMENTATION/SYSTEM_ARCHITECTURE_REPORT.md),
+[ADR-001](architecture/ADR-001-backend-architecture.md), [ADR-002](architecture/ADR-002-information-verification.md),
+[ADR-003](architecture/ADR-003-village-identity.md), [ADR-004](architecture/ADR-004-trigram-search-indexing.md),
 [verification policy](VERIFICATION_POLICY.md), [API contract](API.md),
 [schema](ERD.md), [search design](SEARCH_DESIGN.md) and [measurements](PERFORMANCE.md).
 

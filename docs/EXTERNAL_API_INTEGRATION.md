@@ -21,7 +21,7 @@ The service calls the `LocalityEvidencePort`, implemented by
 one validated `Q[1-9][0-9]{0,18}` identifier, `props=labels|aliases|info`,
 `languages=ar|en`, JSON output and `maxlag=5`. No API credentials are needed.
 No redirects are followed. A descriptive User-Agent identifies the academic
-application and repository. Upstream requests are bounded by a resilient retry policy (AliFoq)
+application and repository. Upstream requests are bounded by a resilient retry policy
 that handles transient network disconnects and HTTP 503/504 responses while failing fast
 on rate limits or non-retryable errors.
 
@@ -117,7 +117,7 @@ JSON media type must match exactly, and revisions must fit a positive signed lon
 Errors use the same `{time,status,message}` application error model. The endpoint
 does not expose remote stack traces or log credentials.
 
-## Resilient Retry Engineering Policy (AliFoq)
+## Resilient Retry Engineering Policy
 
 To satisfy course engineering standards for robust external API integration, `WikidataEvidenceAdapter`
 incorporates a bounded, resilient retry policy (`MAX_RETRIES = 2`, allowing up to 3 total attempts):
