@@ -6,6 +6,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+/**
+ * Repository for Village entities with optimized GIN Trigram index support for fast Arabic and English substring search.
+ *
+ * @author AliFoq
+ */
 public interface VillageRepository extends JpaRepository<Village, Long> {
 
     @Override
@@ -20,9 +25,13 @@ public interface VillageRepository extends JpaRepository<Village, Long> {
         SELECT v FROM Village v LEFT JOIN v.locality l
         WHERE (
             :name = ''
-            OR cast(function('qaryati_search_normalize',v.nameAr) AS String) LIKE :pattern ESCAPE '!'
-            OR cast(function('qaryati_search_normalize',v.nameEn) AS String) LIKE :pattern ESCAPE '!'
-            OR EXISTS (SELECT n.id FROM VillageName n WHERE n.village.id=v.id AND cast(function('qaryati_search_normalize',n.name) AS String) LIKE :pattern ESCAPE '!')
+            OR v.id IN (
+                SELECT a.id FROM Village a WHERE cast(function('qaryati_search_normalize',a.nameAr) AS String) LIKE :pattern ESCAPE '!'
+                UNION
+                SELECT e.id FROM Village e WHERE cast(function('qaryati_search_normalize',e.nameEn) AS String) LIKE :pattern ESCAPE '!'
+                UNION
+                SELECT n.village.id FROM VillageName n WHERE cast(function('qaryati_search_normalize',n.name) AS String) LIKE :pattern ESCAPE '!'
+            )
         )
         AND (:localityType = '' OR l.localityType = :localityType)
         AND (:historicalStatus = '' OR coalesce(l.historicalStatus,'UNKNOWN') = :historicalStatus)
