@@ -25,11 +25,14 @@ from governorate. Existing documented historical records may retain null
 governorate under the established policy. Do not invent modern administrative
 assignments, coordinates or identifiers to fill missing fields.
 
-Limitation: the existing public CREATE draft requires a governorate and does not
-carry historical classification/district fields. New historical identities with
-only a documented district cannot yet use that route. This decision preserves
-existing historical identities and does not claim that creation case is complete;
-extending the identity-proposal DTO/verification policy is remaining work.
+### Historical and Depopulated Localities Workflow Extension (AliFoq)
+
+The previous limitation requiring modern governorates for all CREATE proposals has been resolved:
+- The CREATE proposal workflow now fully accommodates historical, depopulated, and destroyed localities without enforcing an artificial modern Palestinian Authority governorate.
+- Contributors can propose a new locality by specifying `historicalDistrict` (e.g. Mandate/Ottoman district), `historicalStatus` (`HISTORICAL`, `DEPOPULATED`, or `DESTROYED`), and optional `localityType` (`VILLAGE`, `HAMLET`, `TOWN`, etc.) while leaving `governorate` null.
+- Proposal submission validates that a missing governorate is strictly permitted only when accompanied by a valid historical district and historical status.
+- Upon verifier review and approval, the transaction atomically creates the `villages` record with `governorate = NULL`, links the cited source to `village_sources`, and populates `locality_metadata` (`village_id`, `locality_type`, `historical_status`, `historical_district`, `verified_on = CURRENT_DATE`, `identity_source_id`).
+- The newly created historical locality is immediately indexable and discoverable via `/api/v1/villages/search?historicalDistrict=...` and map visualizers.
 
 Names have locality-scoped uniqueness. `locality_external_ids` uses primary key
 `(provider, external_id)` and unique `(village_id, provider)` so a provider identity

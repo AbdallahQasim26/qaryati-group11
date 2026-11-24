@@ -14,7 +14,7 @@
 | Task ID | Task Name | Category | Branch Name | Status |
 |---|---|---|---|---|
 | **TASK-01** | Agriculture & Facilities Contribution Handlers | Missing Feature | `feature/contributions-agriculture-facilities` | Completed |
-| **TASK-02** | Historical & Depopulated Localities Creation | Missing Feature | `feature/historical-locality-creation` | Pending |
+| **TASK-02** | Historical & Depopulated Localities Creation | Missing Feature | `feature/historical-locality-creation` | Completed |
 | **TASK-03** | Request Correlation ID & MDC Tracing Filter | Missing Feature | `feature/observability-request-tracing` | Pending |
 | **TASK-04** | Resilient Outbound HTTP & Exponential Retry | Missing Feature | `feature/external-api-resilience` | Pending |
 | **TASK-05** | Production Dockerfile & Docker-Compose Setup | Missing Feature | `chore/docker-containerization` | Pending |

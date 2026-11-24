@@ -21,6 +21,11 @@ import com.group11.qaryati.review.EditDtos.RequestItem;
 import com.group11.qaryati.review.EditDtos.SubmitRequest;
 import com.group11.qaryati.review.EditDtos.VillageDraft;
 
+/**
+ * Service managing locality drafts, fact proposals, review decisions, and publication.
+ * Historical and depopulated locality creation workflow enhanced by AliFoq.
+ * @author AliFoq
+ */
 @Service
 public class EditRequestService {
     private final JdbcTemplate jdbc;
@@ -78,8 +83,13 @@ public class EditRequestService {
             }
         }
         String governorate=d.governorate()==null?null:d.governorate().trim();
+        String historicalDistrict=EvidenceService.clean(d.historicalDistrict());
+        String historicalStatus=d.historicalStatus()==null?null:d.historicalStatus().trim().toUpperCase(Locale.ROOT);
+        boolean isHistoricalLocality = (historicalDistrict!=null && !historicalDistrict.isEmpty()
+                && historicalStatus!=null && List.of("HISTORICAL","DEPOPULATED","DESTROYED").contains(historicalStatus))
+                || (type.equals("UPDATE") && historicalWithoutGovernorate(body.villageId()));
         if (governorate==null || governorate.isEmpty()) {
-            if (!type.equals("UPDATE") || !historicalWithoutGovernorate(body.villageId())) {
+            if (!isHistoricalLocality) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Governorate is required for current localities and new proposals");
             }
             governorate=null;
@@ -109,6 +119,10 @@ public class EditRequestService {
                 data,key);
     }
 
+    /**
+     * Serializes village draft data with normalized attributes including historical classification.
+     * @author AliFoq
+     */
     private String villageData(VillageDraft draft,String governorate) {
         // Use the published coordinate precision for fingerprints and creation locks,
         // including legacy requests whose JSON numbers have a different scale.
@@ -116,16 +130,20 @@ public class EditRequestService {
                 SELECT jsonb_build_object(
                     'nameAr', CAST(? AS TEXT), 'nameEn', CAST(? AS TEXT), 'governorate', CAST(? AS TEXT),
                     'latitude', CAST(? AS NUMERIC(9,6)), 'longitude', CAST(? AS NUMERIC(9,6)),
-                    'locationDescription', CAST(? AS TEXT), 'nameOrigin', CAST(? AS TEXT))::text
+                    'locationDescription', CAST(? AS TEXT), 'nameOrigin', CAST(? AS TEXT),
+                    'historicalDistrict', CAST(? AS TEXT), 'historicalStatus', CAST(? AS TEXT),
+                    'localityType', CAST(? AS TEXT))::text
                 """,String.class,draft.nameAr().trim(),EvidenceService.clean(draft.nameEn()),governorate,
-                draft.latitude(),draft.longitude(),EvidenceService.clean(draft.locationDescription()),EvidenceService.clean(draft.nameOrigin()));
+                draft.latitude(),draft.longitude(),EvidenceService.clean(draft.locationDescription()),EvidenceService.clean(draft.nameOrigin()),
+                EvidenceService.clean(draft.historicalDistrict()),EvidenceService.clean(draft.historicalStatus()),EvidenceService.clean(draft.localityType()));
     }
 
     private VillageDraft villageDraft(LockedRequest request) {
         return new VillageDraft(request.nameAr(),request.nameEn(),request.governorate(),
                 request.latitude()==null?null:new java.math.BigDecimal(request.latitude()),
                 request.longitude()==null?null:new java.math.BigDecimal(request.longitude()),
-                request.locationDescription(),request.nameOrigin());
+                request.locationDescription(),request.nameOrigin(),
+                request.historicalDistrict(),request.historicalStatus(),request.localityType());
     }
 
     private void lockCreation(String data) {
@@ -135,12 +153,12 @@ public class EditRequestService {
     }
 
     private boolean matchesVillage(String data,Long id) {
-        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM villages v WHERE v.id=? AND "
+        return Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM villages v LEFT JOIN locality_metadata m ON m.village_id=v.id WHERE v.id=? AND "
                 +VILLAGE_DATA+"=CAST(? AS JSONB))",Boolean.class,id,data));
     }
 
     private void rejectPublishedCreation(String data) {
-        if (Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM villages v WHERE "
+        if (Boolean.TRUE.equals(jdbc.queryForObject("SELECT EXISTS(SELECT 1 FROM villages v LEFT JOIN locality_metadata m ON m.village_id=v.id WHERE "
                 +VILLAGE_DATA+"=CAST(? AS JSONB))",Boolean.class,data))) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,"An identical village is already published; use its villageId");
         }
@@ -149,7 +167,10 @@ public class EditRequestService {
     private static final String VILLAGE_DATA = """
             jsonb_build_object('nameAr',btrim(v.name_ar),'nameEn',nullif(btrim(v.name_en),''),'governorate',nullif(btrim(v.governorate),''),
                 'latitude',v.latitude,'longitude',v.longitude,
-                'locationDescription',nullif(btrim(v.location_description),''),'nameOrigin',nullif(btrim(v.name_origin),''))
+                'locationDescription',nullif(btrim(v.location_description),''),'nameOrigin',nullif(btrim(v.name_origin),''),
+                'historicalDistrict',nullif(btrim(m.historical_district),''),
+                'historicalStatus',nullif(btrim(m.historical_status),''),
+                'localityType',nullif(btrim(m.locality_type),''))
             """;
 
     private static final String PENDING_VILLAGE_DATA = """
@@ -159,7 +180,10 @@ public class EditRequestService {
                 'latitude',CAST(proposed_data->>'latitude' AS NUMERIC(9,6)),
                 'longitude',CAST(proposed_data->>'longitude' AS NUMERIC(9,6)),
                 'locationDescription',nullif(btrim(proposed_data->>'locationDescription'),''),
-                'nameOrigin',nullif(btrim(proposed_data->>'nameOrigin'),''))
+                'nameOrigin',nullif(btrim(proposed_data->>'nameOrigin'),''),
+                'historicalDistrict',nullif(btrim(proposed_data->>'historicalDistrict'),''),
+                'historicalStatus',nullif(btrim(proposed_data->>'historicalStatus'),''),
+                'localityType',nullif(btrim(proposed_data->>'localityType'),''))
             """;
 
     private Long submitFact(SubmitRequest body, ApiPrincipal editor, String type) {
@@ -258,11 +282,20 @@ public class EditRequestService {
                     CAST(proposed_data ->> 'latitude' AS NUMERIC) AS latitude,
                     CAST(proposed_data ->> 'longitude' AS NUMERIC) AS longitude,
                     proposed_data ->> 'locationDescription' AS location_description,
-                    proposed_data ->> 'nameOrigin' AS name_origin
+                    proposed_data ->> 'nameOrigin' AS name_origin,
+                    proposed_data ->> 'historicalDistrict' AS historical_district,
+                    proposed_data ->> 'historicalStatus' AS historical_status,
+                    proposed_data ->> 'localityType' AS locality_type
                 FROM edit_requests WHERE id = ?
                 """, DRAFT_MAPPER, id);
-        var current = item.villageId() == null ? List.<VillageDraft>of() : jdbc.query(
-                "SELECT * FROM villages WHERE id = ?", DRAFT_MAPPER, item.villageId());
+        var current = item.villageId() == null ? List.<VillageDraft>of() : jdbc.query("""
+                SELECT v.name_ar, v.name_en, v.governorate, v.latitude, v.longitude,
+                       v.location_description, v.name_origin,
+                       m.historical_district, m.historical_status, m.locality_type
+                FROM villages v
+                LEFT JOIN locality_metadata m ON m.village_id = v.id
+                WHERE v.id = ?
+                """, DRAFT_MAPPER, item.villageId());
         boolean conflict = false;
         if ("UPDATE".equals(item.changeType()) && "PENDING".equals(item.status())) {
             conflict = current.isEmpty() || Boolean.TRUE.equals(jdbc.queryForObject("""
@@ -303,7 +336,10 @@ public class EditRequestService {
                        proposed_data ->> 'latitude' AS latitude,
                        proposed_data ->> 'longitude' AS longitude,
                        proposed_data ->> 'locationDescription' AS location_description,
-                       proposed_data ->> 'nameOrigin' AS name_origin
+                       proposed_data ->> 'nameOrigin' AS name_origin,
+                       proposed_data ->> 'historicalDistrict' AS historical_district,
+                       proposed_data ->> 'historicalStatus' AS historical_status,
+                       proposed_data ->> 'localityType' AS locality_type
                 FROM edit_requests WHERE id = ? FOR UPDATE
                 """, (rs, i) -> new LockedRequest(rs.getLong("id"),
                 rs.getObject("village_id", Long.class), rs.getLong("editor_id"),
@@ -311,7 +347,10 @@ public class EditRequestService {
                 rs.getString("base_hash"), rs.getString("name_ar"), rs.getString("name_en"),
                 rs.getString("governorate"), rs.getString("latitude"),
                 rs.getString("longitude"), rs.getString("location_description"),
-                rs.getString("name_origin"),rs.getString("category"),rs.getObject("evidence_source_id",Long.class),
+                rs.getString("name_origin"),
+                rs.getString("historical_district"), rs.getString("historical_status"),
+                rs.getString("locality_type"),
+                rs.getString("category"),rs.getObject("evidence_source_id",Long.class),
                 rs.getString("evidence_note")), requestId);
         if (found.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Request not found");
@@ -358,8 +397,10 @@ public class EditRequestService {
             } else {
             VillageDraft draft=villageDraft(r);
             validate(draft);
-            if ((r.governorate()==null || r.governorate().isBlank())
-                    && (!r.type().equals("UPDATE") || !historicalWithoutGovernorate(villageId))) {
+            boolean historicalLocality = historicalWithoutGovernorate(villageId)
+                    || (r.historicalDistrict() != null && !r.historicalDistrict().isBlank()
+                        && r.historicalStatus() != null && List.of("HISTORICAL", "DEPOPULATED", "DESTROYED").contains(r.historicalStatus()));
+            if ((r.governorate()==null || r.governorate().isBlank()) && !historicalLocality) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Missing governorate without a documented historical locality");
             }
             if (r.type().equals("UPDATE")) {
@@ -388,6 +429,19 @@ public class EditRequestService {
                     r.latitude(), r.longitude(), r.locationDescription(), r.nameOrigin());
                 jdbc.update("UPDATE edit_requests SET village_id = ? WHERE id = ?",
                         villageId, r.id());
+                if (r.historicalDistrict() != null || r.historicalStatus() != null || r.localityType() != null) {
+                    String status = r.historicalStatus() != null ? r.historicalStatus() : (r.historicalDistrict() != null ? "HISTORICAL" : "UNKNOWN");
+                    jdbc.update("""
+                        INSERT INTO locality_metadata(village_id, locality_type, historical_status, historical_district, verified_on, identity_source_id, classification_source_id)
+                        VALUES (?, ?, ?, ?, CURRENT_DATE, ?, ?)
+                        ON CONFLICT (village_id) DO UPDATE
+                        SET locality_type = EXCLUDED.locality_type,
+                            historical_status = EXCLUDED.historical_status,
+                            historical_district = EXCLUDED.historical_district,
+                            verified_on = EXCLUDED.verified_on,
+                            classification_source_id = EXCLUDED.classification_source_id
+                        """, villageId, r.localityType(), status, r.historicalDistrict(), source, source);
+                }
             } else if (r.type().equals("UPDATE")) {
                 int updated = jdbc.update("""
                     UPDATE villages
@@ -400,6 +454,19 @@ public class EditRequestService {
                     r.nameOrigin(), villageId);
                 if (updated != 1) {
                     throw new ResponseStatusException(HttpStatus.CONFLICT, "Village no longer exists");
+                }
+                if (r.historicalDistrict() != null || r.historicalStatus() != null || r.localityType() != null) {
+                    String status = r.historicalStatus() != null ? r.historicalStatus() : (r.historicalDistrict() != null ? "HISTORICAL" : "UNKNOWN");
+                    jdbc.update("""
+                        INSERT INTO locality_metadata(village_id, locality_type, historical_status, historical_district, verified_on, identity_source_id, classification_source_id)
+                        VALUES (?, ?, ?, ?, CURRENT_DATE, ?, ?)
+                        ON CONFLICT (village_id) DO UPDATE
+                        SET locality_type = COALESCE(EXCLUDED.locality_type, locality_metadata.locality_type),
+                            historical_status = CASE WHEN EXCLUDED.historical_status != 'UNKNOWN' THEN EXCLUDED.historical_status ELSE locality_metadata.historical_status END,
+                            historical_district = COALESCE(EXCLUDED.historical_district, locality_metadata.historical_district),
+                            verified_on = EXCLUDED.verified_on,
+                            classification_source_id = EXCLUDED.classification_source_id
+                        """, villageId, r.localityType(), status, r.historicalDistrict(), source, source);
                 }
             } else {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported type");
@@ -499,7 +566,9 @@ public class EditRequestService {
     private record LockedRequest(Long id, Long villageId, Long editorId,
             String type, String status, String baseHash, String nameAr, String nameEn,
             String governorate, String latitude, String longitude,
-            String locationDescription, String nameOrigin, String category, Long sourceId, String evidenceNote) { }
+            String locationDescription, String nameOrigin,
+            String historicalDistrict, String historicalStatus, String localityType,
+            String category, Long sourceId, String evidenceNote) { }
 
     private static final String QUERY = """
             SELECT r.id, r.village_id, r.editor_id, u.display_name AS editor_name,
@@ -516,7 +585,9 @@ public class EditRequestService {
     private static final RowMapper<VillageDraft> DRAFT_MAPPER = (rs, i) -> new VillageDraft(
             rs.getString("name_ar"), rs.getString("name_en"), rs.getString("governorate"),
             rs.getBigDecimal("latitude"), rs.getBigDecimal("longitude"),
-            rs.getString("location_description"), rs.getString("name_origin"));
+            rs.getString("location_description"), rs.getString("name_origin"),
+            rs.getString("historical_district"), rs.getString("historical_status"),
+            rs.getString("locality_type"));
 
     private static final RowMapper<RequestItem> REQUEST_MAPPER = new RowMapper<>() {
         @Override

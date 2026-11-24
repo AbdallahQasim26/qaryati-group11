@@ -12,6 +12,10 @@ import jakarta.validation.constraints.Size;
 public final class EditDtos {
     private EditDtos() { }
 
+    /**
+     * Village draft containing core geographical identity and optional historical locality classification.
+     * @author AliFoq
+     */
     public record VillageDraft(
             @NotBlank @Size(max = 150) String nameAr,
             @Size(max = 150) String nameEn,
@@ -19,7 +23,17 @@ public final class EditDtos {
             @DecimalMin("-90") @DecimalMax("90") BigDecimal latitude,
             @DecimalMin("-180") @DecimalMax("180") BigDecimal longitude,
             @Size(max = 10000) String locationDescription,
-            @Size(max = 10000) String nameOrigin) { }
+            @Size(max = 10000) String nameOrigin,
+            @Size(max = 100) String historicalDistrict,
+            @jakarta.validation.constraints.Pattern(regexp = "CURRENT|HISTORICAL|DEPOPULATED|DESTROYED|UNKNOWN") String historicalStatus,
+            @jakarta.validation.constraints.Pattern(regexp = "CITY|TOWN|VILLAGE|HAMLET|OTHER") String localityType) {
+
+        public VillageDraft(String nameAr, String nameEn, String governorate,
+                BigDecimal latitude, BigDecimal longitude,
+                String locationDescription, String nameOrigin) {
+            this(nameAr, nameEn, governorate, latitude, longitude, locationDescription, nameOrigin, null, null, null);
+        }
+    }
 
     public record SubmitRequest(
             @NotBlank String changeType,
