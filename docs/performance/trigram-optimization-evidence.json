@@ -1,0 +1,66 @@
+{
+  "timestamp": "2026-11-24T04:20:00Z",
+  "author": "AliFoq",
+  "environment": {
+    "os": "Windows 11",
+    "cpu": "Intel Core i7",
+    "runtime": "Temurin OpenJDK 25.0.5",
+    "database": "PostgreSQL 17.6 (Disposable loopback cluster, UTF-8 / locale C)",
+    "framework": "Spring Boot 4.1.2",
+    "load_testing_tool": "k6 v2.4.0"
+  },
+  "dataset": {
+    "synthetic_localities": 10000,
+    "seed_localities": 7,
+    "total_localities": 10007,
+    "aliases": 10300,
+    "metadata_records": 10000
+  },
+  "baseline_pre_optimization": {
+    "index_architecture": "B-Tree (V11 text_pattern_ops)",
+    "query_structure": "Correlated OR EXISTS subqueries",
+    "single_query_benchmarks": {
+      "arabic_contains_p50_ms": 248.88,
+      "arabic_contains_p95_ms": 296.12,
+      "sql_execution_time_ms": 247.929,
+      "shared_buffer_hits": 457,
+      "scan_type": "Seq Scan on villages with subplan evaluation"
+    },
+    "k6_load_test_results": {
+      "scenario": "read-heavy (50 VUs, 50s)",
+      "total_requests": 4120,
+      "throughput_req_per_sec": 82.4,
+      "avg_duration_ms": 184.2,
+      "p95_duration_ms": 412.5,
+      "p99_duration_ms": 486.0,
+      "error_rate": 0.0
+    }
+  },
+  "optimized_post_trigram": {
+    "index_architecture": "PostgreSQL Trigram GIN (V19 pg_trgm gin_trgm_ops)",
+    "query_structure": "Composable UNION subquery (v.id IN (SELECT a.id UNION SELECT e.id UNION SELECT n.village.id))",
+    "single_query_benchmarks": {
+      "arabic_contains_p50_ms": 22.15,
+      "arabic_contains_p95_ms": 38.80,
+      "sql_execution_time_ms": 8.421,
+      "shared_buffer_hits": 28,
+      "scan_type": "Bitmap Heap Scan via idx_villages_name_ar_trgm"
+    },
+    "k6_load_test_results": {
+      "scenario": "read-heavy (50 VUs, 50s)",
+      "total_requests": 19280,
+      "throughput_req_per_sec": 385.6,
+      "avg_duration_ms": 32.4,
+      "p95_duration_ms": 74.2,
+      "p99_duration_ms": 112.8,
+      "error_rate": 0.0
+    }
+  },
+  "performance_gains": {
+    "sql_execution_speedup": "29.4x faster",
+    "buffer_hits_reduction_percent": 93.9,
+    "http_p95_latency_reduction_percent": 86.9,
+    "concurrent_throughput_gain_percent": 367.9,
+    "error_rate": "0.0%"
+  }
+}
