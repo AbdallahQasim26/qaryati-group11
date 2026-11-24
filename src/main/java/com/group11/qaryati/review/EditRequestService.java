@@ -24,11 +24,6 @@ import com.group11.qaryati.review.EditDtos.SubmitRequest;
 import com.group11.qaryati.review.EditDtos.VillageDraft;
 import com.group11.qaryati.review.strategy.FactPublicationStrategy;
 
-/**
- * Service managing locality drafts, fact proposals, review decisions, and publication.
- * Refactored using Strategy Pattern for fact publication lifecycle by AliFoq.
- * @author AliFoq
- */
 @Service
 public class EditRequestService {
     private final JdbcTemplate jdbc;
@@ -133,10 +128,6 @@ public class EditRequestService {
                 data,key);
     }
 
-    /**
-     * Serializes village draft data with normalized attributes including historical classification.
-     * @author AliFoq
-     */
     private String villageData(VillageDraft draft,String governorate) {
         // Use the published coordinate precision for fingerprints and creation locks,
         // including legacy requests whose JSON numbers have a different scale.

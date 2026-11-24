@@ -3,7 +3,7 @@
 **Course:** Advanced Software Engineering (Fall 2026)  
 **Instructor:** Dr. Amjad AbuHassan  
 **Group:** Group 11 — Palestinian Villages Knowledge Platform (*Qaryati*)  
-**Author / Lead Engineer:** AliFoq  
+**Authors:** Group 11 Development Team  
 **Specification Standards:** OpenAPI 3.0.3 (YAML & JSON)  
 **Deliverable Path:** `docs/deliverables/A_API_DOCUMENTATION/`
 
@@ -93,7 +93,6 @@ To automatically extract the JWT token and populate the `accessToken` environmen
 
 ```javascript
 // Post-Processor Script for POST /auth/login
-// Author: AliFoq
 pm.test("Status code is 200 OK", function () {
     pm.response.to.have.status(200);
 });

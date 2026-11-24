@@ -12,8 +12,6 @@ import com.group11.qaryati.config.QaryatiProperties;
 /**
  * Composite adapter assembling the resilient LocalityEvidencePort pipeline using the Decorator Pattern.
  * Pipeline order: CachingLocalityEvidencePort -> ThrottledLocalityEvidencePort -> HttpWikidataClient.
- *
- * @author AliFoq
  */
 @Component
 public class WikidataEvidenceAdapter implements LocalityEvidencePort {

@@ -16,8 +16,6 @@ import com.group11.qaryati.review.strategy.FactPublicationStrategy;
 /** 
  * Typed relational proposal coordinator delegating category operations to registered
  * {@link FactPublicationStrategy} instances using the Strategy Pattern (OCP / SRP).
- * 
- * @author AliFoq
  */
 @Service
 public class FactProposalService {

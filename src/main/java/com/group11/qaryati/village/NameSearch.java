@@ -4,11 +4,7 @@ import java.text.Normalizer;
 import java.util.Locale;
 import com.group11.qaryati.common.exception.ValidationException;
 
-/**
- * Search spelling rules mirror V12 qaryati_search_normalize, never identity merging.
- *
- * @author AliFoq
- */
+/** Search spelling rules mirror V12 qaryati_search_normalize, never identity merging. */
 public final class NameSearch {
     private NameSearch() { }
 

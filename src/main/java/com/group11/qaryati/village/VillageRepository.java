@@ -14,8 +14,6 @@ import com.group11.qaryati.village.spec.VillageSpecifications;
 /**
  * Repository for Village entities with Spring Data JPA Specification support
  * for dynamic, composable locality searches.
- *
- * @author AliFoq
  */
 public interface VillageRepository extends JpaRepository<Village, Long>, JpaSpecificationExecutor<Village> {
 

@@ -13,12 +13,6 @@ import com.group11.qaryati.common.exception.ValidationException;
 import com.group11.qaryati.config.QaryatiProperties;
 import com.group11.qaryati.village.spec.VillageSpecifications;
 
-/**
- * Service orchestrating locality queries, searches, and profile mappings.
- * Configured with type-safe parameters via QaryatiProperties by AliFoq.
- * 
- * @author AliFoq
- */
 @Service
 public class VillageService {
 
@@ -92,7 +86,7 @@ public class VillageService {
         String region = NameSearch.clean(governorate,100,"governorate");
         String district = NameSearch.clean(historicalDistrict,100,"historicalDistrict");
 
-        // Dynamically compose specifications using allOf (.and() logic) (AliFoq)
+        // Dynamically compose specifications using allOf (.and() logic)
         Specification<Village> spec = Specification.allOf(
                 VillageSpecifications.withNormalizedName(search, match),
                 VillageSpecifications.withGovernorate(region),

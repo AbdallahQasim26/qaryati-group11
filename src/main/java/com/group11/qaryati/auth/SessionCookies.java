@@ -12,12 +12,7 @@ import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
 import com.group11.qaryati.config.QaryatiProperties;
 
-/**
- * The browser's login: the same server-side session as a bearer token, out of reach of page scripts.
- * Configured via QaryatiProperties by AliFoq.
- * 
- * @author AliFoq
- */
+/** The browser's login: the same server-side session as a bearer token, out of reach of page scripts. */
 @Component
 public class SessionCookies {
     static final String NAME = "qaryati_session";

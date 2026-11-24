@@ -20,8 +20,6 @@ import com.group11.qaryati.common.exception.BaseDomainException;
 /**
  * Global REST controller advice standardizing error responses using RFC 7807 Problem Details
  * while providing correlation ID tracing and full backward compatibility.
- * 
- * @author AliFoq
  */
 @RestControllerAdvice
 public class ApiErrorHandler {
