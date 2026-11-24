@@ -15,7 +15,7 @@
 |---|---|---|---|---|
 | **TASK-01** | Agriculture & Facilities Contribution Handlers | Missing Feature | `feature/contributions-agriculture-facilities` | Completed |
 | **TASK-02** | Historical & Depopulated Localities Creation | Missing Feature | `feature/historical-locality-creation` | Completed |
-| **TASK-03** | Request Correlation ID & MDC Tracing Filter | Missing Feature | `feature/observability-request-tracing` | Pending |
+| **TASK-03** | Request Correlation ID & MDC Tracing Filter | Missing Feature | `feature/observability-request-tracing` | Completed |
 | **TASK-04** | Resilient Outbound HTTP & Exponential Retry | Missing Feature | `feature/external-api-resilience` | Pending |
 | **TASK-05** | Production Dockerfile & Docker-Compose Setup | Missing Feature | `chore/docker-containerization` | Pending |
 | **TASK-06** | k6 Load Testing Suites (Read & Write Scenarios) | Performance | `feature/k6-load-testing-suites` | Pending |
