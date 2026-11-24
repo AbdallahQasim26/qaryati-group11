@@ -20,10 +20,11 @@ import com.group11.qaryati.auth.ApiPrincipal;
 import com.group11.qaryati.review.EditDtos.RequestItem;
 import com.group11.qaryati.review.EditDtos.SubmitRequest;
 import com.group11.qaryati.review.EditDtos.VillageDraft;
+import com.group11.qaryati.review.strategy.FactPublicationStrategy;
 
 /**
  * Service managing locality drafts, fact proposals, review decisions, and publication.
- * Historical and depopulated locality creation workflow enhanced by AliFoq.
+ * Refactored using Strategy Pattern for fact publication lifecycle by AliFoq.
  * @author AliFoq
  */
 @Service
@@ -33,10 +34,21 @@ public class EditRequestService {
     private final EvidenceService evidence;
     private final jakarta.validation.Validator validator;
     private final com.group11.qaryati.quality.ConflictDetectionService conflicts;
+    private final Map<String, FactPublicationStrategy> factStrategies;
 
     public EditRequestService(JdbcTemplate jdbc, FactProposalService facts, EvidenceService evidence,
-            jakarta.validation.Validator validator, com.group11.qaryati.quality.ConflictDetectionService conflicts) {
-        this.jdbc = jdbc; this.facts=facts; this.evidence=evidence; this.validator=validator; this.conflicts=conflicts;
+            jakarta.validation.Validator validator, com.group11.qaryati.quality.ConflictDetectionService conflicts,
+            List<FactPublicationStrategy> strategies) {
+        this.jdbc = jdbc;
+        this.facts = facts;
+        this.evidence = evidence;
+        this.validator = validator;
+        this.conflicts = conflicts;
+        this.factStrategies = strategies.stream()
+                .collect(java.util.stream.Collectors.toUnmodifiableMap(
+                        s -> s.category().toUpperCase(Locale.ROOT),
+                        java.util.function.Function.identity()
+                ));
     }
 
     @Transactional
@@ -393,7 +405,13 @@ public class EditRequestService {
             }
             FactProposalService.Published publication;
             if (!"VILLAGE".equals(r.category())) {
-                publication=facts.publish(r.id(),r.category(),villageId,source,r.baseHash());
+                FactPublicationStrategy strategy = factStrategies.get(r.category());
+                if (strategy != null) {
+                    var draft = strategy.getProposed(r.id());
+                    publication = strategy.publish(r.id(), villageId, source, r.baseHash(), draft);
+                } else {
+                    publication = facts.publish(r.id(), r.category(), villageId, source, r.baseHash());
+                }
             } else {
             VillageDraft draft=villageDraft(r);
             validate(draft);
