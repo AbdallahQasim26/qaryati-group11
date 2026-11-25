@@ -1,6 +1,6 @@
 # API reference
 
-All paths below start with `/api/v1`. JSON request/response bodies use English identifiers. Send authenticated requests with `Authorization: Bearer <accessToken>`, or from the website with the `qaryati_session` cookie that login sets. With the cookie, POST, PATCH, PUT and DELETE also need the header `X-Qaryati-Request: 1` and a same-host `Origin` when one is sent, otherwise they return 403. An invalid bearer token never falls back to the cookie. Never put tokens in URLs. Public GETs do not require authentication.
+All paths below start with `/api/v1`. JSON request/response bodies use English identifiers. Send authenticated requests with `Authorization: Bearer <accessToken>`, or from the website with the `qaryati_session` cookie that login sets. With the cookie, POST, PATCH, PUT and DELETE also need the header `X-Qaryati-Request: 1` and a matching scheme, host and effective port when the client sends `Origin`. An invalid marker or origin returns 403. An invalid bearer token never falls back to the cookie. Never put tokens in URLs. Public GETs do not require authentication.
 
 | Method and path | Access | Behavior |
 | --- | --- | --- |
@@ -442,7 +442,7 @@ When a later scan no longer finds the disagreement, because an approved correcti
 
 ### Data quality
 
-`missing-sources` lists published records without a citation: LOCALITY (no source link at all), LOCATION (coordinates with no citation holding exactly that pair), ALTERNATIVE_NAME, LANDMARK, AGRICULTURE and FACILITY. Population and history always have a source in the schema. `incomplete-localities` lists the fields each locality lacks: NAME_EN, COORDINATES, LOCATION_DESCRIPTION, NAME_ORIGIN, LOCALITY_TYPE (missing or OTHER), HISTORICAL_STATUS (missing or UNKNOWN), REGION (no governorate and no historical district), POPULATION and HISTORY. These are the same definitions as the Admin dashboard's incomplete flag.
+`missing-sources` lists published records without a citation: LOCALITY (no source link at all), LOCATION (coordinates with no citation holding exactly that pair), ALTERNATIVE_NAME, LANDMARK, AGRICULTURE and FACILITY. Population and history always have a source in the schema. `incomplete-localities` lists the fields each locality lacks: NAME_EN, COORDINATES, LOCATION_DESCRIPTION, NAME_ORIGIN, LOCALITY_TYPE (missing or OTHER), HISTORICAL_STATUS (missing or UNKNOWN), REGION (no governorate and no historical district), POPULATION and HISTORY. The Admin dashboard checks the same identity, region and location fields. The quality API also checks for missing population records and historical events, so its incomplete-locality count can be higher.
 
 ## External evidence API
 
