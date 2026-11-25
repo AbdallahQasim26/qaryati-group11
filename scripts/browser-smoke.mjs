@@ -81,11 +81,10 @@ async function api(path, method='GET', body, token) {
 }
 async function newPage({allowTiles = false} = {}) {
     const context = await browser.newContext({viewport:{width:1280,height:900},locale:'ar',serviceWorkers:'block'});
-    // The test never navigates to external destinations or uses a real browser profile.
-    await context.route('**/*', route => {
-        const url = new URL(route.request().url());
-        return url.origin === base || (allowTiles && url.origin === 'https://tiles.openfreemap.org') ? route.continue() : route.abort();
-    });
+    // The live tile check uses normal browser caching and attribution requests.
+    // Every other check runs with external services blocked.
+    if (!allowTiles) await context.route('**/*', route =>
+        new URL(route.request().url()).origin === base ? route.continue() : route.abort());
     const page = await context.newPage(); page.setDefaultTimeout(15000);
     page.on('pageerror', () => runtimeErrors.push(phase));
     page.on('console', message => { if (message.type() === 'error' && !message.text().startsWith('Failed to load resource:')) unexpectedConsole.push(phase); });
@@ -618,6 +617,7 @@ try {
         assert.equal(await mapPage.locator('#map').evaluate(node => getComputedStyle(node).direction), 'ltr');
         await mapPage.locator('#localityLegend summary').click();
         assert.ok(await mapPage.locator('#localityLegend ul').isVisible());
+        await mapPage.locator('#localityLegend summary').click();
         const panelToggle = mapPage.locator('#panelToggle');
         await panelToggle.click();
         assert.equal(await panelToggle.getAttribute('aria-expanded'), 'false');
@@ -630,6 +630,83 @@ try {
         // newPage aborts every external request, so all tile requests fail here.
         await until(() => mapPage.locator('#tileNotice').isVisible(), 'Missing tile failure notice');
         assert.equal(await markers.count(), 5);
+        await mapPage.locator('#retryTiles').click();
+        await until(() => mapPage.locator('#tileNotice').isVisible(), 'Failure remains explicit after retry');
+        await mapPage.locator('#mapLayer').selectOption('arabic');
+        await until(() => mapPage.locator('#tileNotice').isVisible(), 'Unavailable vector style reports failure');
+        await mapPage.locator('#mapLayer').selectOption('streets');
+        await until(() => mapPage.locator('#tileNotice').isVisible(), 'Street tiles can be selected again');
+    });
+    await check('map tools, geolocation consent and shareable locality URL', async () => {
+        const explorer = await newPage();
+        try {
+            const context = explorer.context();
+            await context.setGeolocation({latitude:31.8, longitude:35.2, accuracy:40});
+            await context.grantPermissions(['geolocation']);
+            await explorer.addInitScript(() => {
+                window.positionRequests = 0;
+                const getPosition = navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
+                navigator.geolocation.getCurrentPosition = (...args) => {
+                    window.positionRequests++;
+                    getPosition(...args);
+                };
+                navigator.clipboard.writeText = () => Promise.reject(Error('Clipboard unavailable'));
+            });
+            await explorer.goto(base + '/map.html');
+            await until(async () => !(await explorer.locator('#fitMap').isDisabled()), 'Source markers available');
+            assert.equal(await explorer.locator('#statTotal').textContent(), '5');
+            assert.equal(await explorer.locator('#statMapped').textContent(), '5');
+            await explorer.locator('#resetView').click();
+            assert.equal(await explorer.evaluate(() => map.getZoom()), 8);
+            await explorer.locator('#fitMap').click();
+            assert.ok(await explorer.evaluate(() => [...state.markers.values()].every(marker => map.getBounds().contains(marker.getLatLng()))));
+
+            await explorer.locator('#measureMap').click();
+            await explorer.evaluate(() => map.setView([31,35.2],8,{animate:false}));
+            await explorer.locator('#measurePoint').click();
+            await explorer.evaluate(() => map.setView([32,35.2],8,{animate:false}));
+            await explorer.locator('#map').click({position: await explorer.locator('#map').evaluate(el => ({x:el.clientWidth/2,y:el.clientHeight/2}))});
+            const measurement = (await explorer.locator('#measureStatus').textContent()).match(/([\d.]+) كم/);
+            assert.ok(measurement && Math.abs(Number(measurement[1]) - 111.195) < .6, 'Measurement is a straight-line geographic distance');
+            await explorer.locator('#measureMap').click();
+            assert.equal(await explorer.locator('#measurePanel').isVisible(), false);
+
+            assert.equal(await explorer.evaluate(() => positionRequests), 0);
+            await explorer.locator('#locateMap').click();
+            await until(async () => (await explorer.locator('#locateMap').getAttribute('aria-pressed')) === 'true', 'Location shown after explicit action');
+            assert.equal(await explorer.evaluate(() => positionRequests), 1);
+            assert.equal(new URL(explorer.url()).search, '');
+            const center = await explorer.evaluate(() => map.getCenter().lat);
+            assert.ok(Math.abs(center - 31.8) < .001);
+            await explorer.locator('#locateMap').click();
+            assert.equal(await explorer.locator('#locateMap').getAttribute('aria-pressed'), 'false');
+
+            await explorer.locator('#fullscreenMap').click();
+            await until(async () => (await explorer.locator('#fullscreenMap').getAttribute('aria-pressed')) === 'true', 'Full-screen control active');
+            await explorer.locator('#fullscreenMap').click();
+            await until(async () => (await explorer.locator('#fullscreenMap').getAttribute('aria-pressed')) === 'false', 'Full-screen control closed');
+            await explorer.evaluate(() => { document.getElementById('mapFrame').requestFullscreen = () => Promise.reject(Error('Unavailable')); });
+            await explorer.locator('#fullscreenMap').click();
+            await until(() => explorer.locator('#mapFrame.is-expanded').isVisible(), 'Full-screen fallback');
+            await explorer.keyboard.press('Escape');
+            assert.equal(await explorer.locator('#fullscreenMap').getAttribute('aria-pressed'), 'false');
+
+            await explorer.locator('#villageList .village-item', {hasText:'بتير'}).click();
+            const popup = explorer.locator('.map-popup');
+            await popup.locator('img').waitFor();
+            assert.match(await popup.locator('img').getAttribute('src'), /battir-terraces\.jpg$/);
+            assert.ok((await popup.textContent()).includes('موقع موثّق'));
+            await popup.getByRole('button', {name:'نسخ الرابط'}).click();
+            assert.match(await popup.getByRole('textbox', {name:'رابط التجمع للنسخ'}).inputValue(), /\/map\.html\?village=\d+$/);
+            const origin = (await api('/api/v1/villages/map')).villages.find(village => village.nameEn === 'Sebastia');
+            const nearby = await api(`/api/v1/villages/${origin.id}/nearby?radiusKm=20`);
+            assert.equal(nearby.villages.length, 2);
+            const nearest = nearby.villages[0];
+            const rad = value => value * Math.PI / 180;
+            const halfChord = Math.sin(rad(nearest.latitude - origin.latitude) / 2) ** 2 +
+                Math.cos(rad(origin.latitude)) * Math.cos(rad(nearest.latitude)) * Math.sin(rad(nearest.longitude - origin.longitude) / 2) ** 2;
+            assert.ok(Math.abs(nearest.distanceKm - 6371.0088 * 2 * Math.asin(Math.sqrt(halfChord))) < .1);
+        } finally { await explorer.context().close(); }
     });
     await check('marker click shows popup details and nearby villages', async () => {
         await mapPage.locator('.leaflet-marker-icon[title^="سبسطية"]').click();
@@ -675,7 +752,7 @@ try {
         await mapPage.locator('#villageList .village-item', {hasText:'بتير'}).click();
         await until(async () => (await mapPage.locator('.leaflet-popup-content').textContent().catch(() => '')).includes('Battir'), 'List popup');
         await assertPopupOnSelectedMarker(mapPage);
-        await mapPage.locator('.leaflet-popup-content a').click();
+        await mapPage.locator('.leaflet-popup-content .action-link').click();
         await mapPage.locator('#profile').waitFor({state:'visible'});
         assert.ok((await mapPage.locator('#summary').textContent()).includes('Battir'));
         assert.ok((await mapPage.locator('#locationInfo').textContent()).includes('OpenStreetMap'));
@@ -756,7 +833,13 @@ try {
     });
     await check('mobile map and list views', async () => {
         await mapPage.setViewportSize({width:375,height:812}); await mapPage.goto(base + '/map.html');
-        await until(async () => await markers.count() === 5, 'Mobile markers');
+        await until(() => mapPage.locator('#map [data-locality-count]').evaluateAll(badges =>
+            badges.reduce((count, badge) => count + Number(badge.dataset.localityCount), 0) === 5), 'Mobile markers or clusters represent all five localities');
+        assert.equal(await mapPage.locator('#governorate').isVisible(), false);
+        await mapPage.locator('#toggleMapFilters').click();
+        assert.ok(await mapPage.locator('#governorate').isVisible());
+        await mapPage.locator('#toggleMapFilters').click();
+        assert.equal(await mapPage.locator('#governorate').isVisible(), false);
         assert.ok(await mapPage.locator('#map').isVisible());
         assert.equal(await mapPage.locator('#villageList').isVisible(), false);
         assert.ok(await mapPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -774,7 +857,45 @@ try {
         await mapPage.screenshot({path:join(results,'map-mobile-selected.png'),fullPage:true});
         await mapPage.setViewportSize({width:1280,height:900});
     });
-    // Optional because it needs internet and uses OpenFreeMap's servers: keep it occasional.
+    // Keep live provider checks occasional. The default suite exercises the offline fallback.
+    if (process.env.QARYATI_BROWSER_REAL_TILES === '1') await check('raster providers render real images and the village mini-map shares OpenStreetMap', async () => {
+        const page = await newPage({allowTiles:true});
+        try {
+            await page.setViewportSize({width:1440,height:900});
+            const osmRequest = page.waitForRequest(request => request.url().startsWith('https://tile.openstreetmap.org/'));
+            await page.goto(base + '/map.html');
+            const requested = await osmRequest;
+            assert.ok((await requested.headerValue('referer'))?.startsWith(base));
+            const rasterReady = async (root, hostname) => {
+                await until(() => page.locator(root + ' img.leaflet-tile-loaded').evaluateAll((tiles, host) =>
+                    tiles.some(tile => new URL(tile.src).hostname === host && tile.complete && tile.naturalWidth >= 256), hostname), 'Decoded tiles from ' + hostname);
+            };
+            await rasterReady('#map', 'tile.openstreetmap.org');
+            const credit = page.locator('#map .leaflet-control-attribution');
+            assert.match(await credit.textContent(), /OpenStreetMap contributors/);
+            const bounds = await credit.boundingBox();
+            assert.ok(bounds.y + bounds.height <= 900, 'Map attribution stays in the viewport');
+            await page.screenshot({path:join(results,'map-streets-desktop.png')});
+            await page.locator('#mapLayer').selectOption('terrain');
+            await rasterReady('#map', 'tile.openmaps.fr');
+            assert.match(await credit.textContent(), /OpenTopoMap/);
+            await page.locator('#mapLayer').selectOption('satellite');
+            await rasterReady('#map', 'gibs.earthdata.nasa.gov');
+            assert.match(await credit.textContent(), /NASA/);
+            await page.setViewportSize({width:390,height:844});
+            await page.locator('#mapLayer').selectOption('streets');
+            await rasterReady('#map', 'tile.openstreetmap.org');
+            assert.ok(await noOverflow(page));
+            await page.screenshot({path:join(results,'map-streets-mobile.png'),fullPage:true});
+            const battir = (await api('/api/v1/villages/map')).villages.find(village => village.nameEn === 'Battir');
+            await page.goto(base + '/village.html?id=' + battir.id + '#chapter-geography');
+            await rasterReady('#miniMap', 'tile.openstreetmap.org');
+            assert.match(await page.locator('#miniMap .leaflet-control-attribution').textContent(), /OpenStreetMap contributors/);
+            await page.locator('#miniMap .leaflet-control-zoom-in').click();
+            await rasterReady('#miniMap', 'tile.openstreetmap.org');
+            await page.locator('#chapter-geography').screenshot({path:join(results,'village-location-mobile.png')});
+        } finally { await page.context().close(); }
+    });
     if (process.env.QARYATI_BROWSER_REAL_TILES === '1') await check('real base map shows Arabic labels and no Hebrew', async () => {
         const tilePage = await newPage({allowTiles:true});
         const baseMapReady = () => until(() => tilePage.evaluate(() => {
@@ -798,6 +919,7 @@ try {
             assert.equal(state, 'none');
         };
         await tilePage.goto(base + '/map.html');
+        await tilePage.locator('#mapLayer').selectOption('arabic');
         await until(async () => await tilePage.locator('.leaflet-marker-icon').count() === 5, 'Markers with real tiles');
         await baseMapReady(); await pause(1500);
         await tilePage.screenshot({path:join(results,'map-desktop.png')});

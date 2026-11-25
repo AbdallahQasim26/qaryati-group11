@@ -55,10 +55,10 @@ function renderBadges(data) {
     if (data.verifiedOn) pill('هوية متحقق منها في ' + data.verifiedOn);
 }
 function renderCover(data) {
-    // The archive holds one licensed village photograph with an identified subject.
-    if (data.nameAr !== 'بتير' || data.governorate !== 'Bethlehem') return;
+    const asset = Qaryati.localityPhoto(data);
+    if (!asset) return;
     const photo = $('villagePhoto');
-    photo.querySelector('img').src = '/images/battir-terraces.jpg';
+    Object.assign(photo.querySelector('img'), {src: asset.src, alt: asset.alt});
     photo.hidden = false;
     photo.previousElementSibling.hidden = true;
 }
@@ -327,11 +327,11 @@ function loadAsset(tag, attributes) {
 let miniMapLoading;
 async function loadMiniMap(data) {
     miniMapLoading ??= (async () => {
-        for (const href of ['/css/vendor/leaflet/leaflet.css', '/css/vendor/maplibre/maplibre-gl.css'])
-            loadAsset('link', {rel: 'stylesheet', href});
-        // Order matters: each library extends the one before it.
-        for (const src of ['/js/vendor/leaflet/leaflet.js', '/js/vendor/maplibre/maplibre-gl.js', '/js/vendor/maplibre/leaflet-maplibre-gl.js', '/js/map-hidden-places.js', '/js/basemap.js'])
-            await loadAsset('script', {src, async: false});
+        await Promise.all([
+            loadAsset('link', {rel: 'stylesheet', href: '/css/vendor/leaflet/leaflet.css'}),
+            loadAsset('script', {src: '/js/vendor/leaflet/leaflet.js'}),
+            loadAsset('script', {src: '/js/basemap.js'})
+        ]);
     })();
     await miniMapLoading;
     const note = $('miniMapNote');
@@ -339,12 +339,11 @@ async function loadMiniMap(data) {
     const map = L.map('miniMap', {scrollWheelZoom: false, zoomControl: true}).setView(position, 12);
     const marker = L.circleMarker(position, {radius: 9, color: '#fffdf7', weight: 3, fillColor: '#9c482c', fillOpacity: 1}).addTo(map);
     marker.bindTooltip(data.nameAr, {permanent: true, direction: 'top', offset: [0, -10]});
-    note.textContent = 'النقطة مركز التجمع كما سجّله المصدر. لاستكشاف ما حولها افتح صفحة الخريطة.';
-    try {
-        await QaryatiBasemap.add(map, {onTileError: () => { note.textContent = 'تعذر تحميل صور الخريطة الأساسية، وما زال موقع التجمع ظاهرًا.'; }});
-    } catch {
-        note.textContent = 'تعذر تحميل صور الخريطة الأساسية، وما زال موقع التجمع ظاهرًا.';
-    }
+    const locationCaption = 'النقطة مركز التجمع كما سجّله المصدر. لاستكشاف ما حولها افتح صفحة الخريطة.';
+    note.textContent = locationCaption;
+    QaryatiBasemap.addRaster(map, 'streets', {onResult: result => {
+        note.textContent = result === 'loaded' ? locationCaption : 'تعذّر تحميل بعض بلاطات الخريطة، وما زال موقع التجمع ظاهرًا.';
+    }});
 }
 
 /* ---------- Sources and verification ---------- */

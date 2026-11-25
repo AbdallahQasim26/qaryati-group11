@@ -661,6 +661,15 @@ window.Qaryati = (() => {
 
     const link = (text, href, className) => { const node = element('a', text, className); node.href = href; return node; };
     const sourceLink = (parent, title, url) => { if (title) parent.append(sourceNode(title, url)); };
+    function localityPhoto(locality) {
+        if (locality.nameAr !== 'بتير' || locality.nameEn !== 'Battir' || locality.governorate !== 'Bethlehem') return null;
+        return {
+            src: '/images/battir-terraces.jpg',
+            alt: 'مدرّجات بتير وبيوتها الحجرية',
+            attribution: 'Labour Palestine · 2015',
+            creditUrl: 'https://commons.wikimedia.org/wiki/File:Village_of_Battir.jpg'
+        };
+    }
     return {element, el:element, MISSING, missing:MISSING, governorateLabel, localityTypeLabel, historicalStatusLabel, regionLabel, populationTypeLabel, locationVerified, formatNumber, safeHttpUrl, sourceNode, sourceLink, link,
-        fetchJson, json:fetchJson, showState, toast, favorites, favoriteButton, villageCard, confirmAction, arabicValidation, auth, recent, renderRecent, attachSuggestions};
+        fetchJson, json:fetchJson, showState, toast, favorites, favoriteButton, villageCard, localityPhoto, confirmAction, arabicValidation, auth, recent, renderRecent, attachSuggestions};
 })();
