@@ -31,7 +31,24 @@
                 return tile;
             }));
             $('summary').hidden = false;
+            renderGovernorates(data.governorates);
         } catch { /* The numbers are a bonus here. The statistics page explains a failure, with a retry. */ }
+    }
+
+    /** Counts of recorded localities per governorate; historical districts without one are left out. */
+    function renderGovernorates(governorates) {
+        const items = (governorates || []).filter(item => item.governorate && item.villages > 0);
+        if (!items.length) return;
+        $('governorateGrid').replaceChildren(...items.map(item => {
+            const link = element('a', '', 'gov-card');
+            link.href = '/villages.html?governorate=' + encodeURIComponent(item.governorate);
+            link.append(element('strong', Qaryati.governorateLabel(item.governorate)), element('span', formatNumber(item.villages)));
+            link.setAttribute('aria-label', 'محافظة ' + Qaryati.governorateLabel(item.governorate) + ': ' + formatNumber(item.villages) + ' تجمعات مسجلة');
+            const row = element('li');
+            row.append(link);
+            return row;
+        }));
+        $('governorates').hidden = false;
     }
 
     attachSuggestions($('heroSearch'));

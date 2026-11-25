@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/css/vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="/js/vendor/leaflet.markercluster/MarkerCluster.css">
 <link rel="stylesheet" href="/css/vendor/maplibre/maplibre-gl.css">
-<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/darb.css">
 <link rel="stylesheet" href="/css/map.css">
 </head>
 <body>
@@ -21,7 +21,7 @@
   <div class="field"><label for="historicalStatus">الحالة التاريخية</label><select id="historicalStatus"><option value="">كل الحالات</option><option value="CURRENT">معاصر</option><option value="HISTORICAL">تاريخي</option><option value="DEPOPULATED">مهجّر</option><option value="DESTROYED">مدمّر</option><option value="UNKNOWN">غير موثقة</option></select></div>
   <button id="resetFilters" type="button" class="secondary">مسح البحث</button>
  </form>
- <div class="map-status"><p id="status" role="status" aria-live="polite">جارٍ تحميل التجمعات…</p><button id="retry" type="button" hidden>إعادة المحاولة</button></div>
+ <div class="map-status"><p id="status" role="status" aria-live="polite">جارٍ تحميل التجمعات…</p><button id="retry" type="button" hidden>إعادة المحاولة</button><button id="panelToggle" type="button" class="outline panel-toggle" aria-expanded="true" aria-controls="mapSide">إخفاء لوحة النتائج</button></div>
  <div class="pages" id="mapPages" hidden><button type="button" class="secondary" id="mapPrevious">السابق</button><span id="mapPageInfo" role="status"></span><button type="button" class="secondary" id="mapNext">التالي</button></div>
  <p class="notice" id="localityLegend">دليل العلامات: م = مدينة، ب = بلدة، ق = قرية، ؟ = نوع غير موثق، ت = تجمع تاريخي. الدوائر المرقمة تجمع مواقع متقاربة؛ انقر للتكبير. المواقع لها مصدر تحقق مسجل، ولا تمثل حدود التجمعات.</p>
  <div class="view-toggle" role="group" aria-label="طريقة العرض">
@@ -34,7 +34,7 @@
    <p id="mapLoading" class="map-loading loading">جارٍ تحميل الخريطة…</p>
    <p id="tileNotice" class="tile-notice" role="alert" hidden>تعذر تحميل صور الخريطة. ما زالت العلامات والقائمة تعملان، تحقق من اتصالك بالإنترنت.</p>
   </div>
-  <div class="map-side">
+  <div class="map-side" id="mapSide">
    <section id="details" class="side-card" aria-labelledby="detailName" hidden>
     <h2 id="detailName"></h2>
     <dl id="detailFacts"></dl>
@@ -64,6 +64,7 @@
 <script src="/js/vendor/maplibre/maplibre-gl.js" defer></script>
 <script src="/js/vendor/maplibre/leaflet-maplibre-gl.js" defer></script>
 <script src="/js/map-hidden-places.js" defer></script>
+<script src="/js/basemap.js" defer></script>
 <script src="/js/map.js" defer></script>
 </body>
 </html>

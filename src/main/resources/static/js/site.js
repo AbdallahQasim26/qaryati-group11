@@ -514,8 +514,8 @@ window.Qaryati = (() => {
         const name = element('a', '', 'account-name');
         name.href = '/review.html#accountSection';
         name.dataset.navPage = 'account';
-        name.setAttribute('aria-label', 'حسابي: ' + account.displayName);
-        name.append(element('strong', account.displayName), element('span', ROLE_LABELS[account.role]));
+        // The accessible name is built from the visible text so it always contains what is shown.
+        name.append(element('span', 'حسابي: ', 'visually-hidden'), element('strong', account.displayName), element('span', ' ' + ROLE_LABELS[account.role]));
         const out = element('button', state.pending ? 'جارٍ التنفيذ…' : 'خروج', 'outline');
         out.type = 'button';
         out.id = 'headerLogout';
@@ -619,10 +619,21 @@ window.Qaryati = (() => {
         const footer = element('footer', '', 'site-footer');
         const inner = element('div', '', 'site-footer-inner');
         const about = element('div');
-        about.append(element('strong', 'قريتي'), element('p', 'منصة معرفية عن التجمعات الفلسطينية، كل معلومة فيها تُراجع قبل نشرها وتُعرض مع مصدرها.'));
-        const note = element('div');
-        note.append(element('p', 'مشروع جامعي - Group 11'), element('p', 'بيانات الخريطة: OpenStreetMap وOpenFreeMap وOpenMapTiles.'));
-        inner.append(about, note);
+        about.append(element('strong', 'قريتي'), element('p', 'درب القرية: منصة معرفية عن التجمعات الفلسطينية، كل معلومة فيها تُراجع قبل نشرها وتُعرض مع مصدرها.'));
+        const column = (title, links) => {
+            const block = element('nav');
+            block.setAttribute('aria-label', title);
+            const list = element('ul');
+            for (const [text, href] of links) { const row = element('li'); const anchor = element('a', text); anchor.href = href; row.append(anchor); list.append(row); }
+            block.append(element('h2', title), list);
+            return block;
+        };
+        const note = element('div', '', 'footer-note');
+        note.append(element('p', 'مشروع جامعي - Group 11 · بيانات الخريطة: OpenStreetMap وOpenFreeMap وOpenMapTiles · الصور من Wikimedia Commons بتراخيصها المذكورة معها.'));
+        inner.append(about,
+            column('استكشف', [['دليل التجمعات', '/villages.html'], ['الخريطة', '/map.html'], ['مقارنة التجمعات', '/compare.html'], ['الإحصائيات', '/statistics.html']]),
+            column('المنصة', [['عن قريتي', '/about.html'], ['كيف تعمل المراجعة', '/about.html#how'], ['ساهم بمعلومة', '/review.html#editorSection'], ['حسابي', '/review.html#accountSection']]),
+            note);
         footer.append(inner);
         document.body.append(footer);
     }

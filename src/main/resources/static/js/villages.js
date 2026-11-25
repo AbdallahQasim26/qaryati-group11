@@ -95,6 +95,17 @@ $('name').addEventListener('input', () => { clearTimeout(searchTimer); searchTim
 $('governorate').addEventListener('change', restart);
 $('sortBy').addEventListener('change', restart);
 for (const key of ['localityType','historicalStatus','historicalDistrict']) $(key).addEventListener('change',restart);
+/* Cards or compact rows; the choice is a per-browser convenience only. */
+const VIEW_KEY = 'qaryati.directoryView';
+function savedView() { try { return localStorage.getItem(VIEW_KEY) === 'rows' ? 'rows' : 'cards'; } catch { return 'cards'; } }
+function setView(view) {
+    $('cards').classList.toggle('is-list', view === 'rows');
+    $('viewCards').setAttribute('aria-pressed', String(view === 'cards'));
+    $('viewRows').setAttribute('aria-pressed', String(view === 'rows'));
+    try { localStorage.setItem(VIEW_KEY, view); } catch { /* The view still changes for this page. */ }
+}
+$('viewCards').addEventListener('click', () => setView('cards'));
+$('viewRows').addEventListener('click', () => setView('rows'));
 $('clear').addEventListener('click', () => {
     $('name').value = '';
     $('governorate').value = '';
@@ -127,6 +138,7 @@ $('next').addEventListener('click', () => { page++; loadVillages({moveFocus: tru
     })
         .catch(() => { $('filterMessage').textContent = 'تعذر تحميل خيارات المحافظات. يمكنك البحث بالاسم أو إعادة تحميل الصفحة.'; });
     Qaryati.attachSuggestions($('name'));
+    setView(savedView());
     Qaryati.renderRecent($('recent'));
     loadVillages();
 })();
