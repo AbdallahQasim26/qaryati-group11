@@ -43,7 +43,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.GET, "/", "/index.html", "/villages.html", "/village.html", "/review.html", "/map.html",
-                        "/compare.html", "/favorites.html", "/statistics.html", "/admin.html", "/about.html", "/images/**",
+                        "/compare.html", "/favorites.html", "/admin.html", "/about.html", "/images/**",
                         "/favicon.ico", "/css/**", "/js/**", "/api/v1/villages/**", "/api/v1/statistics/overview", "/api/v1/auth/session").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/register",
                         "/api/v1/auth/login").permitAll()

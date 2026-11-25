@@ -252,11 +252,11 @@ try {
     await check('homepage and navigation reach every feature', async () => {
         await sitePage.goto(base);
         assert.equal(await sitePage.locator('h1').count(), 1);
-        assert.deepEqual(await navLabels(sitePage), ['الرئيسية','استكشف التجمعات','خريطة التجمعات','مقارنة التجمعات','المفضلة','الإحصائيات','عن قريتي']);
+        assert.deepEqual(await navLabels(sitePage), ['الرئيسية','استكشف التجمعات','خريطة التجمعات','مقارنة التجمعات','المفضلة','عن قريتي']);
         assert.equal(await sitePage.locator('#siteNav a[aria-current=page]').textContent(), 'الرئيسية');
         await until(() => sitePage.locator('#summaryTiles .tile').first().isVisible(), 'Home statistics');
         assert.ok((await sitePage.locator('#summaryTiles').textContent()).includes('5'));
-        for (const [label, heading] of [['استكشف التجمعات','استكشف المدن والبلدات والقرى'],['خريطة التجمعات','خريطة التجمعات الفلسطينية'],['مقارنة التجمعات','مقارنة التجمعات الفلسطينية'],['المفضلة','التجمعات المفضلة'],['الإحصائيات','إحصائيات التجمعات الفلسطينية'],['عن قريتي','ذاكرة المكان كما ترويها مصادره']]) {
+        for (const [label, heading] of [['استكشف التجمعات','استكشف المدن والبلدات والقرى'],['خريطة التجمعات','خريطة التجمعات الفلسطينية'],['مقارنة التجمعات','مقارنة التجمعات الفلسطينية'],['المفضلة','التجمعات المفضلة'],['عن قريتي','ذاكرة المكان كما ترويها مصادره']]) {
             await sitePage.goto(base);
             await sitePage.locator('#siteNav').getByRole('link', {name:label}).click();
             await until(async () => (await sitePage.locator('h1').textContent()) === heading, 'Navigation to ' + label);
@@ -270,9 +270,26 @@ try {
         await sitePage.waitForURL('**/villages.html?name=battir');
         await until(async () => await sitePage.locator('.village-card').count() === 1, 'Home search results');
         assert.equal(await sitePage.locator('#name').inputValue(), 'battir');
-        await sitePage.goto(base + '/statistics.html');
+        await sitePage.goto(base + '/about.html');
         await sitePage.locator('#siteSearch').fill('برقين'); await sitePage.locator('#siteSearch').press('Enter');
         await until(async () => (await sitePage.locator('.village-card').first().textContent().catch(() => '')).includes('برقين'), 'Header search');
+    });
+    await check('retired statistics page is absent from public navigation and shared links resolve', async () => {
+        await sitePage.goto(base);
+        await sitePage.locator('#summary').waitFor();
+        await sitePage.locator('.account-box').getByRole('link', {name:'تسجيل الدخول'}).waitFor();
+        assert.equal(await sitePage.getByRole('link', {name:'الإحصائيات', exact:true}).count(), 0);
+        const links = await sitePage.locator('.site-header a[href], .site-footer a[href], .feature[href], #summary a[href]').evaluateAll(anchors =>
+            [...new Set(anchors.filter(anchor => anchor.origin === location.origin).map(anchor => anchor.href))]);
+        for (const href of links) {
+            assert.notEqual(new URL(href).pathname, '/statistics.html');
+            assert.ok((await sitePage.request.get(href)).ok(), 'Navigation destination: ' + href);
+        }
+        await sitePage.locator('#summary').getByRole('link', {name:'كيف نوثّق البيانات'}).click();
+        await sitePage.waitForURL('**/about.html#how');
+        assert.ok(await sitePage.locator('#how').isVisible());
+        assert.equal((await sitePage.request.get(base + '/statistics.html')).status(), 401);
+        assert.equal((await sitePage.request.get(base + '/js/statistics.js')).status(), 404);
     });
     await check('village journey deep links and directory location verification', async () => {
         const page = await newPage();
@@ -322,11 +339,12 @@ try {
         await sitePage.locator('#state button').click();
         await until(async () => await sitePage.locator('.village-card').count() === 5, 'Search retry');
         await sitePage.route('**/api/v1/statistics/overview', route => route.fulfill({status:500,json:{}}));
-        await sitePage.goto(base + '/statistics.html');
-        await until(async () => (await sitePage.locator('#message').textContent()).includes('خطأ في الخادم'), 'Statistics failure');
+        await sitePage.goto(base);
+        await until(async () => await sitePage.locator('.village-card').count() === 5, 'Homepage works when its summary request fails');
+        assert.equal(await sitePage.locator('#summary').isVisible(), false);
         await sitePage.unroute('**/api/v1/statistics/overview');
-        await sitePage.locator('#refresh').click();
-        await until(() => sitePage.locator('#dashboard').isVisible(), 'Statistics retry');
+        await sitePage.reload();
+        await sitePage.locator('#summary').waitFor();
     });
     await check('comparison uses real records and refuses a village against itself', async () => {
         const villages = await api('/api/v1/villages');
@@ -417,58 +435,36 @@ try {
         assert.equal(await buttons.first().getAttribute('aria-pressed'), 'true');
         await page.context().close();
     });
-    await check('statistics match the database and label what they describe', async () => {
+    await check('homepage statistics and governorate filters use public database aggregates', async () => {
         const data = await api('/api/v1/statistics/overview');
         assert.equal(data.totalVillages, 5);
-        await sitePage.goto(base + '/statistics.html');
-        await sitePage.locator('#dashboard').waitFor({state:'visible'});
-        assert.ok((await sitePage.locator('.page-title').textContent()).includes('إحصائيات البيانات المسجلة في منصة قريتي'));
-        assert.equal(await sitePage.locator('#metrics .metric').count(), 9);
-        assert.equal(await sitePage.locator('#governorateChart .chart-label').count(), data.governorates.length);
-        assert.ok((await sitePage.locator('#governorateChart .chart-label').first().textContent()).includes('نابلس'));
-        assert.ok((await sitePage.locator('#locatedLegend').textContent()).includes('5'));
-        assert.equal(await sitePage.locator('.segment').count(), 1);
-        assert.equal(await sitePage.locator('#trendEmpty').isVisible(), false);
-        await sitePage.locator('.trend-chart').waitFor();
-        assert.equal(await sitePage.locator('#trendVillage option').count(), 5);
-        assert.equal(await sitePage.locator('.trend-chart .point').count(), new Set((await api(`/api/v1/villages/${await sitePage.locator('#trendVillage').inputValue()}/population`)).map(item => item.referenceYear)).size);
-        await sitePage.screenshot({path:join(results,'statistics-desktop.png'),fullPage:true});
-        await sitePage.locator('#governorateChart .chart-label').first().getByRole('link').click();
+        await sitePage.goto(base);
+        await sitePage.locator('#summary').waitFor();
+        const governorates = data.governorates.filter(item => item.governorate);
+        assert.deepEqual(await sitePage.locator('#summaryTiles dd').allTextContents(),
+            [data.totalVillages, data.verifiedCoordinates, governorates.length, data.sources].map(String));
+        assert.equal(await sitePage.locator('#governorateGrid a').count(), governorates.length);
+        await sitePage.locator('#governorateGrid a[href$="governorate=Nablus"]').click();
         await until(async () => await sitePage.locator('.village-card').count() === 2, 'Governorate link filters villages');
         assert.equal(await sitePage.locator('#governorate').inputValue(), 'Nablus');
     });
-    await check('population trend draws only sufficient dated records', async () => {
-        const data = await api('/api/v1/statistics/overview');
-        await sitePage.route('**/api/v1/statistics/overview', route => route.fulfill({json:{...data,populationTrendVillages:[]}}));
-        await sitePage.goto(base + '/statistics.html');
-        await until(() => sitePage.locator('#trendEmpty').isVisible(), 'No trend when no village has enough records');
-        assert.equal(await sitePage.locator('.trend-chart').count(), 0);
-        await sitePage.unroute('**/api/v1/statistics/overview');
-        data.populationTrendVillages = [{id:1,nameAr:'سبسطية',nameEn:'Sebastia',years:3}];
-        data.locatedVillages = 3; data.villagesWithCoordinates = 3;
-        await sitePage.route('**/api/v1/statistics/overview', route => route.fulfill({json:data}));
+    await check('village population chart uses dated records and handles zero values', async () => {
+        const profileUrl = '/api/v1/villages/1/profile';
+        const profile = await api(profileUrl);
         const record = (year, count) => ({id:year,populationCount:count,referenceYear:year,sourceTitle:'مصدر اختباري',sourceUrl:'https://example.invalid/s',notes:null});
-        await sitePage.route('**/api/v1/villages/1/population', route => route.fulfill({json:[record(2017, 3000), record(1997, 2000), record(2007, 2600)]}));
-        await sitePage.goto(base + '/statistics.html');
-        await sitePage.locator('.trend-chart').waitFor();
-        assert.equal(await sitePage.locator('.trend-chart .point').count(), 3);
-        assert.equal(await sitePage.locator('.segment').count(), 2);
-        assert.equal(await sitePage.locator('#trendTable tbody tr').first().locator('td').first().textContent(), '1997');
-        const bottom = await sitePage.locator('.trend-chart .grid-line').first().getAttribute('y1');
-        assert.ok(Number(bottom) > 200, 'The value axis must start at zero');
-        await sitePage.screenshot({path:join(results,'statistics-trend.png'),fullPage:true});
-        await sitePage.setViewportSize({width:375,height:812}); assert.ok(await noOverflow(sitePage));
-        await sitePage.screenshot({path:join(results,'statistics-mobile.png'),fullPage:true});
-        await sitePage.setViewportSize({width:1280,height:900});
-        await sitePage.route('**/api/v1/villages/1/population', route => route.fulfill({json:[record(2017, 3000)]}));
-        await sitePage.goto(base + '/statistics.html');
-        await until(async () => (await sitePage.locator('#trendStatus').textContent()).includes('لا يُعرض'), 'A single record is not a trend');
-        assert.equal(await sitePage.locator('.trend-chart').count(), 0);
-        await sitePage.route('**/api/v1/villages/1/population', route => route.fulfill({json:[record(2000, 0),record(2010, 0)]}));
-        await sitePage.goto(base + '/statistics.html'); await sitePage.locator('.trend-chart').waitFor();
-        assert.equal(await sitePage.locator('.trend-chart .point').count(), 2);
-        assert.equal(await sitePage.locator('.trend-chart').evaluate(node => /NaN|Infinity/.test(node.outerHTML)), false, 'Zero populations must produce finite chart coordinates');
-        await sitePage.unroute('**/api/v1/statistics/overview'); await sitePage.unroute('**/api/v1/villages/1/population');
+        let population = [record(2017, 3000)];
+        await sitePage.route('**' + profileUrl, route => route.fulfill({json:{...profile, population}}));
+        await sitePage.goto(base + '/village.html?id=1');
+        await sitePage.locator('#populationRecords .population-row').waitFor();
+        assert.equal(await sitePage.locator('#populationChart').isVisible(), false);
+        population = [record(2010, 0), record(2000, 0)];
+        await sitePage.reload();
+        const chart = sitePage.locator('.pop-chart');
+        await chart.waitFor();
+        assert.equal(await chart.locator('.bar').count(), 2);
+        assert.deepEqual(await chart.locator('g text').allTextContents(), ['2000','2010']);
+        assert.equal(await chart.evaluate(node => /NaN|Infinity/.test(node.outerHTML)), false);
+        await sitePage.unroute('**' + profileUrl);
     });
     await check('timeline orders documented events without inventing dates', async () => {
         const sebastia = (await api('/api/v1/villages')).find(village => village.nameEn === 'Sebastia');
@@ -518,7 +514,7 @@ try {
         await sitePage.keyboard.press('Escape');
         assert.equal(await sitePage.locator('#siteNav').isVisible(), false);
         assert.equal(await sitePage.evaluate(() => document.activeElement.classList.contains('menu-toggle')), true);
-        for (const [path, name] of [['/','home'],['/villages.html','villages'],['/village.html?id=1','village'],['/compare.html','compare'],['/favorites.html','favorites'],['/statistics.html','statistics'],['/review.html','review'],['/map.html','map']]) {
+        for (const [path, name] of [['/','home'],['/villages.html','villages'],['/village.html?id=1','village'],['/compare.html','compare'],['/favorites.html','favorites'],['/review.html','review'],['/map.html','map']]) {
             await sitePage.goto(base + path); await pause(300);
             assert.ok(await noOverflow(sitePage), 'Horizontal overflow on ' + path);
             assert.equal(await sitePage.locator('h1').count(), 1, 'One heading on ' + path);
@@ -597,7 +593,6 @@ try {
         await audit(page, '/compare.html?first=' + id('Battir') + '&second=' + id('Burqin'), 'compare', () => page.locator('#comparison table').waitFor());
         await page.evaluate(ids => localStorage.setItem('qaryati.favorites.v1', JSON.stringify(ids)), [String(id('Battir')), String(id('Burqin'))]);
         await audit(page, '/favorites.html', 'favorites', () => page.locator('#favorites .card').first().waitFor());
-        await audit(page, '/statistics.html', 'statistics', () => page.locator('.trend-chart').waitFor());
         await audit(page, '/review.html', 'account', () => page.locator('#loginForm').waitFor({state:'visible'}));
         await audit(page, '/review.html?mode=register#accountSection', 'registration', () => page.locator('#registerForm').waitFor({state:'visible'}));
         await audit(page, '/about.html', 'about', () => page.locator('#teamTitle').waitFor({state:'visible'}));
@@ -1023,7 +1018,7 @@ try {
         await visitorPage.evaluate(() => { location.hash = ''; });
         // A forged account grants nothing: the server's answer replaces it, and a forged cookie is refused.
         const forged = await newPage();
-        await forged.goto(base + '/statistics.html');
+        await forged.goto(base + '/about.html');
         await forged.evaluate(() => sessionStorage.setItem('qaryati.account', JSON.stringify({displayName:'Forged',role:'ADMIN'})));
         await forged.reload();
         await until(async () => !(await has(forged, 'الإدارة')) && await forged.evaluate(() => sessionStorage.getItem('qaryati.account') === null), 'Forged account cleared');
@@ -1047,7 +1042,7 @@ try {
         assert.ok(!verifierPage.url().includes(cookie.value));
     });
     await check('login survives every page, refresh and a new tab, and the header shows it', async () => {
-        for (const path of ['/', '/map.html', '/village.html?id=1', '/compare.html', '/favorites.html', '/villages.html', '/statistics.html']) {
+        for (const path of ['/', '/map.html', '/village.html?id=1', '/compare.html', '/favorites.html', '/villages.html', '/about.html']) {
             await verifierPage.goto(base + path);
             await until(async () => (await verifierPage.locator('.account-name').textContent().catch(() => '')).includes('مستخدم اختبار verifier'), 'Account shown on ' + path);
             assert.equal(await verifierPage.locator('.account-box').getByRole('link', {name:'تسجيل الدخول'}).count(), 0);
@@ -1065,7 +1060,7 @@ try {
         await otherTab.close();
         // Other browsers and anonymous visitors see none of it.
         const stranger = await newPage();
-        await stranger.goto(base + '/statistics.html');
+        await stranger.goto(base + '/about.html');
         await stranger.locator('.account-box').getByRole('link', {name:'تسجيل الدخول'}).waitFor();
         assert.equal((await navLabels(stranger)).includes('مراجعة الطلبات'), false);
         await stranger.context().close();
@@ -1166,7 +1161,7 @@ try {
         assert.ok(await visitorPage.locator('[data-tab-target="my-requests"]').isVisible());
         await visitorPage.unroute('**/api/v1/auth/logout');
         const otherTab = await visitorPage.context().newPage();
-        await otherTab.goto(base + '/statistics.html'); await otherTab.locator('.account-name').waitFor();
+        await otherTab.goto(base + '/about.html'); await otherTab.locator('.account-name').waitFor();
         await visitorPage.locator('#logout').click(); await visitorPage.locator('#loginForm').waitFor({state:'visible'});
         assert.equal(await visitorPage.locator('#mineSection').isVisible(), false);
         assert.equal((await visitorPage.context().cookies()).some(cookie => cookie.name === 'qaryati_session'), false);
@@ -1182,7 +1177,7 @@ try {
         await page.locator('#reloadMine').click();
         await page.locator('#loginForm').waitFor({state:'visible'});
         assert.ok(((await page.locator('#message').textContent())+(await page.locator('#authFeedback').textContent())).includes('جلستك'));
-        await page.goto(base + '/statistics.html');
+        await page.goto(base + '/about.html');
         await page.locator('.account-box').getByRole('link', {name:'تسجيل الدخول'}).waitFor();
         await page.context().close();
     });

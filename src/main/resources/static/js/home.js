@@ -32,7 +32,7 @@
             }));
             $('summary').hidden = false;
             renderGovernorates(data.governorates);
-        } catch { /* The numbers are a bonus here. The statistics page explains a failure, with a retry. */ }
+        } catch { /* Keep the summary hidden when no numbers could be loaded. */ }
     }
 
     /** Counts of recorded localities per governorate; historical districts without one are left out. */

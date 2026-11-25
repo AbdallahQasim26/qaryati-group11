@@ -408,7 +408,7 @@ tbody tr:nth-child(even) td { background: rgb(239 229 209 / 30%); }
     .chapter-number, .journey-nav .step, .pill::before { forced-color-adjust: none; }
 }
 
-/* ---------- Shared page titles (directory, map, comparison, favorites, statistics) ---------- */
+/* ---------- Shared page titles ---------- */
 .page-title { position: relative; overflow: hidden; padding: clamp(1rem, 4vw, 2.5rem); margin-bottom: var(--space-5); background: var(--route) no-repeat left -30px bottom -55px, linear-gradient(120deg, var(--sand), var(--paper) 80%); border: 1px solid var(--line); border-inline-start: 4px solid var(--sage); border-radius: 0 var(--radius-lg) 0 var(--radius-lg); }
 .page-title h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); margin-bottom: var(--space-1); }
 .page-title p { font-size: var(--text-lg); }

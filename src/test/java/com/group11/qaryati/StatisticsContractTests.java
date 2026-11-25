@@ -132,7 +132,7 @@ class StatisticsContractTests {
     }
 
     @Test void newPagesAndSharedAssetsArePublic() throws Exception {
-        for (String path : new String[]{"/", "/compare.html", "/favorites.html", "/statistics.html", "/js/site.js", "/js/compare.js", "/js/favorites.js", "/js/home.js", "/css/vendor/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", "/css/vendor/fonts/noto-naskh-arabic-arabic-700-normal.woff2", "/js/statistics.js", "/css/site.css"}) {
+        for (String path : new String[]{"/", "/compare.html", "/favorites.html", "/js/site.js", "/js/compare.js", "/js/favorites.js", "/js/home.js", "/css/vendor/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2", "/css/vendor/fonts/noto-naskh-arabic-arabic-700-normal.woff2", "/css/site.css"}) {
             mvc.perform(get(path)).andExpect(status().isOk());
         }
     }

@@ -26,17 +26,14 @@ try {
     const context = await browser.newContext({viewport:{width:1365,height:960},locale:'ar',serviceWorkers:'block'});
     const page = await context.newPage(); page.setDefaultTimeout(15000);
     page.on('pageerror', () => errors.push('runtime error'));
-    for (const path of ['/', '/compare.html', '/favorites.html', '/statistics.html', '/review.html', '/map.html']) {
+    for (const path of ['/', '/compare.html', '/favorites.html', '/about.html', '/review.html', '/map.html']) {
         const response = await page.goto(base + path); assert.equal(response.status(), 200);
         assert.equal(await page.locator('.site-nav').count(), 1); checks++;
         if (path === '/') {
             await until(async () => (await page.locator('#count').textContent()).includes(String(mapData.total)), 'Homepage count');
+            await page.locator('#summary').waitFor({state:'visible'});
+            assert.equal(await page.locator('#summaryTiles dd').first().textContent(), statistics.totalVillages.toLocaleString('en'));
             await page.screenshot({path:join(results,'home-desktop.png'),fullPage:true});
-        }
-        if (path === '/statistics.html') {
-            await page.locator('#dashboard').waitFor({state:'visible'});
-            assert.equal(await page.locator('[data-metric=totalVillages] strong').textContent(), String(statistics.totalVillages));
-            await page.screenshot({path:join(results,'statistics-desktop.png'),fullPage:true});
         }
         if (path === '/favorites.html') {
             await until(async () => (await page.locator('#message').textContent()).includes('لم تضف'), 'Fresh browser favorites');
