@@ -496,6 +496,129 @@ class ContributionWorkflowTests {
             assertThat(jdbc.queryForObject("SELECT status FROM edit_requests WHERE id=?",String.class,request)).isEqualTo("PENDING");
         } finally { SecurityContextHolder.clearContext();cleanup(request); }
     }
+
+    @Test void submittingAndApprovingAgricultureFactPublishesToVillageAgriculture() throws Exception {
+        Map<String, Object> fact = Map.of(
+            "category", "AGRICULTURE",
+            "itemName", "Olive oil and citrus",
+            "description", "Renowned for traditional cold-press olive oil and citrus groves"
+        );
+        long request = submit(body(fact));
+        assertThat(count("village_agriculture")).isZero();
+        
+        review(request, "APPROVED", 200);
+        assertThat(count("village_agriculture")).isEqualTo(1);
+        assertThat(count("contribution_publications")).isEqualTo(1);
+        
+        var rows = jdbc.queryForList("SELECT item_name, description FROM village_agriculture WHERE village_id=?", village);
+        assertThat(rows).hasSize(1);
+        assertThat(rows.getFirst().get("item_name")).isEqualTo("Olive oil and citrus");
+        assertThat(rows.getFirst().get("description")).isEqualTo("Renowned for traditional cold-press olive oil and citrus groves");
+    }
+
+    @Test void submittingAndApprovingFacilityFactPublishesToVillageFacilities() throws Exception {
+        Map<String, Object> fact = Map.of(
+            "category", "FACILITY",
+            "facilityName", "Al-Quds Secondary School",
+            "facilityType", "SCHOOL",
+            "description", "Public secondary school serving the village and neighboring hamlets"
+        );
+        long request = submit(body(fact));
+        assertThat(count("village_facilities")).isZero();
+        
+        review(request, "APPROVED", 200);
+        assertThat(count("village_facilities")).isEqualTo(1);
+        assertThat(count("contribution_publications")).isEqualTo(1);
+        
+        var rows = jdbc.queryForList("SELECT facility_name, facility_type FROM village_facilities WHERE village_id=?", village);
+        assertThat(rows).hasSize(1);
+        assertThat(rows.getFirst().get("facility_name")).isEqualTo("Al-Quds Secondary School");
+        assertThat(rows.getFirst().get("facility_type")).isEqualTo("SCHOOL");
+    }
+
+    @Test void duplicateAgricultureFactIsRejectedWithConflict() throws Exception {
+        Map<String, Object> fact = Map.of(
+            "category", "AGRICULTURE",
+            "itemName", "Grapes and Vineyards",
+            "description", "Ancient stone terraces cultivated with heirloom grape vines"
+        );
+        long request = submit(body(fact));
+        review(request, "APPROVED", 200);
+        
+        // Submitting duplicate with same item_name and source returns 409
+        mvc.perform(post("/api/v1/edit-requests").header("Authorization", bearer(editorToken))
+            .contentType(APPLICATION_JSON).content(json.writeValueAsString(body(fact))))
+            .andExpect(status().isConflict());
+    }
+
+    @Test void historicalDepopulatedLocalityCreationWorkflowEndToEnd() throws Exception {
+        // 1. Prepare historical locality draft without modern governorate
+        var draft = new LinkedHashMap<String, Object>();
+        draft.put("nameAr", "لفتا المهجرة");
+        draft.put("nameEn", "Lifta Depopulated");
+        draft.put("historicalDistrict", "القدس");
+        draft.put("historicalStatus", "DEPOPULATED");
+        draft.put("localityType", "VILLAGE");
+        draft.put("latitude", 31.795000);
+        draft.put("longitude", 35.195000);
+        draft.put("locationDescription", "قرية فلسطينية مهجرة في قضاء القدس");
+
+        var proposal = new LinkedHashMap<String, Object>();
+        proposal.put("changeType", "CREATE");
+        proposal.put("draft", draft);
+        proposal.put("evidence", citation());
+
+        // 2. Reject proposal when governorate is missing and historicalDistrict is absent
+        var invalidDraft = new LinkedHashMap<String, Object>(draft);
+        invalidDraft.remove("historicalDistrict");
+        var invalidProposal = new LinkedHashMap<String, Object>(proposal);
+        invalidProposal.put("draft", invalidDraft);
+        mvc.perform(post("/api/v1/edit-requests")
+                .header("Authorization", bearer(editorToken))
+                .contentType(APPLICATION_JSON)
+                .content(json.writeValueAsString(invalidProposal)))
+            .andExpect(status().isBadRequest());
+
+        // 3. Submit valid historical locality creation proposal
+        long requestId = submit(proposal, editorToken);
+        assertThat(requestId).isPositive();
+
+        // 4. Verify request detail returns historical fields
+        mvc.perform(get("/api/v1/edit-requests/" + requestId)
+                .header("Authorization", bearer(verifierToken)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.proposed.historicalDistrict").value("القدس"))
+            .andExpect(jsonPath("$.proposed.historicalStatus").value("DEPOPULATED"))
+            .andExpect(jsonPath("$.proposed.governorate").doesNotExist());
+
+        // 5. Review and APPROVE the proposal
+        review(requestId, "APPROVED", 200);
+
+        // 6. Verify villages row was created with null governorate
+        Long newVillageId = jdbc.queryForObject(
+                "SELECT village_id FROM edit_requests WHERE id = ?", Long.class, requestId);
+        assertThat(newVillageId).isNotNull();
+        var villageRow = jdbc.queryForMap("SELECT * FROM villages WHERE id = ?", newVillageId);
+        assertThat(villageRow.get("name_ar")).isEqualTo("لفتا المهجرة");
+        assertThat(villageRow.get("governorate")).isNull();
+
+        // 7. Verify locality_metadata was properly populated
+        var metadataRow = jdbc.queryForMap("SELECT * FROM locality_metadata WHERE village_id = ?", newVillageId);
+        assertThat(metadataRow.get("historical_district")).isEqualTo("القدس");
+        assertThat(metadataRow.get("historical_status")).isEqualTo("DEPOPULATED");
+        assertThat(metadataRow.get("locality_type")).isEqualTo("VILLAGE");
+        assertThat(metadataRow.get("verified_on")).isNotNull();
+        assertThat(metadataRow.get("identity_source_id")).isNotNull();
+
+        // 8. Verify search finds the locality by historical district
+        mvc.perform(get("/api/v1/villages/search").param("historicalDistrict", "القدس"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.villages[0].id").value(newVillageId))
+            .andExpect(jsonPath("$.villages[0].nameAr").value("لفتا المهجرة"))
+            .andExpect(jsonPath("$.villages[0].historicalDistrict").value("القدس"))
+            .andExpect(jsonPath("$.villages[0].historicalStatus").value("DEPOPULATED"));
+    }
+
     private void cleanup(long request) {
         jdbc.update("DELETE FROM edit_reviews WHERE request_id=?",request);jdbc.update("DELETE FROM edit_requests WHERE id=?",request);
         jdbc.update("DELETE FROM village_population WHERE village_id=?",village);jdbc.update("DELETE FROM villages WHERE id=?",village);

@@ -21,8 +21,9 @@ The service calls the `LocalityEvidencePort`, implemented by
 one validated `Q[1-9][0-9]{0,18}` identifier, `props=labels|aliases|info`,
 `languages=ar|en`, JSON output and `maxlag=5`. No API credentials are needed.
 No redirects are followed. A descriptive User-Agent identifies the academic
-application and repository. One explicit API operation causes one provider request;
-there are no automatic retries, background polling or bulk requests.
+application and repository. Upstream requests are bounded by a resilient retry policy
+that handles transient network disconnects and HTTP 503/504 responses while failing fast
+on rate limits or non-retryable errors.
 
 The response includes:
 
@@ -96,7 +97,8 @@ an earlier remote response. Provider values are untrusted data, never executable
 | Missing authentication / ineligible role | 401 / 403 | No provider call |
 | Invalid locality or external ID syntax | 400 | No provider call |
 | Locality, external mapping or remote entity missing | 404 | No publication |
-| Provider HTTP 429, JSON `maxlag`/`ratelimited`/`readonly`, or local concurrency limit | 503 | Safe retry-later message; no automatic retry |
+| Provider HTTP 429, JSON `maxlag`/`ratelimited`/`readonly`, or local concurrency limit | 503 | Safe retry-later message; fails fast with no automatic retry to respect rate limits |
+| Transient upstream HTTP 503 / 504 / transport disconnect (IOException) | Retried (up to 2 retries) | Retries with exponential backoff & jitter; structured 502 / 504 upon exhaustion |
 | Connect/whole-response deadline exceeded | 504 | Cancel request; no mutation |
 | Network error, redirect, other non-200, wrong content type/schema | 502 | Safe generic message; upstream payload is not exposed |
 | Body exceeds 262,144 bytes | 502 | Cancel subscription, including chunked bodies |
@@ -108,13 +110,33 @@ upstream requests per application instance. Successful results are cached for
 one minute in a synchronized LRU map capped at 256 entities. Cached responses keep
 their original fetchedAt/retrievedOn and revision, so a cache hit cannot claim a
 new retrieval. Errors are not cached; slots are released on every outcome. There
-is no distributed cache, retry loop or claim of global/per-user rate limiting.
+is no distributed cache or claim of global/per-user rate limiting.
 The service also rejects a provider-port response for a different external identity.
 JSON media type must match exactly, and revisions must fit a positive signed long.
 
 Errors use the same `{time,status,message}` application error model. The endpoint
-does not expose remote stack traces or log credentials. Upstream `Retry-After`
-is not forwarded; callers must manually retry later rather than creating a loop.
+does not expose remote stack traces or log credentials.
+
+## Resilient Retry Engineering Policy
+
+To satisfy course engineering standards for robust external API integration, `WikidataEvidenceAdapter`
+incorporates a bounded, resilient retry policy (`MAX_RETRIES = 2`, allowing up to 3 total attempts):
+
+1. **Transient Server Errors:** Only transient network transport drops (`IOException`, e.g. connection reset)
+   and upstream HTTP 503 (Service Unavailable) or HTTP 504 (Gateway Timeout) trigger automatic retries.
+2. **Fast-Failure on Client Errors & Rate Limits:** Upstream HTTP 429 (`ratelimited`), 404 (Not Found),
+   and 4xx client errors fail immediately without retry to avoid spamming the provider, exhausting rate limits,
+   or delaying client responses. Wikibase JSON `maxlag` / `readonly` also fails immediately with 503.
+3. **Exponential Backoff with Random Jitter:** Retries follow an exponential schedule
+   (`100ms * 2^attempt`) supplemented by randomized jitter (10–30ms) to prevent synchronization storms
+   (thundering herd effect) across concurrent threads.
+4. **Retry-After Ceiling Enforcement:** If upstream returns a `Retry-After` header specifying an integer delay
+   within a reasonable ceiling (`<= 2s`), the adapter respects this window. If the requested wait exceeds 2s,
+   the request fails immediately with HTTP 502/503 rather than holding scarce thread resources.
+5. **Structured Exhaustion Responses:** Exhaustion of retries on 504 returns a structured HTTP 504 Gateway Timeout;
+   exhaustion on 503 or persistent network failure returns HTTP 502 Bad Gateway.
+6. **Zero-Flakiness Testability:** A package-private `Sleeper` functional interface seam allows unit tests
+   to execute instantly with deterministic verification without artificial sleep delays or flakiness.
 
 ## Verification and limitations
 

@@ -2,8 +2,7 @@ package com.group11.qaryati.village;
 
 import java.text.Normalizer;
 import java.util.Locale;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
+import com.group11.qaryati.common.exception.ValidationException;
 
 /** Search spelling rules mirror V12 qaryati_search_normalize, never identity merging. */
 public final class NameSearch {
@@ -11,7 +10,7 @@ public final class NameSearch {
 
     public static String clean(String value, int maximum, String field) {
         String result=value==null?"":value.replace("\u0000","").trim();
-        if(result.length()>maximum) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,field+" is too long (maximum "+maximum+")");
+        if(result.length()>maximum) throw new ValidationException(field+" is too long (maximum "+maximum+")");
         return result;
     }
 
@@ -31,7 +30,7 @@ public final class NameSearch {
             case "EXACT" -> escaped;
             case "PREFIX" -> escaped+"%";
             case "CONTAINS" -> "%"+escaped+"%";
-            default -> throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid match mode (EXACT, PREFIX, CONTAINS)");
+            default -> throw new ValidationException("Invalid match mode (EXACT, PREFIX, CONTAINS)");
         };
     }
 }

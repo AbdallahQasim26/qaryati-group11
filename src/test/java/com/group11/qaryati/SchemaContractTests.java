@@ -107,7 +107,9 @@ class SchemaContractTests {
         for (var entry : Map.of("edit_population_proposals", "village_population",
                 "edit_history_proposals", "village_history_events",
                 "edit_landmark_proposals", "village_landmarks",
-                "edit_name_proposals", "village_names").entrySet()) {
+                "edit_name_proposals", "village_names",
+                "edit_agriculture_proposals", "village_agriculture",
+                "edit_facility_proposals", "village_facilities").entrySet()) {
             assertThat(constraints(entry.getKey(), "p")).containsExactly("PRIMARY KEY (request_id)");
             assertThat(constraints(entry.getKey(), "f"))
                     .contains("FOREIGN KEY (target_id) REFERENCES " + entry.getValue() + "(id)");

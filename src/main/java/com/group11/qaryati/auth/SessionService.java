@@ -12,14 +12,23 @@ import java.util.Optional;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
+import com.group11.qaryati.common.exception.UnauthorizedException;
+import com.group11.qaryati.config.QaryatiProperties;
 
 @Service
 public class SessionService {
     private final JdbcTemplate jdbc;
+    private final QaryatiProperties properties;
     private final SecureRandom random = new SecureRandom();
 
     public SessionService(JdbcTemplate jdbc) {
+        this(jdbc, new QaryatiProperties(null, null, null));
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public SessionService(JdbcTemplate jdbc, QaryatiProperties properties) {
         this.jdbc = jdbc;
+        this.properties = properties != null ? properties : new QaryatiProperties(null, null, null);
     }
 
     @org.springframework.transaction.annotation.Transactional
@@ -27,12 +36,11 @@ public class SessionService {
         // Serialize login with role/account changes; deactivation cannot leave a new session behind.
         var current = jdbc.queryForList("SELECT role FROM app_users WHERE id=? AND active FOR SHARE",
                 String.class, user.getId());
-        if (current.isEmpty()) throw new org.springframework.web.server.ResponseStatusException(
-                org.springframework.http.HttpStatus.UNAUTHORIZED, "Invalid email or password");
+        if (current.isEmpty()) throw new UnauthorizedException("Invalid email or password");
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-        Instant expires = Instant.now().plus(12, ChronoUnit.HOURS);
+        Instant expires = Instant.now().plus(properties.auth().sessionDurationHours(), ChronoUnit.HOURS);
         jdbc.update("INSERT INTO auth_sessions(token_hash, user_id, expires_at) VALUES (?, ?, ?)",
                 hash(token), user.getId(), java.sql.Timestamp.from(expires));
         return new AuthDtos.LoginResponse("Bearer", token, expires, new AuthDtos.UserResponse(

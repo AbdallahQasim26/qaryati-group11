@@ -3,12 +3,14 @@ package com.group11.qaryati.quality;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
-import org.springframework.web.server.ResponseStatusException;
 import com.group11.qaryati.auth.ApiPrincipal;
+import com.group11.qaryati.common.exception.ConflictException;
+import com.group11.qaryati.common.exception.ForbiddenOperationException;
+import com.group11.qaryati.common.exception.ResourceNotFoundException;
+import com.group11.qaryati.common.exception.ValidationException;
 
 /** The role in the database, not the one captured at login, decides every quality request. */
 @Component
@@ -51,8 +53,8 @@ class QualityAccess {
         return upper;
     }
 
-    static ResponseStatusException bad(String reason) { return new ResponseStatusException(HttpStatus.BAD_REQUEST, reason); }
-    static ResponseStatusException notFound(String reason) { return new ResponseStatusException(HttpStatus.NOT_FOUND, reason); }
-    static ResponseStatusException conflict(String reason) { return new ResponseStatusException(HttpStatus.CONFLICT, reason); }
-    private static ResponseStatusException forbidden() { return new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied"); }
+    static ValidationException bad(String reason) { return new ValidationException(reason); }
+    static ResourceNotFoundException notFound(String reason) { return new ResourceNotFoundException(reason); }
+    static ConflictException conflict(String reason) { return new ConflictException(reason); }
+    private static ForbiddenOperationException forbidden() { return new ForbiddenOperationException("Access denied"); }
 }

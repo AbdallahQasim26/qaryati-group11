@@ -1,0 +1,6378 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Qaryati - Palestinian Villages Knowledge Platform API",
+    "version": "1.0.0",
+    "description": "Comprehensive REST API specification for Qaryati (Palestinian Villages Knowledge Platform).\nDeveloped as the Course Project for Advanced Software Engineering (Fall 2026), under the supervision of Dr. Amjad AbuHassan, Group 11.\n\n**Authors:** Group 11 Development Team\n\n### Key Architectural Features\n- **Authentication:** Dual-mode auth supporting Bearer JWT tokens (`Authorization: Bearer <token>`) and hardened HttpOnly `qaryati_session` cookies with CSRF origin validation and `X-Qaryati-Request: 1`.\n- **Relational Verifiable Facts:** Crowdsourced contributions with baseline hash checks (`baseHash`), concurrency guards, and independent peer moderation.\n- **Resilient External Integrations:** High-performance Decorator Pattern wrapping external Wikidata candidate evidence with LRU caching, rate-limiting semaphores, and exponential retry policies.\n- **Data Quality & Audit Engine:** Automated conflict scanning, immutable revision history, and source provenance classification (Primary/Secondary/Tertiary).",
+    "contact": {
+      "name": "Qaryati Platform Development Team (Group 11)",
+      "email": "group11-qaryati@birzeit.edu"
+    },
+    "license": {
+      "name": "MIT License",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8080/api/v1",
+      "description": "Local Development & Testing Server"
+    },
+    {
+      "url": "https://qaryati.group11.palestine.dev/api/v1",
+      "description": "Production Staging Server"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Villages",
+      "description": "Canonical and alias village directory search, normalized matching, and basic metadata."
+    },
+    {
+      "name": "Profiles",
+      "description": "Comprehensive village profiles, typed historical facts, agricultural data, and revision hashes."
+    },
+    {
+      "name": "Map",
+      "description": "Lightweight geospatial queries, coordinate filtering, and great-circle proximity calculations."
+    },
+    {
+      "name": "Authentication",
+      "description": "User registration, session management, secure cookie issuance, and credential validation."
+    },
+    {
+      "name": "Administration",
+      "description": "Administrative metrics, user role governance, account activation, and audit logging."
+    },
+    {
+      "name": "Contributions",
+      "description": "Crowdsourced proposals, draft verification, baseline integrity, and peer review moderation."
+    },
+    {
+      "name": "Quality",
+      "description": "Automated factual conflict detection, bibliographic provenance classification, and immutable version audit."
+    },
+    {
+      "name": "Statistics",
+      "description": "Aggregated platform analytics, demographic distributions, and temporal population metrics."
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Bearer JWT token issued upon successful login or registration. Pass in header: `Authorization: Bearer <token>`."
+      },
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "qaryati_session",
+        "description": "HttpOnly SameSite session cookie. State-changing requests (POST, PUT, PATCH, DELETE) require header `X-Qaryati-Request: 1`."
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-24T06:00:00Z"
+          },
+          "status": {
+            "type": "integer",
+            "example": 404
+          },
+          "error": {
+            "type": "string",
+            "example": "Not Found"
+          },
+          "message": {
+            "type": "string",
+            "example": "Village not found"
+          },
+          "path": {
+            "type": "string",
+            "example": "/api/v1/villages/999"
+          }
+        },
+        "required": [
+          "timestamp",
+          "status",
+          "error",
+          "message"
+        ]
+      },
+      "VillageResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "القدس"
+          },
+          "nameEn": {
+            "type": "string",
+            "nullable": true,
+            "example": "Jerusalem"
+          },
+          "governorate": {
+            "type": "string",
+            "nullable": true,
+            "example": "القدس"
+          },
+          "localityType": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "CITY",
+              "TOWN",
+              "VILLAGE",
+              "HAMLET",
+              "OTHER"
+            ],
+            "example": "CITY"
+          },
+          "historicalStatus": {
+            "type": "string",
+            "enum": [
+              "CURRENT",
+              "HISTORICAL",
+              "DEPOPULATED",
+              "DESTROYED",
+              "UNKNOWN"
+            ],
+            "example": "CURRENT"
+          },
+          "historicalDistrict": {
+            "type": "string",
+            "nullable": true,
+            "example": "قضاء القدس"
+          }
+        },
+        "required": [
+          "id",
+          "nameAr",
+          "historicalStatus"
+        ]
+      },
+      "VillagePageResponse": {
+        "type": "object",
+        "properties": {
+          "villages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VillageResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "example": 0
+          },
+          "size": {
+            "type": "integer",
+            "example": 6
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1050
+          },
+          "totalPages": {
+            "type": "integer",
+            "example": 175
+          }
+        },
+        "required": [
+          "villages",
+          "page",
+          "size",
+          "totalElements",
+          "totalPages"
+        ]
+      },
+      "ExternalId": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "example": "WIKIDATA"
+          },
+          "value": {
+            "type": "string",
+            "example": "Q12188448"
+          },
+          "sourceTitle": {
+            "type": "string",
+            "nullable": true,
+            "example": "Wikidata Structured Entity"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "example": "https://www.wikidata.org/wiki/Q12188448"
+          }
+        },
+        "required": [
+          "provider",
+          "value"
+        ]
+      },
+      "Candidate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 42
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "عين كارم"
+          },
+          "nameEn": {
+            "type": "string",
+            "nullable": true,
+            "example": "Ein Karem"
+          },
+          "governorate": {
+            "type": "string",
+            "nullable": true,
+            "example": "القدس"
+          },
+          "localityType": {
+            "type": "string",
+            "nullable": true,
+            "example": "VILLAGE"
+          },
+          "historicalStatus": {
+            "type": "string",
+            "example": "DEPOPULATED"
+          },
+          "historicalDistrict": {
+            "type": "string",
+            "nullable": true,
+            "example": "قضاء القدس"
+          },
+          "latitude": {
+            "type": "number",
+            "nullable": true,
+            "example": 31.7661
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true,
+            "example": 35.1611
+          },
+          "matchKind": {
+            "type": "string",
+            "enum": [
+              "CANONICAL",
+              "ALTERNATIVE_NAME"
+            ],
+            "example": "CANONICAL"
+          },
+          "identitySourceTitle": {
+            "type": "string",
+            "nullable": true,
+            "example": "All That Remains"
+          },
+          "identitySourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "example": "https://palestine-studies.org/books/all-that-remains"
+          },
+          "externalIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExternalId"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "nameAr",
+          "historicalStatus",
+          "matchKind",
+          "externalIds"
+        ]
+      },
+      "CandidatesResponse": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "example": "عين كارم"
+          },
+          "requiresHumanReview": {
+            "type": "boolean",
+            "example": true
+          },
+          "hasMore": {
+            "type": "boolean",
+            "example": false
+          },
+          "candidates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Candidate"
+            }
+          }
+        },
+        "required": [
+          "query",
+          "requiresHumanReview",
+          "hasMore",
+          "candidates"
+        ]
+      },
+      "FactSource": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "All That Remains"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "example": "https://palestine-studies.org"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "LocalitySources": {
+        "type": "object",
+        "properties": {
+          "identity": {
+            "$ref": "#/components/schemas/FactSource"
+          },
+          "classification": {
+            "$ref": "#/components/schemas/FactSource"
+          }
+        }
+      },
+      "LocationSource": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Survey of Western Palestine (SWP)"
+          },
+          "publisher": {
+            "type": "string",
+            "nullable": true,
+            "example": "Palestine Exploration Fund"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "example": "https://archive.org/details/surveyofwesternp00conduoft"
+          },
+          "retrievedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-11-01"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "example": "Triangulated historic grid coordinates"
+          },
+          "verified": {
+            "type": "boolean",
+            "example": true
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CURRENT",
+              "HISTORICAL",
+              "UNKNOWN"
+            ],
+            "example": "HISTORICAL"
+          }
+        },
+        "required": [
+          "title",
+          "verified",
+          "kind"
+        ]
+      },
+      "NameItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 10
+          },
+          "name": {
+            "type": "string",
+            "example": "بيت كارم"
+          },
+          "languageCode": {
+            "type": "string",
+            "example": "ar"
+          },
+          "nameKind": {
+            "type": "string",
+            "enum": [
+              "FORMER",
+              "ALTERNATIVE",
+              "TRANSLITERATION"
+            ],
+            "example": "FORMER"
+          },
+          "sourceTitle": {
+            "type": "string",
+            "nullable": true,
+            "example": "معجم بلدان فلسطين"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "example": "https://example.com/source"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "languageCode",
+          "nameKind"
+        ]
+      },
+      "PopulationItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 25
+          },
+          "populationCount": {
+            "type": "integer",
+            "format": "int64",
+            "example": 3180
+          },
+          "referenceYear": {
+            "type": "integer",
+            "example": 1945
+          },
+          "sourceTitle": {
+            "type": "string",
+            "nullable": true,
+            "example": "Village Statistics of 1945"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "example": "https://palestinian-studies.org/village-stats-1945"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true,
+            "example": "Including 2,510 Muslims and 670 Christians"
+          },
+          "observationType": {
+            "type": "string",
+            "enum": [
+              "CENSUS",
+              "ESTIMATE",
+              "PROJECTION",
+              "UNKNOWN"
+            ],
+            "example": "CENSUS"
+          }
+        },
+        "required": [
+          "id",
+          "populationCount",
+          "referenceYear",
+          "observationType"
+        ]
+      },
+      "HistoryItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 14
+          },
+          "eventYear": {
+            "type": "integer",
+            "nullable": true,
+            "example": 1948
+          },
+          "title": {
+            "type": "string",
+            "example": "سقوط القرية والتهجير"
+          },
+          "description": {
+            "type": "string",
+            "example": "تعرضت القرية للهجوم والقصف في تموز 1948 وتهجير معظم سكانها."
+          },
+          "sourceTitle": {
+            "type": "string",
+            "nullable": true,
+            "example": "كي لا ننسى - وليد الخالدي"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "example": "https://palestine-studies.org/books"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description"
+        ]
+      },
+      "LandmarkItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 8
+          },
+          "name": {
+            "type": "string",
+            "example": "عين ستي مريم"
+          },
+          "category": {
+            "type": "string",
+            "example": "SPRING"
+          },
+          "description": {
+            "type": "string",
+            "example": "نبع ماء تاريخي عذب في قلب القرية."
+          },
+          "sourceTitle": {
+            "type": "string",
+            "nullable": true,
+            "example": "دليل معالم القدس الشريف"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "example": "https://example.com/landmarks"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "description"
+        ]
+      },
+      "SourceItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 3
+          },
+          "title": {
+            "type": "string",
+            "example": "All That Remains: The Palestinian Villages Occupied and Depopulated by Israel in 1948"
+          },
+          "publisher": {
+            "type": "string",
+            "nullable": true,
+            "example": "Institute for Palestine Studies"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "example": "https://palestine-studies.org/books/all-that-remains"
+          },
+          "referenceNote": {
+            "type": "string",
+            "nullable": true,
+            "example": "Pages 268-272"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ]
+      },
+      "AgricultureItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 5
+          },
+          "itemName": {
+            "type": "string",
+            "example": "زراعة الزيتون والعنب"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "example": "اشتهرت القرية بكروم العنب ومعاصر الزيتون الجبلية."
+          },
+          "sourceTitle": {
+            "type": "string",
+            "nullable": true,
+            "example": "جغرافية فلسطين التاريخية"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "example": "https://example.com/agri"
+          }
+        },
+        "required": [
+          "id",
+          "itemName"
+        ]
+      },
+      "FacilityItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 7
+          },
+          "facilityName": {
+            "type": "string",
+            "example": "مدرسة القرية للبنين"
+          },
+          "facilityType": {
+            "type": "string",
+            "example": "EDUCATION"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "example": "تأسست في العهد العثماني عام 1906."
+          },
+          "sourceTitle": {
+            "type": "string",
+            "nullable": true,
+            "example": "سجل المعارف الفلسطيني"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "example": "https://example.com/facilities"
+          }
+        },
+        "required": [
+          "id",
+          "facilityName",
+          "facilityType"
+        ]
+      },
+      "VillageProfileResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 42
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "عين كارم"
+          },
+          "nameEn": {
+            "type": "string",
+            "nullable": true,
+            "example": "Ein Karem"
+          },
+          "governorate": {
+            "type": "string",
+            "nullable": true,
+            "example": "القدس"
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NameItem"
+            }
+          },
+          "population": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PopulationItem"
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryItem"
+            }
+          },
+          "landmarks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LandmarkItem"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceItem"
+            }
+          },
+          "latitude": {
+            "type": "number",
+            "nullable": true,
+            "example": 31.7661
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true,
+            "example": 35.1611
+          },
+          "locationDescription": {
+            "type": "string",
+            "nullable": true,
+            "example": "تقع على سفوح جبال القدس الغربية على بعد 7 كم من القدس."
+          },
+          "nameOrigin": {
+            "type": "string",
+            "nullable": true,
+            "example": "تسمية كنعانية آرامية تعني نبع الكرم أو بستان الكروم."
+          },
+          "agriculture": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgricultureItem"
+            }
+          },
+          "facilities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FacilityItem"
+            }
+          },
+          "revision": {
+            "type": "string",
+            "example": "a3f5b7c891e44f801659972345bcdef0"
+          },
+          "locationSource": {
+            "$ref": "#/components/schemas/LocationSource"
+          },
+          "localityType": {
+            "type": "string",
+            "nullable": true,
+            "example": "VILLAGE"
+          },
+          "historicalStatus": {
+            "type": "string",
+            "example": "DEPOPULATED"
+          },
+          "historicalDistrict": {
+            "type": "string",
+            "nullable": true,
+            "example": "قضاء القدس"
+          },
+          "verifiedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-11-20"
+          },
+          "externalIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExternalId"
+            }
+          },
+          "localitySources": {
+            "$ref": "#/components/schemas/LocalitySources"
+          }
+        },
+        "required": [
+          "id",
+          "nameAr",
+          "historicalStatus",
+          "revision"
+        ]
+      },
+      "MapVillage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 42
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "عين كارم"
+          },
+          "nameEn": {
+            "type": "string",
+            "nullable": true,
+            "example": "Ein Karem"
+          },
+          "governorate": {
+            "type": "string",
+            "nullable": true,
+            "example": "القدس"
+          },
+          "locationAvailable": {
+            "type": "boolean",
+            "example": true
+          },
+          "latitude": {
+            "type": "number",
+            "nullable": true,
+            "example": 31.7661
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true,
+            "example": 35.1611
+          },
+          "profileUrl": {
+            "type": "string",
+            "example": "/api/v1/villages/42/profile"
+          },
+          "locationSource": {
+            "$ref": "#/components/schemas/LocationSource"
+          },
+          "localityType": {
+            "type": "string",
+            "nullable": true,
+            "example": "VILLAGE"
+          },
+          "historicalStatus": {
+            "type": "string",
+            "example": "DEPOPULATED"
+          },
+          "historicalDistrict": {
+            "type": "string",
+            "nullable": true,
+            "example": "قضاء القدس"
+          }
+        },
+        "required": [
+          "id",
+          "nameAr",
+          "locationAvailable",
+          "profileUrl",
+          "historicalStatus"
+        ]
+      },
+      "MapResponse": {
+        "type": "object",
+        "properties": {
+          "villages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MapVillage"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "example": 530
+          },
+          "locatedCount": {
+            "type": "integer",
+            "example": 480
+          },
+          "governorates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "القدس",
+              "رام الله والبيرة",
+              "نابلس",
+              "يافا",
+              "حيفا"
+            ]
+          },
+          "truncated": {
+            "type": "boolean",
+            "example": false
+          },
+          "offset": {
+            "type": "integer",
+            "example": 0
+          },
+          "limit": {
+            "type": "integer",
+            "example": 1000
+          }
+        },
+        "required": [
+          "villages",
+          "total",
+          "locatedCount",
+          "governorates",
+          "truncated",
+          "offset",
+          "limit"
+        ]
+      },
+      "NearbyVillage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 43
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "لفتا"
+          },
+          "nameEn": {
+            "type": "string",
+            "nullable": true,
+            "example": "Lifta"
+          },
+          "governorate": {
+            "type": "string",
+            "nullable": true,
+            "example": "القدس"
+          },
+          "latitude": {
+            "type": "number",
+            "example": 31.7958
+          },
+          "longitude": {
+            "type": "number",
+            "example": 35.1969
+          },
+          "profileUrl": {
+            "type": "string",
+            "example": "/api/v1/villages/43/profile"
+          },
+          "distanceKm": {
+            "type": "number",
+            "format": "double",
+            "example": 4.62
+          }
+        },
+        "required": [
+          "id",
+          "nameAr",
+          "latitude",
+          "longitude",
+          "profileUrl",
+          "distanceKm"
+        ]
+      },
+      "NearbyResponse": {
+        "type": "object",
+        "properties": {
+          "origin": {
+            "$ref": "#/components/schemas/MapVillage"
+          },
+          "radiusKm": {
+            "type": "number",
+            "format": "double",
+            "example": 20.0
+          },
+          "locationAvailable": {
+            "type": "boolean",
+            "example": true
+          },
+          "villages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NearbyVillage"
+            }
+          }
+        },
+        "required": [
+          "origin",
+          "radiusKm",
+          "locationAvailable",
+          "villages"
+        ]
+      },
+      "RegisterRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "example": "visitor@example.com"
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "Basel Al-Araj"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 12,
+            "maxLength": 72,
+            "example": "Palestine2026Secure!"
+          }
+        },
+        "required": [
+          "email",
+          "displayName",
+          "password"
+        ]
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254,
+            "example": "visitor@example.com"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "maxLength": 72,
+            "example": "Palestine2026Secure!"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "UserResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 101
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "visitor@example.com"
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Basel Al-Araj"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "VISITOR",
+              "EDITOR",
+              "VERIFIER",
+              "ADMIN"
+            ],
+            "example": "VISITOR"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "displayName",
+          "role"
+        ]
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "tokenType": {
+            "type": "string",
+            "example": "Bearer"
+          },
+          "accessToken": {
+            "type": "string",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDEiLCJleHAiOjE3NjM5ODAwMDB9..."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-25T06:00:00Z"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserResponse"
+          }
+        },
+        "required": [
+          "tokenType",
+          "accessToken",
+          "expiresAt",
+          "user"
+        ]
+      },
+      "SessionResponse": {
+        "type": "object",
+        "properties": {
+          "authenticated": {
+            "type": "boolean",
+            "example": true
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserResponse"
+          }
+        },
+        "required": [
+          "authenticated"
+        ]
+      },
+      "AdminUser": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 101
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "example": "editor@example.com"
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Kareem Palestinian"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "VISITOR",
+              "EDITOR",
+              "VERIFIER",
+              "ADMIN"
+            ],
+            "example": "EDITOR"
+          },
+          "active": {
+            "type": "boolean",
+            "example": true
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64",
+            "example": 2
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-01T12:00:00Z"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "displayName",
+          "role",
+          "active",
+          "version",
+          "createdAt"
+        ]
+      },
+      "AdminUserPageResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminUser"
+            }
+          },
+          "number": {
+            "type": "integer",
+            "example": 0
+          },
+          "size": {
+            "type": "integer",
+            "example": 20
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64",
+            "example": 45
+          },
+          "totalPages": {
+            "type": "integer",
+            "example": 3
+          },
+          "first": {
+            "type": "boolean",
+            "example": true
+          },
+          "last": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "content",
+          "number",
+          "size",
+          "totalElements",
+          "totalPages",
+          "first",
+          "last"
+        ]
+      },
+      "ChangeRoleRequest": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "VISITOR",
+              "EDITOR",
+              "VERIFIER",
+              "ADMIN"
+            ],
+            "example": "VERIFIER"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "example": "Promoted after completing 50 verified contributions"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "example": 1
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "AccountChangeRequest": {
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "example": false
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "example": "Suspended pending review of repeated non-sourced submissions"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "example": 2
+          }
+        },
+        "required": [
+          "active",
+          "reason",
+          "expectedVersion"
+        ]
+      },
+      "AdminDailyActivity": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2026-11-23"
+          },
+          "submitted": {
+            "type": "integer",
+            "format": "int64",
+            "example": 12
+          },
+          "approved": {
+            "type": "integer",
+            "format": "int64",
+            "example": 10
+          },
+          "rejected": {
+            "type": "integer",
+            "format": "int64",
+            "example": 2
+          }
+        },
+        "required": [
+          "date",
+          "submitted",
+          "approved",
+          "rejected"
+        ]
+      },
+      "AdminActivity": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "example": "review:142"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "ROLE_CHANGED",
+              "ACCOUNT_CHANGED",
+              "SUBMITTED",
+              "APPROVED",
+              "REJECTED",
+              "LOCALITY_IMPORT",
+              "SHARED_EXPORT",
+              "SHARED_IMPORT"
+            ],
+            "example": "APPROVED"
+          },
+          "actorId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "example": 1
+          },
+          "actorName": {
+            "type": "string",
+            "nullable": true,
+            "example": "Admin Qaryati"
+          },
+          "targetType": {
+            "type": "string",
+            "enum": [
+              "USER",
+              "CONTRIBUTION",
+              "IMPORT_RUN",
+              "SHARED_RUN"
+            ],
+            "example": "CONTRIBUTION"
+          },
+          "targetId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "example": 142
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "example": "Sourced via All That Remains page 270"
+          },
+          "previousValue": {
+            "type": "string",
+            "nullable": true,
+            "example": "PENDING"
+          },
+          "newValue": {
+            "type": "string",
+            "nullable": true,
+            "example": "APPROVED"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-24T05:30:00Z"
+          }
+        },
+        "required": [
+          "eventId",
+          "action",
+          "occurredAt"
+        ]
+      },
+      "AdminActivityPageResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminActivity"
+            }
+          },
+          "number": {
+            "type": "integer",
+            "example": 0
+          },
+          "size": {
+            "type": "integer",
+            "example": 20
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64",
+            "example": 320
+          },
+          "totalPages": {
+            "type": "integer",
+            "example": 16
+          },
+          "first": {
+            "type": "boolean",
+            "example": true
+          },
+          "last": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "content",
+          "number",
+          "size",
+          "totalElements",
+          "totalPages",
+          "first",
+          "last"
+        ]
+      },
+      "AdminOverviewResponse": {
+        "type": "object",
+        "properties": {
+          "users": {
+            "type": "integer",
+            "format": "int64",
+            "example": 128
+          },
+          "activeUsers": {
+            "type": "integer",
+            "format": "int64",
+            "example": 120
+          },
+          "localities": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1050
+          },
+          "pending": {
+            "type": "integer",
+            "format": "int64",
+            "example": 14
+          },
+          "approved": {
+            "type": "integer",
+            "format": "int64",
+            "example": 890
+          },
+          "rejected": {
+            "type": "integer",
+            "format": "int64",
+            "example": 45
+          },
+          "recentActivity": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminActivity"
+            }
+          },
+          "contributions": {
+            "type": "integer",
+            "format": "int64",
+            "example": 949
+          },
+          "moderationDecisions": {
+            "type": "integer",
+            "format": "int64",
+            "example": 935
+          },
+          "dailyActivity": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminDailyActivity"
+            }
+          }
+        },
+        "required": [
+          "users",
+          "activeUsers",
+          "localities",
+          "pending",
+          "approved",
+          "rejected",
+          "recentActivity",
+          "contributions",
+          "moderationDecisions",
+          "dailyActivity"
+        ]
+      },
+      "AdminQualityRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 102
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "دير ياسين"
+          },
+          "governorate": {
+            "type": "string",
+            "nullable": true,
+            "example": "القدس"
+          },
+          "historicalDistrict": {
+            "type": "string",
+            "nullable": true,
+            "example": "قضاء القدس"
+          },
+          "incomplete": {
+            "type": "boolean",
+            "example": false
+          },
+          "missingEvidence": {
+            "type": "boolean",
+            "example": true
+          },
+          "unverifiedLocation": {
+            "type": "boolean",
+            "example": false
+          },
+          "possibleDuplicate": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "id",
+          "nameAr",
+          "incomplete",
+          "missingEvidence",
+          "unverifiedLocation",
+          "possibleDuplicate"
+        ]
+      },
+      "AdminQualityOverviewResponse": {
+        "type": "object",
+        "properties": {
+          "incomplete": {
+            "type": "integer",
+            "format": "int64",
+            "example": 22
+          },
+          "missingEvidence": {
+            "type": "integer",
+            "format": "int64",
+            "example": 35
+          },
+          "unverifiedLocation": {
+            "type": "integer",
+            "format": "int64",
+            "example": 14
+          },
+          "possibleDuplicates": {
+            "type": "integer",
+            "format": "int64",
+            "example": 3
+          },
+          "records": {
+            "type": "object",
+            "properties": {
+              "content": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/AdminQualityRecord"
+                }
+              },
+              "number": {
+                "type": "integer",
+                "example": 0
+              },
+              "size": {
+                "type": "integer",
+                "example": 20
+              },
+              "totalElements": {
+                "type": "integer",
+                "format": "int64",
+                "example": 74
+              },
+              "totalPages": {
+                "type": "integer",
+                "example": 4
+              },
+              "first": {
+                "type": "boolean",
+                "example": true
+              },
+              "last": {
+                "type": "boolean",
+                "example": false
+              }
+            },
+            "required": [
+              "content",
+              "number",
+              "size",
+              "totalElements",
+              "totalPages",
+              "first",
+              "last"
+            ]
+          }
+        },
+        "required": [
+          "incomplete",
+          "missingEvidence",
+          "unverifiedLocation",
+          "possibleDuplicates",
+          "records"
+        ]
+      },
+      "VillageDraft": {
+        "type": "object",
+        "properties": {
+          "nameAr": {
+            "type": "string",
+            "maxLength": 150,
+            "example": "عين كارم"
+          },
+          "nameEn": {
+            "type": "string",
+            "maxLength": 150,
+            "nullable": true,
+            "example": "Ein Karem"
+          },
+          "governorate": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true,
+            "example": "القدس"
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "nullable": true,
+            "example": 31.7661
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "nullable": true,
+            "example": 35.1611
+          },
+          "locationDescription": {
+            "type": "string",
+            "maxLength": 10000,
+            "nullable": true,
+            "example": "تقع على سفوح جبال القدس الغربية على بعد 7 كم."
+          },
+          "nameOrigin": {
+            "type": "string",
+            "maxLength": 10000,
+            "nullable": true,
+            "example": "تسمية كنعانية تعني بستان الكرم."
+          },
+          "historicalDistrict": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true,
+            "example": "قضاء القدس"
+          },
+          "historicalStatus": {
+            "type": "string",
+            "enum": [
+              "CURRENT",
+              "HISTORICAL",
+              "DEPOPULATED",
+              "DESTROYED",
+              "UNKNOWN"
+            ],
+            "example": "DEPOPULATED"
+          },
+          "localityType": {
+            "type": "string",
+            "enum": [
+              "CITY",
+              "TOWN",
+              "VILLAGE",
+              "HAMLET",
+              "OTHER"
+            ],
+            "example": "VILLAGE"
+          }
+        },
+        "required": [
+          "nameAr"
+        ]
+      },
+      "Evidence": {
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "example": 3
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 250,
+            "nullable": true,
+            "example": "All That Remains"
+          },
+          "publisher": {
+            "type": "string",
+            "maxLength": 180,
+            "nullable": true,
+            "example": "Institute for Palestine Studies"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2000,
+            "nullable": true,
+            "example": "https://palestine-studies.org/books/all-that-remains"
+          },
+          "publishedYear": {
+            "type": "integer",
+            "minimum": 1800,
+            "maximum": 2200,
+            "nullable": true,
+            "example": 1992
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 4000,
+            "example": "Verified on page 269; population census figures match mandate records."
+          }
+        },
+        "required": [
+          "note"
+        ]
+      },
+      "PopulationDraft": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "POPULATION"
+            ],
+            "example": "POPULATION"
+          },
+          "populationCount": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "example": 3180
+          },
+          "referenceYear": {
+            "type": "integer",
+            "minimum": 1800,
+            "maximum": 2200,
+            "example": 1945
+          },
+          "observationType": {
+            "type": "string",
+            "enum": [
+              "CENSUS",
+              "ESTIMATE",
+              "PROJECTION",
+              "UNKNOWN"
+            ],
+            "example": "CENSUS"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 10000,
+            "nullable": true,
+            "example": "Official Mandate survey statistics"
+          }
+        },
+        "required": [
+          "category",
+          "populationCount",
+          "referenceYear",
+          "observationType"
+        ]
+      },
+      "HistoryDraft": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "HISTORY"
+            ],
+            "example": "HISTORY"
+          },
+          "eventYear": {
+            "type": "integer",
+            "minimum": -10000,
+            "maximum": 2200,
+            "nullable": true,
+            "example": 1948
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 220,
+            "example": "معركة عين كارم"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 10000,
+            "example": "الدفاع البطولي لأهالي القرية والمتطوعين العرب قبل سقوطها."
+          }
+        },
+        "required": [
+          "category",
+          "title",
+          "description"
+        ]
+      },
+      "LandmarkDraft": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "LANDMARK"
+            ],
+            "example": "LANDMARK"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "كنيسة القديس يوحنا المعمدان"
+          },
+          "landmarkCategory": {
+            "type": "string",
+            "maxLength": 80,
+            "example": "RELIGIOUS"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 10000,
+            "example": "كنيسة بيزنطية وصليبية تاريخية شيدت على موقع كنيسة أقدم."
+          }
+        },
+        "required": [
+          "category",
+          "name",
+          "landmarkCategory",
+          "description"
+        ]
+      },
+      "NameDraft": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "ALTERNATIVE_NAME"
+            ],
+            "example": "ALTERNATIVE_NAME"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 180,
+            "example": "'Ain Karim"
+          },
+          "languageCode": {
+            "type": "string",
+            "enum": [
+              "ar",
+              "en"
+            ],
+            "example": "en"
+          },
+          "nameKind": {
+            "type": "string",
+            "enum": [
+              "FORMER",
+              "ALTERNATIVE",
+              "TRANSLITERATION"
+            ],
+            "example": "TRANSLITERATION"
+          }
+        },
+        "required": [
+          "category",
+          "name",
+          "languageCode",
+          "nameKind"
+        ]
+      },
+      "AgricultureDraft": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "AGRICULTURE"
+            ],
+            "example": "AGRICULTURE"
+          },
+          "itemName": {
+            "type": "string",
+            "maxLength": 150,
+            "example": "كروم العنب ومعاصر النبيذ والخل التاريخية"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 10000,
+            "nullable": true,
+            "example": "اشتهرت عين كارم بكرومها الجبلية ووفرة ينابيعها."
+          }
+        },
+        "required": [
+          "category",
+          "itemName"
+        ]
+      },
+      "FacilityDraft": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "FACILITY"
+            ],
+            "example": "FACILITY"
+          },
+          "facilityName": {
+            "type": "string",
+            "maxLength": 180,
+            "example": "مدرسة عين كارم الابتدائية للبنات"
+          },
+          "facilityType": {
+            "type": "string",
+            "maxLength": 90,
+            "example": "EDUCATION"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 10000,
+            "nullable": true,
+            "example": "مدرسة حكومية تأسست في العهد الانتدابي."
+          }
+        },
+        "required": [
+          "category",
+          "facilityName",
+          "facilityType"
+        ]
+      },
+      "FactDraft": {
+        "type": "object",
+        "discriminator": {
+          "propertyName": "category"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PopulationDraft"
+          },
+          {
+            "$ref": "#/components/schemas/HistoryDraft"
+          },
+          {
+            "$ref": "#/components/schemas/LandmarkDraft"
+          },
+          {
+            "$ref": "#/components/schemas/NameDraft"
+          },
+          {
+            "$ref": "#/components/schemas/AgricultureDraft"
+          },
+          {
+            "$ref": "#/components/schemas/FacilityDraft"
+          }
+        ]
+      },
+      "SubmitRequest": {
+        "type": "object",
+        "properties": {
+          "changeType": {
+            "type": "string",
+            "enum": [
+              "PROPOSE_VILLAGE",
+              "EDIT_VILLAGE",
+              "ADD_FACT",
+              "CORRECT_FACT"
+            ],
+            "example": "ADD_FACT"
+          },
+          "villageId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 42
+          },
+          "draft": {
+            "$ref": "#/components/schemas/VillageDraft"
+          },
+          "baseHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{32}$",
+            "example": "a3f5b7c891e44f801659972345bcdef0"
+          },
+          "fact": {
+            "$ref": "#/components/schemas/FactDraft"
+          },
+          "targetRecordId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 25
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/Evidence"
+          }
+        },
+        "required": [
+          "changeType",
+          "evidence"
+        ]
+      },
+      "SubmitResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 142
+          },
+          "status": {
+            "type": "string",
+            "example": "PENDING"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ]
+      },
+      "ReviewRequest": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "APPROVED",
+              "REJECTED"
+            ],
+            "example": "APPROVED"
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true,
+            "example": "Cross-referenced with 1945 Village Statistics Table 1."
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/Evidence"
+          }
+        },
+        "required": [
+          "decision"
+        ]
+      },
+      "RequestItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 142
+          },
+          "villageId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "example": 42
+          },
+          "editorId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 101
+          },
+          "editorName": {
+            "type": "string",
+            "example": "Basel Al-Araj"
+          },
+          "changeType": {
+            "type": "string",
+            "example": "ADD_FACT"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED"
+            ],
+            "example": "PENDING"
+          },
+          "proposedName": {
+            "type": "string",
+            "nullable": true,
+            "example": "عين كارم"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-24T05:00:00Z"
+          },
+          "decision": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "reviewComment": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "reviewedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null
+          },
+          "reviewerId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "example": null
+          },
+          "reviewerName": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "category": {
+            "type": "string",
+            "nullable": true,
+            "example": "POPULATION"
+          },
+          "sourceId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "example": 3
+          }
+        },
+        "required": [
+          "id",
+          "editorId",
+          "editorName",
+          "changeType",
+          "status",
+          "createdAt"
+        ]
+      },
+      "RequestDetailResponse": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "$ref": "#/components/schemas/RequestItem"
+          },
+          "proposed": {
+            "$ref": "#/components/schemas/VillageDraft"
+          },
+          "current": {
+            "$ref": "#/components/schemas/VillageDraft"
+          },
+          "conflict": {
+            "type": "boolean",
+            "example": false
+          },
+          "fact": {
+            "$ref": "#/components/schemas/FactDraft"
+          },
+          "targetRecordId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "example": null
+          },
+          "baseline": {
+            "type": "string",
+            "nullable": true,
+            "example": "a3f5b7c891e44f801659972345bcdef0"
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "currentFact": {
+            "type": "object",
+            "nullable": true
+          },
+          "publication": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "request",
+          "conflict"
+        ]
+      },
+      "RequestPageResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequestItem"
+            }
+          },
+          "number": {
+            "type": "integer",
+            "example": 0
+          },
+          "size": {
+            "type": "integer",
+            "example": 20
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64",
+            "example": 48
+          },
+          "totalPages": {
+            "type": "integer",
+            "example": 3
+          },
+          "first": {
+            "type": "boolean",
+            "example": true
+          },
+          "last": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "content",
+          "number",
+          "size",
+          "totalElements",
+          "totalPages",
+          "first",
+          "last"
+        ]
+      },
+      "PublishedFactResponse": {
+        "type": "object",
+        "properties": {
+          "villageId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 42
+          },
+          "category": {
+            "type": "string",
+            "example": "POPULATION"
+          },
+          "recordId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 25
+          },
+          "sourceId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 3
+          },
+          "fact": {
+            "$ref": "#/components/schemas/FactDraft"
+          },
+          "baseline": {
+            "type": "string",
+            "example": "a3f5b7c891e44f801659972345bcdef0"
+          }
+        },
+        "required": [
+          "villageId",
+          "category",
+          "recordId",
+          "sourceId",
+          "fact",
+          "baseline"
+        ]
+      },
+      "NameEvidence": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "example": "WIKIDATA"
+          },
+          "externalId": {
+            "type": "string",
+            "example": "Q12188448"
+          },
+          "canonicalAr": {
+            "type": "string",
+            "nullable": true,
+            "example": "عين كارم"
+          },
+          "canonicalEn": {
+            "type": "string",
+            "nullable": true,
+            "example": "Ein Karem"
+          },
+          "aliasesAr": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "عين كرم",
+              "عين كرام"
+            ]
+          },
+          "aliasesEn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "Ain Karim",
+              "'Ayn Karim"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1987654321
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "example": "Wikidata Q12188448"
+              },
+              "publisher": {
+                "type": "string",
+                "example": "Wikimedia Foundation"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "example": "https://www.wikidata.org/wiki/Q12188448"
+              },
+              "retrievedOn": {
+                "type": "string",
+                "format": "date",
+                "example": "2026-11-24"
+              },
+              "license": {
+                "type": "string",
+                "example": "CC0-1.0"
+              }
+            },
+            "required": [
+              "title",
+              "publisher",
+              "url",
+              "retrievedOn",
+              "license"
+            ]
+          }
+        },
+        "required": [
+          "provider",
+          "externalId",
+          "revision",
+          "source"
+        ]
+      },
+      "SuggestedEvidence": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "Wikidata Q12188448"
+          },
+          "publisher": {
+            "type": "string",
+            "example": "Wikimedia Foundation"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "example": "https://www.wikidata.org/wiki/Q12188448"
+          },
+          "note": {
+            "type": "string",
+            "example": "Wikidata Q12188448 revision 1987654321; retrieved 2026-11-24; structured data CC0-1.0."
+          }
+        },
+        "required": [
+          "title",
+          "publisher",
+          "url",
+          "note"
+        ]
+      },
+      "WikidataEvidenceResponse": {
+        "type": "object",
+        "properties": {
+          "villageId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 42
+          },
+          "requiresHumanReview": {
+            "type": "boolean",
+            "example": true
+          },
+          "evidence": {
+            "$ref": "#/components/schemas/NameEvidence"
+          },
+          "suggestedEvidence": {
+            "$ref": "#/components/schemas/SuggestedEvidence"
+          }
+        },
+        "required": [
+          "villageId",
+          "requiresHumanReview",
+          "evidence",
+          "suggestedEvidence"
+        ]
+      },
+      "Person": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "displayName": {
+            "type": "string",
+            "example": "Admin Qaryati"
+          }
+        },
+        "required": [
+          "id",
+          "displayName"
+        ]
+      },
+      "ClassificationRequest": {
+        "type": "object",
+        "properties": {
+          "sourceType": {
+            "type": "string",
+            "enum": [
+              "OFFICIAL_STATISTICS",
+              "GOVERNMENT_RECORD",
+              "ARCHIVAL_DOCUMENT",
+              "ACADEMIC_PUBLICATION",
+              "REFERENCE_WORK",
+              "GEOGRAPHIC_DATABASE",
+              "NEWS_MEDIA",
+              "ORAL_TESTIMONY",
+              "COMMUNITY_CONTRIBUTION",
+              "OTHER"
+            ],
+            "example": "REFERENCE_WORK"
+          },
+          "provenanceLevel": {
+            "type": "string",
+            "enum": [
+              "PRIMARY",
+              "SECONDARY",
+              "TERTIARY"
+            ],
+            "example": "SECONDARY"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true,
+            "example": "Major comprehensive gazetteer on 1948 depopulated villages."
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "example": "Standard reference by Walid Khalidi, Institute for Palestine Studies."
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "example": 1
+          }
+        },
+        "required": [
+          "sourceType",
+          "provenanceLevel",
+          "reason"
+        ]
+      },
+      "Classification": {
+        "type": "object",
+        "properties": {
+          "sourceType": {
+            "type": "string",
+            "example": "REFERENCE_WORK"
+          },
+          "provenanceLevel": {
+            "type": "string",
+            "example": "SECONDARY"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "example": "Major comprehensive gazetteer on 1948 depopulated villages."
+          },
+          "classifiedBy": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "classifiedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-20T10:00:00Z"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64",
+            "example": 2
+          }
+        },
+        "required": [
+          "sourceType",
+          "provenanceLevel",
+          "classifiedBy",
+          "classifiedAt",
+          "version"
+        ]
+      },
+      "ClassificationChange": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 12
+          },
+          "previousType": {
+            "type": "string",
+            "nullable": true,
+            "example": "COMMUNITY_CONTRIBUTION"
+          },
+          "previousLevel": {
+            "type": "string",
+            "nullable": true,
+            "example": "TERTIARY"
+          },
+          "newType": {
+            "type": "string",
+            "example": "REFERENCE_WORK"
+          },
+          "newLevel": {
+            "type": "string",
+            "example": "SECONDARY"
+          },
+          "reason": {
+            "type": "string",
+            "example": "Updated after peer review confirming publisher credentials."
+          },
+          "changedBy": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "changedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-20T10:00:00Z"
+          }
+        },
+        "required": [
+          "id",
+          "newType",
+          "newLevel",
+          "reason",
+          "changedBy",
+          "changedAt"
+        ]
+      },
+      "SourceSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 3
+          },
+          "title": {
+            "type": "string",
+            "example": "All That Remains"
+          },
+          "publisher": {
+            "type": "string",
+            "nullable": true,
+            "example": "Institute for Palestine Studies"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "example": "https://palestine-studies.org/books/all-that-remains"
+          },
+          "publishedYear": {
+            "type": "integer",
+            "nullable": true,
+            "example": 1992
+          },
+          "sourceType": {
+            "type": "string",
+            "example": "REFERENCE_WORK"
+          },
+          "provenanceLevel": {
+            "type": "string",
+            "example": "SECONDARY"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": []
+          },
+          "usageCount": {
+            "type": "integer",
+            "format": "int64",
+            "example": 418
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "sourceType",
+          "provenanceLevel",
+          "issues",
+          "usageCount"
+        ]
+      },
+      "SourceSummaryPageResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceSummary"
+            }
+          },
+          "number": {
+            "type": "integer",
+            "example": 0
+          },
+          "size": {
+            "type": "integer",
+            "example": 20
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64",
+            "example": 85
+          },
+          "totalPages": {
+            "type": "integer",
+            "example": 5
+          },
+          "first": {
+            "type": "boolean",
+            "example": true
+          },
+          "last": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "content",
+          "number",
+          "size",
+          "totalElements",
+          "totalPages",
+          "first",
+          "last"
+        ]
+      },
+      "SourceProvenanceResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 3
+          },
+          "title": {
+            "type": "string",
+            "example": "All That Remains"
+          },
+          "publisher": {
+            "type": "string",
+            "nullable": true,
+            "example": "Institute for Palestine Studies"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "example": "https://palestine-studies.org/books/all-that-remains"
+          },
+          "publishedYear": {
+            "type": "integer",
+            "nullable": true,
+            "example": 1992
+          },
+          "retrievedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "example": "2026-11-01"
+          },
+          "license": {
+            "type": "string",
+            "nullable": true,
+            "example": "All Rights Reserved - Used for Academic Reference"
+          },
+          "classification": {
+            "$ref": "#/components/schemas/Classification"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": []
+          },
+          "usage": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": {
+              "villages": 418,
+              "village_names": 620,
+              "village_history": 380,
+              "village_landmarks": 150
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassificationChange"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "issues",
+          "usage",
+          "history"
+        ]
+      },
+      "MissingSource": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "example": "POPULATION"
+          },
+          "villageId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 88
+          },
+          "villageNameAr": {
+            "type": "string",
+            "example": "القسطل"
+          },
+          "recordId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 14
+          },
+          "label": {
+            "type": "string",
+            "example": "تعداد 1931: 90 نسمة"
+          }
+        },
+        "required": [
+          "category",
+          "villageId",
+          "villageNameAr",
+          "recordId",
+          "label"
+        ]
+      },
+      "MissingSourcePageResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MissingSource"
+            }
+          },
+          "number": {
+            "type": "integer",
+            "example": 0
+          },
+          "size": {
+            "type": "integer",
+            "example": 20
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64",
+            "example": 18
+          },
+          "totalPages": {
+            "type": "integer",
+            "example": 1
+          },
+          "first": {
+            "type": "boolean",
+            "example": true
+          },
+          "last": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "content",
+          "number",
+          "size",
+          "totalElements",
+          "totalPages",
+          "first",
+          "last"
+        ]
+      },
+      "IncompleteLocality": {
+        "type": "object",
+        "properties": {
+          "villageId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 204
+          },
+          "nameAr": {
+            "type": "string",
+            "example": "خربة اللوز"
+          },
+          "nameEn": {
+            "type": "string",
+            "nullable": true,
+            "example": "Khirbat al-Lawz"
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "example": [
+              "COORDINATES",
+              "NAME_ORIGIN"
+            ]
+          }
+        },
+        "required": [
+          "villageId",
+          "nameAr",
+          "missing"
+        ]
+      },
+      "IncompleteLocalityPageResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IncompleteLocality"
+            }
+          },
+          "number": {
+            "type": "integer",
+            "example": 0
+          },
+          "size": {
+            "type": "integer",
+            "example": 20
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64",
+            "example": 12
+          },
+          "totalPages": {
+            "type": "integer",
+            "example": 1
+          },
+          "first": {
+            "type": "boolean",
+            "example": true
+          },
+          "last": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "content",
+          "number",
+          "size",
+          "totalElements",
+          "totalPages",
+          "first",
+          "last"
+        ]
+      },
+      "ConflictFlag": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "example": 5
+          },
+          "villageId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 42
+          },
+          "villageNameAr": {
+            "type": "string",
+            "example": "عين كارم"
+          },
+          "category": {
+            "type": "string",
+            "example": "POPULATION"
+          },
+          "conflictType": {
+            "type": "string",
+            "example": "DISCREPANT_YEAR_POPULATION"
+          },
+          "recordIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": [
+              25,
+              29
+            ]
+          },
+          "details": {
+            "type": "object",
+            "example": {
+              "year": 1945,
+              "records": [
+                {
+                  "id": 25,
+                  "count": 3180,
+                  "source": "Village Statistics 1945"
+                },
+                {
+                  "id": 29,
+                  "count": 2800,
+                  "source": "British Mandate Census Report"
+                }
+              ]
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "CORRECTION_REQUESTED",
+              "DISMISSED",
+              "RESOLVED"
+            ],
+            "example": "OPEN"
+          },
+          "detectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-23T14:00:00Z"
+          },
+          "lastDetectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-24T04:00:00Z"
+          },
+          "reviewedBy": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "reviewedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null
+          },
+          "reviewNote": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          },
+          "linkedRequestId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "example": null
+          },
+          "obsoleteAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "id",
+          "villageId",
+          "villageNameAr",
+          "category",
+          "conflictType",
+          "recordIds",
+          "status",
+          "detectedAt",
+          "lastDetectedAt"
+        ]
+      },
+      "ConflictFlagPageResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConflictFlag"
+            }
+          },
+          "number": {
+            "type": "integer",
+            "example": 0
+          },
+          "size": {
+            "type": "integer",
+            "example": 20
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64",
+            "example": 7
+          },
+          "totalPages": {
+            "type": "integer",
+            "example": 1
+          },
+          "first": {
+            "type": "boolean",
+            "example": true
+          },
+          "last": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "content",
+          "number",
+          "size",
+          "totalElements",
+          "totalPages",
+          "first",
+          "last"
+        ]
+      },
+      "ConflictReviewRequest": {
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string",
+            "enum": [
+              "DISMISSED",
+              "CORRECTION_REQUESTED"
+            ],
+            "example": "CORRECTION_REQUESTED"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "example": "Requires submission of archival source to resolve discrepancy."
+          },
+          "linkedRequestId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "example": 142
+          }
+        },
+        "required": [
+          "decision",
+          "note"
+        ]
+      },
+      "ScanResultResponse": {
+        "type": "object",
+        "properties": {
+          "detected": {
+            "type": "integer",
+            "format": "int64",
+            "example": 14
+          },
+          "newFlags": {
+            "type": "integer",
+            "format": "int64",
+            "example": 3
+          },
+          "obsoleteFlags": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1
+          },
+          "openFlags": {
+            "type": "integer",
+            "format": "int64",
+            "example": 10
+          }
+        },
+        "required": [
+          "detected",
+          "newFlags",
+          "obsoleteFlags",
+          "openFlags"
+        ]
+      },
+      "ProposalConflictsResponse": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 142
+          },
+          "category": {
+            "type": "string",
+            "example": "POPULATION"
+          },
+          "status": {
+            "type": "string",
+            "example": "PENDING"
+          },
+          "targetRecordId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true,
+            "example": 25
+          },
+          "conflictingRecords": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "recordId": {
+                  "type": "integer",
+                  "format": "int64",
+                  "example": 29
+                },
+                "values": {
+                  "type": "object",
+                  "example": {
+                    "populationCount": 2800,
+                    "referenceYear": 1945
+                  }
+                },
+                "sourceId": {
+                  "type": "integer",
+                  "format": "int64",
+                  "example": 5
+                }
+              },
+              "required": [
+                "recordId",
+                "values"
+              ]
+            }
+          },
+          "unresolvedFlags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConflictFlag"
+            }
+          }
+        },
+        "required": [
+          "requestId",
+          "category",
+          "status",
+          "conflictingRecords",
+          "unresolvedFlags"
+        ]
+      },
+      "QualitySummaryResponse": {
+        "type": "object",
+        "properties": {
+          "localities": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1050
+          },
+          "incompleteLocalities": {
+            "type": "integer",
+            "format": "int64",
+            "example": 12
+          },
+          "localitiesWithoutSourceLinks": {
+            "type": "integer",
+            "format": "int64",
+            "example": 4
+          },
+          "recordsMissingSources": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "example": {
+              "POPULATION": 8,
+              "HISTORY": 5,
+              "LANDMARK": 3,
+              "ALTERNATIVE_NAME": 2
+            }
+          },
+          "sources": {
+            "type": "integer",
+            "format": "int64",
+            "example": 85
+          },
+          "unclassifiedSources": {
+            "type": "integer",
+            "format": "int64",
+            "example": 6
+          },
+          "sourcesWithProvenanceIssues": {
+            "type": "integer",
+            "format": "int64",
+            "example": 2
+          },
+          "openConflicts": {
+            "type": "integer",
+            "format": "int64",
+            "example": 8
+          },
+          "correctionRequestedConflicts": {
+            "type": "integer",
+            "format": "int64",
+            "example": 3
+          }
+        },
+        "required": [
+          "localities",
+          "incompleteLocalities",
+          "localitiesWithoutSourceLinks",
+          "recordsMissingSources",
+          "sources",
+          "unclassifiedSources",
+          "sourcesWithProvenanceIssues",
+          "openConflicts",
+          "correctionRequestedConflicts"
+        ]
+      },
+      "Version": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 140
+          },
+          "category": {
+            "type": "string",
+            "example": "POPULATION"
+          },
+          "changeType": {
+            "type": "string",
+            "example": "CORRECT_FACT"
+          },
+          "recordId": {
+            "type": "integer",
+            "format": "int64",
+            "example": 25
+          },
+          "version": {
+            "type": "integer",
+            "format": "int64",
+            "example": 3
+          },
+          "contributor": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "reviewer": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-22T08:00:00Z"
+          },
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-22T10:00:00Z"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-11-22T10:00:00Z"
+          },
+          "changeReason": {
+            "type": "string",
+            "example": "Corrected reference year from 1944 to 1945 based on official survey."
+          },
+          "evidence": {
+            "type": "object",
+            "properties": {
+              "sourceId": {
+                "type": "integer",
+                "format": "int64",
+                "example": 3
+              },
+              "title": {
+                "type": "string",
+                "example": "All That Remains"
+              },
+              "publisher": {
+                "type": "string",
+                "example": "Institute for Palestine Studies"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "example": "https://palestine-studies.org"
+              },
+              "publishedYear": {
+                "type": "integer",
+                "example": 1992
+              },
+              "sourceType": {
+                "type": "string",
+                "example": "REFERENCE_WORK"
+              },
+              "provenanceLevel": {
+                "type": "string",
+                "example": "SECONDARY"
+              },
+              "note": {
+                "type": "string",
+                "example": "Page 269 confirms 1945 mandate figures."
+              }
+            },
+            "required": [
+              "title",
+              "note"
+            ]
+          },
+          "snapshotAvailable": {
+            "type": "boolean",
+            "example": true
+          },
+          "before": {
+            "type": "object",
+            "example": {
+              "populationCount": 3100,
+              "referenceYear": 1944
+            }
+          },
+          "after": {
+            "type": "object",
+            "example": {
+              "populationCount": 3180,
+              "referenceYear": 1945
+            }
+          }
+        },
+        "required": [
+          "requestId",
+          "category",
+          "changeType",
+          "recordId",
+          "version",
+          "contributor",
+          "reviewer",
+          "submittedAt",
+          "approvedAt",
+          "publishedAt",
+          "snapshotAvailable"
+        ]
+      },
+      "VersionPageResponse": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Version"
+            }
+          },
+          "number": {
+            "type": "integer",
+            "example": 0
+          },
+          "size": {
+            "type": "integer",
+            "example": 20
+          },
+          "totalElements": {
+            "type": "integer",
+            "format": "int64",
+            "example": 14
+          },
+          "totalPages": {
+            "type": "integer",
+            "example": 1
+          },
+          "first": {
+            "type": "boolean",
+            "example": true
+          },
+          "last": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "content",
+          "number",
+          "size",
+          "totalElements",
+          "totalPages",
+          "first",
+          "last"
+        ]
+      },
+      "GovernorateCount": {
+        "type": "object",
+        "properties": {
+          "governorate": {
+            "type": "string",
+            "example": "القدس"
+          },
+          "villages": {
+            "type": "integer",
+            "format": "int64",
+            "example": 58
+          }
+        },
+        "required": [
+          "governorate",
+          "villages"
+        ]
+      },
+      "PopulationYearCount": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "example": 1945
+          },
+          "records": {
+            "type": "integer",
+            "format": "int64",
+            "example": 450
+          },
+          "villages": {
+            "type": "integer",
+            "format": "int64",
+            "example": 435
+          }
+        },
+        "required": [
+          "year",
+          "records",
+          "villages"
+        ]
+      },
+      "ClassificationCount": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string",
+            "example": "DEPOPULATED"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64",
+            "example": 418
+          }
+        },
+        "required": [
+          "value",
+          "count"
+        ]
+      },
+      "PopulationSourceCount": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "integer",
+            "example": 1945
+          },
+          "observationType": {
+            "type": "string",
+            "example": "CENSUS"
+          },
+          "sourceTitle": {
+            "type": "string",
+            "example": "Village Statistics of 1945"
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri",
+            "nullable": true,
+            "example": "https://palestine-studies.org"
+          },
+          "records": {
+            "type": "integer",
+            "format": "int64",
+            "example": 450
+          },
+          "localities": {
+            "type": "integer",
+            "format": "int64",
+            "example": 435
+          }
+        },
+        "required": [
+          "year",
+          "observationType",
+          "sourceTitle",
+          "records",
+          "localities"
+        ]
+      },
+      "StatisticsOverviewResponse": {
+        "type": "object",
+        "properties": {
+          "totalVillages": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1050
+          },
+          "villagesWithCoordinates": {
+            "type": "integer",
+            "format": "int64",
+            "example": 980
+          },
+          "locatedVillages": {
+            "type": "integer",
+            "format": "int64",
+            "example": 980
+          },
+          "villagesWithPopulationRecords": {
+            "type": "integer",
+            "format": "int64",
+            "example": 720
+          },
+          "villagesWithPopulation": {
+            "type": "integer",
+            "format": "int64",
+            "example": 720
+          },
+          "populationRecords": {
+            "type": "integer",
+            "format": "int64",
+            "example": 2450
+          },
+          "historicalEvents": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1120
+          },
+          "historyEvents": {
+            "type": "integer",
+            "format": "int64",
+            "example": 1120
+          },
+          "landmarks": {
+            "type": "integer",
+            "format": "int64",
+            "example": 890
+          },
+          "sources": {
+            "type": "integer",
+            "format": "int64",
+            "example": 85
+          },
+          "villageSourceReferences": {
+            "type": "integer",
+            "format": "int64",
+            "example": 3200
+          },
+          "villagesWithHistory": {
+            "type": "integer",
+            "format": "int64",
+            "example": 640
+          },
+          "verifiedCoordinates": {
+            "type": "integer",
+            "format": "int64",
+            "example": 920
+          },
+          "villagesByGovernorate": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GovernorateCount"
+            }
+          },
+          "populationByYear": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PopulationYearCount"
+            }
+          },
+          "localityTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassificationCount"
+            }
+          },
+          "historicalStatuses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassificationCount"
+            }
+          },
+          "historicalDistricts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GovernorateCount"
+            }
+          },
+          "populationBySource": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PopulationSourceCount"
+            }
+          }
+        },
+        "required": [
+          "totalVillages",
+          "villagesWithCoordinates",
+          "locatedVillages",
+          "villagesWithPopulationRecords",
+          "villagesWithPopulation",
+          "populationRecords",
+          "historicalEvents",
+          "historyEvents",
+          "landmarks",
+          "sources",
+          "villageSourceReferences",
+          "villagesWithHistory",
+          "verifiedCoordinates",
+          "villagesByGovernorate",
+          "populationByYear",
+          "localityTypes",
+          "historicalStatuses",
+          "historicalDistricts",
+          "populationBySource"
+        ]
+      }
+    },
+    "responses": {}
+  },
+  "paths": {
+    "/villages": {
+      "get": {
+        "tags": [
+          "Villages"
+        ],
+        "summary": "Compatibility village list",
+        "description": "Returns a compatibility array of villages ordered by ID, capped at 1,000 items. For complete enumeration with pagination, filtering, and normalization, use `/villages/search`.",
+        "responses": {
+          "200": {
+            "description": "Successful retrieval of compatibility village list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VillageResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/villages/{id}": {
+      "get": {
+        "tags": [
+          "Villages"
+        ],
+        "summary": "Get village by ID",
+        "description": "Retrieves core village information and locality metadata for the specified unique identifier.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Primary key ID of the village",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 42
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Village found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VillageResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Village not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/villages/search": {
+      "get": {
+        "tags": [
+          "Villages"
+        ],
+        "summary": "Advanced directory search",
+        "description": "Searches Palestinian villages with dynamic criteria using the Spring Data JPA Specification pattern. Supports Arabic orthographic and NFKC normalization (alif/yaa/taa marbuta), literal SQL wildcard escaping, canonical and alias matching, and composite multi-facet filtering (governorate, locality type, historical status, historical district).",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "description": "Search term matched against Arabic and English canonical and alias names",
+            "schema": {
+              "type": "string",
+              "maxLength": 180,
+              "example": "عين"
+            }
+          },
+          {
+            "name": "governorate",
+            "in": "query",
+            "description": "Governorate name in Arabic or English",
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "example": "القدس"
+            }
+          },
+          {
+            "name": "localityType",
+            "in": "query",
+            "description": "Locality classification type",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CITY",
+                "TOWN",
+                "VILLAGE",
+                "HAMLET",
+                "OTHER",
+                ""
+              ],
+              "example": "VILLAGE"
+            }
+          },
+          {
+            "name": "historicalStatus",
+            "in": "query",
+            "description": "Historical existence status",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CURRENT",
+                "HISTORICAL",
+                "DEPOPULATED",
+                "DESTROYED",
+                "UNKNOWN",
+                ""
+              ],
+              "example": "DEPOPULATED"
+            }
+          },
+          {
+            "name": "historicalDistrict",
+            "in": "query",
+            "description": "Historical British Mandate district name",
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "example": "قضاء القدس"
+            }
+          },
+          {
+            "name": "match",
+            "in": "query",
+            "description": "String matching mode",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CONTAINS",
+                "EXACT",
+                "PREFIX"
+              ],
+              "default": "CONTAINS"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Zero-based page index",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "Number of records per page (1-50)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 6
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "description": "Sort field name",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "id",
+                "nameAr",
+                "nameEn",
+                "governorate"
+              ],
+              "default": "nameAr"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "description": "Sort ordering direction",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ASC",
+                "DESC"
+              ],
+              "default": "ASC"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paged search results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VillagePageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid search parameters or unallowed filter enum value",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/villages/identity-candidates": {
+      "get": {
+        "tags": [
+          "Villages"
+        ],
+        "summary": "Discover identity candidates",
+        "description": "Read-only discovery of published canonical and alias village identities for disambiguation. Returns stable village IDs, coordinates, and documented external IDs (Wikidata). Never merges or mutates records.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": true,
+            "description": "Exact or normalized locality name",
+            "schema": {
+              "type": "string",
+              "maxLength": 180,
+              "example": "عين كارم"
+            }
+          },
+          {
+            "name": "governorate",
+            "in": "query",
+            "description": "Optional governorate filter",
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "default": ""
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of candidate records (1-20)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Candidate list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidatesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing name or invalid limit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/villages/{villageId}/profile": {
+      "get": {
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "Get full village profile",
+        "description": "Retrieves comprehensive profile including base geographical fields, alternative names, chronological population censuses, historical events, landmarks, sources, agriculture, facilities, verified location source, and revision snapshot hash.",
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "description": "Village ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 42
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Complete profile data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VillageProfileResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Village not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/villages/{villageId}/names": {
+      "get": {
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "Get alternative names",
+        "description": "Returns documented former, alternative, and transliterated names with source citations.",
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 42
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of names",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/NameItem"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Village not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/villages/{villageId}/population": {
+      "get": {
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "Get population records",
+        "description": "Returns chronological population observations (censuses, estimates, projections) with source citations.",
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 42
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of population records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PopulationItem"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Village not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/villages/{villageId}/population/latest": {
+      "get": {
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "Get latest population record",
+        "description": "Returns the most recent population observation. Returns 204 No Content if no records exist.",
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 42
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Latest population record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PopulationItem"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No population records exist for this village"
+          },
+          "404": {
+            "description": "Village not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/villages/{villageId}/history": {
+      "get": {
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "Get historical timeline",
+        "description": "Returns documented historical events and timeline milestones with source citations.",
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 42
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of historical events",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/HistoryItem"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Village not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/villages/{villageId}/landmarks": {
+      "get": {
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "Get landmarks",
+        "description": "Returns architectural, religious, and natural landmarks with source citations.",
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 42
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of landmarks",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/LandmarkItem"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Village not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/villages/{villageId}/sources": {
+      "get": {
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "Get bibliography and sources",
+        "description": "Returns cited books, archival documents, gazetteers, and academic studies referenced by this village.",
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 42
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of sources",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SourceItem"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Village not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/villages/{villageId}/facts/{category}/{recordId}": {
+      "get": {
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "Inspect published typed fact",
+        "description": "Retrieves an exact published relational fact record with its category baseline hash and source citation. Supports POPULATION, HISTORY, LANDMARK, ALTERNATIVE_NAME, AGRICULTURE, FACILITY.",
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 42
+            }
+          },
+          {
+            "name": "category",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "POPULATION",
+                "HISTORY",
+                "LANDMARK",
+                "ALTERNATIVE_NAME",
+                "AGRICULTURE",
+                "FACILITY"
+              ],
+              "example": "POPULATION"
+            }
+          },
+          {
+            "name": "recordId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published fact detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishedFactResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Fact or village not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/villages/map": {
+      "get": {
+        "tags": [
+          "Map"
+        ],
+        "summary": "Bounded map markers",
+        "description": "Returns lightweight locality objects for interactive map display. Includes coordinate availability flag, total and located counts, and unique governorate list.",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "governorate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "localityType",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "historicalStatus",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "historicalDistrict",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 1000,
+              "minimum": 1
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0,
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Map markers payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MapResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid parameters",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/villages/{id}/nearby": {
+      "get": {
+        "tags": [
+          "Map"
+        ],
+        "summary": "Proximity search within radius",
+        "description": "Calculates great-circle distance (Haversine) from origin village coordinates to other located villages within the specified radius (0.1 to 200 km).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 42
+            }
+          },
+          {
+            "name": "radiusKm",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "format": "double",
+              "default": 20.0,
+              "minimum": 0.1,
+              "maximum": 200.0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Nearby villages ordered by distance ascending",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearbyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid radius",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Origin village not found or has no coordinates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Register new account",
+        "description": "Registers a new user account with default role `VISITOR`. Enforces email uniqueness and password complexity policy (minimum 12 characters).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Account created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or weak password",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email already registered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Authenticate user",
+        "description": "Authenticates user credentials using constant-time BCrypt matching. Returns Bearer accessToken and sets HttpOnly `qaryati_session` cookie.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Authentication successful",
+            "headers": {
+              "Set-Cookie": {
+                "description": "HttpOnly SameSite session cookie",
+                "schema": {
+                  "type": "string",
+                  "example": "qaryati_session=...; Path=/; HttpOnly; SameSite=Strict"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid email or password or account deactivated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/session": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Check session status",
+        "description": "Probes current session status for UI hydration. Always returns 200 with `{ authenticated: false, user: null }` for visitors rather than an error.",
+        "responses": {
+          "200": {
+            "description": "Session status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Get authenticated user profile",
+        "description": "Returns user record for the authenticated session. Never exposes password hash.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current user profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated or session expired",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "Authentication"
+        ],
+        "summary": "Logout user",
+        "description": "Revokes the active session token in the database and clears the HttpOnly cookie.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Session successfully terminated"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          }
+        }
+      }
+    },
+    "/admin/overview": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Admin system overview",
+        "description": "Returns platform totals (users, localities, contributions, moderation decisions), recent audit logs, and daily activity timeline for 1 to 90 days.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 90,
+              "default": 7
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Admin overview metrics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminOverviewResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires ADMIN role"
+          }
+        }
+      }
+    },
+    "/admin/users": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Paged user management list",
+        "description": "Queries platform user accounts with search term `q`, `role`, and `active` filters.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "VISITOR",
+                "EDITOR",
+                "VERIFIER",
+                "ADMIN"
+              ]
+            }
+          },
+          {
+            "name": "active",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paged user list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserPageResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires ADMIN role"
+          }
+        }
+      }
+    },
+    "/admin/users/{id}/role": {
+      "patch": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Change user role",
+        "description": "Updates account authorization role. Enforces PostgreSQL advisory lock 71311, prevents demoting the last active administrator, increments account version, audits the change, and invalidates target sessions.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 101
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeRoleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User role updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUser"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid role or self-demotion attempted"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires ADMIN role"
+          },
+          "404": {
+            "description": "User not found"
+          },
+          "409": {
+            "description": "Optimistic locking conflict (stale expectedVersion)"
+          }
+        }
+      }
+    },
+    "/admin/users/{id}/active": {
+      "patch": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Activate/deactivate account",
+        "description": "Toggles account activation status with mandatory reason and version check. Deactivation revokes active sessions immediately.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 101
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountChangeRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Account status updated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUser"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing reason or cannot deactivate last active administrator"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires ADMIN role"
+          },
+          "404": {
+            "description": "User not found"
+          },
+          "409": {
+            "description": "Optimistic locking conflict (stale expectedVersion)"
+          }
+        }
+      }
+    },
+    "/admin/contributions": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Search all contributions",
+        "description": "Paged administrative query across contribution requests with status, village, and contributor filtering.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "APPROVED",
+                "REJECTED"
+              ]
+            }
+          },
+          {
+            "name": "villageId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "contributorId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "-id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paged contribution items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestPageResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires ADMIN role"
+          }
+        }
+      }
+    },
+    "/admin/audit": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Security & governance audit trail",
+        "description": "Queryable log of system actions (ROLE_CHANGED, ACCOUNT_CHANGED, SUBMITTED, APPROVED, REJECTED, LOCALITY_IMPORT, SHARED_EXPORT, SHARED_IMPORT).",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ROLE_CHANGED",
+                "ACCOUNT_CHANGED",
+                "SUBMITTED",
+                "APPROVED",
+                "REJECTED",
+                "LOCALITY_IMPORT",
+                "SHARED_EXPORT",
+                "SHARED_IMPORT"
+              ]
+            }
+          },
+          {
+            "name": "actorId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "targetType",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "USER",
+                "CONTRIBUTION",
+                "IMPORT_RUN",
+                "SHARED_RUN"
+              ]
+            }
+          },
+          {
+            "name": "targetId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "-occurredAt"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paged audit records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminActivityPageResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires ADMIN role"
+          }
+        }
+      }
+    },
+    "/admin/data-quality": {
+      "get": {
+        "tags": [
+          "Administration"
+        ],
+        "summary": "Administrative quality signals",
+        "description": "Summary counts of quality signals (incomplete, missing evidence, unverified location, duplicates) with paged records.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "issue",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ALL",
+                "INCOMPLETE",
+                "MISSING_EVIDENCE",
+                "UNVERIFIED_LOCATION",
+                "POSSIBLE_DUPLICATES"
+              ],
+              "default": "ALL"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Quality signals overview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminQualityOverviewResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires ADMIN role"
+          }
+        }
+      }
+    },
+    "/edit-requests": {
+      "post": {
+        "tags": [
+          "Contributions"
+        ],
+        "summary": "Submit contribution proposal",
+        "description": "Submits crowdsourced village draft or typed relational fact (ADD_FACT or CORRECT_FACT). Uses optimistic locking hash (`baseHash`) to prevent lost updates. Never publishes directly.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Proposal queued for review",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubmitResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Validation error or invalid draft payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "409": {
+            "description": "Optimistic locking conflict (baseline hash mismatch)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/edit-requests/mine": {
+      "get": {
+        "tags": [
+          "Contributions"
+        ],
+        "summary": "List own proposals",
+        "description": "Returns contribution proposals submitted by the current user.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of user proposals",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RequestItem"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          }
+        }
+      }
+    },
+    "/edit-requests/pending": {
+      "get": {
+        "tags": [
+          "Contributions"
+        ],
+        "summary": "List pending review queue",
+        "description": "Returns pending contribution proposals awaiting moderation.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pending proposals",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RequestItem"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires VERIFIER or ADMIN role"
+          }
+        }
+      }
+    },
+    "/edit-requests/{id}": {
+      "get": {
+        "tags": [
+          "Contributions"
+        ],
+        "summary": "Get proposal detail & baseline diff",
+        "description": "Retrieves complete proposal details including proposed values, current values, baseline hash, evidence, and conflict flags. Accessible to proposal owner, VERIFIER, and ADMIN.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 142
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proposal detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestDetailResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Unauthorized access to other user's proposal"
+          },
+          "404": {
+            "description": "Proposal not found"
+          }
+        }
+      }
+    },
+    "/edit-requests/{id}/review": {
+      "post": {
+        "tags": [
+          "Contributions"
+        ],
+        "summary": "Moderate proposal (Approve / Reject)",
+        "description": "Records moderation decision. Enforces independent review (contributor cannot review own proposal). On approval, publishes atomically using the Strategy Pattern and records version audit snapshot.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 142
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Proposal reviewed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RequestItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Self-review forbidden or request not in PENDING status"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires VERIFIER or ADMIN role"
+          },
+          "404": {
+            "description": "Proposal not found"
+          },
+          "409": {
+            "description": "Conflict during publication (stale baseline)"
+          }
+        }
+      }
+    },
+    "/edit-requests/evidence/wikidata/{villageId}": {
+      "get": {
+        "tags": [
+          "Contributions"
+        ],
+        "summary": "External Wikidata candidate discovery",
+        "description": "Discovers name candidates and metadata from Wikidata for a village with documented external ID. Powered by the resilient Decorator Pattern (HttpWikidataClient -> ThrottledLocalityEvidencePort -> CachingLocalityEvidencePort).",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 42
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Wikidata candidate evidence",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WikidataEvidenceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid village ID"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "404": {
+            "description": "Village has no documented Wikidata ID"
+          },
+          "502": {
+            "description": "Upstream Wikidata service error"
+          },
+          "503": {
+            "description": "Throttling limit reached (rate limit concurrency full)"
+          }
+        }
+      }
+    },
+    "/quality/summary": {
+      "get": {
+        "tags": [
+          "Quality"
+        ],
+        "summary": "Data quality summary",
+        "description": "High-level summary of data quality: incomplete localities, unsourced facts by category, unclassified sources, and active conflicts.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Quality health summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualitySummaryResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires VERIFIER or ADMIN role"
+          }
+        }
+      }
+    },
+    "/quality/missing-sources": {
+      "get": {
+        "tags": [
+          "Quality"
+        ],
+        "summary": "Facts lacking sources",
+        "description": "Paged list of published facts that lack citation links.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "villageId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paged missing sources",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MissingSourcePageResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires VERIFIER or ADMIN role"
+          }
+        }
+      }
+    },
+    "/quality/incomplete-localities": {
+      "get": {
+        "tags": [
+          "Quality"
+        ],
+        "summary": "Incomplete locality records",
+        "description": "Paged list of localities lacking essential metadata (coordinates, location description, or name origin).",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "missing",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "COORDINATES",
+                "NAME_ORIGIN",
+                "DESCRIPTION",
+                ""
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paged incomplete localities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncompleteLocalityPageResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires VERIFIER or ADMIN role"
+          }
+        }
+      }
+    },
+    "/quality/sources": {
+      "get": {
+        "tags": [
+          "Quality"
+        ],
+        "summary": "Bibliographic source inventory",
+        "description": "Paged list of bibliographic sources with classification tier, provenance issues, and platform usage counts.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "issue",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "UNCLASSIFIED",
+                "MISSING_URL",
+                "MISSING_YEAR",
+                ""
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paged source summaries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceSummaryPageResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires VERIFIER or ADMIN role"
+          }
+        }
+      }
+    },
+    "/quality/sources/{id}": {
+      "get": {
+        "tags": [
+          "Quality"
+        ],
+        "summary": "Source provenance detail",
+        "description": "Detailed source metadata, classification history, provenance issues, and table-by-table usage statistics.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 3
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Source provenance report",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceProvenanceResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires VERIFIER or ADMIN role"
+          },
+          "404": {
+            "description": "Source not found"
+          }
+        }
+      }
+    },
+    "/quality/sources/{id}/classification": {
+      "put": {
+        "tags": [
+          "Quality"
+        ],
+        "summary": "Classify source provenance tier",
+        "description": "Updates source type and provenance tier (PRIMARY, SECONDARY, TERTIARY) with mandatory rationale and version check.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 3
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClassificationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Source classified",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceProvenanceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input or missing reason"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires VERIFIER or ADMIN role"
+          },
+          "404": {
+            "description": "Source not found"
+          },
+          "409": {
+            "description": "Optimistic locking conflict (stale expectedVersion)"
+          }
+        }
+      }
+    },
+    "/quality/conflicts/scan": {
+      "post": {
+        "tags": [
+          "Quality"
+        ],
+        "summary": "Run conflict detection scan",
+        "description": "Executes automated discrepancy detection algorithms across published factual records. Flags contradictory facts without mutating underlying records.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "query",
+            "description": "Optional village ID to scan specifically",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Scan summary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanResultResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires VERIFIER or ADMIN role"
+          }
+        }
+      }
+    },
+    "/quality/conflicts": {
+      "get": {
+        "tags": [
+          "Quality"
+        ],
+        "summary": "List factual conflict flags",
+        "description": "Paged list of conflict flags with status, category, and village filtering.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "OPEN",
+                "CORRECTION_REQUESTED",
+                "DISMISSED",
+                "RESOLVED",
+                ""
+              ]
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "villageId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paged conflict flags",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictFlagPageResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires VERIFIER or ADMIN role"
+          }
+        }
+      }
+    },
+    "/quality/conflicts/{id}": {
+      "get": {
+        "tags": [
+          "Quality"
+        ],
+        "summary": "Get conflict flag detail",
+        "description": "Retrieves conflict details and disagreeing factual records.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 5
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Conflict flag detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictFlag"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires VERIFIER or ADMIN role"
+          },
+          "404": {
+            "description": "Conflict flag not found"
+          }
+        }
+      }
+    },
+    "/quality/conflicts/{id}/review": {
+      "post": {
+        "tags": [
+          "Quality"
+        ],
+        "summary": "Review conflict flag",
+        "description": "Records verifier review on an OPEN conflict flag (DISMISSED or CORRECTION_REQUESTED) with note and optional linked correction request.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 5
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConflictReviewRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Conflict reviewed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConflictFlag"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Flag is not OPEN or invalid input"
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires VERIFIER or ADMIN role"
+          },
+          "404": {
+            "description": "Conflict flag not found"
+          }
+        }
+      }
+    },
+    "/quality/edit-requests/{id}/conflicts": {
+      "get": {
+        "tags": [
+          "Quality"
+        ],
+        "summary": "Check proposal conflicts",
+        "description": "Identifies published records that the proposal would disagree with if approved.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 142
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proposal conflict analysis",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalConflictsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires VERIFIER or ADMIN role"
+          },
+          "404": {
+            "description": "Proposal not found"
+          }
+        }
+      }
+    },
+    "/quality/villages/{villageId}/versions": {
+      "get": {
+        "tags": [
+          "Quality"
+        ],
+        "summary": "Village version audit log",
+        "description": "Immutable chronological revision history of approved modifications to a locality with contributor, reviewer, timestamp, and state diffs.",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "villageId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 42
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "recordId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paged version history",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionPageResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Requires VERIFIER or ADMIN role"
+          },
+          "404": {
+            "description": "Village not found"
+          }
+        }
+      }
+    },
+    "/statistics/overview": {
+      "get": {
+        "tags": [
+          "Statistics"
+        ],
+        "summary": "Platform statistics overview",
+        "description": "Aggregated platform counts, geographic distributions, temporal population trends, and source coverage evaluated inside a single repeatable-read transaction. Contains no sensitive account data.",
+        "responses": {
+          "200": {
+            "description": "Comprehensive statistics overview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatisticsOverviewResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
