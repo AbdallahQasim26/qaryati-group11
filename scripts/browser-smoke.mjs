@@ -548,10 +548,19 @@ try {
         await page.locator('#profile').waitFor({state:'visible'});
         assert.equal(await page.locator('.population-row .population-year').first().textContent(), '2017');
         assert.ok((await page.locator('#profileFacts').textContent()).includes('سنة 2017'));
-        for (const id of ['identity','location','historyTimeline','population','names','landmarks','agriculture','facilities','references']) {
-            assert.equal(await page.locator('#sectionNav a[href="#' + id + '"]').count(), 1, 'Section link for ' + id);
-            assert.equal(await page.locator('#' + id).count(), 1, 'Section ' + id);
+        // The route of seven chapters, in order, each holding its documented sections.
+        assert.deepEqual(await page.locator('#sectionNav a').evaluateAll(links => links.map(link => link.getAttribute('href'))),
+            ['#chapter-identity','#chapter-history','#chapter-population','#chapter-heritage','#chapter-economy','#chapter-geography','#chapter-sources']);
+        for (const [chapter, ids] of Object.entries({'chapter-identity':['identity','names'],'chapter-history':['historyTimeline'],'chapter-population':['population'],
+                'chapter-heritage':['landmarks'],'chapter-economy':['agriculture','facilities'],'chapter-geography':['location'],'chapter-sources':['references']})) {
+            for (const id of ids) assert.equal(await page.locator('#' + chapter + ' #' + id).count(), 1, 'Section ' + id + ' in ' + chapter);
         }
+        assert.ok(await page.locator('#populationChart .pop-chart').isVisible(), 'Population chart for several dated records');
+        assert.ok((await page.locator('#provenance').textContent()).includes('الموقع'));
+        // Related villages appear only when real nearby or same-governorate records exist.
+        await pause(800);
+        if (await page.locator('#related').isVisible()) assert.ok(await page.locator('#related a').count() > 0);
+        assert.equal(await page.getByRole('link', {name:'ساهم بمعلومة موثقة'}).getAttribute('href'), '/review.html?village=' + villages.find(village => village.nameEn === 'Battir').id + '#editorSection');
         assert.ok(await page.getByRole('link', {name:'عرض التجمع على الخريطة'}).isVisible());
         assert.ok(await page.getByRole('link', {name:'اقترح تعديلًا'}).isVisible());
         const noLocation = await api('/api/v1/villages/1/profile');

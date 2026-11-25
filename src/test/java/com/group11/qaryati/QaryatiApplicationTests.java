@@ -250,7 +250,7 @@ class QaryatiApplicationTests {
     @Test void realHttpServerServesPublicPagesAndRejectsUnauthenticatedMutations() throws Exception {
         try (var client = java.net.http.HttpClient.newHttpClient()) {
             for (String path : List.of("/", "/review.html", "/village.html?id=1", "/js/review.js", "/css/site.css", "/api/v1/villages",
-                    "/villages.html", "/compare.html", "/favorites.html", "/statistics.html", "/js/site.js", "/js/home.js", "/js/villages.js",
+                    "/villages.html", "/about.html", "/images/battir-terraces.jpg", "/css/darb.css", "/js/basemap.js", "/compare.html", "/favorites.html", "/statistics.html", "/js/site.js", "/js/home.js", "/js/villages.js",
                     "/js/compare.js", "/js/favorites.js", "/js/statistics.js", "/js/village.js", "/api/v1/statistics/overview",
                     "/map.html", "/js/map.js", "/js/map-hidden-places.js", "/css/map.css", "/js/vendor/leaflet/leaflet.js", "/css/vendor/leaflet/leaflet.css",
                     "/js/vendor/maplibre/maplibre-gl.js", "/js/vendor/maplibre/leaflet-maplibre-gl.js",
