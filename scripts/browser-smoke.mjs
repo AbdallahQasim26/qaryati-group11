@@ -253,11 +253,11 @@ try {
     await check('homepage and navigation reach every feature', async () => {
         await sitePage.goto(base);
         assert.equal(await sitePage.locator('h1').count(), 1);
-        assert.deepEqual(await navLabels(sitePage), ['الرئيسية','استكشف التجمعات','خريطة التجمعات','مقارنة التجمعات','المفضلة','الإحصائيات']);
+        assert.deepEqual(await navLabels(sitePage), ['الرئيسية','استكشف التجمعات','خريطة التجمعات','مقارنة التجمعات','المفضلة','الإحصائيات','عن قريتي']);
         assert.equal(await sitePage.locator('#siteNav a[aria-current=page]').textContent(), 'الرئيسية');
         await until(() => sitePage.locator('#summaryTiles .tile').first().isVisible(), 'Home statistics');
         assert.ok((await sitePage.locator('#summaryTiles').textContent()).includes('5'));
-        for (const [label, heading] of [['استكشف التجمعات','استكشف المدن والبلدات والقرى'],['خريطة التجمعات','خريطة التجمعات الفلسطينية'],['مقارنة التجمعات','مقارنة التجمعات الفلسطينية'],['المفضلة','التجمعات المفضلة'],['الإحصائيات','إحصائيات التجمعات الفلسطينية']]) {
+        for (const [label, heading] of [['استكشف التجمعات','استكشف المدن والبلدات والقرى'],['خريطة التجمعات','خريطة التجمعات الفلسطينية'],['مقارنة التجمعات','مقارنة التجمعات الفلسطينية'],['المفضلة','التجمعات المفضلة'],['الإحصائيات','إحصائيات التجمعات الفلسطينية'],['عن قريتي','ذاكرة المكان كما ترويها مصادره']]) {
             await sitePage.goto(base);
             await sitePage.locator('#siteNav').getByRole('link', {name:label}).click();
             await until(async () => (await sitePage.locator('h1').textContent()) === heading, 'Navigation to ' + label);
@@ -274,6 +274,23 @@ try {
         await sitePage.goto(base + '/statistics.html');
         await sitePage.locator('#siteSearch').fill('برقين'); await sitePage.locator('#siteSearch').press('Enter');
         await until(async () => (await sitePage.locator('.village-card').first().textContent().catch(() => '')).includes('برقين'), 'Header search');
+    });
+    await check('village journey deep links and directory location verification', async () => {
+        const page = await newPage();
+        const battir = (await api('/api/v1/villages')).find(village => village.nameEn === 'Battir');
+        await page.goto(base + '/villages.html?name=Battir');
+        await page.locator('.village-card .location-badge').waitFor();
+        await page.locator('#viewRows').click();
+        assert.equal(await page.locator('#viewRows').getAttribute('aria-pressed'), 'true');
+        assert.ok(await page.locator('#cards').evaluate(node => node.classList.contains('is-list')));
+        await page.setViewportSize({width:390,height:844});
+        await page.goto(base + '/village.html?id=' + battir.id + '#chapter-history');
+        await page.locator('#villagePhoto img').waitFor();
+        const history = page.locator('#sectionNav a[href="#chapter-history"]');
+        await until(async () => (await history.getAttribute('aria-current')) === 'true', 'Deep linked chapter selected');
+        await page.locator('#sectionNav a[href="#chapter-sources"]').click();
+        await until(async () => (await page.locator('#sectionNav a[href="#chapter-sources"]').getAttribute('aria-current')) === 'true', 'Source chapter selected');
+        await page.context().close();
     });
     await check('search is debounced, keeps its state and explains empty results', async () => {
         const requests = [];
@@ -583,6 +600,8 @@ try {
         await audit(page, '/favorites.html', 'favorites', () => page.locator('#favorites .card').first().waitFor());
         await audit(page, '/statistics.html', 'statistics', () => page.locator('.trend-chart').waitFor());
         await audit(page, '/review.html', 'account', () => page.locator('#loginForm').waitFor({state:'visible'}));
+        await audit(page, '/review.html?mode=register#accountSection', 'registration', () => page.locator('#registerForm').waitFor({state:'visible'}));
+        await audit(page, '/about.html', 'about', () => page.locator('#teamTitle').waitFor({state:'visible'}));
         await page.context().close();
         assert.deepEqual(accessibilityProblems, []);
     });
@@ -597,6 +616,15 @@ try {
         await until(async () => await markers.count() === 5, 'Expected five markers');
         assert.equal(await mapPage.locator('#villageList .village-item').count(), 5);
         assert.equal(await mapPage.locator('#map').evaluate(node => getComputedStyle(node).direction), 'ltr');
+        await mapPage.locator('#localityLegend summary').click();
+        assert.ok(await mapPage.locator('#localityLegend ul').isVisible());
+        const panelToggle = mapPage.locator('#panelToggle');
+        await panelToggle.click();
+        assert.equal(await panelToggle.getAttribute('aria-expanded'), 'false');
+        assert.equal(await mapPage.locator('#mapSide').isVisible(), false);
+        await panelToggle.click();
+        assert.equal(await panelToggle.getAttribute('aria-expanded'), 'true');
+        assert.ok(await mapPage.locator('#mapSide').isVisible());
     });
     await check('map stays usable when tiles are blocked', async () => {
         // newPage aborts every external request, so all tile requests fail here.
