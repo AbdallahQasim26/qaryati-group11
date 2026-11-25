@@ -50,8 +50,17 @@ function renderBadges(data) {
     if (data.localityType) pill(Qaryati.localityTypeLabel(data.localityType));
     if (data.historicalStatus && data.historicalStatus !== 'UNKNOWN') pill(Qaryati.historicalStatusLabel(data.historicalStatus));
     const located = data.latitude != null && data.longitude != null;
-    pill(located && Qaryati.locationVerified(data) ? 'موقع متحقق من مصدره' : located ? 'موقع بانتظار التحقق' : 'لا موقع موثقًا بعد');
+    if (located && Qaryati.locationVerified(data)) pill('موقع موثّق', 'has-evidence');
+    else pill(located ? 'موقع بانتظار التحقق' : 'الموقع غير موثّق');
     if (data.verifiedOn) pill('هوية متحقق منها في ' + data.verifiedOn);
+}
+function renderCover(data) {
+    // The archive holds one licensed village photograph with an identified subject.
+    if (data.nameAr !== 'بتير' || data.governorate !== 'Bethlehem') return;
+    const photo = $('villagePhoto');
+    photo.querySelector('img').src = '/images/battir-terraces.jpg';
+    photo.hidden = false;
+    photo.previousElementSibling.hidden = true;
 }
 function renderFacts(data) {
     const latest = [...(data.population ?? [])].sort((a, b) => b.referenceYear - a.referenceYear)[0];
@@ -85,7 +94,7 @@ function renderActions(data) {
     const located = data.latitude != null && data.longitude != null;
     actions.append(favoriteButton(data));
     if (located) actions.append(link('حدّد موقعها على الخريطة', '/map.html?village=' + id, 'btn outline'));
-    actions.append(link('قارن مع تجمع أخرى', '/compare.html?a=' + id, 'btn outline'));
+    actions.append(link('قارن مع تجمع آخر', '/compare.html?a=' + id, 'btn outline'));
     // Anyone logged out may hold an editor account, so the link hides only from those known not to.
     const propose = link('اقترح تعديلًا', `/review.html?village=${id}#editorSection`, 'btn outline');
     const showPropose = () => {
@@ -158,6 +167,12 @@ function renderTimeline(events) {
         return false;
     }
     const dated = events.filter(event => event.eventYear != null).sort((a, b) => a.eventYear - b.eventYear || a.id - b.id);
+    const overview = $('historyOverview');
+    if (dated.length > 1 && dated[0].eventYear !== dated.at(-1).eventYear) {
+        const first = dated[0], last = dated.at(-1);
+        overview.textContent = `يمتد سجل الأحداث المؤرخة من «${first.title}» (${yearLabel(first.eventYear)}) إلى «${last.title}» (${yearLabel(last.eventYear)}).`;
+        overview.hidden = false;
+    }
     // Undated events stay apart at the end, because their position would imply a date.
     const undated = events.filter(event => event.eventYear == null).sort((a, b) => a.id - b.id);
     let newestFirst = false;
@@ -236,7 +251,7 @@ function renderPopulationChart(records) {
         chart.append(group);
     });
     const legend = element('ul', '', 'pop-legend');
-    for (const [label, color] of [['تعداد', 'var(--chart)'], ['تقدير أو طريقة أخرى', 'var(--chart-2)']]) {
+    for (const [label, color] of [['تعداد', 'var(--chart)'], ['طرق أخرى أو غير مصنّفة', 'var(--chart-2)']]) {
         const row = element('li'), swatch = element('i');
         swatch.style.background = color;
         row.append(swatch, label);
@@ -363,7 +378,9 @@ function renderJourney(filled) {
     const links = chapters.map((chapter, index) => {
         const anchor = element('a');
         anchor.href = '#' + chapter.id;
-        anchor.append(element('span', String(index + 1), 'step'), element('span', chapter.querySelector('.chapter-head h2').textContent));
+        const step = element('span', String(index + 1), 'step');
+        step.setAttribute('aria-hidden', 'true');
+        anchor.append(step, element('span', chapter.querySelector('.chapter-head h2').textContent));
         if (!filled[chapter.id]) {
             anchor.classList.add('is-empty');
             anchor.setAttribute('title', 'لا تتوفر معلومات موثقة بعد');
@@ -372,23 +389,29 @@ function renderJourney(filled) {
         row.append(anchor);
         return row;
     });
-    $('sectionNav').replaceChildren(...links);
-    if (!('IntersectionObserver' in window)) return;
-    const anchors = new Map(chapters.map((chapter, index) => [chapter, links[index].firstChild]));
-    const observer = new IntersectionObserver(entries => {
-        for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            for (const anchor of anchors.values()) anchor.removeAttribute('aria-current');
-            const anchor = anchors.get(entry.target);
-            anchor.setAttribute('aria-current', 'true');
-            // Keeps the current station in view on narrow screens without ever scrolling the page itself.
-            const strip = $('sectionNav');
-            if (strip.scrollWidth > strip.clientWidth) {
-                strip.scrollTo({left: anchor.offsetLeft - (strip.clientWidth - anchor.offsetWidth) / 2, behavior: reducedMotion ? 'auto' : 'smooth'});
-            }
+    const strip = $('sectionNav');
+    strip.replaceChildren(...links);
+    let current, pendingFrame = 0;
+    function update() {
+        pendingFrame = 0;
+        const position = Math.max(112, Math.min(220, innerHeight * .28));
+        const index = chapters.findLastIndex(chapter => chapter.getBoundingClientRect().top <= position);
+        const active = links[Math.max(0, index)].firstElementChild;
+        if (current === active) return;
+        current?.removeAttribute('aria-current');
+        active.setAttribute('aria-current', 'true');
+        current = active;
+        if (strip.scrollWidth > strip.clientWidth && !strip.contains(document.activeElement)) {
+            const item = active.getBoundingClientRect(), area = strip.getBoundingClientRect();
+            strip.scrollBy({left: (item.left + item.right - area.left - area.right) / 2, behavior: reducedMotion ? 'auto' : 'smooth'});
         }
-    }, {rootMargin: '-40% 0px -55% 0px'});
-    chapters.forEach(chapter => observer.observe(chapter));
+    }
+    function scheduleUpdate() {
+        if (!pendingFrame) pendingFrame = requestAnimationFrame(update);
+    }
+    addEventListener('scroll', scheduleUpdate, {passive: true});
+    addEventListener('resize', scheduleUpdate);
+    update();
 }
 
 /* ---------- Related villages ---------- */
@@ -399,7 +422,7 @@ async function renderRelated(data) {
         if (Qaryati.locationVerified(data)) {
             const nearby = await Qaryati.fetchJson(`/api/v1/villages/${encodeURIComponent(data.id)}/nearby?radiusKm=20`);
             items = nearby.villages.slice(0, 6).map(village => ({...village, hint: formatNumber(village.distanceKm) + ' كم (خط مستقيم)'}));
-            note = 'قرى ذات موقع موثق ضمن 20 كم من هذا التجمع.';
+            note = 'تجمعات ذات موقع موثّق ضمن 20 كم من هذا الموقع.';
         }
         if (!items.length && data.governorate) {
             const page = await Qaryati.fetchJson('/api/v1/villages/search?size=7&governorate=' + encodeURIComponent(data.governorate));
@@ -446,8 +469,9 @@ async function loadProfile() {
         $('villageName').textContent = data.nameAr;
         $('crumbName').textContent = data.nameAr;
         $('villageGovernorate').textContent = Qaryati.regionLabel(data);
-        if (data.nameEn) { const english = $('villageEnglish'); english.textContent = data.nameEn; english.hidden = false; }
+        if (data.nameEn) { const english = $('villageEnglish'); english.firstElementChild.textContent = data.nameEn; english.hidden = false; }
         Qaryati.recent.add(data);
+        renderCover(data);
         renderBadges(data);
         renderFacts(data);
         renderActions(data);
@@ -463,7 +487,10 @@ async function loadProfile() {
         };
         message.replaceChildren();
         $('profile').hidden = false;
+        $('startJourney').hidden = false;
         renderJourney(filled);
+        const chapterId = location.hash.slice(1);
+        if (chapterId) document.getElementById(chapterId)?.scrollIntoView();
         renderRelated(data);
     } catch (error) { fail(error.message); }
 }

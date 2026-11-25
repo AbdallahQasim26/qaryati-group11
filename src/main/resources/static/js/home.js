@@ -11,7 +11,7 @@
             const data = await fetchJson('/api/v1/villages/search?size=' + PREVIEW_SIZE);
             $('state').replaceChildren();
             $('cards').replaceChildren(...data.villages.map(villageCard));
-            $('count').textContent = data.totalElements === 1 ? 'تجمع واحد مسجلة' : formatNumber(data.totalElements) + ' تجمعات مسجلة';
+            $('count').textContent = data.totalElements === 1 ? 'تجمع واحد مسجّل' : formatNumber(data.totalElements) + ' تجمعًا في الأرشيف';
             if (!data.totalElements) showState($('state'), 'empty', 'لا توجد تجمعات مسجلة في المنصة حتى الآن.');
         } catch (error) {
             showState($('state'), 'error', error.message, loadVillages);
@@ -23,9 +23,9 @@
     async function loadSummary() {
         try {
             const data = await fetchJson('/api/v1/statistics/overview');
-            const types=Object.fromEntries((data.localityTypes || []).map(t=>[t.value,t.count]));
-            const historical=(data.historicalStatuses || []).filter(t=>['HISTORICAL','DEPOPULATED','DESTROYED'].includes(t.value)).reduce((n,t)=>n+t.count,0);
-            $('summaryTiles').replaceChildren(...[['التجمعات المسجلة', data.totalVillages], ['المدن', types.CITY || 0], ['البلدات', types.TOWN || 0], ['القرى', types.VILLAGE || 0], ['التجمعات التاريخية',historical], ['المحافظات الممثلة', data.governorates.filter(g=>g.governorate).length], ['المصادر المسجلة', data.sources]].map(([label, value]) => {
+            const stats = [['تجمع في الدليل', data.totalVillages], ['موقع موثّق', data.verifiedCoordinates],
+                ['محافظة ممثّلة', data.governorates.filter(item => item.governorate).length], ['مصدر في الفهرس', data.sources]];
+            $('summaryTiles').replaceChildren(...stats.filter(([,value]) => Number.isFinite(value)).map(([label, value]) => {
                 const tile = element('div', '', 'tile');
                 tile.append(element('dt', label), element('dd', formatNumber(value)));
                 return tile;

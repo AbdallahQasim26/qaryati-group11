@@ -202,9 +202,10 @@ window.Qaryati = (() => {
         const card = element('article', '', 'card village-card');
         card.append(element('h3', village.nameAr));
         if (village.nameEn) {
-            const english = element('p', village.nameEn, 'english');
-            english.dir = 'ltr';
-            english.style.textAlign = 'right';
+            const english = element('p', '', 'english');
+            const name = element('bdi', village.nameEn);
+            name.lang = 'en';
+            english.append(name);
             card.append(english);
         }
         card.append(element('span', regionLabel(village), 'governorate-tag'));
@@ -491,7 +492,7 @@ window.Qaryati = (() => {
             }
             const signIn = element('a', 'تسجيل الدخول', 'btn outline');
             signIn.href = '/review.html?mode=login#accountSection';
-            const signUp = element('a', 'إنشاء حساب', 'btn outline');
+            const signUp = element('a', 'إنشاء حساب', 'btn');
             signUp.href = '/review.html?mode=register#accountSection';
             for (const link of [signIn, signUp]) {
                 link.setAttribute('aria-disabled', String(state.pending));
@@ -536,6 +537,7 @@ window.Qaryati = (() => {
         {href: '/compare.html', label: 'مقارنة التجمعات'},
         {href: '/favorites.html', label: 'المفضلة'},
         {href: '/statistics.html', label: 'الإحصائيات'},
+        {href: '/about.html', label: 'عن قريتي'},
         {href: '/review.html#editorSection', label: 'اقتراح تعديل', roles: ['VISITOR', 'EDITOR', 'VERIFIER', 'ADMIN']},
         {href: '/review.html#reviewSection', label: 'مراجعة الطلبات', roles: ['VERIFIER', 'ADMIN']},
         {href: '/admin.html', label: 'الإدارة', roles: ['ADMIN']},
@@ -564,7 +566,7 @@ window.Qaryati = (() => {
             if (item.roles && !item.roles.includes(role)) continue;
             const link = element('a', item.label);
             link.href = item.href;
-            link.dataset.navPage = ({'/':'home','/villages.html':'discover','/map.html':'map','/compare.html':'compare','/favorites.html':'favorites','/statistics.html':'statistics','/review.html#accountSection':'account','/review.html#editorSection':'editor','/review.html#reviewSection':'review','/review.html#adminSection':'admin','/admin.html':'admin'})[item.href];
+            link.dataset.navPage = ({'/':'home','/villages.html':'discover','/map.html':'map','/compare.html':'compare','/favorites.html':'favorites','/statistics.html':'statistics','/about.html':'about','/review.html#accountSection':'account','/review.html#editorSection':'editor','/review.html#reviewSection':'review','/review.html#adminSection':'admin','/admin.html':'admin'})[item.href];
             if (isCurrent(item)) link.setAttribute('aria-current', 'page');
             const row = element('li');
             row.append(link);
@@ -578,9 +580,13 @@ window.Qaryati = (() => {
         skip.href = '#' + (document.querySelector('main')?.id || 'main');
         const header = element('header', '', 'site-header');
         const inner = element('div', '', 'site-header-inner');
-        const brand = element('a', 'قريتي', 'brand');
+        const brand = element('a', '', 'brand');
         brand.href = '/';
-        brand.append(element('small', 'منصة التجمعات الفلسطينية'));
+        const mark = element('span', '', 'brand-mark');
+        mark.setAttribute('aria-hidden', 'true');
+        const wordmark = element('span', 'قريتي', 'brand-wordmark');
+        wordmark.append(element('small', 'أطلس التجمعات الفلسطينية'));
+        brand.append(mark, wordmark);
         inner.append(brand);
         if (!SEARCHLESS_PAGES.includes(location.pathname)) {
             const form = element('form', '', 'site-search');
@@ -599,6 +605,7 @@ window.Qaryati = (() => {
         inner.append(accountBox);
         const toggle = element('button', 'القائمة', 'menu-toggle nav-toggle');
         toggle.type = 'button';
+        toggle.setAttribute('aria-label', 'القائمة');
         toggle.setAttribute('aria-expanded', 'false');
         toggle.setAttribute('aria-controls', nav.id);
         const setOpen = open => {
