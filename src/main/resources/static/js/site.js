@@ -541,7 +541,7 @@ window.Qaryati = (() => {
         {href: '/review.html#reviewSection', label: 'مراجعة الطلبات', roles: ['VERIFIER', 'ADMIN']},
         {href: '/admin.html', label: 'الإدارة', roles: ['ADMIN']},
     ];
-    const SEARCHLESS_PAGES = ['/', '/index.html', '/villages.html'];
+    const SEARCHLESS_PAGES = ['/', '/index.html', '/villages.html', '/map.html'];
     const nav = element('nav', '', 'site-nav');
     nav.id = 'siteNav';
     nav.setAttribute('aria-label', 'التنقل الرئيسي');
