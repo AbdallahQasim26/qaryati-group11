@@ -13,11 +13,7 @@ const SEARCH_DELAY_MS = 250;
 // Only frames the region before markers exist. It is never presented as a village location.
 const INITIAL_VIEW = {center: [31.9, 35.2], zoom: 8};
 const FOCUS_ZOOM = 12;
-const BASEMAP_STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
-const BASEMAP_ATTRIBUTION = '<a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
-// label_state: OSM's region label here is a contested political name.
-// POIs and minor streets: tiles cannot tell which ones lie inside a settlement, and a village map does not need them.
-const HIDDEN_LABEL_LAYERS = ['label_state', 'poi_r20', 'poi_r7', 'poi_r1', 'poi_transit', 'highway-name-path', 'highway-name-minor'];
+// The Arabic base map, its label rules and attribution live in js/basemap.js.
 
 const state = {villages: new Map(), markers: new Map(), selectedId: null, nearbyIds: [], listRequest: null, nearbyRequest: null, governoratesLoaded: false, pendingFit: false};
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,36 +50,13 @@ document.fonts.ready.then(sizeMapToViewport);
 let radiusCircle = null;
 let baseLayer = null;
 
-/** Labels come from OSM's Arabic names. name:latin is the fallback, so raw local names never show. */
-function useArabicLabels(style) {
-    for (const layer of style.layers) {
-        // HIDDEN_PLACE_NAMES comes from js/map-hidden-places.js. Tiles have no settlement tag to filter on.
-        if (layer['source-layer'] === 'place') {
-            layer.filter = ['all', layer.filter ?? true, ['match', ['get', 'name'], HIDDEN_PLACE_NAMES, false, true]];
-        }
-        const text = layer.layout?.['text-field'];
-        if (!text || !JSON.stringify(text).includes('name')) continue;
-        layer.layout['text-field'] = ['coalesce', ['get', 'name:ar'], ['get', 'name:latin']];
-        // Letter spacing would break the joined Arabic letters apart.
-        layer.layout['text-letter-spacing'] = 0;
-        if (HIDDEN_LABEL_LAYERS.includes(layer.id)) layer.layout.visibility = 'none';
-    }
-    return style;
-}
-
 async function addBaseMap() {
     const notice = byId('tileNotice');
     try {
-        const response = await fetch(BASEMAP_STYLE_URL);
-        if (!response.ok) throw Error('Base map style unavailable');
-        const style = useArabicLabels(await response.json());
-        await maplibregl.setRTLTextPlugin(new URL('/js/vendor/maplibre/mapbox-gl-rtl-text.js', location.href).href, true);
-        baseLayer = L.maplibreGL({style, attribution: BASEMAP_ATTRIBUTION}).addTo(map);
-        let failed = false;
-        const baseMap = baseLayer.getMaplibreMap();
-        baseMap.on('error', () => { failed = true; notice.hidden = false; byId('mapLoading').hidden = true; });
-        baseMap.on('movestart', () => { failed = false; });
-        baseMap.on('idle', () => { notice.hidden = !failed; byId('mapLoading').hidden = true; });
+        baseLayer = await QaryatiBasemap.add(map, {
+            onTileError: () => { notice.hidden = false; byId('mapLoading').hidden = true; },
+            onIdle: failed => { notice.hidden = !failed; byId('mapLoading').hidden = true; },
+        });
     } catch {
         // Covers an unreachable style and browsers without WebGL. Markers and the list keep working.
         notice.hidden = false;
@@ -467,6 +440,13 @@ byId('resetFilters').addEventListener('click', () => {
 });
 byId('retry').addEventListener('click', loadVillages);
 byId('viewMap').addEventListener('click', () => setView('map'));
+// Desktop only: gives the map the whole width. Selection, list and details keep their state.
+byId('panelToggle').addEventListener('click', event => {
+    const collapsed = layout.classList.toggle('panel-collapsed');
+    event.currentTarget.setAttribute('aria-expanded', String(!collapsed));
+    event.currentTarget.textContent = collapsed ? 'إظهار لوحة النتائج' : 'إخفاء لوحة النتائج';
+    requestAnimationFrame(() => map?.invalidateSize({pan: false}));
+});
 byId('viewList').addEventListener('click', () => setView('list'));
 byId('radius').addEventListener('change', () => {
     const village = state.villages.get(state.selectedId);

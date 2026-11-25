@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>قريتي | حسابي والمساهمات</title>
-<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/darb.css">
 </head>
 <body class="auth-page">
 <script src="/js/site.js"></script>
@@ -14,6 +14,18 @@
  <p id="accessNotice" class="notice" role="alert" hidden></p>
  <nav id="accountTabs" class="account-tabs section-tabs" data-tab-list aria-label="أقسام الحساب"><a href="#account" data-tab-target="account">حسابي</a><a href="#edit-request" data-tab-target="edit-request" hidden>اقتراح تعديل</a><a href="#my-requests" data-tab-target="my-requests" hidden>طلباتي وقراراتي</a><a href="#review-queue" data-tab-target="review-queue" hidden>مراجعة الطلبات</a><a href="#permissions" data-tab-target="permissions" hidden>الصلاحيات</a></nav>
  <noscript><p class="notice">فعّل JavaScript لاستخدام تسجيل الدخول وإنشاء الحساب وإدارة مساهماتك.</p></noscript>
+ <div class="auth-split">
+ <aside class="auth-aside" aria-labelledby="authAsideTitle">
+  <img src="/images/olive-harvest-jenin.jpg" alt="" width="1280" height="853" loading="lazy">
+  <p class="kicker" style="color:#e9c98a">درب القرية</p>
+  <h2 id="authAsideTitle">ساهم في حفظ ذاكرة القرى، معلومةً بمصدرها</h2>
+  <ul>
+   <li>أرسل معلومة موثقة عن أي قرية مع مرجعها.</li>
+   <li>يراجعها مدقق مستقل قبل أن تُنشر.</li>
+   <li>تابع قرار كل طلب وسببه من حسابك.</li>
+  </ul>
+  <p class="photo-credit">قطاف الزيتون، جنين 2015 · TrickyH · <a href="https://commons.wikimedia.org/wiki/File:Palestinian_farmers_harvesting_olives,_November_2015.jpg" rel="noopener noreferrer" target="_blank" lang="en" dir="ltr">CC BY-SA 3.0</a></p>
+ </aside>
  <section id="accountSection" class="auth-experience" data-tab-panel="account" data-tab-aliases="loginForm registerForm" tabindex="-1" aria-labelledby="authHeading">
   <div id="authExperience" class="auth-card" aria-busy="true">
    <a class="auth-brand" href="/" aria-label="قريتي — الصفحة الرئيسية">
@@ -107,6 +119,7 @@
   </div>
   <a class="auth-back-link" href="/villages.html">العودة إلى استكشاف القرى <span aria-hidden="true">←</span></a>
  </section>
+ </div>
  <section id="editorSection" class="card" data-tab-panel="edit-request" tabindex="-1" hidden>
   <h2>اقتراح تعديل</h2>
   <p class="notice">لا يُنشر اقتراحك فورًا: يبقى قيد المراجعة حتى يوافق عليه مدقق. أضف فقط ما له مصدر موثوق.</p>

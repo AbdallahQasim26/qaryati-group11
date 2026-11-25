@@ -135,6 +135,8 @@
         show('authGuest', guest);
         show('authAccount', signedIn);
         show('accountSummary', signedIn);
+        // The editorial side panel belongs to signing in, not to the signed-in account card.
+        document.body.classList.toggle('is-signed-in', signedIn);
         show('authRetry', !known && state.status === 'error');
         text('authLoadingText', state.status === 'error'
             ? 'تعذر التحقق من جلستك. تحقق من اتصالك ثم أعد المحاولة.' : 'نتحقق من جلستك بأمان…');
