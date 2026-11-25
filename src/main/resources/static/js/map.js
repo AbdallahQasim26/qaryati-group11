@@ -1,62 +1,45 @@
 'use strict';
 const byId = id => document.getElementById(id);
-const element = (tag, text, className) => {
-    const node = document.createElement(tag);
-    node.textContent = text ?? '';
-    if (className) node.className = className;
-    return node;
-};
-const {governorateLabel} = Qaryati;
-// Western digits, matching the coordinates and the radius options.
-const distanceFormat = new Intl.NumberFormat('ar-u-nu-latn', {maximumFractionDigits: 1});
-const SEARCH_DELAY_MS = 250;
-// Only frames the region before markers exist. It is never presented as a village location.
+const {element, formatNumber, governorateLabel} = Qaryati;
 const INITIAL_VIEW = {center: [31.9, 35.2], zoom: 8};
-const FOCUS_ZOOM = 12;
-const mapCanvas = byId('map');
-
-const state = {villages: new Map(), markers: new Map(), selectedId: null, nearbyIds: [], listRequest: null, nearbyRequest: null, governoratesLoaded: false, pendingFit: false};
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FOCUS_ZOOM = 13;
+const PIN_SIZE = [32, 42];
+const PAGE_SIZE = 1000;
+const FILTERS = ['governorate', 'localityType', 'historicalStatus'];
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const mobile = matchMedia('(max-width: 760px)');
 const layout = byId('layout');
-const status = byId('status');
+const mapCanvas = byId('map');
+const toolbar = byId('mapToolbar');
+const details = byId('details');
+const results = byId('mapSide');
+const panelToggle = byId('panelToggle');
 
-const map = window.L ? L.map(mapCanvas, {keyboard: true, maxZoom: 18}).setView(INITIAL_VIEW.center, INITIAL_VIEW.zoom) : null;
-const markerLayer = map ? L.markerClusterGroup({maxClusterRadius:48,showCoverageOnHover:false,
-    removeOutsideVisibleBounds:false,animate:false,chunkedLoading:true,spiderfyDistanceMultiplier:1.5,
-    iconCreateFunction:cluster=>{
-        const count=cluster.getChildCount();
-        const badge=element('span',String(count),'locality-cluster');
-        badge.dataset.localityCount=String(count);
-        badge.setAttribute('aria-label',count+' تجمعات متقاربة، تكبير الخريطة');
-        cluster.options.title=count+' تجمعات متقاربة، تكبير الخريطة';
-        return L.divIcon({html:badge,className:'locality-cluster-icon',iconSize:[44,44],iconAnchor:[22,22]});
-    }}).addTo(map) : null;
-// Clustering recreates marker DOM after zooming; restore selection on the new elements.
-map?.on('zoomend',()=>requestAnimationFrame(markSelection));
-markerLayer?.on('animationend spiderfied',()=>requestAnimationFrame(markSelection));
-map?.on('resize', () => {
-    const popup = state.markers.get(state.selectedId)?.getPopup();
-    if (popup?.isOpen()) popup.update();
-});
-// Filters/legend can wrap after fonts load. Size the desktop map from its actual
-// position so source attribution stays visible instead of relying on a fixed offset.
-function sizeMapToViewport() {
-    if (matchMedia('(min-width: 961px)').matches) {
-        const top = layout.getBoundingClientRect().top + scrollY;
-        layout.style.setProperty('--map-available-height', Math.max(380, Math.floor(innerHeight - top - 12)) + 'px');
-    } else layout.style.removeProperty('--map-available-height');
+const map = window.L ? L.map(mapCanvas, {keyboard: true, zoomControl: false, maxZoom: 18})
+    .setView(INITIAL_VIEW.center, INITIAL_VIEW.zoom) : null;
+if (map) {
+    L.control.zoom({position: 'bottomright', zoomInTitle: 'تكبير', zoomOutTitle: 'تصغير'}).addTo(map);
+    map.attributionControl.setPosition('bottomleft');
 }
-const shellSizing = new ResizeObserver(sizeMapToViewport);
-for (const node of [byId('filters'), byId('mapPages'), document.querySelector('.map-status'), document.querySelector('.site-header')]) {
-    if (node) shellSizing.observe(node);
-}
-new ResizeObserver(() => {
-    // The tools and notices can change the canvas height without changing its geographic centre.
-    if (hasVisibleMap()) requestAnimationFrame(() => map?.invalidateSize({animate: false}));
-}).observe(mapCanvas);
-addEventListener('resize', sizeMapToViewport);
-document.fonts.ready.then(sizeMapToViewport);
-let radiusCircle = null;
+
+const markerLayer = map ? L.markerClusterGroup({
+    maxClusterRadius: 45, showCoverageOnHover: false, animate: false, disableClusteringAtZoom: 15,
+    removeOutsideVisibleBounds: false,
+    iconCreateFunction: cluster => {
+        const count = String(cluster.getChildCount());
+        const badge = element('span', count, 'locality-cluster');
+        badge.dataset.localityCount = count;
+        cluster.options.title = count + ' تجمعات متقاربة';
+        return L.divIcon({html: badge, className: 'locality-cluster-icon', iconSize: [38, 38], iconAnchor: [19, 19]});
+    }
+}).addTo(map) : null;
+
+const state = {
+    villages: new Map(), markers: new Map(), selectedId: null, boundary: null, pinned: null,
+    listRequest: null, selectionRequest: null, nearbyRequest: null, offset: 0,
+    governoratesLoaded: false, mapTruncated: false
+};
+
 let baseLayer = null;
 let baseRequest;
 
@@ -67,22 +50,20 @@ async function addBaseMap() {
     baseLayer?.remove();
     baseLayer = null;
     const layer = byId('mapLayer').value;
-    byId('layerNote').hidden = layer !== 'satellite';
+
     const paint = result => {
         if (baseRequest !== request) return;
-        byId('mapLoading').hidden = result !== 'loading';
+
         byId('tileNotice').hidden = result === 'loading' || result === 'loaded';
         if (result === 'failed' || result === 'partial') {
             byId('tileMessage').textContent = result === 'failed'
-                ? 'تعذّر تحميل الطبقة. ما زالت العلامات والقائمة تعملان.'
-                : 'تعذّر تحميل بعض البلاطات. يمكنك إعادة المحاولة أو تبديل الطبقة.';
+                ? 'تعذّر تحميل طبقة الخريطة.'
+                : 'بعض بلاطات الخريطة غير متاحة.';
         }
     };
     paint('loading');
     if (layer !== 'arabic') {
         if (layer === 'satellite' && map.getZoom() > 9) map.setZoom(9);
-        // Keep the error banner stable while panning. Hiding it for each tile batch would resize
-        // the canvas and trigger another batch.
         baseLayer = QaryatiBasemap.addRaster(map, layer, {onResult: paint});
         return;
     }
@@ -101,491 +82,397 @@ async function addBaseMap() {
     }
 }
 
-if (map) {
-    byId('mapLayer').addEventListener('change', addBaseMap);
-    byId('retryTiles').addEventListener('click', addBaseMap);
-    QaryatiMapTools.mount(map, {fit: fitMarkers, reset: () => {
-        state.pendingFit = false;
-        map.closePopup();
-        map.setView(INITIAL_VIEW.center, INITIAL_VIEW.zoom, {animate: false});
-    }});
-    addBaseMap();
-} else {
-    mapCanvas.append(element('p', 'تعذر تشغيل الخريطة. يمكنك استخدام قائمة التجمعات.', 'tile-notice'));
-    byId('mapLoading').hidden = true;
-    setView('list');
+
+function visibleBounds(node) {
+    const rect = node.getBoundingClientRect();
+    return rect.width && rect.height ? rect : null;
 }
 
-async function fetchJson(url, signal) {
-    let response;
-    try {
-        response = await fetch(url, {signal});
-    } catch (error) {
-        if (error.name === 'AbortError') throw error;
-        throw Error('تعذر الاتصال بالخادم. تحقق من اتصالك ثم حاول مرة أخرى.');
+function updateOverlayOffsets() {
+    const rect = layout.getBoundingClientRect();
+    const top = Math.ceil(toolbar.getBoundingClientRect().bottom - rect.top) + 9;
+    const sheet = mobile.matches ? Math.ceil(visibleBounds(details)?.height || 0) : 0;
+    layout.style.setProperty('--overlay-top', top + 'px');
+    layout.style.setProperty('--sheet-height', sheet + 'px');
+    return [rect.width, rect.height, top, sheet, results.hidden].join('|');
+}
+
+let overlaySignature;
+function cameraPadding() {
+    overlaySignature = updateOverlayOffsets();
+    const stage = mapCanvas.getBoundingClientRect();
+    const side = mobile.matches ? null : visibleBounds(results);
+    const card = visibleBounds(details);
+    const top = Math.ceil(toolbar.getBoundingClientRect().bottom - stage.top) + PIN_SIZE[1] + 8;
+    return {
+        paddingTopLeft: [side ? Math.ceil(side.right - stage.left) + 15 : 18, top],
+        paddingBottomRight: [!mobile.matches && card ? Math.ceil(stage.right - card.left) + 15 : 40,
+            mobile.matches && card ? Math.ceil(card.height) + 54 : 46]
+    };
+}
+
+function fitMap(bounds, {animate = false, maxZoom = FOCUS_ZOOM} = {}) {
+    if (!map || !bounds?.isValid()) return;
+    const options = {...cameraPadding(), maxZoom};
+    if (animate && !reducedMotion.matches) map.flyToBounds(bounds, {...options, duration: .65});
+    else map.fitBounds(bounds, {...options, animate: false, reset: true});
+}
+
+function fitSelection(animate) {
+    const marker = state.markers.get(state.selectedId);
+    if (!marker) {
+        if (state.selectedId !== null) fitResults();
+        return;
     }
-    if (!response.ok) throw Error('حدث خطأ في الخادم أثناء جلب البيانات. حاول مرة أخرى.');
-    return response.json();
+    if (state.boundary) {
+        const bounds = state.boundary.getBounds().extend(marker.getLatLng());
+        fitMap(bounds, {animate, maxZoom: 14});
+        return;
+    }
+    const point = marker.getLatLng();
+    fitMap(L.latLngBounds(point, point), {animate});
 }
 
-function setStatus(text, isError = false) {
-    status.textContent = text;
-    status.classList.remove('visually-hidden');
-    status.classList.toggle('error', isError);
+function fitResults() {
+    if (!map || !state.markers.size) return;
+    fitMap(L.latLngBounds([...state.markers.values()].map(marker => marker.getLatLng())), {maxZoom: 12});
+}
+
+let resizeFrame;
+const resize = new ResizeObserver(() => {
+    if (resizeFrame) return;
+    resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0;
+        map?.invalidateSize({animate: false});
+        const signature = updateOverlayOffsets();
+        if (signature === overlaySignature) return;
+        overlaySignature = signature;
+        if (state.selectedId !== null) fitSelection(true);
+        else if (state.markers.size) fitResults();
+    });
+});
+for (const node of [mapCanvas, toolbar, details]) resize.observe(node);
+
+function setResults(open) {
+    results.hidden = !open;
+    layout.dataset.results = open ? 'open' : 'closed';
+    panelToggle.setAttribute('aria-expanded', String(open));
+    updateOverlayOffsets();
+}
+
+function verifiedLocation(village) {
+    return Boolean(village?.locationAvailable && Qaryati.locationVerified(village));
+}
+
+function markerIcon() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 32 42');
+    svg.setAttribute('aria-hidden', 'true');
+    const pin = document.createElementNS(svg.namespaceURI, 'path');
+    pin.setAttribute('d', 'M16 40C13 36 2 24 2 16a14 14 0 1 1 28 0c0 8-11 20-14 24Z');
+    pin.setAttribute('fill', 'currentColor');
+    pin.setAttribute('stroke', '#fffdf7');
+    pin.setAttribute('stroke-width', '2.5');
+    const centre = document.createElementNS(svg.namespaceURI, 'circle');
+    centre.setAttribute('cx', '16');
+    centre.setAttribute('cy', '15.5');
+    centre.setAttribute('r', '4.2');
+    centre.setAttribute('fill', '#fffdf7');
+    svg.append(pin, centre);
+    svg.dataset.localityCount = '1';
+    return L.divIcon({html: svg, className: 'locality-marker-icon', iconSize: PIN_SIZE, iconAnchor: [16, 41]});
+}
+
+function markSelection() {
+    document.querySelectorAll('#villageList .village-item[aria-current]').forEach(button => button.removeAttribute('aria-current'));
+    const id = state.selectedId;
+    const button = byId('villageList').querySelector('[data-id="' + id + '"]');
+    button?.setAttribute('aria-current', 'true');
+    if (!map) return;
+    if (state.pinned) {
+        state.pinned.getElement()?.classList.remove('is-selected');
+        map.removeLayer(state.pinned);
+        state.pinned.setZIndexOffset(0);
+        markerLayer.addLayer(state.pinned);
+    }
+    state.pinned = state.markers.get(id);
+    if (state.pinned) {
+        markerLayer.removeLayer(state.pinned);
+        state.pinned.setZIndexOffset(1000);
+        state.pinned.addTo(map).getElement()?.classList.add('is-selected');
+    }
+}
+
+function renderMarkers(villages) {
+    if (!map) return;
+    state.pinned?.remove();
+    state.pinned = null;
+    state.markers.clear();
+    markerLayer.clearLayers();
+    for (const village of villages) {
+        if (!verifiedLocation(village)) continue;
+        const marker = L.marker([village.latitude, village.longitude], {
+            icon: markerIcon(), title: village.nameAr, alt: 'موقع ' + village.nameAr
+        });
+        marker.on('click', () => selectVillage(village.id));
+        marker.on('keydown', ({originalEvent: event}) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            L.DomEvent.stop(event);
+            selectVillage(village.id, {keyboard: true});
+        });
+        state.markers.set(village.id, marker);
+    }
+    markerLayer.addLayers([...state.markers.values()]);
+}
+
+function resultButton(village, hint, select) {
+    const button = element('button', '', 'village-item');
+    button.type = 'button';
+    button.dataset.id = village.id;
+    button.append(element('span', village.nameAr), element('small', hint));
+    button.addEventListener('click', event => select(village.id, {keyboard: event.detail === 0}));
+    const row = element('li');
+    row.append(button);
+    return row;
+}
+
+function setStatus(text = '', isError = false) {
+    byId('status').textContent = text;
+    byId('status').hidden = !text;
     byId('retry').hidden = !isError;
 }
 
-function hasVisibleMap() {
-    return Boolean(map) && byId('map').clientWidth > 0;
+function resetFilters() {
+    byId('search').value = '';
+    for (const id of FILTERS) byId(id).value = '';
 }
 
-function fitMarkers() {
-    if (!map || !state.markers.size) return;
-    if (!hasVisibleMap()) { state.pendingFit = true; return; }
-    state.pendingFit = false;
-    const bounds = L.latLngBounds([...state.markers.values()].map(marker => marker.getLatLng()));
-    map.fitBounds(bounds, {padding: [40, 40], maxZoom: FOCUS_ZOOM, animate:false});
-}
-
-function setView(view) {
-    layout.dataset.view = view;
-    byId('viewMap').setAttribute('aria-pressed', String(view === 'map'));
-    byId('viewList').setAttribute('aria-pressed', String(view === 'list'));
-    if (view === 'map' && map) {
-        map.invalidateSize({animate: false});
-        if (state.pendingFit) fitMarkers();
-    }
-}
-
-function popupContent(village) {
-    const node = element('div', '', 'map-popup');
-    node.append(element('h2', village.nameAr));
-    if (village.nameEn) {
-        const english = element('p');
-        const name = element('bdi', village.nameEn);
-        name.lang = 'en';
-        english.append(name);
-        node.append(english);
-    }
-    const photo = Qaryati.localityPhoto(village);
-    if (photo) {
-        const picture = element('figure');
-        const img = Object.assign(element('img'), {src: photo.src, alt: photo.alt, width: 1280, height: 850});
-        const credit = element('a', 'CC BY 2.0');
-        Object.assign(credit, {href: photo.creditUrl, target: '_blank', rel: 'noopener noreferrer'});
-        const caption = element('figcaption', photo.attribution + ' · ');
-        caption.append(credit);
-        picture.append(img, caption);
-        node.append(picture);
-    }
-    node.append(element('p', Qaryati.regionLabel(village)));
-    node.append(element('p', Qaryati.localityTypeLabel(village.localityType) + ' · ' + Qaryati.historicalStatusLabel(village.historicalStatus)));
-    node.append(element('span', 'موقع موثّق', 'pill verified'));
-    const actions = element('div', '', 'actions');
-    const link = element('a', 'الملف الكامل للتجمع', 'action-link');
-    link.href = '/village.html?id=' + encodeURIComponent(village.id);
-    const share = element('button', 'نسخ الرابط', 'outline');
-    share.type = 'button';
-    share.addEventListener('click', () => copyVillageLink(village.id, share));
-    actions.append(link, share);
-    node.append(actions);
-    return node;
-}
-
-const localityGlyphs = {CITY: 'م', TOWN: 'ب', VILLAGE: 'ق', HAMLET: 'ص'};
-const historicalStatuses = new Set(['HISTORICAL', 'DEPOPULATED', 'DESTROYED']);
-
-function renderMarkers(villages) {
-    state.markers.clear();
-    if (!map) return;
-    markerLayer.clearLayers();
-    const points=[];
-    for (const village of villages) {
-        if (!verifiedLocation(village)) continue;
-        const historical = historicalStatuses.has(village.historicalStatus);
-        const hasGlyph = Object.hasOwn(localityGlyphs, village.localityType);
-        const badge = element('span', hasGlyph ? localityGlyphs[village.localityType] : '؟', historical ? 'locality-marker historical' : 'locality-marker');
-        badge.dataset.localityCount='1';
-        if (hasGlyph) badge.dataset.type = village.localityType.toLowerCase();
-        const icon=L.divIcon({html:badge,className:'locality-marker-icon',iconSize:[30,36],iconAnchor:[15,36],popupAnchor:[0,-36]});
-        const marker = L.marker([village.latitude, village.longitude], {icon, title: village.nameAr + ' — ' +
-            Qaryati.localityTypeLabel(village.localityType) + ' · ' + Qaryati.historicalStatusLabel(village.historicalStatus), alt: 'موقع ' + village.nameAr});
-        // A DOM node keeps names out of Leaflet's HTML popup path.
-        let preview;
-        marker.bindPopup(source => {
-            // Reserve room below the card for the popup tip and the selected pin.
-            source.getPopup().options.maxHeight = Math.max(90, mapCanvas.clientHeight - 95);
-            preview ??= popupContent(village);
-            return preview;
-        });
-        // popupopen also covers opening a marker with the Enter key, which is not a click.
-        marker.on('popupopen', () => { if (state.selectedId !== village.id) selectVillage(village.id, {focus: false}); });
-        points.push(marker);
-        state.markers.set(village.id, marker);
-    }
-    markerLayer.addLayers(points);
-}
-
-function verifiedLocation(village) { return Boolean(village?.locationAvailable && Qaryati.locationVerified(village)); }
-
-function villageMapPath(id) {
-    return '/map.html?village=' + encodeURIComponent(id);
-}
-
-async function copyVillageLink(id, button) {
-    const url = new URL(villageMapPath(id), location.origin).href;
-    try {
-        await navigator.clipboard.writeText(url);
-        Qaryati.toast('نُسخ رابط التجمع.');
-    } catch {
-        if (!button.isConnected || (button.id === 'shareVillage' && state.selectedId !== id)) return;
-        let input = button.parentElement.querySelector('.map-share-url');
-        if (!input) {
-            input = element('input', '', 'map-share-url');
-            input.dir = 'ltr';
-            input.readOnly = true;
-            input.setAttribute('aria-label', 'رابط التجمع للنسخ');
-            button.parentElement.append(input);
-        }
-        input.value = url;
-        input.focus();
-        input.select();
-    }
-}
-
-function renderList(villages) {
-    const list = byId('villageList');
-    list.replaceChildren();
-    for (const village of villages) {
-        const button = element('button', '', 'village-item');
-        button.type = 'button';
-        button.dataset.id = village.id;
-        button.append(element('span', village.nameAr));
-        const hint = verifiedLocation(village)
-            ? element('small', Qaryati.regionLabel(village))
-            : element('small', 'الموقع غير متوفر', 'no-location');
-        button.append(hint);
-        button.addEventListener('click', () => selectVillage(village.id));
-        const item = element('li');
-        item.append(button);
-        list.append(item);
-    }
-}
-
-function renderGovernorates(governorates) {
-    if (state.governoratesLoaded) return;
-    state.governoratesLoaded = true;
-    const select = byId('governorate');
-    for (const name of governorates) {
-        const option = element('option', governorateLabel(name));
-        option.value = name;
-        select.append(option);
-    }
-}
-
-function statusSummary(data) {
-    if (!data.total) return 'لا توجد تجمعات مطابقة لبحثك.';
-    const shown=data.villages.filter(verifiedLocation).length;
-    const missing=data.villages.length-shown;
-    if (!missing) return `عدد التجمعات بمواقع موثقة على الخريطة: ${shown}.`;
-    if (!shown) return `عدد التجمعات: ${data.total}، ولا يتوفر موقع موثق لأي منها في الصفحة بعد.`;
-    return `عدد التجمعات: ${data.total}، منها ${shown} بمواقع موثقة و${missing} بلا موقع موثق في هذه الصفحة (في القائمة فقط).`;
-}
-
-let mapOffset=0;
-const MAP_PAGE_SIZE=1000;
 async function loadVillages() {
     state.listRequest?.abort();
     const request = new AbortController();
     state.listRequest = request;
     const list = byId('villageList');
     list.setAttribute('aria-busy', 'true');
-    setStatus('جارٍ تحميل التجمعات…');
-    const params = new URLSearchParams({name: byId('search').value.trim(), governorate: byId('governorate').value});
-    for (const key of ['localityType','historicalStatus']) params.set(key,byId(key).value);
-    params.set('offset',String(mapOffset)); params.set('limit',String(MAP_PAGE_SIZE));
+    setStatus();
+    const params = new URLSearchParams({name: byId('search').value.trim(), offset: state.offset, limit: PAGE_SIZE});
+    for (const id of FILTERS) params.set(id, byId(id).value);
     try {
-        const data = await fetchJson('/api/v1/villages/map?' + params, request.signal);
-        renderGovernorates(data.governorates);
-        state.mapTruncated=data.truncated || mapOffset>0;
-        byId('mapPages').hidden=data.total<=MAP_PAGE_SIZE;
-        byId('mapPrevious').disabled=mapOffset===0; byId('mapNext').disabled=!data.truncated;
-        byId('mapPageInfo').textContent='صفحة '+(Math.floor(mapOffset/MAP_PAGE_SIZE)+1)+' من '+Math.max(1,Math.ceil(data.total/MAP_PAGE_SIZE));
+        const data = await Qaryati.fetchJson('/api/v1/villages/map?' + params, {signal: request.signal});
+        if (state.listRequest !== request) return false;
+        if (!state.governoratesLoaded) {
+            const select = byId('governorate');
+            for (const name of data.governorates) {
+                const option = element('option', governorateLabel(name));
+                option.value = name;
+                select.append(option);
+            }
+            state.governoratesLoaded = true;
+        }
+        state.mapTruncated = data.truncated || state.offset > 0;
+        byId('mapPages').hidden = data.total <= PAGE_SIZE;
+        byId('mapPrevious').disabled = state.offset === 0;
+        byId('mapNext').disabled = !data.truncated;
+        byId('mapPageInfo').textContent = 'صفحة ' + (Math.floor(state.offset / PAGE_SIZE) + 1) + ' من ' + Math.ceil(data.total / PAGE_SIZE);
+        byId('statTotal').textContent = formatNumber(data.total);
         state.villages = new Map(data.villages.map(village => [village.id, village]));
         renderMarkers(data.villages);
-        renderList(data.villages);
-        const mapped = state.markers.size;
-        byId('fitMap').disabled = mapped === 0;
-        byId('statTotal').textContent = Qaryati.formatNumber(data.total);
-        byId('statMapped').textContent = Qaryati.formatNumber(mapped);
-        byId('statListOnly').textContent = Qaryati.formatNumber(data.villages.length - mapped);
-        byId('mapStats').hidden = false;
-        setStatus(statusSummary(data)+(data.truncated?' تعرض الخريطة '+data.limit+' نتيجة في الصفحة؛ استخدم التالي أو ضيّق البحث.':''));
-        if (data.total && !data.truncated) status.classList.add('visually-hidden');
-        fitMarkers();
-        if (state.selectedId !== null) {
-            if (state.villages.has(state.selectedId)) markSelection();
-            else clearSelection();
-        }
+        list.replaceChildren(...data.villages.map(village => resultButton(village,
+            verifiedLocation(village) ? Qaryati.regionLabel(village) : 'الموقع غير موثّق', selectVillage)));
+        if (state.selectedId !== null && !state.villages.has(state.selectedId)) clearSelection();
+        markSelection();
+        if (state.selectedId === null) fitResults();
+        else fitSelection(false);
+        if (!data.total) setStatus('لا توجد تجمعات مطابقة لبحثك.');
         return true;
     } catch (error) {
-        if (error.name === 'AbortError') return false;
-        // Previous results stay usable; the message and retry button explain the failure.
-        setStatus(error.message, true);
+        if (error.name !== 'AbortError') setStatus(error.message, true);
         return false;
     } finally {
         if (state.listRequest === request) list.setAttribute('aria-busy', 'false');
     }
 }
 
-function setMarkerClass(className, ids) {
-    for (const [id, marker] of state.markers) {
-        marker.getElement()?.classList.toggle(className, ids.includes(id));
-    }
-}
-
-function markSelection() {
-    document.querySelectorAll('#villageList .village-item').forEach(button => {
-        if (Number(button.dataset.id) === state.selectedId) button.setAttribute('aria-current', 'true');
-        else button.removeAttribute('aria-current');
-    });
-    setMarkerClass('is-selected', [state.selectedId]);
-    setMarkerClass('is-nearby', state.nearbyIds);
-    state.markers.forEach((marker, id) => marker.setZIndexOffset(id === state.selectedId ? 1000 : 0));
-}
-
-function clearNearbyDrawing() {
-    if (radiusCircle) radiusCircle.remove();
-    radiusCircle = null;
-    state.nearbyIds = [];
-    setMarkerClass('is-nearby', []);
+function clearBoundary() {
+    state.boundary?.remove();
+    state.boundary = null;
+    byId('boundarySource').hidden = true;
 }
 
 function clearSelection() {
+    if (map) map.setView(map.getCenter(), map.getZoom(), {animate: false, reset: true});
+    const restoreFocus = details.contains(document.activeElement);
+    const oldId = state.selectedId;
+    const marker = state.markers.get(oldId);
     state.selectedId = null;
+    state.selectionRequest?.abort();
     state.nearbyRequest?.abort();
-    clearNearbyDrawing();
-    byId('details').hidden = true;
+    clearBoundary();
+    details.hidden = true;
+    byId('nearbySection').hidden = true;
     markSelection();
-    map?.closePopup();
+    if (restoreFocus) (marker?.getElement() || panelToggle).focus({preventScroll: true});
     history.replaceState(null, '', '/map.html');
-}
-
-function safeHttpUrl(url) {
-    try {
-        const parsed = new URL(url);
-        return ['https:', 'http:'].includes(parsed.protocol) ? parsed.href : null;
-    } catch {
-        return null;
-    }
-}
-
-function renderLocation(village) {
-    const location = byId('detailLocation');
-    location.replaceChildren();
-    if (!village.locationAvailable) {
-        location.textContent = 'لم يتوفر موقع موثق لهذا التجمع بعد، لذلك لا تظهر على الخريطة ولا يمكن حساب التجمعات القريبة منها.';
-        return;
-    }
-    const facts = byId('detailFacts');
-    const coordinate = value => {
-        const node = element('dd');
-        node.append(element('span', Number(value).toFixed(6), 'ltr-value'));
-        return node;
-    };
-    facts.append(element('dt', 'خط العرض'), coordinate(village.latitude), element('dt', 'خط الطول'), coordinate(village.longitude));
-    location.className = 'location-note';
-    const source = village.locationSource;
-    if (!source) {
-        location.textContent = 'لم يُسجَّل مصدر لهذه الإحداثيات.';
-        return;
-    }
-    location.append('مصدر الموقع: ');
-    const url = safeHttpUrl(source.url);
-    if (url) {
-        const link = element('a', source.title);
-        link.dir = 'auto';
-        link.href = url;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        location.append(link);
-    } else {
-        location.append(source.title);
-    }
-    if (source.retrievedOn) {
-        location.append(element('br'), 'تاريخ الاسترجاع: ', element('span', source.retrievedOn, 'ltr-value'));
-    }
-    location.append(element('br'), 'تمثل الإحداثيات نقطة مركز التجمع، لا حدودها.');
 }
 
 function renderDetails(village) {
     byId('detailName').textContent = village.nameAr;
-    const facts = byId('detailFacts');
-    facts.replaceChildren();
-    if (village.nameEn) {
-        const english = element('dd');
-        english.append(element('span', village.nameEn, 'ltr-value'));
-        facts.append(element('dt', 'الاسم الإنجليزي'), english);
-    }
-    facts.append(element('dt', 'المنطقة'), element('dd', Qaryati.regionLabel(village)),
-        element('dt','نوع التجمع'),element('dd',Qaryati.localityTypeLabel(village.localityType)),
-        element('dt','الحالة التاريخية'),element('dd',Qaryati.historicalStatusLabel(village.historicalStatus)));
-    byId('detailLocation').className = '';
-    renderLocation(village);
+    byId('detailEnglish').firstElementChild.textContent = village.nameEn || '';
+    byId('detailEnglish').hidden = !village.nameEn;
+    byId('detailRegion').textContent = Qaryati.regionLabel(village);
+    const verified = verifiedLocation(village);
+    byId('detailVerified').textContent = verified ? 'موقع موثّق' : 'الموقع غير موثّق';
+    byId('detailVerified').classList.toggle('is-verified', verified);
+    byId('detailDescription').hidden = true;
     byId('detailProfile').href = '/village.html?id=' + encodeURIComponent(village.id);
-    byId('detailCompare').href = '/compare.html?a=' + encodeURIComponent(village.id);
-    byId('detailFavorite').replaceChildren(Qaryati.favoriteButton(village));
-    byId('detailProfile').parentElement.querySelector('.map-share-url')?.remove();
-    byId('nearbySection').hidden = !verifiedLocation(village);
-    byId('details').hidden = false;
+
+    const photo = Qaryati.localityPhoto(village);
+    byId('detailCover').hidden = !photo;
+    if (photo) {
+        Object.assign(byId('detailImage'), {src: photo.src, alt: photo.alt});
+        byId('detailImageAuthor').textContent = photo.attribution;
+        byId('detailImageCredit').href = photo.creditUrl;
+    } else byId('detailImage').removeAttribute('src');
+
+    byId('nearbySection').hidden = !verified;
+    details.hidden = false;
 }
 
-function selectVillage(id, {focus = true} = {}) {
+async function loadDescription(village, signal) {
+    try {
+        const profile = await Qaryati.fetchJson('/api/v1/villages/' + encodeURIComponent(village.id) + '/profile', {signal});
+        if (signal.aborted) return;
+        const text = (profile.locationDescription || profile.history?.find(event => event.sourceTitle && event.description)?.description || '').trim();
+        if (!text) return;
+        const excerpt = text.length > 160 ? text.slice(0, 160).replace(/\s+\S*$/, '') + '…' : text;
+        byId('detailDescription').textContent = excerpt;
+        byId('detailDescription').hidden = false;
+    } catch { /* The compact identity card stays available when the profile request fails. */ }
+}
+
+async function loadBoundary(village, signal) {
+    try {
+        const geometry = await QaryatiBoundaries.lookup(village, AbortSignal.any([signal, AbortSignal.timeout(6500)]));
+        if (signal.aborted || !geometry) return;
+        const clay = getComputedStyle(layout).getPropertyValue('--terracotta').trim();
+        state.boundary = L.geoJSON(geometry, {interactive: false,
+            style: {color: clay, weight: 2.5, opacity: .95, fillColor: clay, fillOpacity: .21, className: 'locality-boundary'}
+        }).addTo(map);
+        byId('boundarySource').href = QaryatiBoundaries.source;
+        byId('boundarySource').hidden = false;
+        fitSelection(true);
+    } catch { /* The verified centre remains the only geographic feature on a failed lookup. */ }
+}
+
+function selectVillage(id, {keyboard = false} = {}) {
     const village = state.villages.get(id);
     if (!village) return;
-    state.selectedId = id;
+    state.selectionRequest?.abort();
     state.nearbyRequest?.abort();
-    clearNearbyDrawing();
+    clearBoundary();
+    state.selectedId = id;
+    if (mobile.matches) setResults(false);
     renderDetails(village);
     markSelection();
-    history.replaceState(null, '', villageMapPath(id));
-    if (verifiedLocation(village)) {
-        if (focus) {
-            // Settle the zoom before opening: clustering recreates marker DOM during zoom.
-            setView('map');
-            const marker = state.markers.get(id);
-            if (marker) {
-                map.setView(marker.getLatLng(), Math.max(map.getZoom(), FOCUS_ZOOM), {animate:false});
-                // Reveal a clustered selection synchronously. A pending zoomToShowLayer
-                // could otherwise restore an obsolete view after a filter changed.
-                const visible=markerLayer.getVisibleParent(marker);
-                if(visible && visible!==marker) visible.spiderfy();
-                markSelection();marker.openPopup();
-            }
-        }
-        loadNearby(village);
-    } else {
-        map?.closePopup();
-    }
+    fitSelection(true);
+    if (keyboard) byId('detailName').focus({preventScroll: true});
+    history.replaceState(null, '', '/map.html?village=' + encodeURIComponent(id));
+
+    const request = new AbortController();
+    state.selectionRequest = request;
+    void loadDescription(village, request.signal);
+    if (state.markers.has(id)) void loadBoundary(village, request.signal);
+    if (byId('nearbySection').open && verifiedLocation(village)) void loadNearby(village);
 }
 
-/** Opens a village that the active search may be hiding, such as a nearby result. */
-async function openVillage(id) {
+async function openVillage(id, options) {
     if (!state.villages.has(id)) {
-        // Search by the record's canonical name, so direct/nearby links also work beyond page 1.
-        const profile=await Qaryati.fetchJson('/api/v1/villages/'+encodeURIComponent(id));
-        byId('search').value = profile.nameAr;
-        byId('governorate').value = '';
-        for (const key of ['localityType','historicalStatus']) byId(key).value='';
-        mapOffset=0;
+        const village = await Qaryati.fetchJson('/api/v1/villages/' + encodeURIComponent(id));
+        resetFilters();
+        byId('search').value = village.nameAr;
+        state.offset = 0;
         if (!await loadVillages()) return;
     }
-    selectVillage(id);
-    byId('details').scrollIntoView({block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth'});
+    selectVillage(id, options);
 }
 
-function drawRadius(village, radiusKm, fit) {
-    if (!map) return;
-    if (radiusCircle) radiusCircle.remove();
-    const olive = getComputedStyle(layout).getPropertyValue('--forest').trim();
-    radiusCircle = L.circle([village.latitude, village.longitude], {radius: radiusKm * 1000, interactive: false, color: olive, weight: 1.5, fillOpacity: .06}).addTo(map);
-    if (fit && hasVisibleMap()) map.fitBounds(radiusCircle.getBounds(), {animate: !reducedMotion});
-}
-
-async function loadNearby(village, {fit = false} = {}) {
+async function loadNearby(village) {
     state.nearbyRequest?.abort();
     const request = new AbortController();
     state.nearbyRequest = request;
+    const radius = byId('radius').value;
     const list = byId('nearbyList');
-    const message = byId('nearbyStatus');
-    const radiusKm = Number(byId('radius').value);
     list.replaceChildren();
+    byId('nearbyStatus').textContent = 'جارٍ التحميل…';
     byId('nearbyRetry').hidden = true;
-    message.textContent = 'جارٍ البحث عن التجمعات القريبة…';
-    drawRadius(village, radiusKm, fit);
     try {
-        const url = `/api/v1/villages/${encodeURIComponent(village.id)}/nearby?radiusKm=${radiusKm}`;
-        const data = await fetchJson(url, request.signal);
-        if (state.nearbyRequest !== request || state.selectedId !== village.id) return;
-        message.textContent = data.villages.length
-            ? 'مرتبة من الأقرب إلى الأبعد (مسافة خط مستقيم).'
-            : `لا توجد تجمعات بمواقع موثقة ضمن ${distanceFormat.format(radiusKm)} كم.`;
-        for (const nearby of data.villages) {
-            const button = element('button', '', 'village-item');
-            button.type = 'button';
-            button.append(element('span', nearby.nameAr), element('small', distanceFormat.format(nearby.distanceKm) + ' كم'));
-            button.addEventListener('click', () => openVillage(nearby.id));
-            const item = element('li');
-            item.append(button);
-            list.append(item);
-        }
-        state.nearbyIds = data.villages.map(nearby => nearby.id);
-        setMarkerClass('is-nearby', state.nearbyIds);
+        const data = await Qaryati.fetchJson('/api/v1/villages/' + encodeURIComponent(village.id)
+            + '/nearby?radiusKm=' + encodeURIComponent(radius), {signal: request.signal});
+        if (request.signal.aborted) return;
+        byId('nearbyStatus').textContent = data.villages.length ? 'المسافات بخط مستقيم.' : 'لا توجد تجمعات قريبة ضمن النطاق.';
+        list.replaceChildren(...data.villages.map(item => resultButton(item, formatNumber(item.distanceKm) + ' كم',
+            (id, options) => openVillage(id, options).catch(error => setStatus(error.message)))));
     } catch (error) {
-        if (error.name === 'AbortError') return;
-        message.textContent = error.message;
+        if (request.signal.aborted) return;
+        byId('nearbyStatus').textContent = error.message;
         byId('nearbyRetry').hidden = false;
     }
 }
 
+function refreshNearby() {
+    const village = state.villages.get(state.selectedId);
+    if (byId('nearbySection').open && verifiedLocation(village)) void loadNearby(village);
+}
+
 let searchTimer;
-byId('toggleMapFilters').addEventListener('click', ({currentTarget}) => {
-    const expanded = currentTarget.getAttribute('aria-expanded') !== 'true';
-    currentTarget.setAttribute('aria-expanded', String(expanded));
-    byId('mapAdvancedFilters').dataset.expanded = String(expanded);
-});
+function restartSearch() {
+    clearTimeout(searchTimer);
+    state.offset = 0;
+    void loadVillages();
+}
 byId('search').addEventListener('input', () => {
-    mapOffset=0;
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(loadVillages, SEARCH_DELAY_MS);
+    searchTimer = setTimeout(restartSearch, 250);
 });
-byId('filters').addEventListener('submit', event => {
-    event.preventDefault();
-    clearTimeout(searchTimer);
-    mapOffset=0;
-    loadVillages();
+byId('filters').addEventListener('submit', event => { event.preventDefault(); restartSearch(); });
+for (const id of FILTERS) byId(id).addEventListener('change', restartSearch);
+byId('resetFilters').addEventListener('click', () => { resetFilters(); restartSearch(); });
+byId('mapPrevious').addEventListener('click', () => { state.offset = Math.max(0, state.offset - PAGE_SIZE); void loadVillages(); });
+byId('mapNext').addEventListener('click', () => { state.offset += PAGE_SIZE; void loadVillages(); });
+byId('closeDetails').addEventListener('click', clearSelection);
+byId('closeResults').addEventListener('click', () => { setResults(false); fitSelection(false); panelToggle.focus(); });
+panelToggle.addEventListener('click', () => { setResults(results.hidden); fitSelection(false); });
+mobile.addEventListener('change', () => { setResults(!mobile.matches); });
+byId('mapAdvancedFilters').addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+        event.currentTarget.open = false;
+        event.currentTarget.querySelector('summary').focus();
+    }
 });
-for (const key of ['governorate','localityType','historicalStatus']) byId(key).addEventListener('change',()=>{mapOffset=0;loadVillages();});
-byId('mapPrevious').addEventListener('click',()=>{mapOffset=Math.max(0,mapOffset-MAP_PAGE_SIZE);loadVillages();});
-byId('mapNext').addEventListener('click',()=>{mapOffset+=MAP_PAGE_SIZE;loadVillages();});
-byId('resetFilters').addEventListener('click', () => {
-    clearTimeout(searchTimer);
-    mapOffset=0;
-    byId('search').value = '';
-    byId('governorate').value = '';
-    for (const key of ['localityType','historicalStatus']) byId(key).value='';
-    loadVillages();
-});
+byId('nearbySection').addEventListener('toggle', refreshNearby);
+byId('radius').addEventListener('change', refreshNearby);
+byId('nearbyRetry').addEventListener('click', refreshNearby);
 byId('retry').addEventListener('click', loadVillages);
-byId('viewMap').addEventListener('click', () => setView('map'));
-// Desktop only: gives the map the whole width. Selection, list and details keep their state.
-byId('panelToggle').addEventListener('click', event => {
-    const collapsed = layout.classList.toggle('panel-collapsed');
-    event.currentTarget.setAttribute('aria-expanded', String(!collapsed));
-    event.currentTarget.textContent = collapsed ? 'إظهار لوحة النتائج' : 'إخفاء لوحة النتائج';
-    requestAnimationFrame(() => map?.invalidateSize({animate: false}));
+byId('resetView').addEventListener('click', () => {
+    if (state.selectedId !== null) clearSelection();
+    overlaySignature = updateOverlayOffsets();
+    map?.setView(INITIAL_VIEW.center, INITIAL_VIEW.zoom, {animate: false});
 });
-byId('viewList').addEventListener('click', () => setView('list'));
-byId('shareVillage').addEventListener('click', event => {
-    if (state.selectedId !== null) copyVillageLink(state.selectedId, event.currentTarget);
-});
-byId('radius').addEventListener('change', () => {
-    const village = state.villages.get(state.selectedId);
-    if (verifiedLocation(village)) loadNearby(village, {fit: true});
-});
-byId('nearbyRetry').addEventListener('click', () => {
-    const village = state.villages.get(state.selectedId);
-    if (verifiedLocation(village)) loadNearby(village);
-});
+if (map) {
+    byId('mapLayer').addEventListener('change', addBaseMap);
+    byId('retryTiles').addEventListener('click', addBaseMap);
+    void addBaseMap();
+}
 
 async function start() {
+    setResults(!mobile.matches || !map);
     const requested = new URLSearchParams(location.search).get('village');
     if (!await loadVillages() || requested === null) return;
-    const id = /^[1-9]\d*$/.test(requested) ? Number(requested) : null;
-    if (id !== null && state.villages.has(id)) selectVillage(id);
-    else if (id!==null && state.mapTruncated) {
-        try { await openVillage(id); } catch { setStatus('التجمع المطلوب غير موجود. يمكنك اختيار تجمع من القائمة.'); }
-    } else if(id!==null) setStatus('التجمع المطلوب غير موجود. يمكنك اختيار تجمع من القائمة.');
-    else setStatus('رقم التجمع غير صالح.');
+    if (!/^[1-9]\d*$/.test(requested)) { setStatus('رقم التجمع غير صالح.'); return; }
+    const id = Number(requested);
+    if (state.villages.has(id)) selectVillage(id);
+    else if (state.mapTruncated && Number.isSafeInteger(id)) {
+        try { await openVillage(id); }
+        catch { setStatus('التجمع المطلوب غير موجود.'); }
+    } else setStatus('التجمع المطلوب غير موجود.');
 }
-start();
+void start();

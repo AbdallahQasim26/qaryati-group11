@@ -9,100 +9,87 @@
 <link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/darb.css">
 <link rel="stylesheet" href="/css/map.css">
 </head>
-<body>
+<body class="map-explorer">
 <script src="/js/site.js"></script>
 <main id="main" class="map-page">
- <header class="map-title"><h1>خريطة التجمعات الفلسطينية</h1><a class="text-link" href="/villages.html">دليل التجمعات</a></header>
- <form id="filters" class="filters map-filters" role="search" aria-label="البحث في الخريطة">
-  <div class="field field-search"><label for="search">اسم التجمع</label><input id="search" type="search" placeholder="ابحث عن تجمع..." autocomplete="off" maxlength="180"></div>
-  <button id="toggleMapFilters" type="button" class="outline" aria-expanded="false" aria-controls="mapAdvancedFilters">المرشحات</button>
-  <div class="map-advanced" id="mapAdvancedFilters" data-expanded="false">
-  <div class="field"><label for="governorate">المحافظة</label><select id="governorate"><option value="">كل المحافظات</option></select></div>
-  <div class="field"><label for="localityType">نوع التجمع</label><select id="localityType"><option value="">كل الأنواع</option><option value="CITY">مدينة</option><option value="TOWN">بلدة</option><option value="VILLAGE">قرية</option><option value="HAMLET">تجمع صغير</option></select></div>
-  <div class="field"><label for="historicalStatus">الحالة التاريخية</label><select id="historicalStatus"><option value="">كل الحالات</option><option value="CURRENT">معاصر</option><option value="HISTORICAL">تاريخي</option><option value="DEPOPULATED">مهجّر</option><option value="DESTROYED">مدمّر</option><option value="UNKNOWN">غير موثقة</option></select></div>
-  <button id="resetFilters" type="button" class="secondary">مسح البحث</button>
-  </div>
- </form>
- <div class="map-status">
-  <p id="status" role="status">جارٍ تحميل التجمعات…</p>
-  <button id="retry" type="button" hidden>إعادة المحاولة</button>
-  <dl id="mapStats" class="map-stats" hidden>
-   <div><dt>مطابقة</dt><dd id="statTotal"></dd></div>
-   <div><dt>مواقع موثّقة في الصفحة</dt><dd id="statMapped"></dd></div>
-   <div><dt>في القائمة فقط</dt><dd id="statListOnly"></dd></div>
-  </dl>
-  <button id="panelToggle" type="button" class="outline panel-toggle" aria-expanded="true" aria-controls="mapSide">إخفاء لوحة النتائج</button>
- </div>
- <div class="pages" id="mapPages" hidden><button type="button" class="secondary" id="mapPrevious">السابق</button><span id="mapPageInfo" role="status"></span><button type="button" class="secondary" id="mapNext">التالي</button></div>
- <div class="view-toggle" role="group" aria-label="طريقة العرض">
-  <button id="viewMap" type="button" aria-pressed="true">الخريطة</button>
-  <button id="viewList" type="button" aria-pressed="false">القائمة</button>
- </div>
- <div id="layout" class="map-layout" data-view="map">
-  <div class="map-frame" id="mapFrame">
-   <div class="map-controls" role="group" aria-label="أدوات الخريطة">
-    <label class="visually-hidden" for="mapLayer">طبقة الخريطة</label>
-    <select id="mapLayer">
-     <option value="streets">الشوارع · OpenStreetMap</option>
-     <option value="terrain">التضاريس · OpenTopoMap</option>
-     <option value="satellite">الأقمار الصناعية · NASA</option>
-     <option value="arabic">أسماء عربية · OpenFreeMap</option>
-    </select>
-    <button id="fitMap" type="button" class="outline" disabled>ملاءمة النتائج</button>
-    <button id="resetView" type="button" class="outline">إعادة المنظور</button>
-    <button id="measureMap" type="button" class="outline" aria-pressed="false" aria-controls="measurePanel">قياس المسافة</button>
-    <button id="locateMap" type="button" class="outline" aria-pressed="false" aria-describedby="locationPrivacy">موقعي</button>
-    <span class="visually-hidden" id="locationPrivacy">يتطلب إذنًا. يتلقى مزوّد البلاطات طلبات للمنطقة المعروضة.</span>
-    <button id="fullscreenMap" type="button" class="outline" aria-pressed="false">ملء الشاشة</button>
-    <details class="map-key" id="localityLegend">
-     <summary>دليل العلامات</summary>
-     <div class="map-key-content">
-      <ul><li><b data-type="city">م</b> مدينة</li><li><b data-type="town">ب</b> بلدة</li><li><b data-type="village">ق</b> قرية</li><li><b data-type="hamlet">ص</b> تجمع صغير</li><li><b>؟</b> نوع آخر أو غير موثّق</li><li><b class="historical">◆</b> تاريخي أو مهجّر أو مدمّر</li></ul>
-      <p>تجمع الدوائر المرقّمة مواقع متقاربة. تشير العلامات إلى مراكز التجمعات الموثّقة.</p>
-      <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">الإبلاغ عن مشكلة في خلفية OpenStreetMap</a>
+ <h1 class="visually-hidden">خريطة التجمعات الفلسطينية</h1>
+ <div id="layout" class="map-layout" data-results="closed">
+  <div id="map" role="region" aria-label="خريطة تفاعلية للتجمعات الفلسطينية"></div>
+  <div class="map-toolbar" id="mapToolbar">
+   <form id="filters" class="map-filters" role="search" aria-label="البحث في الخريطة">
+    <label class="visually-hidden" for="search">اسم التجمع</label>
+    <input id="search" type="search" placeholder="ابحث عن تجمع..." autocomplete="off" maxlength="180">
+    <label class="visually-hidden" for="governorate">المحافظة</label>
+    <select id="governorate"><option value="">كل المحافظات</option></select>
+    <details class="map-filter-menu" id="mapAdvancedFilters">
+     <summary>تصفية</summary>
+     <div class="map-filter-options">
+      <label for="localityType">نوع التجمع</label>
+      <select id="localityType"><option value="">كل الأنواع</option><option value="CITY">مدينة</option><option value="TOWN">بلدة</option><option value="VILLAGE">قرية</option><option value="HAMLET">تجمع صغير</option><option value="OTHER">نوع آخر</option></select>
+      <label for="historicalStatus">الحالة التاريخية</label>
+      <select id="historicalStatus"><option value="">كل الحالات</option><option value="CURRENT">معاصر</option><option value="HISTORICAL">تاريخي</option><option value="DEPOPULATED">مهجّر</option><option value="DESTROYED">مدمّر</option><option value="UNKNOWN">غير موثقة</option></select>
+      <button id="resetFilters" type="button" class="outline">مسح عوامل التصفية</button>
      </div>
     </details>
+   </form>
+   <div class="map-actions" role="group" aria-label="أدوات الخريطة">
+    <button id="panelToggle" type="button" aria-expanded="false" aria-controls="mapSide">النتائج <span id="statTotal"></span></button>
+    <label for="mapLayer" class="visually-hidden">طبقة الخريطة</label>
+    <select id="mapLayer">
+     <option value="streets">الشوارع</option><option value="terrain">التضاريس</option>
+     <option value="satellite">صور أقمار صناعية</option><option value="arabic">أسماء عربية</option>
+    </select>
+    <button id="resetView" type="button" class="outline">إعادة المنظور</button>
    </div>
-   <div id="measurePanel" class="map-feedback" hidden>
-    <p id="measureStatus" role="status"></p><button id="measurePoint" type="button" class="outline">اعتمد مركز الخريطة</button>
-   </div>
-   <p id="layerNote" class="map-feedback layer-note" hidden>صور NASA Blue Marble مرجعية، ودقتها ملائمة للاستكشاف الإقليمي.</p>
-   <p id="toolStatus" class="map-feedback" role="status" hidden></p>
-   <div id="tileNotice" class="tile-notice" hidden><p id="tileMessage" role="status"></p><button id="retryTiles" class="outline" type="button">إعادة تحميل الطبقة</button></div>
-   <div class="map-canvas">
-    <div id="map" role="region" aria-label="خريطة تفاعلية للتجمعات. استخدم مفتاح Tab للتنقل بين العلامات ومفتاح Enter لفتحها."></div>
-    <p id="mapLoading" class="map-loading loading">جارٍ تحميل بلاطات الخريطة…</p>
-   </div>
-  </div>
-  <div class="map-side" id="mapSide">
-   <section id="details" class="side-card" aria-labelledby="detailName" hidden>
-    <h2 id="detailName"></h2>
-    <dl id="detailFacts"></dl>
-    <p id="detailLocation"></p>
-    <div class="actions"><a id="detailProfile" class="action-link" href="/">الملف الكامل للتجمع</a><a id="detailCompare" href="/compare.html">المقارنة</a><span id="detailFavorite"></span><button id="shareVillage" class="outline" type="button">نسخ رابط الموقع</button></div>
-    <div id="nearbySection" hidden>
-     <div class="nearby-heading">
-      <h3>التجمعات القريبة</h3>
-      <label>ضمن <select id="radius">
-       <option value="5">5 كم</option><option value="10">10 كم</option><option value="20" selected>20 كم</option><option value="50">50 كم</option><option value="100">100 كم</option>
-      </select></label>
-     </div>
-     <p id="nearbyStatus" class="muted" role="status" aria-live="polite"></p>
-     <button id="nearbyRetry" type="button" hidden>إعادة المحاولة</button>
-     <ul id="nearbyList" class="village-list"></ul>
+   <div class="map-notices">
+    <p id="status" role="status" hidden></p>
+    <button id="retry" type="button" hidden>إعادة المحاولة</button>
+    <div id="tileNotice" class="tile-notice" hidden>
+     <p id="tileMessage" role="status"></p><button id="retryTiles" type="button" class="outline">أعد التحميل</button>
     </div>
-   </section>
-   <section id="listSection" class="side-card" aria-labelledby="listHeading">
-    <h2 id="listHeading">التجمعات</h2>
-    <ul id="villageList" class="village-list" aria-busy="true"></ul>
-   </section>
+   </div>
   </div>
+  <section id="mapSide" class="map-side" aria-labelledby="listHeading" hidden>
+   <header class="map-overlay-heading">
+    <h2 id="listHeading">التجمعات</h2>
+    <button id="closeResults" type="button" class="outline map-close" aria-label="إغلاق النتائج">×</button>
+   </header>
+   <div class="map-results">
+    <details id="nearbySection" class="nearby-results" hidden>
+     <summary>التجمعات القريبة</summary>
+     <label for="radius">نطاق القرب</label>
+     <select id="radius"><option value="5">5 كم</option><option value="10">10 كم</option><option value="20" selected>20 كم</option><option value="50">50 كم</option><option value="100">100 كم</option></select>
+     <p id="nearbyStatus" role="status"></p>
+     <button id="nearbyRetry" type="button" class="outline" hidden>إعادة المحاولة</button>
+     <ul id="nearbyList" class="village-list"></ul>
+    </details>
+    <ul id="villageList" class="village-list" aria-busy="true"></ul>
+    <div class="pages" id="mapPages" hidden><button type="button" class="outline" id="mapPrevious">السابق</button><span id="mapPageInfo" role="status"></span><button type="button" class="outline" id="mapNext">التالي</button></div>
+   </div>
+  </section>
+  <section id="details" class="map-details" aria-labelledby="detailName" hidden>
+   <button id="closeDetails" type="button" class="outline map-close" aria-label="إغلاق تفاصيل التجمع">×</button>
+   <div class="map-detail-body">
+    <div class="map-detail-meta"><span id="detailRegion"></span><span id="detailVerified" class="map-verification"></span></div>
+    <h2 id="detailName" tabindex="-1"></h2>
+    <p id="detailEnglish" class="map-detail-english" hidden><bdi lang="en"></bdi></p>
+    <p id="detailDescription" class="map-detail-description" hidden></p>
+    <div class="map-detail-actions">
+     <a id="detailProfile" class="btn" href="/villages.html">عرض صفحة القرية</a>
+     <a id="boundarySource" target="_blank" rel="noopener noreferrer" hidden>حدود تعداد 2017 · الإحصاء الفلسطيني</a>
+    </div>
+   </div>
+   <figure id="detailCover" class="map-detail-cover" hidden>
+    <img id="detailImage" width="1280" height="850" alt="">
+    <figcaption><span id="detailImageAuthor"></span> · <a id="detailImageCredit" target="_blank" rel="noopener noreferrer" lang="en" dir="ltr">CC BY 2.0</a></figcaption>
+   </figure>
+  </section>
  </div>
 </main>
 <script src="/js/vendor/leaflet/leaflet.js" defer></script>
 <script src="/js/vendor/leaflet.markercluster/leaflet.markercluster.js" defer></script>
 <script src="/js/basemap.js" defer></script>
-<script src="/js/map-tools.js" defer></script>
+<script src="/js/map-boundaries.js" defer></script>
 <script src="/js/map.js" defer></script>
 </body>
 </html>
