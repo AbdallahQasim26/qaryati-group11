@@ -15,7 +15,7 @@ export async function milestoneChecks({base, api, newPage, check, until, results
     };
     await check('shared homepage navigation and mobile menu', async () => {
         await page.goto(base);
-        for (const [label, href] of [['الرئيسية','/'],['استكشف التجمعات','/villages.html'],['خريطة التجمعات','/map.html'],['مقارنة التجمعات','/compare.html'],['المفضلة','/favorites.html'],['الإحصائيات','/statistics.html']]) {
+        for (const [label, href] of [['الرئيسية','/'],['استكشف التجمعات','/villages.html'],['خريطة التجمعات','/map.html'],['مقارنة التجمعات','/compare.html'],['المفضلة','/favorites.html'],['عن قريتي','/about.html']]) {
             assert.equal(await page.locator('.site-nav').getByRole('link', {name:label,exact:true}).getAttribute('href'), href);
         }
         await page.locator('.account-box').getByRole('link', {name:'تسجيل الدخول',exact:true}).waitFor();
@@ -28,6 +28,7 @@ export async function milestoneChecks({base, api, newPage, check, until, results
         const toggle = page.getByRole('button', {name:'القائمة',exact:true});
         assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
         await toggle.click(); assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+        assert.equal(await page.locator('#siteNav').getByRole('link', {name:'الإحصائيات',exact:true}).count(), 0);
         await page.keyboard.press('Escape'); assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
         await toggle.click(); await page.locator('.site-nav').getByRole('link', {name:'المفضلة',exact:true}).click();
         await page.waitForURL('**/favorites.html');
@@ -148,31 +149,15 @@ export async function milestoneChecks({base, api, newPage, check, until, results
         assert.ok((await page.locator('#favoriteStorageStatus').textContent()).includes('تعذر حفظ'));
         await page.reload();
     });
-    await check('statistics reflect the live API and empty data charts', async () => {
-        const data = await api('/api/v1/statistics/overview'); await page.goto(base + '/statistics.html');
-        await page.locator('#dashboard').waitFor({state:'visible'});
-        assert.equal(await page.locator('[data-metric=totalVillages] strong').textContent(), String(data.totalVillages));
-        assert.equal(await page.locator('#governorateChart .bar-fill').count(), data.villagesByGovernorate.length);
-        assert.equal(await page.locator('#populationChart .bar-fill').count(), data.populationByYear.length);
+    await check('homepage statistics display zero counts and no empty governorate links', async () => {
+        const data = await api('/api/v1/statistics/overview');
         const empty = Object.fromEntries(Object.keys(data).map(key => [key, Array.isArray(data[key]) ? [] : 0]));
         await page.route('**/api/v1/statistics/overview', route => route.fulfill({json:empty}));
-        await page.locator('#refresh').click();
-        await until(async () => (await page.locator('[data-metric=totalVillages] strong').textContent()) === '0', 'Zero statistics');
-        assert.equal(await page.locator('.bar-fill').evaluateAll(nodes => nodes.every(n => !n.style.width.includes('NaN'))), true);
-        const populated = {...data,populationRecords:3,villagesWithPopulationRecords:2,populationByYear:[{year:2000,records:2,villages:1},{year:2010,records:1,villages:1}]};
+        await page.goto(base);
+        await page.locator('#summary').waitFor({state:'visible'});
+        assert.deepEqual(await page.locator('#summaryTiles dd').allTextContents(), ['0','0','0','0']);
+        assert.equal(await page.locator('#governorates').isVisible(), false);
         await page.unroute('**/api/v1/statistics/overview');
-        await page.route('**/api/v1/statistics/overview', route => route.fulfill({json:populated}));
-        await page.locator('#refresh').click(); await until(async () => await page.locator('#populationChart .bar-fill').count() === 2, 'Population-year chart');
-        assert.ok((await page.locator('#populationChart').textContent()).includes('2000'));
-        await page.setViewportSize({width:375,height:812}); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        await page.screenshot({path:join(results,'statistics-mobile.png'),fullPage:true});
-        await page.unroute('**/api/v1/statistics/overview'); await page.setViewportSize({width:1280,height:900});
-    });
-    await check('statistics network failure can recover', async () => {
-        await page.route('**/api/v1/statistics/overview', route => route.abort()); await page.locator('#refresh').click();
-        await until(async () => (await page.locator('#message').textContent()).includes('تعذر الاتصال'), 'Statistics error');
-        assert.equal(await page.locator('#dashboard').isVisible(), false);
-        await page.unroute('**/api/v1/statistics/overview'); await page.locator('#refresh').click(); await page.locator('#dashboard').waitFor({state:'visible'});
     });
     await check('timeline sorts dates keeps undated events and expands descriptions', async () => {
         const fixture = await api('/api/v1/villages/' + first + '/profile');

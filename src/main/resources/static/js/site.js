@@ -536,7 +536,6 @@ window.Qaryati = (() => {
         {href: '/map.html', label: 'خريطة التجمعات'},
         {href: '/compare.html', label: 'مقارنة التجمعات'},
         {href: '/favorites.html', label: 'المفضلة'},
-        {href: '/statistics.html', label: 'الإحصائيات'},
         {href: '/about.html', label: 'عن قريتي'},
         {href: '/review.html#editorSection', label: 'اقتراح تعديل', roles: ['VISITOR', 'EDITOR', 'VERIFIER', 'ADMIN']},
         {href: '/review.html#reviewSection', label: 'مراجعة الطلبات', roles: ['VERIFIER', 'ADMIN']},
@@ -566,7 +565,7 @@ window.Qaryati = (() => {
             if (item.roles && !item.roles.includes(role)) continue;
             const link = element('a', item.label);
             link.href = item.href;
-            link.dataset.navPage = ({'/':'home','/villages.html':'discover','/map.html':'map','/compare.html':'compare','/favorites.html':'favorites','/statistics.html':'statistics','/about.html':'about','/review.html#accountSection':'account','/review.html#editorSection':'editor','/review.html#reviewSection':'review','/review.html#adminSection':'admin','/admin.html':'admin'})[item.href];
+            link.dataset.navPage = ({'/':'home','/villages.html':'discover','/map.html':'map','/compare.html':'compare','/favorites.html':'favorites','/about.html':'about','/review.html#accountSection':'account','/review.html#editorSection':'editor','/review.html#reviewSection':'review','/review.html#adminSection':'admin','/admin.html':'admin'})[item.href];
             if (isCurrent(item)) link.setAttribute('aria-current', 'page');
             const row = element('li');
             row.append(link);
@@ -638,7 +637,7 @@ window.Qaryati = (() => {
         const note = element('div', '', 'footer-note');
         note.append(element('p', 'مشروع جامعي - Group 11 · بيانات الخريطة: OpenStreetMap وOpenFreeMap وOpenMapTiles · الصور من Wikimedia Commons بتراخيصها المذكورة معها.'));
         inner.append(about,
-            column('استكشف', [['دليل التجمعات', '/villages.html'], ['الخريطة', '/map.html'], ['مقارنة التجمعات', '/compare.html'], ['الإحصائيات', '/statistics.html']]),
+            column('استكشف', [['دليل التجمعات', '/villages.html'], ['الخريطة', '/map.html'], ['مقارنة التجمعات', '/compare.html']]),
             column('المنصة', [['عن قريتي', '/about.html'], ['كيف تعمل المراجعة', '/about.html#how'], ['ساهم بمعلومة', '/review.html#editorSection'], ['حسابي', '/review.html#accountSection']]),
             note);
         footer.append(inner);
@@ -661,6 +660,15 @@ window.Qaryati = (() => {
 
     const link = (text, href, className) => { const node = element('a', text, className); node.href = href; return node; };
     const sourceLink = (parent, title, url) => { if (title) parent.append(sourceNode(title, url)); };
+    function localityPhoto(locality) {
+        if (locality.nameAr !== 'بتير' || locality.nameEn !== 'Battir' || locality.governorate !== 'Bethlehem') return null;
+        return {
+            src: '/images/battir-terraces.jpg',
+            alt: 'مدرّجات بتير وبيوتها الحجرية',
+            attribution: 'Labour Palestine · 2015',
+            creditUrl: 'https://commons.wikimedia.org/wiki/File:Village_of_Battir.jpg'
+        };
+    }
     return {element, el:element, MISSING, missing:MISSING, governorateLabel, localityTypeLabel, historicalStatusLabel, regionLabel, populationTypeLabel, locationVerified, formatNumber, safeHttpUrl, sourceNode, sourceLink, link,
-        fetchJson, json:fetchJson, showState, toast, favorites, favoriteButton, villageCard, confirmAction, arabicValidation, auth, recent, renderRecent, attachSuggestions};
+        fetchJson, json:fetchJson, showState, toast, favorites, favoriteButton, villageCard, localityPhoto, confirmAction, arabicValidation, auth, recent, renderRecent, attachSuggestions};
 })();
