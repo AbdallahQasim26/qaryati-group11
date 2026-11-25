@@ -17,29 +17,38 @@
 
  <section class="village-hero" aria-labelledby="villageName">
   <div class="container">
-   <div>
+   <div class="village-cover-copy">
+    <p class="kicker">درب القرية</p>
     <p id="villageGovernorate" class="eyebrow"></p>
     <h1 id="villageName">ملف التجمع</h1>
-    <p id="villageEnglish" class="profile-english" dir="ltr" lang="en" style="text-align:right" hidden></p>
+    <p id="villageEnglish" class="profile-english" lang="en" hidden><bdi></bdi></p>
     <ul id="villageBadges" class="pill-row" aria-label="حالة التجمع والتحقق"></ul>
-    <p class="village-hero-route">درب القرية: سبع محطات من هويتها إلى مصادرها. كل ما يظهر هنا له مرجع، وما لم يُوثَّق بعد يبقى فارغًا.</p>
+    <a id="startJourney" class="btn gold" href="#chapter-identity" hidden>ابدأ درب القرية</a>
    </div>
-   <aside id="heroDetails" class="identity-card" aria-labelledby="identityCardHeading" hidden>
-    <h2 id="identityCardHeading">بطاقة القرية</h2>
-    <dl id="profileFacts" class="profile-facts"></dl>
-    <div id="profileActions"><div id="actions" class="actions"></div></div>
-   </aside>
+   <div class="village-cover-art" aria-hidden="true"><span></span></div>
+   <figure id="villagePhoto" class="village-cover-photo" hidden>
+    <img alt="المصاطب الزراعية والبيوت الحجرية في بتير" width="1280" height="850">
+    <figcaption>بتير، 2015 · Labour Palestine · <a href="https://commons.wikimedia.org/wiki/File:Village_of_Battir.jpg" rel="noopener noreferrer" target="_blank" lang="en" dir="ltr">CC BY 2.0</a></figcaption>
+   </figure>
   </div>
  </section>
 
  <div class="container"><div id="message" role="status" aria-live="polite"><p class="state loading">جارٍ تحميل معلومات التجمع…</p></div></div>
 
  <div id="profile" hidden>
-  <nav class="journey-nav" aria-label="درب القرية"><div class="container"><span class="journey-label" aria-hidden="true">درب القرية</span><ul id="sectionNav"></ul></div></nav>
+  <div class="container">
+   <section id="heroDetails" class="identity-card" aria-labelledby="identityCardHeading" hidden>
+    <h2 id="identityCardHeading">بطاقة القرية</h2>
+    <dl id="profileFacts" class="profile-facts"></dl>
+    <div id="profileActions"><div id="actions" class="actions"></div></div>
+   </section>
+  </div>
+  <div class="container profile-route">
+   <nav class="journey-nav" aria-label="درب القرية"><span class="journey-label" aria-hidden="true">درب القرية</span><ul id="sectionNav"></ul></nav>
 
-  <div class="container chapters">
+  <div class="chapters">
    <section id="chapter-identity" class="chapter" data-chapter aria-labelledby="chapterIdentityTitle">
-    <header class="chapter-head"><span class="chapter-number" aria-hidden="true">1</span><div><p class="kicker">المحطة الأولى</p><h2 id="chapterIdentityTitle">هوية القرية</h2><p>اسمها كما يُكتب ويُلفظ، وأسماؤها الأخرى، وتصنيفها.</p></div></header>
+    <header class="chapter-head"><span class="chapter-number" aria-hidden="true">1</span><div><h2 id="chapterIdentityTitle">هوية القرية</h2><p>الأسماء المسجّلة وأصل التسمية والتصنيف.</p></div></header>
     <div class="chapter-body chapter-grid">
      <section id="identity" class="card profile-section" aria-labelledby="identityHeading"><h2 id="identityHeading">الهوية</h2><dl id="summary" class="identity-dl"></dl></section>
      <section id="names" class="card profile-section names-list" aria-labelledby="namesHeading"><h2 id="namesHeading">أسماء التجمع</h2></section>
@@ -47,8 +56,9 @@
    </section>
 
    <section id="chapter-history" class="chapter alt" data-chapter aria-labelledby="chapterHistoryTitle">
-    <header class="chapter-head"><span class="chapter-number" aria-hidden="true">2</span><div><p class="kicker">المحطة الثانية</p><h2 id="chapterHistoryTitle">التاريخ</h2><p>أحداث مرتبة زمنيًا بمصادرها. السنة وحدها هي ما يُخزَّن، فلا يُدَّعى تاريخ أدق منها.</p></div></header>
+    <header class="chapter-head"><span class="chapter-number" aria-hidden="true">2</span><div><h2 id="chapterHistoryTitle">التاريخ</h2><p>الأحداث كما ترويها المصادر، مرتّبة بحسب السنة.</p></div></header>
     <div class="chapter-body">
+     <p id="historyOverview" class="history-overview" hidden></p>
      <section id="historyTimeline" class="card profile-section" aria-labelledby="timelineHeading">
       <div class="timeline-tools"><h2 id="timelineHeading">التسلسل التاريخي</h2><button id="timelineOrder" type="button" class="outline" hidden></button></div>
       <div id="timeline"></div>
@@ -57,7 +67,7 @@
    </section>
 
    <section id="chapter-population" class="chapter" data-chapter aria-labelledby="chapterPopulationTitle">
-    <header class="chapter-head"><span class="chapter-number" aria-hidden="true">3</span><div><p class="kicker">المحطة الثالثة</p><h2 id="chapterPopulationTitle">السكان</h2><p>لكل رقم سنته وطريقة عدّه ومصدره. تختلف طرق العدّ بين التعدادات، فلا تعني الأرقام من سنوات مختلفة مقارنة مباشرة.</p></div></header>
+    <header class="chapter-head"><span class="chapter-number" aria-hidden="true">3</span><div><h2 id="chapterPopulationTitle">السكان</h2><p>اقرأ كل رقم مع سنته وطريقة عدّه ومصدره.</p></div></header>
     <div class="chapter-body pop-layout">
      <div id="populationChart" class="card pop-chart-card" hidden></div>
      <section id="population" class="card profile-section" aria-labelledby="populationHeading">
@@ -68,14 +78,14 @@
    </section>
 
    <section id="chapter-heritage" class="chapter alt" data-chapter aria-labelledby="chapterHeritageTitle">
-    <header class="chapter-head"><span class="chapter-number" aria-hidden="true">4</span><div><p class="kicker">المحطة الرابعة</p><h2 id="chapterHeritageTitle">التراث</h2><p>المعالم والعمارة الموثقة في القرية.</p></div></header>
+    <header class="chapter-head"><span class="chapter-number" aria-hidden="true">4</span><div><h2 id="chapterHeritageTitle">التراث</h2><p>المعالم والعمارة الموثقة في القرية.</p></div></header>
     <div class="chapter-body">
      <section id="landmarks" class="profile-section" aria-labelledby="landmarksHeading"><h2 id="landmarksHeading" class="visually-hidden">المعالم</h2></section>
     </div>
    </section>
 
    <section id="chapter-economy" class="chapter" data-chapter aria-labelledby="chapterEconomyTitle">
-    <header class="chapter-head"><span class="chapter-number" aria-hidden="true">5</span><div><p class="kicker">المحطة الخامسة</p><h2 id="chapterEconomyTitle">الاقتصاد والحياة</h2><p>ما زرعه أهلها وما خدمهم من مرافق، كما ورد في المصادر.</p></div></header>
+    <header class="chapter-head"><span class="chapter-number" aria-hidden="true">5</span><div><h2 id="chapterEconomyTitle">الاقتصاد والحياة</h2><p>ما زرعه أهلها وما خدمهم من مرافق، كما ورد في المصادر.</p></div></header>
     <div class="chapter-body economy-split">
      <section id="agriculture" class="card profile-section" aria-labelledby="agricultureHeading"><h2 id="agricultureHeading">الزراعة</h2></section>
      <section id="facilities" class="card profile-section" aria-labelledby="facilitiesHeading"><h2 id="facilitiesHeading">المرافق والخدمات</h2></section>
@@ -83,7 +93,7 @@
    </section>
 
    <section id="chapter-geography" class="chapter alt" data-chapter aria-labelledby="chapterGeographyTitle">
-    <header class="chapter-head"><span class="chapter-number" aria-hidden="true">6</span><div><p class="kicker">المحطة السادسة</p><h2 id="chapterGeographyTitle">الجغرافيا</h2><p>موقع القرية كما تحقق منه مصدر مسجل. النقطة مركز التجمع، لا حدوده.</p></div></header>
+    <header class="chapter-head"><span class="chapter-number" aria-hidden="true">6</span><div><h2 id="chapterGeographyTitle">الجغرافيا</h2><p>موقع القرية ومصدر الإحداثيات. تشير العلامة إلى مركز التجمع.</p></div></header>
     <div class="chapter-body geo-layout">
      <section id="location" class="card profile-section" aria-labelledby="locationHeading"><h2 id="locationHeading">الموقع الجغرافي</h2><div id="locationInfo"></div></section>
      <div class="mini-map-frame" id="miniMapFrame" hidden>
@@ -94,16 +104,17 @@
    </section>
 
    <section id="chapter-sources" class="chapter" data-chapter aria-labelledby="chapterSourcesTitle">
-    <header class="chapter-head"><span class="chapter-number" aria-hidden="true">7</span><div><p class="kicker">المحطة السابعة</p><h2 id="chapterSourcesTitle">المصادر والتحقق</h2><p>من أين جاءت كل معلومة في هذا الملف، وما الذي تحقق منه.</p></div></header>
+    <header class="chapter-head"><span class="chapter-number" aria-hidden="true">7</span><div><h2 id="chapterSourcesTitle">المصادر والتحقق</h2><p>المراجع التي يستند إليها الملف وحالة التحقق من الهوية والموقع.</p></div></header>
     <div class="chapter-body">
      <dl id="provenance" class="provenance"></dl>
      <div class="source-list"><section id="references" class="card profile-section" aria-labelledby="referencesHeading"><h2 id="referencesHeading">المصادر والمراجع</h2></section></div>
     </div>
    </section>
   </div>
+  </div>
 
   <section id="related" class="section-block tinted" aria-labelledby="relatedHeading" hidden>
-   <div class="container"><div class="section-intro"><p class="kicker">تابع الدرب</p><h2 id="relatedHeading">قرى ذات صلة</h2><p id="relatedNote"></p></div><ul id="relatedList" class="related-grid"></ul></div>
+   <div class="container"><div class="section-intro"><p class="kicker">تابع الدرب</p><h2 id="relatedHeading">تجمعات ذات صلة</h2><p id="relatedNote"></p></div><ul id="relatedList" class="related-grid"></ul></div>
   </section>
 
   <div class="container section-block">

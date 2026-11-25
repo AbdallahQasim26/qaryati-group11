@@ -8,26 +8,30 @@
 @font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 400; font-display: swap; src: url("/css/vendor/fonts/ibm-plex-sans-arabic-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2212; }
 @font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 600; font-display: swap; src: url("/css/vendor/fonts/ibm-plex-sans-arabic-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2212; }
 @font-face { font-family: "Noto Naskh Arabic"; font-weight: 700; font-display: swap; src: url("/css/vendor/fonts/noto-naskh-arabic-arabic-700-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: Alexandria; font-weight: 500 800; font-display: swap; src: url("/css/vendor/fonts/alexandria-arabic.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: Alexandria; font-weight: 500 800; font-display: swap; src: url("/css/vendor/fonts/alexandria-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2191, U+2193, U+2212; }
 
 /* Tokens. Layout breakpoints are 960px (menu collapses) and 640px (single column). */
 :root {
     /* Color */
     /* "forest" names the primary brand colour; in Darb Al-Qarya it is a deep olive. */
-    --ivory: #faf6ec;
-    --paper: #fffdf7;
-    --sand: #efe5d1;
-    --sandstone: #e3d2b0;
-    --line: #e2d6bd;
-    --line-strong: #8a8370;
-    --ink: #25261d;
-    --muted: #5a594b;
-    --forest: #45522a;
-    --forest-deep: #2c3519;
-    --forest-tint: #edefe0;
-    --terracotta: #9c482c;
+    --ivory: #F5F0E6;
+    --paper: #fdfaf4;
+    --sand: #ece3d2;
+    --sandstone: #d9c7a6;
+    --line: #ded4c1;
+    --line-strong: #887d68;
+    --ink: #252b25;
+    --muted: #55594c;
+    --forest: #283C2D;
+    --forest-deep: #1f3023;
+    --forest-tint: #e5e8d9;
+    --sage: #788557;
+    --clay: #B46D50;
+    --terracotta: #8e4b34;
     --terracotta-tint: #f6e7dd;
-    --gold: #b48b3a;
-    --gold-ink: #7a5a19;
+    --gold: #C7A46A;
+    --gold-ink: #6f511f;
     --gold-tint: #f5ecd6;
     --on-forest: #f8f2e3;
     --on-forest-muted: #d9dbc6;
@@ -38,11 +42,12 @@
     --warning-line: #c79a3c;
     --success-tint: #e6f1e8;
     /* Checked for lightness, chroma, colorblind separation and contrast. */
-    --chart: #1a8568;
-    --chart-2: #be861c;
+    --chart: #45684d;
+    --chart-2: #b67c54;
     /* Type */
     --font-body: "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif;
-    --font-heading: "Noto Naskh Arabic", "IBM Plex Sans Arabic", "Traditional Arabic", Georgia, serif;
+    --font-heading: Alexandria, "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif;
+    --font-display: "Noto Naskh Arabic", var(--font-heading);
     --text-sm: .875rem;
     --text-base: 1rem;
     --text-lg: 1.1875rem;
@@ -64,7 +69,7 @@
     --shadow: 0 1px 2px rgb(44 53 25 / 6%), 0 6px 18px rgb(44 53 25 / 6%);
     --shadow-lift: 0 2px 4px rgb(44 53 25 / 8%), 0 14px 32px rgb(44 53 25 / 10%);
     --ease: cubic-bezier(.2, .7, .2, 1);
-    --content-width: 1160px;
+    --content-width: 1240px;
     --reading-width: 68ch;
     --focus: 3px solid var(--terracotta);
     /* A cross-stitch band: the one ornament, used only at the top of the page. */
@@ -377,8 +382,6 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .auth-card { padding: var(--space-6); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: 0 2px 4px rgb(35 38 31 / 3%), 0 12px 32px rgb(35 38 31 / 5%); }
 .auth-brand { display: inline-flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-5); color: var(--forest-deep); text-decoration: none; font-family: var(--font-heading); font-size: 1.7rem; font-weight: 700; line-height: 1.15; }
 .auth-brand small { display: block; margin-top: .375rem; color: var(--muted); font-family: var(--font-body); font-size: .75rem; font-weight: 400; }
-.auth-brand-symbol { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ivory); color: var(--forest); }
-.auth-brand-symbol svg { width: 30px; height: 30px; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .auth-intro { margin-bottom: var(--space-5); }
 .auth-intro #authHeading { font-size: 2rem; margin-bottom: var(--space-2); }
 .auth-intro p { margin: 0; color: var(--muted); font-size: .9375rem; line-height: 1.85; }
@@ -389,7 +392,7 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .auth-field { margin-bottom: var(--space-4); }
 .auth-field label { margin: 0 0 var(--space-2); }
 .auth-field input { min-width: 0; height: 50px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); transition: border-color .15s, box-shadow .15s; }
-.auth-field input:not([type="email"]) { text-align: right; }
+.auth-field input:not([type="email"]) { text-align: match-parent; }
 .auth-field input:hover:not(:focus) { border-color: var(--forest); }
 .auth-field input:focus { border-color: var(--forest); box-shadow: 0 0 0 3px var(--forest-tint); }
 .auth-field input[aria-invalid="true"] { border-color: var(--danger); }
@@ -397,6 +400,7 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .auth-field .field-error { font-weight: 400; }
 .auth-password { position: relative; }
 .auth-password input { padding-left: 4.25rem; }
+:root:dir(ltr) .auth-password input { padding-left: var(--space-3); padding-right: 4.25rem; }
 .auth-password .auth-password-toggle { position: absolute; inset-inline-end: 4px; top: 3px; min-height: 44px; padding: 0 var(--space-2); color: var(--forest); background: transparent; border-radius: var(--radius-sm); font-size: .8125rem; }
 .auth-password .auth-password-toggle:hover:not(:disabled) { background: var(--forest-tint); color: var(--forest-deep); }
 .auth-password-hint { font-size: .8125rem; margin-top: var(--space-2); line-height: 1.8; }
@@ -494,6 +498,6 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 :root { --locality-marker-color: var(--forest, #174d3c); }
 .locality-classification { color: var(--ink, #193d31); font-size: .9rem; }
-.locality-marker { display: grid; place-items: center; width: 30px; height: 36px; border-radius: 12px 12px 12px 0; border: 2px solid #fff; background: #174d3c; color: #fff; font-weight: 700; box-shadow: 0 2px 5px #0004; }
-.locality-marker.historical { background: #8c412d; }
-.locality-cluster { display: grid; place-items: center; width: 44px; height: 44px; border: 3px solid #fff; border-radius: 50%; background: var(--forest-deep); color: #fff; font-weight: 700; box-shadow: 0 0 0 3px #174d3c44; }
+.locality-marker { display: grid; place-items: center; width: 30px; height: 36px; border-radius: 12px 12px 12px 0; border: 2px solid #fff; background: var(--forest); color: #fff; font-weight: 700; box-shadow: 0 2px 5px #0004; }
+.locality-marker.historical { background: var(--terracotta); }
+.locality-cluster { display: grid; place-items: center; width: 44px; height: 44px; border: 3px solid #fff; border-radius: 50%; background: var(--forest-deep); color: #fff; font-weight: 700; box-shadow: 0 0 0 3px #283c2d44; }
