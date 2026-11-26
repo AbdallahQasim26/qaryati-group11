@@ -18,6 +18,7 @@ import {openSection,tabChecks} from './tab-browser-checks.mjs';
 import {academicApiChecks} from './academic-api-checks.mjs';
 
 const workspace = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const demoOnly = process.argv.includes('--academic-demo');
 const driver = join(workspace, 'target/browser-qa/node_modules/playwright/index.mjs');
 const database = process.env.QARYATI_TEST_DB_URL || '';
 const dataDirectory = process.env.QARYATI_TEST_DATA_DIR || '';
@@ -26,11 +27,11 @@ if (!/^jdbc:postgresql:\/\/127\.0\.0\.1:\d+\/qaryati_test_db$/.test(database)
         || !/^[a-f0-9]{32}$/.test(runId)
         || resolve(dataDirectory) !== resolve(workspace, 'target', 'postgres-test-' + runId, 'data')
         || readFileSync(join(dirname(dataDirectory), 'test-run.id'), 'ascii').trim() !== runId) {
-    throw Error('Use scripts/test-local.ps1 -BrowserTests; arbitrary database targets are refused.');
+    throw Error('Use scripts/test-local.ps1 with -BrowserTests or -AcademicDemo to create an isolated database.');
 }
-if (!existsSync(driver)) throw Error('Install the optional Playwright driver under target/browser-qa first.');
-const {chromium} = await import(pathToFileURL(driver).href);
-const results = join(workspace, 'target/browser-results'); mkdirSync(join(results, 'design'), {recursive:true});
+if (!demoOnly && !existsSync(driver)) throw Error('Install the optional Playwright driver under target/browser-qa first.');
+const results = join(workspace, demoOnly ? 'target/academic-demo' : 'target/browser-results');
+mkdirSync(demoOnly ? results : join(results, 'design'), {recursive:true});
 const requestedPort=Number(process.env.QARYATI_BROWSER_PORT || 0);
 assert.ok(Number.isInteger(requestedPort) && requestedPort>=0 && requestedPort<=65535,'Invalid browser test port');
 async function reservePort(value) {
@@ -216,6 +217,30 @@ try {
         await pause(200);
     }
     assert.ok(ready, 'Application startup timeout');
+    if (demoOnly) {
+        await academicApiChecks({base, check, runId, adminEmail, password, report: console.log});
+        console.log('ACADEMIC DEMO VERIFIED: disposable PostgreSQL and loopback HTTP.');
+    } else {
+        await runBrowserSuite();
+    }
+} catch (error) {
+    // Avoid dumping driver call logs, request bodies, passwords or tokens on failure.
+    console.error('Verification failed during: ' + phase + ' (' + error.name + '). Inspect the local test code/artifacts.');
+    // Assertion messages are written in this file and carry no request data.
+    if (error.code === 'ERR_ASSERTION') console.error(error.message.slice(0, 1000));
+    if (error.code === 'QARYATI_CHECK_TIMEOUT') console.error(error.message);
+    const location = error.stack?.split('\n').find(line => /(?:browser-(?:checks|smoke)|academic-api-checks)\.mjs:/.test(line));
+    if (location) console.error(location.trim());
+    if (unexpectedResponses.length) console.error('Unexpected resource responses: ' + JSON.stringify(unexpectedResponses));
+    process.exitCode = 1;
+} finally {
+    if (browser) await browser.close();
+    if (app.exitCode === null) { const closed = once(app, 'exit'); app.kill(); await closed; }
+    appLog.end();
+}
+
+async function runBrowserSuite() {
+    const {chromium} = await import(pathToFileURL(driver).href);
     browser = await chromium.launch({channel:process.env.QARYATI_BROWSER_CHANNEL || 'msedge',headless:true,chromiumSandbox:true});
     if(!authOnly&&!communityOnly) {
     const publicPage = await newPage();
@@ -1234,19 +1259,4 @@ try {
         }
     });
     console.log('BROWSER VERIFIED: ' + passed + ' checks passed, 0 failed. '+(authOnly?'Focused authentication suite.':communityOnly?'Focused community suite.':'Full browser suite.')+' Disposable PostgreSQL only.');
-} catch (error) {
-    // Avoid dumping driver call logs, request bodies, passwords or tokens on failure.
-    console.error('Browser verification failed during: ' + phase + ' (' + error.name + '). Inspect the local test code/artifacts.');
-    // Assertion messages are written in this file and carry no request data.
-    if (error.code === 'ERR_ASSERTION') console.error(error.message.slice(0, 1000));
-    if (error.code === 'QARYATI_CHECK_TIMEOUT') console.error(error.message);
-    console.error('Failed phase: ' + phase);
-    const location=error.stack?.split('\n').find(line=>line.includes('community-browser-checks.mjs:') || line.includes('browser-smoke.mjs:') || line.includes('locality-browser-checks.mjs:') || line.includes('milestone-browser-checks.mjs:') || line.includes('auth-browser-checks.mjs:'));
-    if(location) console.error(location.trim());
-    if (unexpectedResponses.length) console.error('Unexpected resource responses: ' + JSON.stringify(unexpectedResponses));
-    process.exitCode = 1;
-} finally {
-    if (browser) await browser.close();
-    if (app.exitCode === null) { const closed = once(app, 'exit'); app.kill(); await closed; }
-    appLog.end();
 }

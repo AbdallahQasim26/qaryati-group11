@@ -46,6 +46,34 @@ The benchmark captures the bound SQL issued by Hibernate and explains it on the 
 
 The 10,000-record load run increased throughput by about 30%. The tail stayed nearly the same and the 1,000-record tail rose. Broad exact counts remain a cost. The short runs are local evidence with small sample windows, and there was no repeated load series for confidence intervals. The current comparison measures workload and query-shape effects with V19 present in both runs. It cannot establish the standalone effect of introducing V19 or capacity under remote traffic. Previous milestone files in `docs/performance/` remain historical records. The reported earlier headline speedups are excluded from this assessment.
 
+## Final quality pass
+
+The search implementation from `283dd60` was measured twice on fresh isolated PostgreSQL clusters, using the same Java, PostgreSQL and k6 versions, fixture sizes and ramp. The driver now captures the exact broad k6 URL, including governorate, descending English-name sort and offset. Tagged k6 metrics report each workload separately. k6 verified totals and page lengths for all four operations. Every threshold passed in both runs.
+
+| Records | Sequential HTTP workload | Pre-optimization p50 / p95 (ms) | Final assessment p50 / p95 (ms) | Repeat 1 p50 / p95 (ms) | Repeat 2 p50 / p95 (ms) |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 1,000 | Selective substring | 15.69 / 24.81 | 12.29 / 19.17 | 32.25 / 64.08 | 15.82 / 25.02 |
+| 1,000 | Broad page and count | 14.77 / 22.04 | 17.37 / 27.64 | 27.37 / 46.08 | 18.60 / 32.52 |
+| 1,000 | Broad sorted k6 URL | — | — | 41.04 / 48.19 | 19.91 / 22.50 |
+| 10,000 | Selective substring | 32.84 / 35.52 | 7.47 / 13.85 | 8.17 / 11.22 | 7.72 / 11.93 |
+| 10,000 | Broad page and count | 19.72 / 24.15 | 24.65 / 29.28 | 37.31 / 45.62 | 28.13 / 34.79 |
+| 10,000 | Broad sorted k6 URL | — | — | 128.58 / 160.57 | 152.16 / 216.56 |
+
+| Records | k6 workload | Repeat 1 p50 / p95 (ms) | Repeat 2 p50 / p95 (ms) |
+| ---: | --- | ---: | ---: |
+| 1,000 | Overall | 10.65 / 81.67 | 2.88 / 14.92 |
+| 1,000 | Selective substring | 6.63 / 45.20 | 2.08 / 4.26 |
+| 1,000 | Broad sorted page | 34.29 / 138.10 | 12.10 / 19.05 |
+| 10,000 | Overall | 42.31 / 300.63 | 91.85 / 387.40 |
+| 10,000 | Selective substring | 19.77 / 155.26 | 59.48 / 186.06 |
+| 10,000 | Broad sorted page | 225.56 / 381.59 | 308.05 / 486.96 |
+
+Throughput across the two repeats was 185.99 and 204.15 requests/s at 1,000 rows, and 141.96 and 125.46 at 10,000 rows. The 1,000-row overall p95 moved above and below the original 16.92 ms on the same application code. That variability prevents attributing the earlier k6 increase to the query change. The 10,000-row selective p95 stayed below the original 35.52 ms in sequential tests. Broad sequential p95 stayed above the original readings across these samples even though the short-term SQL predicate was retained. Dedicated-host repeats would be needed to isolate a small change in broad latency from machine variation.
+
+For the 10,000-row broad sorted URL, PostgreSQL matched all 10,000 synthetic localities. It used a sequential scan for the page and another for the exact count, including canonical and region normalization. The page used top-N heapsort (87 kB). The alias GIN scan returned zero rows in this fixture. The page and count execution times were 83.07 and 64.92 ms in repeat 1 and 60.78 and 60.38 ms in repeat 2. These are individual `EXPLAIN (ANALYZE, BUFFERS)` executions. k6 mixes these expensive requests with selective requests on the same application and database.
+
+The project keeps the exact total, stable ordering, locality deduplication and existing query paths. The earlier unconditional UNION regressed broad queries. This pass adds regression coverage for the same filtered pages, alias deduplication and totals on both paths. A future proposal to share the page and count scan would need matched evidence for empty pages, narrow terms and query planning under load.
+
 ## Reproduce in a disposable database
 
 Use Java 25, PostgreSQL 18 and k6 on Windows. From the project root, run the same driver against the baseline in a separate matching checkout and then against the assessment version. For the baseline, copy only `scripts/benchmark/BackendBenchmark.java` and `k6/academic-search.js` from the assessment into that checkout to use the same instrumentation and load. Keep the baseline application code and migrations at `38fac7e`. Use the same host, Java, PostgreSQL and k6 versions, and complete one run before starting the other.
@@ -58,6 +86,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\benchmark-loca
 ```
 
 The runner checks the process and database directory it created. The optional k6 runner targets this application's ephemeral loopback port. The raw outputs are `target/performance-academic-before.json`, `target/performance-academic-final.json`, and `target/k6-academic-{before,final}-{1000,10000}.json`. Omit `QARYATI_BENCHMARK_K6` for the sequential and SQL measurements alone. See [benchmark driver](../scripts/benchmark/BackendBenchmark.java) and [load scenario](../k6/academic-search.js).
+
+For the final quality repeat on the current implementation, use `-Label quality-baseline-1` and then `-Label quality-baseline-2`. The reports are `target/performance-quality-baseline-{1,2}.json` and `target/k6-quality-baseline-{1,2}-{1000,10000}.json`.
 
 
 ---

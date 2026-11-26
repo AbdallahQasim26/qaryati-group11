@@ -21,23 +21,17 @@ info:
     - **Relational Verifiable Facts:** Crowdsourced contributions with baseline hash
     checks (`baseHash`), concurrency guards, and independent peer moderation.
 
-    - **Resilient External Integrations:** High-performance Decorator Pattern wrapping
-    external Wikidata candidate evidence with LRU caching, rate-limiting semaphores,
-    and exponential retry policies.
+    - **External evidence:** Wikidata candidate reads use bounded LRU caching,
+    limited concurrent requests and a response deadline per attempt. Selected
+    transient failures can be retried twice by default.
 
-    - **Data Quality & Audit Engine:** Automated conflict scanning, immutable revision
+    - **Data Quality & Audit Engine:** Automated conflict scanning, publication
     history, and source provenance classification (Primary/Secondary/Tertiary).'
   contact:
     name: Qaryati Platform Development Team (Group 11)
-    email: group11-qaryati@birzeit.edu
-  license:
-    name: MIT License
-    url: https://opensource.org/licenses/MIT
 servers:
 - url: http://localhost:8081/api/v1
   description: Local Development & Testing Server
-- url: https://qaryati.group11.palestine.dev/api/v1
-  description: Production Staging Server
 tags:
 - name: Villages
   description: Canonical and alias village directory search, normalized matching,
@@ -74,32 +68,49 @@ components:
       type: apiKey
       in: cookie
       name: qaryati_session
-      description: 'HttpOnly SameSite session cookie. State-changing requests (POST,
-        PUT, PATCH, DELETE) require header `X-Qaryati-Request: 1`.'
+      description: 'Session cookie with Path=/api, HttpOnly, SameSite=Strict and
+        Secure on HTTPS. State-changing requests require `X-Qaryati-Request: 1`
+        and a matching origin when the client sends an Origin header.'
   schemas:
     ErrorResponse:
       type: object
+      description: Shared error fields. Controller errors also carry Problem Details,
+        while the security filter provides the error alias.
       properties:
-        timestamp:
+        time:
           type: string
           format: date-time
           example: '2026-11-24T06:00:00Z'
+        timestamp:
+          type: string
+          format: date-time
         status:
           type: integer
           example: 404
         error:
           type: string
-          example: Not Found
+          example: Authentication required
         message:
           type: string
           example: Village not found
-        path:
+        type:
+          type: string
+          format: uri
+          example: about:blank
+        title:
+          type: string
+          example: Resource Not Found
+        detail:
+          type: string
+          example: Village not found
+        instance:
           type: string
           example: /api/v1/villages/999
+        correlationId:
+          type: string
       required:
-      - timestamp
+      - time
       - status
-      - error
       - message
     VillageResponse:
       type: object
@@ -128,6 +139,7 @@ components:
           - VILLAGE
           - HAMLET
           - OTHER
+          - null
           example: CITY
         historicalStatus:
           type: string
@@ -350,6 +362,7 @@ components:
         nameKind:
           type: string
           enum:
+          - CURRENT
           - FORMER
           - ALTERNATIVE
           - TRANSLITERATION
@@ -1603,13 +1616,15 @@ components:
           example: APPROVED
         comment:
           type: string
+          minLength: 1
           maxLength: 2000
-          nullable: true
+          description: A nonblank reason is required for either decision.
           example: Cross-referenced with 1945 Village Statistics Table 1.
         evidence:
           $ref: '#/components/schemas/Evidence'
       required:
       - decision
+      - comment
     RequestItem:
       type: object
       properties:
@@ -3954,6 +3969,12 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
         '401':
           description: Unauthenticated
+        '403':
+          description: Access denied or the cookie request failed CSRF validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '409':
           description: Optimistic locking conflict (baseline hash mismatch)
           content:
@@ -4092,14 +4113,29 @@ paths:
                 $ref: '#/components/schemas/RequestItem'
         '400':
           description: Invalid decision, comment or evidence
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '401':
           description: Unauthenticated
         '403':
           description: Reviewer role required or self-review forbidden
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '404':
           description: Proposal not found
         '409':
           description: Request already reviewed or publication conflict (including stale baseline)
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /edit-requests/evidence/wikidata/{villageId}:
     get:
       tags:

@@ -2,19 +2,19 @@
 
 Advanced Software Engineering · Group 11 · Qaryati
 
-Import either [OpenAPI YAML](openapi.yaml) or [OpenAPI JSON](openapi.json) into a local Apidog project. The specification lists 45 public and protected operations. Select the local environment and set `baseUrl` to `http://localhost:8081/api/v1`, or use the disposable application's actual loopback port. [API reference](../../API.md)
+In Apidog, open **Settings → Import Data** and select either [OpenAPI YAML](openapi.yaml) or [OpenAPI JSON](openapi.json). Confirm the OpenAPI format and check the preview for 45 operations. Import one file per project to avoid duplicates. Select a local environment and set its server to `http://localhost:8081/api/v1`, or use the disposable application's actual loopback port. [Apidog import steps](https://docs.apidog.com/en/manual-import-633884m0) · [API reference](../../API.md)
 
-Use a clean, isolated PostgreSQL instance for examples that write data. The browser test runner owns its loopback database and creates its own administrator with a random password for that run.
+Use an isolated PostgreSQL instance for examples that write data. The automated demo creates a new loopback database and administrator, prints each method, path and status, then stops its own application and database.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-local.ps1 -BrowserTests
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-local.ps1 -AcademicDemo
 ```
 
-The test named `academic API contract from registration to independent publication` executes the workflow below over HTTP, including the negative cases. It uses a new visitor, a separately bootstrapped administrator and the seeded Battir identity. The Apidog GUI import is a separate manual step.
+The demo runs the same HTTP workflow as the browser suite without Playwright. It uses a new visitor, a separately bootstrapped administrator and the seeded Battir identity. To execute the steps interactively in Apidog, use a separately provisioned disposable instance where you know the temporary administrator credentials.
 
 ## Authentication in Apidog
 
-Keep `accessToken` in a local private environment variable. Copy it from a successful login or assign `pm.response.json().accessToken` to that variable in a post-response script. Avoid printing it or exporting an environment that contains it. Use `Authorization: Bearer {{accessToken}}` on protected operations. Login issues a 256-bit opaque token and stores its SHA-256 digest. Registration returns a user record with role `VISITOR`.
+Keep `accessToken` in a private local environment value. Copy it from a successful login or set it in a post-response script with `pm.environment.set('accessToken', pm.response.json().accessToken)`. Use `Authorization: Bearer {{accessToken}}` on protected operations and clear the local value after the demonstration. Login issues a 256-bit opaque token and stores its SHA-256 digest. Registration returns a user record with role `VISITOR`. [Apidog script API](https://docs.apidog.com/en/postman-scripts-reference-593586m0)
 
 For a browser-style session, retain the `qaryati_session` cookie set by login and clear the Authorization header. The cookie has `Path=/api`, `HttpOnly`, `SameSite=Strict` and `Secure` on HTTPS. On cookie-authenticated writes, include `X-Qaryati-Request: 1`. If sending `Origin`, use the exact origin, including scheme and effective port. A missing marker or mismatched origin returns `403`.
 
@@ -42,9 +42,9 @@ For a browser-style session, retain the `qaryati_session` cookie set by login an
 }
 ```
 
-4. Send `POST /edit-requests/{{proposalId}}/review` as the visitor with `{"decision":"APPROVED","comment":"Independent review fixture"}` and expect `403`. Log in as a separate test `ADMIN` or `VERIFIER` and repeat with that user's Bearer token. Expect `200`.
+4. Send `POST /edit-requests/{{proposalId}}/review` as the visitor with `{"decision":"APPROVED","comment":"Independent review fixture"}` and expect `403`. Use the separate admin's Bearer token to promote the contributor via `PATCH /admin/users/{{memberId}}/role` with `{"role":"VERIFIER","reason":"Demonstrate independent review","expectedVersion":0}`. The old token now returns `401` from `GET /auth/me`. Sign in as the promoted contributor and try to approve their own proposal. Expect `403` again, this time from the ownership check. As the separate admin, submit a blank comment and expect `400`, then submit the original review and expect `200`. Repeating the approved decision returns `409`.
 5. Read `GET /villages/{{villageId}}/names`, find the new name and note its returned `id` and source URL. Read `GET /villages/{{villageId}}/facts/ALTERNATIVE_NAME/{{recordId}}` to see the published record and baseline.
-6. Log out with `POST /auth/logout` using the visitor's Bearer token. Expect `204`; a subsequent `GET /auth/me` with that token returns `401`.
+6. Log out with `POST /auth/logout` using the promoted contributor's Bearer token. Expect `204`. A subsequent `GET /auth/me` with that token returns `401`.
 
 ## Related operations and errors
 

@@ -15,3 +15,10 @@ Keep PostgreSQL's B-tree expression indexes for anchored search and the V19 `pg_
 - The single `OR` path preserves broad-page behavior and is kept for short substrings. Selective terms may benefit from planning each name branch separately.
 - A separate full-text index or external search engine would introduce different matching semantics or another data pipeline. There is no need for those changes in the measured project scope.
 - Predicate length is a heuristic. PostgreSQL can still choose scans, and high-match counts can remain expensive. GIN also takes storage and has maintenance cost on writes. We make no blanket latency or index-usage claim. [Matched-workload benchmark](../PERFORMANCE.md)
+
+The final quality pass repeated the mixed k6 workload twice with per-operation
+metrics. Both plans for the broad sorted request scanned the canonical table for
+the page and scanned it again for the exact count. The count and repeated
+normalization explain the cost to investigate under load. The observed latency
+variation and earlier all-UNION regression did not justify changing the accepted
+query shape. [Repeat measurements](../PERFORMANCE.md#final-quality-pass)

@@ -17,9 +17,11 @@ Store typed proposal values in category-specific tables and retain existing
 identity JSON compatibility. Facts target an exact locality ID. Separate
 structural/domain/evidence checks from the verifier's factual assessment.
 
-An EDITOR or ADMIN submits; a different VERIFIER or ADMIN reviews. Rejection
-requires a reason and never publishes the proposal. Approval rechecks role,
-request state, evidence, duplicates and the locked correction baseline. A single
+An active VISITOR, EDITOR, VERIFIER or ADMIN may submit. Every fact submission
+requires evidence. Legacy identity submissions by EDITOR or ADMIN may defer
+evidence until approval. A different VERIFIER or ADMIN reviews, with a
+nonblank reason for either decision. Rejection leaves published facts intact.
+Approval rechecks role, request state, evidence, duplicates and the locked correction baseline. A single
 transaction writes the fact, source attribution/link, publication before/after
 snapshot, terminal status and unique reviewer decision. A second terminal
 decision returns 409. The request's row lock serializes approve/approve and

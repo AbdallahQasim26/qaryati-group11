@@ -146,24 +146,32 @@ class VillageSearchTests {
     @Test void aliasFanoutDoesNotInflateCountsOrDisplaceHomonymsOnAnyPage() throws Exception {
         long first=village("Synthetic paged alias", "Synthetic paged alias", "Synthetic paging");
         long second=village("Synthetic paged alias", "Synthetic paged alias", "Synthetic paging");
+        village("Synthetic paged alias", "Synthetic paged alias", "Synthetic outside region");
         for (long id : java.util.List.of(first,second)) {
             for (String kind : java.util.List.of("FORMER","ALTERNATIVE","TRANSLITERATION")) {
                 jdbc.update("INSERT INTO village_names(village_id,name,language_code,name_kind) VALUES (?,'Synthetic paged alias','en',?)",id,kind);
             }
         }
-        for (String mode : java.util.List.of("EXACT","PREFIX","CONTAINS")) {
-            for (int page=0;page<3;page++) {
-                var result=mvc.perform(get("/api/v1/villages/search").param("name","Synthetic paged alias")
-                    .param("match",mode).param("size","1").param("page",String.valueOf(page)))
-                    .andExpect(status().isOk()).andExpect(jsonPath("$.page").value(page))
-                    .andExpect(jsonPath("$.size").value(1)).andExpect(jsonPath("$.totalElements").value(2))
-                    .andExpect(jsonPath("$.totalPages").value(2));
-                if (page<2) result.andExpect(jsonPath("$.villages.length()").value(1))
-                    .andExpect(jsonPath("$.villages[0].id").value(page==0?first:second));
-                else result.andExpect(jsonPath("$.villages").isEmpty());
+        var termByMode = java.util.Map.of("EXACT", java.util.List.of("Synthetic paged alias"),
+                "PREFIX", java.util.List.of("Synthetic paged alias"),
+                "CONTAINS", java.util.List.of("Synthetic paged alias", "paged alias"));
+        for (var match : termByMode.entrySet()) {
+            for (String term : match.getValue()) {
+                for (int page=0;page<3;page++) {
+                    var result=mvc.perform(get("/api/v1/villages/search").param("name",term)
+                        .param("governorate","Synthetic paging")
+                        .param("match",match.getKey()).param("size","1").param("page",String.valueOf(page)))
+                        .andExpect(status().isOk()).andExpect(jsonPath("$.page").value(page))
+                        .andExpect(jsonPath("$.size").value(1)).andExpect(jsonPath("$.totalElements").value(2))
+                        .andExpect(jsonPath("$.totalPages").value(2));
+                    if (page<2) result.andExpect(jsonPath("$.villages.length()").value(1))
+                        .andExpect(jsonPath("$.villages[0].id").value(page==0?first:second));
+                    else result.andExpect(jsonPath("$.villages").isEmpty());
+                }
             }
         }
-        mvc.perform(get("/api/v1/villages/map").param("name","Synthetic paged alias").param("limit","1").param("offset","1"))
+        mvc.perform(get("/api/v1/villages/map").param("name","Synthetic paged alias")
+            .param("governorate","Synthetic paging").param("limit","1").param("offset","1"))
             .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(2))
             .andExpect(jsonPath("$.villages[0].id").value(second)).andExpect(jsonPath("$.truncated").value(false));
     }

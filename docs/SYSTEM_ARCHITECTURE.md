@@ -97,9 +97,9 @@ flowchart LR
     importer -->|Separate serializable import transaction| pg
 ```
 
-The browser is an existing API client. Its contribution form now collects all four
-typed fact categories, safe corrections and complete URL/print/existing-source
-citations. The existing layout and authentication experience are retained.
+The browser is an API client. Its contribution form supports the six typed
+fact categories and targeted corrections. It accepts an online or print citation
+or a reference to an existing source.
 The public API supplies data; review authority is always enforced on the server.
 
 ## Packages, ownership and dependencies
@@ -178,19 +178,23 @@ sequenceDiagram
     C->>S: Authenticated, validated request
     S->>DB: Check current role, locality, evidence, duplicate and baseline
     S->>DB: Store PENDING request and typed proposal
-    DB-->>E: 201 request ID; published fact unchanged
+    DB-->>S: Commit pending proposal
+    S-->>C: Return request ID and PENDING status
+    C-->>E: 201 Created
     V->>C: GET pending / request details
     C-->>V: Proposed data, evidence, current data and conflicts
     V->>C: POST request/{id}/review
     C->>S: Review decision and principal
     S->>DB: Transaction: lock request, recheck role and self-review
     alt APPROVED with valid evidence and fresh baseline
-        S->>DB: Lock locality/target as needed; publish typed data
+        S->>DB: Lock locality/target as needed and publish typed data
         S->>DB: Source link, publication snapshot, status and unique review
     else REJECTED with reason
-        S->>DB: Status and unique review only; no published fact mutation
+        S->>DB: Update status and insert unique review
     end
-    DB-->>V: Commit one terminal decision
+    DB-->>S: Commit one terminal decision
+    S-->>C: Return reviewed request
+    C-->>V: 200 OK
 ```
 
 Submission and review are separate transactions. Submission never applies the
