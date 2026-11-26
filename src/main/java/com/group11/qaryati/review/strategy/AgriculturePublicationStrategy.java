@@ -21,7 +21,7 @@ public class AgriculturePublicationStrategy extends AbstractFactPublicationStrat
     private static final List<String> CONFLICT_COLUMNS = List.of("item_name", "source_id");
     private static final Set<String> NORMALIZED = Set.of("item_name");
 
-    private static final RowMapper<FactDraft> MAPPER = (rs, i) -> new AgricultureDraft(
+    private static final RowMapper<FactDraft> MAPPER = (rs, _) -> new AgricultureDraft(
             rs.getString("item_name"),
             rs.getString("description")
     );

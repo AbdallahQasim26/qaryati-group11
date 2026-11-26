@@ -11,7 +11,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.Semaphore;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -58,18 +58,17 @@ class DecoratorResilienceTests {
     @DisplayName("ThrottledLocalityEvidencePort rejects with 503 when all slots are exhausted")
     void throttledPortRejectsWhenExhausted() {
         LocalityEvidencePort delegate = mock(LocalityEvidencePort.class);
-        ThrottledLocalityEvidencePort throttled = new ThrottledLocalityEvidencePort(delegate, 1);
+        Semaphore semaphore = new Semaphore(1);
+        ThrottledLocalityEvidencePort throttled = new ThrottledLocalityEvidencePort(delegate, semaphore);
+        assertThat(semaphore.tryAcquire()).isTrue();
 
-        // Exhaust the single permit manually
-        var sem = new java.util.concurrent.Semaphore(0);
-        ThrottledLocalityEvidencePort exhausted = new ThrottledLocalityEvidencePort(delegate, sem);
-
-        assertThatThrownBy(() -> exhausted.fetchNames("Q100"))
+        assertThatThrownBy(() -> throttled.fetchNames("Q100"))
                 .isInstanceOf(ExternalServiceException.class)
                 .hasMessageContaining("busy")
                 .matches(e -> ((ExternalServiceException) e).getStatusCode() == HttpStatus.SERVICE_UNAVAILABLE);
 
         verifyNoInteractions(delegate);
+        assertThat(throttled.availableSlots()).isZero();
     }
 
     @Test
@@ -170,7 +169,7 @@ class DecoratorResilienceTests {
         LocalityEvidencePort delegate = mock(LocalityEvidencePort.class);
         when(delegate.fetchNames("Q300")).thenReturn(sampleEvidence("Q300", baseTime));
 
-        var semaphore = new java.util.concurrent.Semaphore(1);
+        var semaphore = new Semaphore(1);
         ThrottledLocalityEvidencePort throttled = new ThrottledLocalityEvidencePort(delegate, semaphore);
         CachingLocalityEvidencePort caching = new CachingLocalityEvidencePort(
                 throttled,

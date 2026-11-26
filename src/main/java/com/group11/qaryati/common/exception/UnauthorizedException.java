@@ -1,5 +1,6 @@
 package com.group11.qaryati.common.exception;
 
+import java.io.Serial;
 import org.springframework.http.HttpStatus;
 
 /**
@@ -8,6 +9,9 @@ import org.springframework.http.HttpStatus;
  * @author AliFoq
  */
 public class UnauthorizedException extends BaseDomainException {
+    @Serial
+    private static final long serialVersionUID = 3154566194789848857L;
+
     public UnauthorizedException(String message) {
         super(HttpStatus.UNAUTHORIZED, "Unauthorized", message);
     }

@@ -64,7 +64,7 @@ public class LocalityVersionService {
         long total = jdbc.queryForObject(VERSIONS + " SELECT count(*) FROM approved" + where, Long.class, args.toArray());
         args.add(size); args.add((long) page * size);
         var rows = jdbc.query(VERSIONS + " SELECT * FROM approved" + where + " ORDER BY reviewed_at DESC, request_id DESC LIMIT ? OFFSET ?",
-                (rs, i) -> {
+                (rs, _) -> {
                     String after = rs.getString("after_text");
                     Long source = rs.getObject("source_id", Long.class);
                     return new Version(rs.getLong("request_id"), rs.getString("category"), rs.getString("change_type"),

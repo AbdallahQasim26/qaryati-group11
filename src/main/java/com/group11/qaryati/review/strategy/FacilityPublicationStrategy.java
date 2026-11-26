@@ -21,7 +21,7 @@ public class FacilityPublicationStrategy extends AbstractFactPublicationStrategy
     private static final List<String> CONFLICT_COLUMNS = List.of("facility_name", "facility_type", "source_id");
     private static final Set<String> NORMALIZED = Set.of("facility_name");
 
-    private static final RowMapper<FactDraft> MAPPER = (rs, i) -> new FacilityDraft(
+    private static final RowMapper<FactDraft> MAPPER = (rs, _) -> new FacilityDraft(
             rs.getString("facility_name"),
             rs.getString("facility_type"),
             rs.getString("description")

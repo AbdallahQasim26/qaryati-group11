@@ -1,5 +1,6 @@
 package com.group11.qaryati.common.exception;
 
+import java.io.Serial;
 import java.net.URI;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -11,6 +12,9 @@ import org.springframework.web.server.ResponseStatusException;
  * @author AliFoq
  */
 public abstract class BaseDomainException extends ResponseStatusException {
+    @Serial
+    private static final long serialVersionUID = 449996203137133170L;
+
     private final String title;
     private final URI type;
 

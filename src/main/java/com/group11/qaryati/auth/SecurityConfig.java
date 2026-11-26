@@ -51,10 +51,10 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/auth/me", "/api/v1/auth/logout", "/api/v1/edit-requests/**", "/api/v1/quality/**").authenticated()
                 .anyRequest().denyAll())
             .exceptionHandling(errors -> errors
-                .authenticationEntryPoint((req, res, ex) -> {
+                .authenticationEntryPoint((_, res, _) -> {
                     com.group11.qaryati.common.SecurityErrors.write(res,HttpServletResponse.SC_UNAUTHORIZED,"Authentication required");
                 })
-                .accessDeniedHandler((req, res, ex) -> {
+                .accessDeniedHandler((_, res, _) -> {
                     com.group11.qaryati.common.SecurityErrors.write(res,HttpServletResponse.SC_FORBIDDEN,"Access denied");
                 }))
             .addFilterBefore(bearerFilter, UsernamePasswordAuthenticationFilter.class);

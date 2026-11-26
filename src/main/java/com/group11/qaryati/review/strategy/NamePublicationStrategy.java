@@ -23,7 +23,7 @@ public class NamePublicationStrategy extends AbstractFactPublicationStrategy {
     private static final List<String> CONFLICT_COLUMNS = List.of("name", "language_code");
     private static final Set<String> NORMALIZED = Set.of("name");
 
-    private static final RowMapper<FactDraft> MAPPER = (rs, i) -> new NameDraft(
+    private static final RowMapper<FactDraft> MAPPER = (rs, _) -> new NameDraft(
             rs.getString("name"),
             rs.getString("language_code"),
             rs.getString("name_kind")

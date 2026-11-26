@@ -1,6 +1,5 @@
 package com.group11.qaryati.village.spec;
 
-import com.group11.qaryati.locality.LocalityMetadata;
 import com.group11.qaryati.village.NameSearch;
 import com.group11.qaryati.village.Village;
 import com.group11.qaryati.village.details.VillageName;
@@ -73,7 +72,7 @@ public final class VillageSpecifications {
      * Matches current administrative governorate using canonical region key comparison.
      */
     public static Specification<Village> withGovernorate(String governorate) {
-        return (root, query, cb) -> {
+        return (root, _, cb) -> {
             if (governorate == null || governorate.isBlank()) {
                 return cb.conjunction();
             }
@@ -88,11 +87,11 @@ public final class VillageSpecifications {
      * Matches historical Mandate-era district using canonical region key comparison.
      */
     public static Specification<Village> withHistoricalDistrict(String district) {
-        return (root, query, cb) -> {
+        return (root, _, cb) -> {
             if (district == null || district.isBlank()) {
                 return cb.conjunction();
             }
-            Join<Village, LocalityMetadata> locality = getOrCreateLocalityJoin(root);
+            Join<Village, ?> locality = getOrCreateLocalityJoin(root);
             return cb.equal(
                     cb.function("qaryati_region_key", String.class, locality.get("historicalDistrict")),
                     cb.function("qaryati_region_key", String.class, cb.literal(district.trim()))
@@ -104,11 +103,11 @@ public final class VillageSpecifications {
      * Filters by classification locality type (CITY, TOWN, VILLAGE, HAMLET, OTHER).
      */
     public static Specification<Village> withLocalityType(String type) {
-        return (root, query, cb) -> {
+        return (root, _, cb) -> {
             if (type == null || type.isBlank()) {
                 return cb.conjunction();
             }
-            Join<Village, LocalityMetadata> locality = getOrCreateLocalityJoin(root);
+            Join<Village, ?> locality = getOrCreateLocalityJoin(root);
             return cb.equal(locality.get("localityType"), type.trim());
         };
     }
@@ -118,11 +117,11 @@ public final class VillageSpecifications {
      * Coalesces absent metadata to 'UNKNOWN' to preserve default classification contract.
      */
     public static Specification<Village> withHistoricalStatus(String status) {
-        return (root, query, cb) -> {
+        return (root, _, cb) -> {
             if (status == null || status.isBlank()) {
                 return cb.conjunction();
             }
-            Join<Village, LocalityMetadata> locality = getOrCreateLocalityJoin(root);
+            Join<Village, ?> locality = getOrCreateLocalityJoin(root);
             return cb.equal(
                     cb.coalesce(locality.get("historicalStatus"), "UNKNOWN"),
                     status.trim()
@@ -130,11 +129,10 @@ public final class VillageSpecifications {
         };
     }
 
-    @SuppressWarnings("unchecked")
-    private static Join<Village, LocalityMetadata> getOrCreateLocalityJoin(Root<Village> root) {
+    private static Join<Village, ?> getOrCreateLocalityJoin(Root<Village> root) {
         for (Join<Village, ?> join : root.getJoins()) {
             if ("locality".equals(join.getAttribute().getName())) {
-                return (Join<Village, LocalityMetadata>) join;
+                return join;
             }
         }
         return root.join("locality", JoinType.LEFT);

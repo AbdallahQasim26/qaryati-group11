@@ -191,20 +191,20 @@ public class ConflictDetectionService {
             case EditDtos.PopulationDraft p -> jdbc.query("""
                 SELECT id, population_count, reference_year, observation_type, source_id FROM village_population
                 WHERE village_id=? AND reference_year=? AND population_count<>? AND id IS DISTINCT FROM CAST(? AS BIGINT) ORDER BY id
-                """, (rs, i) -> new ConflictingRecord(rs.getLong("id"), Map.of("populationCount", rs.getLong("population_count"),
+                """, (rs, _) -> new ConflictingRecord(rs.getLong("id"), Map.of("populationCount", rs.getLong("population_count"),
                     "referenceYear", rs.getInt("reference_year"), "observationType", rs.getString("observation_type")),
                     rs.getObject("source_id", Long.class)), village, p.referenceYear(), p.populationCount(), target);
             case EditDtos.HistoryDraft h when h.eventYear() != null -> jdbc.query("""
                 SELECT id, event_year, title, source_id FROM village_history_events
                 WHERE village_id=? AND qaryati_normalize(title)=qaryati_normalize(?) AND event_year IS NOT NULL
                   AND event_year<>? AND id IS DISTINCT FROM CAST(? AS BIGINT) ORDER BY id
-                """, (rs, i) -> new ConflictingRecord(rs.getLong("id"), Map.of("eventYear", rs.getInt("event_year"),
+                """, (rs, _) -> new ConflictingRecord(rs.getLong("id"), Map.of("eventYear", rs.getInt("event_year"),
                     "title", rs.getString("title")), rs.getObject("source_id", Long.class)), village, h.title(), h.eventYear(), target);
             case EditDtos.LandmarkDraft l -> jdbc.query("""
                 SELECT id, name, category, source_id FROM village_landmarks
                 WHERE village_id=? AND qaryati_normalize(name)=qaryati_normalize(?)
                   AND lower(btrim(category))<>lower(btrim(?)) AND id IS DISTINCT FROM CAST(? AS BIGINT) ORDER BY id
-                """, (rs, i) -> new ConflictingRecord(rs.getLong("id"), Map.of("name", rs.getString("name"),
+                """, (rs, _) -> new ConflictingRecord(rs.getLong("id"), Map.of("name", rs.getString("name"),
                     "category", rs.getString("category")), rs.getObject("source_id", Long.class)), village, l.name(), l.landmarkCategory(), target);
             default -> List.of();
         };
@@ -215,7 +215,7 @@ public class ConflictDetectionService {
     }
 
     private RowMapper<ConflictFlag> flagMapper() {
-        return (rs, i) -> {
+        return (rs, _) -> {
             Long reviewer = rs.getObject("reviewed_by", Long.class);
             return new ConflictFlag(rs.getLong("id"), rs.getLong("village_id"), rs.getString("name_ar"), rs.getString("category"),
                     rs.getString("conflict_type"), recordIds(rs.getArray("record_ids")), json.readTree(rs.getString("details_text")),

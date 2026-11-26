@@ -49,7 +49,7 @@ public class LocalityIdentityService {
             String placeholders=String.join(",",java.util.Collections.nCopies(ids.length,"?"));
             jdbc.query("SELECT e.village_id,e.provider,e.external_id,s.title,s.url FROM locality_external_ids e JOIN sources s ON s.id=e.source_id WHERE e.village_id IN ("
                 +placeholders+") ORDER BY e.village_id,e.provider",rs->{
-                    external.computeIfAbsent(rs.getLong(1),ignoredVillageId -> new ArrayList<>())
+                    external.computeIfAbsent(rs.getLong(1),_ -> new ArrayList<>())
                         .add(new ExternalId(rs.getString(2),rs.getString(3),rs.getString(4),rs.getString(5)));
                 },ids);
         }

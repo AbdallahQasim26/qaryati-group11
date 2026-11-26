@@ -2,15 +2,17 @@ package com.group11.qaryati.config;
 
 import java.net.URI;
 import java.time.Duration;
-import java.time.temporal.ChronoUnit;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.jdbc.core.JdbcTemplate;
 import com.group11.qaryati.auth.AppUser;
-import com.group11.qaryati.auth.SessionCookies;
 import com.group11.qaryati.auth.SessionService;
 import com.group11.qaryati.common.exception.ValidationException;
+import com.group11.qaryati.village.Village;
 import com.group11.qaryati.village.VillageRepository;
 import com.group11.qaryati.village.VillageService;
 import static org.assertj.core.api.Assertions.*;
@@ -61,9 +63,9 @@ class QaryatiPropertiesTests {
 
         VillageRepository repo = Mockito.mock(VillageRepository.class);
         Mockito.when(repo.findAll(
-                Mockito.any(org.springframework.data.jpa.domain.Specification.class),
-                Mockito.any(org.springframework.data.domain.Pageable.class)))
-                .thenReturn(org.springframework.data.domain.Page.empty());
+                Mockito.<Specification<Village>>any(),
+                Mockito.any(Pageable.class)))
+                .thenReturn(Page.empty());
         VillageService service = new VillageService(repo, custom);
 
         // Requesting page size > 25 (custom maxPageSize) should throw ValidationException

@@ -24,7 +24,7 @@ public class HistoryPublicationStrategy extends AbstractFactPublicationStrategy 
     private static final List<String> CONFLICT_COLUMNS = List.of("event_year", "title", "source_id");
     private static final Set<String> NORMALIZED = Set.of("title");
 
-    private static final RowMapper<FactDraft> MAPPER = (rs, i) -> new HistoryDraft(
+    private static final RowMapper<FactDraft> MAPPER = (rs, _) -> new HistoryDraft(
             rs.getObject("event_year", Integer.class),
             rs.getString("title"),
             rs.getString("description")

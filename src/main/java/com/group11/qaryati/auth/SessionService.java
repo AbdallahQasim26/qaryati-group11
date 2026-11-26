@@ -55,7 +55,7 @@ public class SessionService {
                 SELECT u.id, u.email, u.role
                 FROM auth_sessions s JOIN app_users u ON u.id = s.user_id
                 WHERE s.token_hash = ? AND s.expires_at > CURRENT_TIMESTAMP AND u.active
-                """, (rs, index) -> new ApiPrincipal(rs.getLong("id"),
+                """, (rs, _) -> new ApiPrincipal(rs.getLong("id"),
                 rs.getString("email"), rs.getString("role")), hash(token))
                 .stream().findFirst();
     }
