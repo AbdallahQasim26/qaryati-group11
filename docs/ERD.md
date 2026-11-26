@@ -1,11 +1,9 @@
 # PostgreSQL entity relationship diagram
 
-Reviewed on 2026-11-06 for Qais's backend milestone against PostgreSQL 18.6
-with all fifteen migrations in an owned disposable cluster. Search changes add
-no tables, columns, relationships, constraints or indexes. Catalog verification
-still checks the complete 28-table diagram below, including every FK edge.
-Name/alias matches select locality IDs; they create no relationship between
-homonymous localities and impose no global name uniqueness.
+The diagram covers the 33 application tables produced by Flyway V1–V19 on
+disposable PostgreSQL. V19 adds GIN indexes without changing the diagram's tables
+or foreign keys. Normalized names find candidate IDs while homonymous localities
+retain independent identities.
 
 Schema source: unchanged Flyway V1-V9 plus
 [`V10__sourced_fact_contributions.sql`](../src/main/resources/db/migration/V10__sourced_fact_contributions.sql)
@@ -14,7 +12,7 @@ V12 changes search/filter functions and rebuilds those existing indexes; it adds
 no table, column, relationship or new index. V13 adds local sharing identity/history
 tables; V14 adds account activation/version fields, optional legacy role-change reasons,
 and account-state audit history. V15 adds private local Admin credential-change
-audit without storing password hashes or secrets. V16 adds source classification with its history, and conflict flags for human review. V17 adds admin activity time indexes. V18 adds typed agriculture and facility proposals. The 33-table diagram below represents V1–V18.
+audit without storing password hashes or secrets. V16 adds source classification with its history, and conflict flags for human review. V17 adds admin activity time indexes. V18 adds typed agriculture and facility proposals. V19 indexes normalized substring search with `pg_trgm`.
 This is the application schema produced in the disposable test database, not a
 claim that migrations were applied to the developer database. The diagram lists
 all application tables and every column; Flyway's bookkeeping table and V8
@@ -369,7 +367,7 @@ erDiagram
 | `village_names` | Unique `(village_id, name, language_code, name_kind)`. CURRENT/FORMER/ALTERNATIVE/TRANSLITERATION; source nullable for existing legacy names. New alias proposals cannot publish CURRENT names. |
 | `village_population` | Required nonnegative value, year 1800–2200 and source. Unique `(village_id, reference_year, source_id)` distinguishes source/year observations; observation type is CENSUS/ESTIMATE/PROJECTION/UNKNOWN. |
 | `village_history_events` | Required locality, title and source; year/description nullable in the legacy schema. New proposal service/typed table impose stronger description requirements without rewriting old rows. |
-| `village_landmarks`, `village_agriculture`, `village_facilities` | Typed descriptive fields and locality FKs; source nullable for legacy compatibility. New landmark contributions require evidence. No agriculture/facility contribution category is claimed. |
+| `village_landmarks`, `village_agriculture`, `village_facilities` | Typed descriptive fields and locality FKs. The source is nullable on legacy rows. New landmark, agriculture and facility proposals require evidence. |
 | `sources`, `village_sources` | A source URL is unique when nonnull. A source may support many localities and facts; locality/source association is unique `(village_id, source_id)`. This explicit join table is the many-to-many relationship. |
 | `locality_metadata` | Optional one-to-one row; required identity source and verification date, optional classification source/type/district, checked historical-status enum. A historical district is not a governorate alias. |
 | `locality_external_ids` | Composite PK `(provider, external_id)`; unique `(village_id, provider)`. Required source. Providers are PCBS/WIKIDATA/OSM_NODE/OSM_WAY/OSM_RELATION/PALQUEST. |
@@ -383,10 +381,12 @@ erDiagram
 | `fact_conflict_flags` | V16. A detected disagreement between two or more published records (`record_ids`, category-qualified, not FKs). Partial unique index on `fingerprint` for OPEN/DISMISSED/CORRECTION_REQUESTED keeps one live flag per exact disagreement. Checks tie reviewer, time and note to human decisions and `obsolete_at` to OBSOLETE. A flag never changes a fact. |
 | `locality_import_runs` | Successful explicit offline apply audit contains exact checksum/time/report. Repeated reviewed applies can add another run; dataset checksum is intentionally not unique. |
 
-Published knowledge stays relational. Separate proposal tables avoid an arbitrary
-fact JSON blob while preserving the existing identity-draft `proposed_data` API.
-Publication JSON before/after snapshots and importer report JSON are audit records,
-not query-time replacements for population/history/landmark/name relations.
+Published knowledge stays relational. Each fact has columns for its own values and
+foreign keys to the locality and source. The source metadata is stored once, so a
+title or citation update does not require updating every observation. The sourced
+population key includes observation year and source to retain conflicting accounts.
+Separate proposal tables store typed facts. Identity proposals use `proposed_data`
+for the draft. JSON snapshots preserve publication history and import outcomes.
 
 Many locality-owned read records cascade on locality deletion as established by
 V3/V7/V9. Requests/publications reference localities without delete cascade, so a
@@ -411,11 +411,24 @@ PENDING requests, a pending-ID index for review pages, indexes on typed correcti
 targets and `(village_id, request_id)` publication history. V11 adds nonunique
 `qaryati_search_normalize` expression indexes with `text_pattern_ops` on canonical
 Arabic/English names and aliases, supporting exact/prefix lookup without asserting
-name uniqueness. Leading-wildcard substring matches still need a scan. The duplicate key is a
+name uniqueness. V19 supplies GIN indexes for eligible substring searches. The planner
+can still choose a scan for short or common terms, broad filters, and sorted counts. The duplicate key is a
 service-computed exact proposal key, not proof that two natural-language claims
 are semantically the same. FK columns do not automatically receive indexes in
 PostgreSQL; indexes are selected for actual query/lock paths rather than claiming
 every possible FK lookup is optimized.
+
+## Transactions and locking
+
+| Operation | Isolation and concurrency boundary |
+| --- | --- |
+| Submit and decide | A transaction takes the current actor lock. Approval locks the request row, then the affected locality and relevant evidence. New identity creation uses a transaction-scoped advisory lock keyed by the canonical draft because no locality row exists yet. |
+| Competing approvals | The second reviewer of a request sees a terminal state after the first commits. A different request targeting the same published version must compare its baseline after locking the target. A stale comparison returns `409`. The decision, fact, evidence association and publication snapshot commit together. |
+| Profiles, public statistics and administrative aggregates | Read-only `REPEATABLE READ` transactions keep the separate SQL queries on one snapshot. |
+| Bulk import and shared data | `SERIALIZABLE` transactions plus a shared advisory lock coordinate explicit offline imports. An invalid or ambiguous batch does not apply partial records. |
+| Role and account changes | An advisory lock coordinates last-admin protection with bootstrap. Row locks and version checks prevent conflicting assignments. The audit record and session revocation commit with the change. |
+
+[Contribution service](../src/main/java/com/group11/qaryati/review/EditRequestService.java) · [Verification policy](VERIFICATION_POLICY.md) · [Administrative safety](ADMINISTRATION.md)
 
 ## Reproducing schema verification
 

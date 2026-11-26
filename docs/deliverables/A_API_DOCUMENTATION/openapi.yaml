@@ -14,7 +14,7 @@ info:
 
     ### Key Architectural Features
 
-    - **Authentication:** Dual-mode auth supporting Bearer JWT tokens (`Authorization:
+    - **Authentication:** Dual-mode auth supporting opaque Bearer session tokens (`Authorization:
     Bearer <token>`) and hardened HttpOnly `qaryati_session` cookies with CSRF origin
     validation and `X-Qaryati-Request: 1`.
 
@@ -34,7 +34,7 @@ info:
     name: MIT License
     url: https://opensource.org/licenses/MIT
 servers:
-- url: http://localhost:8080/api/v1
+- url: http://localhost:8081/api/v1
   description: Local Development & Testing Server
 - url: https://qaryati.group11.palestine.dev/api/v1
   description: Production Staging Server
@@ -68,9 +68,8 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
-      bearerFormat: JWT
-      description: 'Bearer JWT token issued upon successful login or registration.
-        Pass in header: `Authorization: Bearer <token>`.'
+      bearerFormat: opaque
+      description: 'Opaque 256-bit session token. Issued on successful login and stored server-side as a SHA-256 digest. Pass it in the Authorization header using the Bearer scheme.'
     cookieAuth:
       type: apiKey
       in: cookie
@@ -869,7 +868,7 @@ components:
           example: Bearer
         accessToken:
           type: string
-          example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDEiLCJleHAiOjE3NjM5ODAwMDB9...
+          example: <opaque-token-from-login>
         expiresAt:
           type: string
           format: date-time
@@ -1554,8 +1553,8 @@ components:
         changeType:
           type: string
           enum:
-          - PROPOSE_VILLAGE
-          - EDIT_VILLAGE
+          - CREATE
+          - UPDATE
           - ADD_FACT
           - CORRECT_FACT
           example: ADD_FACT
@@ -3307,6 +3306,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PublishedFactResponse'
+        '400':
+          description: Unsupported fact category or invalid path parameter
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '404':
           description: Fact or village not found
           content:
@@ -3447,6 +3452,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Authentication rate limit exceeded
+          headers:
+            Retry-After:
+              description: Seconds until the next window
+              schema:
+                type: integer
+                minimum: 1
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /auth/login:
     post:
       tags:
@@ -3465,18 +3482,36 @@ paths:
           description: Authentication successful
           headers:
             Set-Cookie:
-              description: HttpOnly SameSite session cookie
+              description: HttpOnly SameSite session cookie; Secure is set for HTTPS requests.
               schema:
                 type: string
-                example: qaryati_session=...; Path=/; HttpOnly; SameSite=Strict
+                example: qaryati_session=<opaque-token>; Path=/api; HttpOnly; SameSite=Strict
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: Invalid login request format or fields
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
         '401':
           description: Invalid email or password or account deactivated
           content:
             application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Authentication rate limit exceeded
+          headers:
+            Retry-After:
+              description: Seconds until the next window
+              schema:
+                type: integer
+                minimum: 1
+          content:
+            application/problem+json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
   /auth/session:
@@ -3522,8 +3557,7 @@ paths:
       tags:
       - Authentication
       summary: Logout user
-      description: Revokes the active session token in the database and clears the
-        HttpOnly cookie.
+      description: Revokes the selected bearer or cookie session. Cookie-based logout also clears the cookie.
       security:
       - bearerAuth: []
       - cookieAuth: []
@@ -3532,6 +3566,12 @@ paths:
           description: Session successfully terminated
         '401':
           description: Unauthenticated
+        '403':
+          description: Cookie request failed CSRF validation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /admin/overview:
     get:
       tags:
@@ -4051,15 +4091,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/RequestItem'
         '400':
-          description: Self-review forbidden or request not in PENDING status
+          description: Invalid decision, comment or evidence
         '401':
           description: Unauthenticated
         '403':
-          description: Requires VERIFIER or ADMIN role
+          description: Reviewer role required or self-review forbidden
         '404':
           description: Proposal not found
         '409':
-          description: Conflict during publication (stale baseline)
+          description: Request already reviewed or publication conflict (including stale baseline)
   /edit-requests/evidence/wikidata/{villageId}:
     get:
       tags:
@@ -4096,6 +4136,12 @@ paths:
           description: Upstream Wikidata service error
         '503':
           description: Throttling limit reached (rate limit concurrency full)
+        '504':
+          description: External evidence request timed out
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /quality/summary:
     get:
       tags:

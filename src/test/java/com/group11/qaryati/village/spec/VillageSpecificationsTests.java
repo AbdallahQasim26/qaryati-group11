@@ -6,6 +6,10 @@ import com.group11.qaryati.village.Village;
 import com.group11.qaryati.village.details.VillageName;
 import jakarta.persistence.criteria.*;
 import jakarta.persistence.metamodel.Attribute;
+import org.hibernate.query.criteria.HibernateCriteriaBuilder;
+import org.hibernate.query.criteria.JpaFunction;
+import org.hibernate.query.criteria.JpaPredicate;
+import org.hibernate.query.criteria.JpaSubQuery;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.jpa.domain.Specification;
@@ -50,16 +54,18 @@ class VillageSpecificationsTests {
     }
 
     @Test
-    @DisplayName("withNormalizedName constructs compound predicate for Arabic, English, and alias subquery")
+    @DisplayName("withNormalizedName matches candidate IDs from canonical and alternative names")
     @SuppressWarnings("unchecked")
     void normalizedNameConstructsCompoundPredicate() {
-        Specification<Village> spec = VillageSpecifications.withNormalizedName("Salfit", "CONTAINS");
+        Specification<Village> spec = VillageSpecifications.withNormalizedName("Salfit historical", "CONTAINS");
         assertThat(spec).isNotNull();
 
         Root<Village> root = mock(Root.class);
         CriteriaQuery<?> query = mock(CriteriaQuery.class);
-        CriteriaBuilder cb = mock(CriteriaBuilder.class);
+        HibernateCriteriaBuilder cb = mock(HibernateCriteriaBuilder.class);
         Subquery<Long> subquery = mock(Subquery.class);
+        Subquery<Long> canonical = mock(Subquery.class);
+        JpaSubQuery<Long> union = mock(JpaSubQuery.class);
         Root<VillageName> aliasRoot = mock(Root.class);
         Path<Object> nameArPath = mock(Path.class);
         Path<Object> nameEnPath = mock(Path.class);
@@ -67,12 +73,10 @@ class VillageSpecificationsTests {
         Path<Object> villagePath = mock(Path.class);
         Path<Object> villageIdPath = mock(Path.class);
         Path<Object> aliasNamePath = mock(Path.class);
-        Expression<String> funcExpr = mock(Expression.class);
-        Predicate likePred = mock(Predicate.class);
+        JpaFunction<String> funcExpr = mock(JpaFunction.class);
+        JpaPredicate likePred = mock(JpaPredicate.class);
         Predicate inPred = mock(Predicate.class);
-        Predicate orPred = mock(Predicate.class);
-
-        when(query.subquery(Long.class)).thenReturn(subquery);
+        when(query.subquery(Long.class)).thenReturn(subquery, canonical, canonical);
         when(subquery.from(VillageName.class)).thenReturn(aliasRoot);
         when(subquery.select(any())).thenReturn(subquery);
         when(subquery.where(any(Predicate.class))).thenReturn(subquery);
@@ -84,15 +88,18 @@ class VillageSpecificationsTests {
         when(root.get("nameAr")).thenReturn((Path) nameArPath);
         when(root.get("nameEn")).thenReturn((Path) nameEnPath);
         when(root.get("id")).thenReturn((Path) idPath);
-        when(idPath.in(eq(subquery))).thenReturn(inPred);
+        when(canonical.from(Village.class)).thenReturn(root);
+        when(canonical.select(any())).thenReturn(canonical);
+        when(canonical.where(any(Predicate.class))).thenReturn(canonical);
+        when(cb.union(false, canonical, canonical, subquery)).thenReturn(union);
+        when(idPath.in(eq(union))).thenReturn(inPred);
 
         when(cb.function(eq("qaryati_search_normalize"), eq(String.class), any())).thenReturn(funcExpr);
         when(cb.like(any(), anyString(), eq('!'))).thenReturn(likePred);
-        when(cb.or(any(), any(), any())).thenReturn(orPred);
-
         Predicate result = spec.toPredicate(root, query, cb);
-        assertThat(result).isSameAs(orPred);
-        verify(cb).or(likePred, likePred, inPred);
+        assertThat(result).isSameAs(inPred);
+        verify(cb).union(false, canonical, canonical, subquery);
+        verify(cb, times(3)).like(funcExpr, "%salfit historical%", '!');
     }
 
     @Test

@@ -1,66 +1,17 @@
-# ADR-004: Trigram GIN Indexing for Fast Normalized Substring Search
+# ADR-004 — Normalized name search with PostgreSQL indexes
 
-**Status:** Accepted  
-**Date:** 2026-11-24  
-**Author / Lead Engineer:** AliFoq  
+**Status:** Accepted. V19 added trigram indexes. The academic assessment changed the name predicate and retained the migrations.
 
----
+## Context
 
-## 1. Context
+The directory searches normalized Arabic, English and alternate names in `EXACT`, `PREFIX` and `CONTAINS` modes. Wildcards supplied by users are treated as literals. A locality can match more than one name, while the result must show each locality only once and preserve filtering, sorting and the page total.
 
-The Qaryati platform directory serves as the primary discovery mechanism for Palestinian localities, enabling researchers, visitors, and contributors to search across Arabic and English canonical names and alternative historical aliases. The search engine must support three distinct matching modes: `CONTAINS` (default substring search), `PREFIX` (starts-with matching), and `EXACT` (exact normalized match).
+## Decision
 
-Furthermore, Arabic orthography presents unique retrieval challenges due to common spelling variations:
-- Hamza variations: $\text{أ, إ, آ, ا}$
-- Final letter alternations: $\text{ى}$ vs $\text{ي}$ (Alif Maqsura vs Yaa), and $\text{ة}$ vs $\text{ه}$ (Taa Marbuta vs Haa)
-- Diacritical marks (Tashkeel / Harakat) and zero-width directional formatting characters.
+Keep PostgreSQL's B-tree expression indexes for anchored search and the V19 `pg_trgm` GIN indexes for eligible substring searches. Compose the filters with Specification. For exact and prefix terms and longer substrings, combine the three candidate ID branches in a Hibernate Criteria `UNION` and filter the locality by those IDs. Retain the existing predicate for shorter substrings. An all-`UNION` candidate was measured and slowed broad page and count requests. [Implementation](../../src/main/java/com/group11/qaryati/village/spec/VillageSpecifications.java)
 
-To resolve these variations, the database utilizes deterministic normalization functions (`qaryati_search_normalize(text)`). However, substring searches (`match=CONTAINS`) previously translated into SQL wildcard queries:
-```sql
-WHERE qaryati_search_normalize(name_ar) LIKE '%term%'
-```
-Because standard B-tree indexes cannot index leading wildcards (`%term%`), queries inevitably resulted in sequential table scans (`Seq Scan`). As the volume of localities, historical aliases, and search concurrency increases, linear scans consume excessive CPU cycles and elevate query latencies.
+## Alternatives and consequences
 
----
-
-## 2. Decision
-
-We adopted **PostgreSQL Trigram Generalized Inverted Indexes (`pg_trgm` GIN)** applied directly to the deterministic normalization function output:
-
-1. **Flyway Migration (`V19__trigram_search_indexes.sql`):**
-   - Enable the `pg_trgm` extension.
-   - Set `search_path` to guarantee operator class resolution across test and isolated dynamic schemas.
-   - Create functional GIN trigram indexes on canonical Arabic names, canonical English names, and alias names:
-     ```sql
-     CREATE INDEX idx_villages_name_ar_trgm
-         ON villages USING gin (qaryati_search_normalize(name_ar) gin_trgm_ops);
-
-     CREATE INDEX idx_villages_name_en_trgm
-         ON villages USING gin (qaryati_search_normalize(name_en) gin_trgm_ops);
-
-     CREATE INDEX idx_village_names_name_trgm
-         ON village_names USING gin (qaryati_search_normalize(name) gin_trgm_ops);
-     ```
-
-2. **Integration with the Specification Pattern:**
-   - In `VillageSpecifications.java`, dynamic predicates (`withNormalizedName`) construct parameterized `cb.like(cb.function("qaryati_search_normalize", ...), "%" + term + "%")` criteria.
-   - The PostgreSQL query planner recognizes the functional expression matching the GIN index and selects a **Bitmap Index Scan**, completely eliminating sequential table scans.
-
----
-
-## 3. Alternatives Considered
-
-| Alternative | Evaluation & Trade-offs | Reason Not Selected |
-| :--- | :--- | :--- |
-| **Standard B-Tree Indexes with `text_pattern_ops`** | Only accelerates prefix searches (`LIKE 'term%'`). | Completely ineffective for arbitrary substring `CONTAINS` queries (`LIKE '%term%'`), which represent the primary search modality. |
-| **PostgreSQL Full-Text Search (`tsvector` / `tsquery`)** | Uses dictionary-based word stemming. | Arabic dictionary stemmers frequently strip or alter integral prefixes of Palestinian toponyms (*Kafr*, *Deir*, *Khirbat*, *Ein*, *Bait*), causing high false-negative rates in toponymic gazetteers. |
-| **External Search Engine (Elasticsearch / Meilisearch)** | Provides dedicated full-text clustering and typo tolerance. | Introduces heavy operational complexity, secondary cluster hosting, data synchronization lag, and distributed transaction failure modes, violating the modular monolith architecture principles. |
-
----
-
-## 4. Consequences & Performance Impact
-
-- **Query Execution Speed:** Substring search execution drops from $O(N)$ sequential scans to fast $O(\log N)$ bitmap index lookups. Benchmarks on large locality collections show query response times consistently under $5\text{ ms}$.
-- **Storage Overhead:** Trigram GIN indexes require additional disk storage (approximately 20–25% of table size), which is negligible given modern storage capacities and the dataset size (~1,000–10,000 localities).
-- **Write Overhead:** Minor index update overhead during village creation or alias insertion. Because Qaryati is a read-heavy knowledge platform with human-verified write operations, the trade-off strongly favors fast reads.
-- **Architectural Cohesion:** Retains 100% transactional consistency inside PostgreSQL without external search services or ETL pipelines.
+- The single `OR` path preserves broad-page behavior and is kept for short substrings. Selective terms may benefit from planning each name branch separately.
+- A separate full-text index or external search engine would introduce different matching semantics or another data pipeline. There is no need for those changes in the measured project scope.
+- Predicate length is a heuristic. PostgreSQL can still choose scans, and high-match counts can remain expensive. GIN also takes storage and has maintenance cost on writes. We make no blanket latency or index-usage claim. [Matched-workload benchmark](../PERFORMANCE.md)
