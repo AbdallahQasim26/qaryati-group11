@@ -6,6 +6,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.slf4j.MDC;
+import org.springframework.dao.ConcurrencyFailureException;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -144,5 +147,28 @@ class ApiErrorHandlerTests {
         assertThat(body.getStatus()).isEqualTo(404);
         assertThat(body.getDetail()).isEqualTo("Target not found");
         assertThat(body.getProperties()).containsEntry("message", "Target not found");
+    }
+
+    @Test
+    void persistenceFailuresHaveActionableErrorsWithoutLeakingInternalDetails() {
+        String privateDiagnostic = "internal fixture table and constraint";
+        var concurrent = handler.handleConcurrent(new ConcurrencyFailureException(privateDiagnostic), request);
+        var integrity = handler.handleIntegrity(new DataIntegrityViolationException(privateDiagnostic), request);
+        assertThat(concurrent.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(concurrent.getBody().getDetail()).isEqualTo("Concurrent change detected; reload and retry");
+        assertThat(integrity.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(integrity.getBody().getDetail()).isEqualTo("The operation conflicts with stored data");
+        assertThat(integrity.getBody().getProperties()).containsEntry("correlationId", "test-corr-12345");
+        assertThat(integrity.getBody().toString()).doesNotContain(privateDiagnostic);
+    }
+
+    @Test
+    void missingErrorReasonAndCorrelationIdProduceASafeFallback() {
+        MDC.remove(CorrelationIdFilter.MDC_KEY);
+        var response = handler.handleStatus(new ResponseStatusException(HttpStatusCode.valueOf(599)), request);
+        assertThat(response.getStatusCode().value()).isEqualTo(599);
+        assertThat(response.getBody().getTitle()).isEqualTo("Error");
+        assertThat(response.getBody().getDetail()).isEqualTo("Request failed");
+        assertThat(response.getBody().getProperties()).doesNotContainKey("correlationId");
     }
 }

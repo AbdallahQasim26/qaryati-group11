@@ -34,7 +34,6 @@ The default local base URL is `http://localhost:8081/api/v1`. Paths below are re
 | GET `/admin/data-quality` | ADMIN | Paged attention signals and counts; `issue`, `q` filters |
 | GET `/admin/audit` | ADMIN | Page of audit events. Supports `q`, `action`, `actorId`, `targetType`, `targetId` and `sort`. See [sort fields and response shapes](ADMINISTRATION.md#api-contract) |
 
-Login and registration use an in-process one-minute budget. Login allows 120 attempts per direct peer and eight per peer and normalized email before successful credential verification clears that identity's counter. Registration allows 60 attempts per peer. On `429`, wait for the `Retry-After` number of seconds. This budget is local to one application process. [Runnable academic workflow](deliverables/A_API_DOCUMENTATION/apidog-import-guide.md#reproducible-workflow)
 | GET `/quality/summary` | VERIFIER, ADMIN | Counts of incomplete localities, records missing sources, source provenance issues and unresolved conflicts |
 | GET `/quality/missing-sources?category=&villageId=&page=0&size=20` | VERIFIER, ADMIN | Published records without a citation (see [data quality](#source-verification-and-data-quality-v16)) |
 | GET `/quality/incomplete-localities?missing=&page=0&size=20` | VERIFIER, ADMIN | Localities and the fields they lack |
@@ -47,6 +46,8 @@ Login and registration use an in-process one-minute budget. Login allows 120 att
 | POST `/quality/conflicts/{id}/review` | VERIFIER, ADMIN | `{decision: DISMISSED or CORRECTION_REQUESTED, note, linkedRequestId?}` on an OPEN flag; final; changes no fact |
 | GET `/quality/edit-requests/{id}/conflicts` | VERIFIER, ADMIN | Published records a proposal would disagree with if approved; read-only |
 | GET `/quality/villages/{id}/versions?category=&recordId=&page=0&size=20` | VERIFIER, ADMIN | Read-only history of approved changes with reviewer, evidence, times and reasons |
+
+Login and registration use an in-process one-minute budget. Login allows 120 attempts per direct peer and eight per peer and normalized email before successful credential verification clears that identity's counter. Registration allows 60 attempts per peer. On `429`, wait for the `Retry-After` number of seconds. This budget is local to one application process. [Runnable academic workflow](deliverables/A_API_DOCUMENTATION/apidog-import-guide.md#reproducible-workflow)
 
 Full dashboard DTOs, filters, account version checks, security rules and quality
 signal definitions: [ADMINISTRATION.md](ADMINISTRATION.md).
@@ -457,11 +458,15 @@ Response **200** includes `villageId`, `requiresHumanReview:true`, `evidence`
 with title/publisher/pinned revision URL/note ready for normal submission. Source
 metadata identifies retrieval date and CC0 license. It performs no DB writes.
 
-Failure mapping: 400 invalid locality identifier; 404 missing locality/mapping/
-remote entity; 503 rate-limit/maxlag; 504 deadline; 502 malformed, oversized,
-redirecting or otherwise failed upstream response. Fixed Wikidata host, bounded
-2s connection/5s total deadline, 256 KiB body cap, no automatic retries. At most
-four upstream requests run concurrently per instance; excess calls return 503.
+Failure mapping: 400 invalid locality identifier, 404 missing locality, mapping
+or remote entity, 503 rate-limit/maxlag or local concurrency limit, 504 deadline
+or upstream 504 after retries, and 502 malformed, oversized, redirecting or
+otherwise failed upstream response. The defaults are a two-second connection
+timeout, a five-second complete-response deadline per attempt and a 256 KiB
+body cap. Transport I/O failures and upstream HTTP 503/504 may be retried twice
+with bounded backoff. Rate limits, malformed responses and timeouts do not
+trigger retries. The fixed provider is Wikidata and at most four uncached fetches
+may proceed concurrently per instance.
 A one-minute, 256-entity LRU cache retains original retrieval provenance and
 never stores failed responses. This does not provide per-account rate limiting.
 

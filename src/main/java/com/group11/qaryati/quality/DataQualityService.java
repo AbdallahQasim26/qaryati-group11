@@ -77,7 +77,7 @@ public class DataQualityService {
         args.add(size); args.add((long) page * size);
         var rows = jdbc.query(MISSING + " SELECT m.*, v.name_ar AS village_name FROM missing m JOIN villages v ON v.id = m.village_id"
                 + where + " ORDER BY m.village_id, m.category, m.record_id LIMIT ? OFFSET ?",
-                (rs, i) -> new MissingSource(rs.getString("category"), rs.getLong("village_id"), rs.getString("village_name"),
+                (rs, _) -> new MissingSource(rs.getString("category"), rs.getLong("village_id"), rs.getString("village_name"),
                         rs.getLong("record_id"), rs.getString("label")), args.toArray());
         return Page.of(rows, page, size, total);
     }
@@ -92,7 +92,7 @@ public class DataQualityService {
         long total = jdbc.queryForObject(INCOMPLETE + " SELECT count(*) FROM incomplete" + where, Long.class, args.toArray());
         args.add(size); args.add((long) page * size);
         var rows = jdbc.query(INCOMPLETE + " SELECT * FROM incomplete" + where + " ORDER BY id LIMIT ? OFFSET ?",
-                (rs, i) -> new IncompleteLocality(rs.getLong("id"), rs.getString("name_ar"), rs.getString("name_en"),
+                (rs, _) -> new IncompleteLocality(rs.getLong("id"), rs.getString("name_ar"), rs.getString("name_en"),
                         SourceProvenanceService.issues(rs.getArray("missing"))), args.toArray());
         return Page.of(rows, page, size, total);
     }

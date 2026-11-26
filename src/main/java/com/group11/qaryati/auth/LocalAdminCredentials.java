@@ -31,7 +31,7 @@ public final class LocalAdminCredentials {
         target=validated(target);
         var tx=transaction();tx.setReadOnly(true);
         Target selected=target;
-        return Objects.requireNonNull(tx.execute(status->inspect(selected,false)));
+        return Objects.requireNonNull(tx.execute(_->inspect(selected,false)));
     }
 
     public Preview reset(Target target,long expectedVersion,char[] password) {
@@ -40,7 +40,7 @@ public final class LocalAdminCredentials {
         // Reuse authentication policy/encoder. No secret enters SQL, reports or audit.
         CharBuffer secret=CharBuffer.wrap(password);PasswordPolicy.validate(secret);
         String hash=Objects.requireNonNull(encoder.encode(secret));
-        return Objects.requireNonNull(transaction().execute(status->{
+        return Objects.requireNonNull(transaction().execute(_->{
             jdbc.queryForList("SELECT pg_advisory_xact_lock(71311)");
             var before=inspect(selected,true);
             if(before.version()!=expectedVersion)throw bad("Admin changed; run preview again before resetting");
@@ -60,7 +60,7 @@ public final class LocalAdminCredentials {
         if(!Boolean.TRUE.equals(jdbc.queryForObject("SELECT to_regclass('admin_credential_changes') IS NOT NULL",Boolean.class)))
             throw bad("V15 is required; review and apply pending schema migrations through normal application setup first");
         var rows=jdbc.query("SELECT id,email,role,active,admin_version FROM app_users WHERE id=?"+(lock?" FOR UPDATE":""),
-                (rs,index)->new Account(rs.getLong("id"),rs.getString("email"),rs.getString("role"),rs.getBoolean("active"),rs.getLong("admin_version")),target.userId());
+                (rs,_)->new Account(rs.getLong("id"),rs.getString("email"),rs.getString("role"),rs.getBoolean("active"),rs.getLong("admin_version")),target.userId());
         if(rows.size()!=1)throw bad("The selected account does not exist; no account will be created");
         var user=rows.getFirst();
         if(!user.email().equalsIgnoreCase(target.currentEmail()) || !user.role().equals("ADMIN") || !user.active())

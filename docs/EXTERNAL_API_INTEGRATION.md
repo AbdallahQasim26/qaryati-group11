@@ -103,8 +103,10 @@ an earlier remote response. Provider values are untrusted data, never executable
 | Network error, redirect, other non-200, wrong content type/schema | 502 | Safe generic message; upstream payload is not exposed |
 | Body exceeds 262,144 bytes | 502 | Cancel subscription, including chunked bodies |
 
-Production connect timeout is two seconds; the five-second deadline covers the
-entire response body, including a slow body after headers. Alias lists are capped
+By default the connect timeout is two seconds. The five-second deadline applies
+per attempt and covers the entire body, including a slow body after headers.
+An eligible fetch with retries also incurs the time for those attempts and
+backoff. Alias lists are capped
 at 100 per supported language. The adapter permits at most four simultaneous
 upstream requests per application instance. Successful results are cached for
 one minute in a synchronized LRU map capped at 256 entities. Cached responses keep

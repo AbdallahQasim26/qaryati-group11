@@ -97,7 +97,7 @@ class AdminConcurrencyTests {
         var admin=user("ADMIN");
         var target=user("VISITOR");
         try (var pool=Executors.newSingleThreadExecutor()) {
-            Future<Integer> waiting=transactions.execute(tx->{
+            Future<Integer> waiting=transactions.execute(_->{
                 try {
                     as(admin,()->admins.changeRole(target.id(),new AuthDtos.ChangeRoleRequest("EDITOR","First decision",0L),admin));
                     var result=pool.submit(()->as(admin,()->admins.changeRole(target.id(),

@@ -1,5 +1,6 @@
 package com.group11.qaryati.common.exception;
 
+import java.io.Serial;
 import org.springframework.http.HttpStatus;
 
 /**
@@ -8,6 +9,9 @@ import org.springframework.http.HttpStatus;
  * @author AliFoq
  */
 public class ResourceNotFoundException extends BaseDomainException {
+    @Serial
+    private static final long serialVersionUID = 2647854639998309707L;
+
     public ResourceNotFoundException(String message) {
         super(HttpStatus.NOT_FOUND, "Resource Not Found", message);
     }

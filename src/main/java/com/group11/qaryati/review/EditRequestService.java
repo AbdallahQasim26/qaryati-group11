@@ -338,7 +338,7 @@ public class EditRequestService {
                        proposed_data ->> 'historicalStatus' AS historical_status,
                        proposed_data ->> 'localityType' AS locality_type
                 FROM edit_requests WHERE id = ? FOR UPDATE
-                """, (rs, i) -> new LockedRequest(rs.getLong("id"),
+                """, (rs, _) -> new LockedRequest(rs.getLong("id"),
                 rs.getObject("village_id", Long.class), rs.getLong("editor_id"),
                 rs.getString("change_type"), rs.getString("status"),
                 rs.getString("base_hash"), rs.getString("name_ar"), rs.getString("name_en"),
@@ -578,7 +578,7 @@ public class EditRequestService {
             LEFT JOIN app_users reviewer ON reviewer.id = rv.reviewer_id
             """;
 
-    private static final RowMapper<VillageDraft> DRAFT_MAPPER = (rs, i) -> new VillageDraft(
+    private static final RowMapper<VillageDraft> DRAFT_MAPPER = (rs, _) -> new VillageDraft(
             rs.getString("name_ar"), rs.getString("name_en"), rs.getString("governorate"),
             rs.getBigDecimal("latitude"), rs.getBigDecimal("longitude"),
             rs.getString("location_description"), rs.getString("name_origin"),

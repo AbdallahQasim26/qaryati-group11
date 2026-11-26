@@ -1,5 +1,32 @@
 # Java diagnostics and local IDE configuration
 
+## Java 25 compiler cleanup — 2026-11-26
+
+The Maven parent is Spring Boot 4.1.3 and the language level remains Java 25.
+`VillageRepository` expresses its nullable specification parameter with JSpecify.
+Criteria stubs use typed mocks, JSON arrays are checked with typed matchers, and
+the permit-exhaustion test checks the status, permit count and delegate calls.
+The exception classes declare their previous computed serialization IDs.
+Unused callback parameters use Java's unnamed parameter syntax (`_`).
+
+The compiler checks use the Maven test classpath for tracked Java sources,
+including the benchmark driver. They run `javac --release 25 -Xlint:all -Werror`
+and the installed VS Code Java extension's batch JDT compiler with the workspace
+preferences. Both compiled all 133 tracked Java sources with zero source
+warnings. The supported local IDE source level is Java 25.
+
+To run the full integration suite on a disposable PostgreSQL cluster:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-local.ps1
+```
+
+Maven `verify` on Spring Boot 4.1.3 ran 306 tests with zero failures, errors or
+skips. Local evidence is in `target/java-cleanup-tests.log` and
+`target/java-cleanup-javac-all.log`. Maven logged two HTTP 401 responses for
+optional repository-prefix metadata. The test JVM also logged Mockito's
+dynamic agent loading notice.
+
 ## Qais launch/build audit — 2026-11-06
 
 Verified on Qais's computer: Temurin **25.0.5**, Maven Wrapper **3.10.0**,

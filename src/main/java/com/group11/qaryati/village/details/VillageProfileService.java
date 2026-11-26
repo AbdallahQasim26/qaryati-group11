@@ -51,14 +51,14 @@ public class VillageProfileService {
                     SELECT a.id, a.item_name, a.description, s.title, s.url
                     FROM village_agriculture a LEFT JOIN sources s ON s.id = a.source_id
                     WHERE a.village_id = ? ORDER BY a.id
-                    """, (rs, i) -> new VillageProfileResponse.AgricultureItem(rs.getLong("id"),
+                    """, (rs, _) -> new VillageProfileResponse.AgricultureItem(rs.getLong("id"),
                         rs.getString("item_name"), rs.getString("description"),
                         rs.getString("title"), rs.getString("url")), villageId),
                 jdbc.query("""
                     SELECT f.id, f.facility_name, f.facility_type, f.description, s.title, s.url
                     FROM village_facilities f LEFT JOIN sources s ON s.id = f.source_id
                     WHERE f.village_id = ? ORDER BY f.id
-                    """, (rs, i) -> new VillageProfileResponse.FacilityItem(rs.getLong("id"),
+                    """, (rs, _) -> new VillageProfileResponse.FacilityItem(rs.getLong("id"),
                         rs.getString("facility_name"), rs.getString("facility_type"),
                         rs.getString("description"), rs.getString("title"), rs.getString("url")), villageId),
                 jdbc.queryForObject("SELECT md5(to_jsonb(v)::text) FROM villages v WHERE id = ?",
@@ -66,16 +66,16 @@ public class VillageProfileService {
                 map.getLocationSource(villageId).orElse(null), village.getLocalityType(),
                 village.getHistoricalStatus(), village.getHistoricalDistrict(), village.getVerifiedOn(),
                 jdbc.query("SELECT e.provider,e.external_id,s.title,s.url FROM locality_external_ids e JOIN sources s ON s.id=e.source_id WHERE e.village_id=? ORDER BY e.provider",
-                    (rs,i) -> new VillageProfileResponse.ExternalId(rs.getString(1),rs.getString(2),rs.getString(3),rs.getString(4)),villageId),
+                    (rs,_) -> new VillageProfileResponse.ExternalId(rs.getString(1),rs.getString(2),rs.getString(3),rs.getString(4)),villageId),
                 jdbc.query("SELECT s.title,s.url,c.title AS classification_title,c.url AS classification_url FROM locality_metadata m JOIN sources s ON s.id=m.identity_source_id LEFT JOIN sources c ON c.id=m.classification_source_id WHERE m.village_id=?",
-                    (rs,i)->new VillageProfileResponse.LocalitySources(new VillageProfileResponse.FactSource(rs.getString(1),rs.getString(2)),
+                    (rs,_)->new VillageProfileResponse.LocalitySources(new VillageProfileResponse.FactSource(rs.getString(1),rs.getString(2)),
                         rs.getString(3)==null?null:new VillageProfileResponse.FactSource(rs.getString(3),rs.getString(4))),villageId).stream().findFirst().orElse(null));
     }
 
     public List<VillageProfileResponse.NameItem> getNames(Long villageId) {
         requireVillage(villageId);
         return jdbc.query("SELECT n.id,n.name,n.language_code,n.name_kind,s.title,s.url FROM village_names n LEFT JOIN sources s ON s.id=n.source_id WHERE village_id=? ORDER BY n.id",
-                (rs,i)->new VillageProfileResponse.NameItem(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getString(5),rs.getString(6)),villageId);
+                (rs,_)->new VillageProfileResponse.NameItem(rs.getLong(1),rs.getString(2),rs.getString(3),rs.getString(4),rs.getString(5),rs.getString(6)),villageId);
     }
 
     public List<VillageProfileResponse.PopulationItem> getPopulation(Long villageId) {

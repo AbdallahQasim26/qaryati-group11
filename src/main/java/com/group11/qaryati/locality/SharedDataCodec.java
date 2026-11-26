@@ -40,7 +40,7 @@ public final class SharedDataCodec {
         }
         Map<String,List<String>> externalByVillage=new HashMap<>();Map<String,String> districts=new HashMap<>();
         for(var row:dataset.records()){
-            if(row.entity().equals("locality_external_ids"))externalByVillage.computeIfAbsent((String)row.values().get("village_id"),ignoredVillageId ->new ArrayList<>()).add(row.values().get("provider")+":"+row.values().get("external_id"));
+            if(row.entity().equals("locality_external_ids"))externalByVillage.computeIfAbsent((String)row.values().get("village_id"),_ ->new ArrayList<>()).add(row.values().get("provider")+":"+row.values().get("external_id"));
             if(row.entity().equals("locality_metadata"))districts.put((String)row.values().get("village_id"),Objects.toString(row.values().get("historical_district"),""));
         }
         Set<String> external=new HashSet<>(),observations=new HashSet<>(),contents=new HashSet<>(),urls=new HashSet<>(),naturalKeys=new HashSet<>();

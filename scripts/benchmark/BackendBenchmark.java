@@ -82,18 +82,18 @@ class BackendBenchmark {
             return new org.springframework.beans.factory.config.BeanPostProcessor() {
                 @Override public Object postProcessAfterInitialization(Object bean,String name) {
                     if (!(bean instanceof javax.sql.DataSource)) return bean;
-                    return java.lang.reflect.Proxy.newProxyInstance(BackendBenchmark.class.getClassLoader(),new Class<?>[]{javax.sql.DataSource.class},(proxy,method,args)-> {
+                    return java.lang.reflect.Proxy.newProxyInstance(BackendBenchmark.class.getClassLoader(),new Class<?>[]{javax.sql.DataSource.class},(_,method,args)-> {
                         try {
                             Object value=method.invoke(bean,args);
                             if (!(value instanceof java.sql.Connection connection)) return value;
-                            return java.lang.reflect.Proxy.newProxyInstance(BackendBenchmark.class.getClassLoader(),new Class<?>[]{java.sql.Connection.class},(connectionProxy,connectionMethod,connectionArgs)-> {
+                            return java.lang.reflect.Proxy.newProxyInstance(BackendBenchmark.class.getClassLoader(),new Class<?>[]{java.sql.Connection.class},(_,connectionMethod,connectionArgs)-> {
                                 if(connectionMethod.getName().equals("prepareStatement") || connectionMethod.getName().equals("createStatement")) SQL_STATEMENTS.incrementAndGet();
                                 try {
                                     Object statement=connectionMethod.invoke(connection,connectionArgs);
                                     if(!captureSearchSql || !(statement instanceof java.sql.PreparedStatement prepared)
                                             || !(connectionArgs[0] instanceof String sql) || !sql.contains("from villages")) return statement;
                                     Map<Integer,Object> bindings=new TreeMap<>();
-                                    return java.lang.reflect.Proxy.newProxyInstance(BackendBenchmark.class.getClassLoader(),new Class<?>[]{java.sql.PreparedStatement.class},(statementProxy,statementMethod,statementArgs)->{
+                                    return java.lang.reflect.Proxy.newProxyInstance(BackendBenchmark.class.getClassLoader(),new Class<?>[]{java.sql.PreparedStatement.class},(_,statementMethod,statementArgs)->{
                                         String operation=statementMethod.getName();
                                         if(operation.equals("clearParameters")) bindings.clear();
                                         if(operation.startsWith("set")&&statementArgs!=null&&statementArgs.length>=2&&statementArgs[0] instanceof Integer index)
@@ -138,10 +138,13 @@ class BackendBenchmark {
         jdbc.execute("VACUUM (ANALYZE) villages"); jdbc.execute("VACUUM (ANALYZE) village_names"); jdbc.execute("ANALYZE locality_metadata"); jdbc.execute("ANALYZE edit_requests");
         String selective="/api/v1/villages/search?name=fixture-000042&size=20";
         String broad="/api/v1/villages/search?name=benchmark&size=20&page=5";
+        String sortedBroad="/api/v1/villages/search?name=benchmark&governorate=Synthetic%20benchmark%20region&size=20&page=5&sortBy=nameEn&direction=DESC";
         measure(size,"search-selective",selective,false);
         measure(size,"search-broad-page",broad,false);
+        measure(size,"search-broad-page-k6",sortedBroad,false);
         capturePlan(size,"actual-api-selective",selective);
         capturePlan(size,"actual-api-broad-page",broad);
+        capturePlan(size,"actual-api-broad-page-k6",sortedBroad);
         if (anchoredSearchAvailable()) {
             measure(size,"search-exact","/api/v1/villages/search?name=Synthetic%20benchmark%20fixture-000042&match=EXACT&size=20",false);
             measure(size,"search-prefix","/api/v1/villages/search?name=Synthetic%20benchmark%20fixture-00004&match=PREFIX&size=20",false);

@@ -22,7 +22,7 @@ public class PopulationPublicationStrategy extends AbstractFactPublicationStrate
     private static final List<String> COLUMNS = List.of("population_count", "reference_year", "observation_type", "notes");
     private static final List<String> CONFLICT_COLUMNS = List.of("reference_year", "source_id");
 
-    private static final RowMapper<FactDraft> MAPPER = (rs, i) -> new PopulationDraft(
+    private static final RowMapper<FactDraft> MAPPER = (rs, _) -> new PopulationDraft(
             rs.getLong("population_count"),
             rs.getInt("reference_year"),
             rs.getString("observation_type"),

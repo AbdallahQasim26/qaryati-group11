@@ -75,7 +75,7 @@ classDiagram
 - **Specification.** `VillageService` composes normalized name, region and classification filters, then supplies a `Pageable` to the repository. Normalized names select candidate IDs and preserve stable ordering and total counts. [Specification](../../../src/main/java/com/group11/qaryati/village/spec/VillageSpecifications.java) · [Search semantics](../../SEARCH_DESIGN.md)
 - **Decorator.** The Wikidata adapter puts bounded caching and throttling around the upstream HTTP client. Cache hits do not need the upstream connection. Timeout, retry and response validation stay in the transport adapter. The candidate is returned for human verification. [Adapter assembly](../../../src/main/java/com/group11/qaryati/integration/WikidataEvidenceAdapter.java) · [Failure behavior](../../EXTERNAL_API_INTEGRATION.md)
 
-The account controller processes HTTP inputs and cookies, with account validation and password verification in `AuthenticationService`. The contribution service still coordinates several rules. Strategy dispatch for typed publication is centralized in `FactProposalService`; moving write or lock operations to separate transaction boundaries would change the guarantees below.
+The account controller handles HTTP input and cookies. `AuthenticationService` validates credentials and `SessionService` owns session persistence. `EditRequestService` coordinates the request lifecycle, manages legacy identity writes, and assembles review detail. `FactProposalService` selects publication strategies. The remaining coupling is between lifecycle coordination and review-detail reads. The transaction currently groups role, request, locality and fact locks with the write and audit operations. Those invariants govern any future extraction.
 
 ## Decision sequence and states
 
@@ -87,11 +87,15 @@ sequenceDiagram
     participant P as PostgreSQL
     M->>S: Submit typed proposal with evidence
     S->>P: Validate identity and insert PENDING proposal
-    R->>S: Approve proposal ID
-    S->>P: Check actor and lock request and target
-    S->>P: Compare current version with baseline
-    alt Pending and current baseline
+    R->>S: Review proposal ID with reason
+    S->>P: Check actor and lock request
+    alt Pending approval with valid evidence and current baseline
+        S->>P: Lock target and compare baseline when correcting
         S->>P: Publish fact and record decision and snapshot
+        P-->>S: Commit atomically
+        S-->>R: 200 with final decision
+    else Pending rejection with reason
+        S->>P: Record the rejection and reviewer
         P-->>S: Commit atomically
         S-->>R: 200 with final decision
     else Already decided or stale
@@ -102,7 +106,7 @@ sequenceDiagram
 ```mermaid
 stateDiagram-v2
     [*] --> PENDING: Accepted submission
-    PENDING --> APPROVED: Independent review and atomic publication
+    PENDING --> APPROVED: Independent review with reason and atomic publication
     PENDING --> REJECTED: Independent review with reason
     APPROVED --> [*]
     REJECTED --> [*]

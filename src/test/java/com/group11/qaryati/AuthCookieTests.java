@@ -6,6 +6,8 @@ import com.group11.qaryati.auth.SessionService;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -14,6 +16,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -102,6 +105,28 @@ class AuthCookieTests {
                 .andExpect(status().isUnauthorized()).andReturn().getResponse().getHeader("Set-Cookie")).isNull();
     }
 
+    @Test void disabledAccountAndOverlongUtf8PasswordCannotCreateASession() throws Exception {
+        AppUser disabled = user("disabled-credentials", "VISITOR");
+        user("utf8-credentials", "VISITOR");
+        jdbc.update("UPDATE app_users SET active=false WHERE id=?", disabled.getId());
+
+        for (String credentials : java.util.List.of(
+                "{\"email\":\"disabled-credentials@example.test\",\"password\":\"correct-horse-battery\"}",
+                "{\"email\":\"utf8-credentials@example.test\",\"password\":\"" + "\u0639".repeat(37) + "\"}")) {
+            mvc.perform(post("/api/v1/auth/login").contentType(APPLICATION_JSON).content(credentials))
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(jsonPath("$.detail").value("Invalid email or password"))
+                    .andExpect(cookie().doesNotExist(COOKIE));
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM auth_sessions", Integer.class)).isZero();
+
+        mvc.perform(post("/api/v1/auth/register").contentType(APPLICATION_JSON).content(
+                "{\"email\":\"overlong-registration@example.test\",\"displayName\":\"UTF-8 Test\","
+                + "\"password\":\"" + "\u0639".repeat(37) + "\"}"))
+                .andExpect(status().isBadRequest());
+        assertThat(users.findByEmailIgnoreCase("overlong-registration@example.test")).isEmpty();
+    }
+
     @Test void sessionEndpointIsPublicAndNeverAnErrorForAnonymousVisitors() throws Exception {
         mvc.perform(get(SESSION)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.authenticated").value(false)).andExpect(jsonPath("$.user").isEmpty());
@@ -154,6 +179,26 @@ class AuthCookieTests {
                 .contentType(APPLICATION_JSON).content(DRAFT)).andExpect(status().isCreated());
         mvc.perform(get("/api/v1/auth/me").cookie(cookieFor(user)).header("Authorization", "Bearer forged"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"http://localhost", "https://other.example.test", "https://localhost:444",
+            "https://localhost/path", "https://localhost?region=test", "https://localhost#test"})
+    void aCookieWriteRequiresAnExactHttpsOrigin(String origin) throws Exception {
+        Cookie cookie = cookieFor(user("exact-origin", "EDITOR"));
+        RequestPostProcessor https = request -> {
+            request.setScheme("https");
+            request.setSecure(true);
+            request.setServerPort(443);
+            return request;
+        };
+        String path = "/api/v1/edit-requests";
+        mvc.perform(post(path).with(https).cookie(cookie).header(CSRF, "1").header("Origin", origin)
+                .contentType(APPLICATION_JSON).content(DRAFT))
+                .andExpect(status().isForbidden()).andExpect(jsonPath("$.message").value("Cross-site request refused"));
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM edit_requests", Integer.class)).isZero();
+        mvc.perform(post(path).with(https).cookie(cookie).header(CSRF, "1").header("Origin", "https://localhost:443")
+                .contentType(APPLICATION_JSON).content(DRAFT)).andExpect(status().isCreated());
     }
 
     @Test void rolesAreEnforcedTheSameThroughTheCookie() throws Exception {

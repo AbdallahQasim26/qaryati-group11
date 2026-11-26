@@ -19,6 +19,12 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 import static org.assertj.core.api.Assertions.*;
+import static org.hamcrest.Matchers.allOf;
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.hasItems;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -117,10 +123,9 @@ class DataQualityTests {
         mvc.perform(as(get("/api/v1/quality/sources/" + complete), verifierToken)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.issues").value(org.hamcrest.Matchers.contains("UNCLASSIFIED")))
                 .andExpect(jsonPath("$.retrievedOn").value("2026-11-01")).andExpect(jsonPath("$.classification").isEmpty());
-        String insecureOnly = mvc.perform(as(get("/api/v1/quality/sources?issue=INSECURE_URL&size=100"), verifierToken))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        List<Integer> ids = JsonPath.read(insecureOnly, "$.content[*].id");
-        assertThat(ids).contains((int) insecure).doesNotContain((int) complete);
+        mvc.perform(as(get("/api/v1/quality/sources?issue=INSECURE_URL&size=100"), verifierToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[*].id").value(allOf(hasItem((int) insecure), not(hasItem((int) complete)))));
         assertThat(jdbc.queryForObject("SELECT md5(string_agg(to_jsonb(s)::text, ',' ORDER BY id)) FROM sources s", String.class)).isEqualTo(before);
     }
 
@@ -330,21 +335,20 @@ class DataQualityTests {
         long landmark = jdbc.queryForObject("INSERT INTO village_landmarks(village_id,name,category) VALUES (?,'Synthetic unsourced landmark','Test') RETURNING id", Long.class, village);
         jdbc.update("INSERT INTO village_landmarks(village_id,name,category,source_id) VALUES (?,'Synthetic sourced landmark','Test',?)", village, cited);
         jdbc.update("UPDATE villages SET latitude=1.000001, longitude=3.000001 WHERE id=?", village);
-        String missing = mvc.perform(as(get("/api/v1/quality/missing-sources?villageId=" + village + "&size=100"), verifierToken))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        List<String> categories = JsonPath.read(missing, "$.content[*].category");
-        assertThat(categories).containsExactlyInAnyOrder("LOCALITY", "LOCATION", "LANDMARK");
-        assertThat((List<Integer>) JsonPath.read(missing, "$.content[?(@.category=='LANDMARK')].recordId")).containsExactly((int) landmark);
+        mvc.perform(as(get("/api/v1/quality/missing-sources?villageId=" + village + "&size=100"), verifierToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[*].category").value(containsInAnyOrder("LOCALITY", "LOCATION", "LANDMARK")))
+                .andExpect(jsonPath("$.content[?(@.category=='LANDMARK')].recordId").value(contains((int) landmark)));
         mvc.perform(as(get("/api/v1/quality/missing-sources?villageId=" + village + "&category=LANDMARK"), verifierToken))
                 .andExpect(jsonPath("$.totalElements").value(1)).andExpect(jsonPath("$.content[0].label").value("Synthetic unsourced landmark"));
         jdbc.update("INSERT INTO village_sources(village_id,source_id) VALUES (?,?)", village, cited);
         mvc.perform(as(get("/api/v1/quality/missing-sources?villageId=" + village + "&category=LOCALITY"), verifierToken)).andExpect(jsonPath("$.totalElements").value(0));
 
-        String incomplete = mvc.perform(as(get("/api/v1/quality/incomplete-localities?missing=POPULATION&size=100"), verifierToken))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        List<List<String>> fields = JsonPath.read(incomplete, "$.content[?(@.villageId==" + village + ")].missing");
-        assertThat(fields.getFirst()).contains("POPULATION", "HISTORY", "LOCATION_DESCRIPTION", "NAME_ORIGIN", "LOCALITY_TYPE", "HISTORICAL_STATUS")
-                .doesNotContain("COORDINATES", "NAME_EN", "REGION");
+        mvc.perform(as(get("/api/v1/quality/incomplete-localities?missing=POPULATION&size=100"), verifierToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[?(@.villageId==" + village + ")].missing").value(contains(allOf(
+                        hasItems("POPULATION", "HISTORY", "LOCATION_DESCRIPTION", "NAME_ORIGIN", "LOCALITY_TYPE", "HISTORICAL_STATUS"),
+                        not(hasItem("COORDINATES")), not(hasItem("NAME_EN")), not(hasItem("REGION"))))));
 
         String summary = mvc.perform(as(get("/api/v1/quality/summary"), adminToken)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         long allIncomplete = ((Number) JsonPath.read(mvc.perform(as(get("/api/v1/quality/incomplete-localities"), adminToken)).andReturn().getResponse().getContentAsString(), "$.totalElements")).longValue();

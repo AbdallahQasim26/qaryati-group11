@@ -70,7 +70,7 @@ public class VillageMapService {
         var parameters=new java.util.ArrayList<Object>(java.util.Arrays.asList(args)); parameters.add(limit); parameters.add(offset);
         List<MapVillage> villages = jdbc.query(SELECT_VILLAGES+where+" ORDER BY v.name_ar,v.id LIMIT ? OFFSET ?",VILLAGE_MAPPER,parameters.toArray());
         int[] counts=jdbc.queryForObject("SELECT count(*) AS total,count(*) FILTER (WHERE v.latitude IS NOT NULL AND v.longitude IS NOT NULL) AS located FROM villages v LEFT JOIN locality_metadata m ON m.village_id=v.id "+where,
-                (rs,i)->new int[]{rs.getInt(1),rs.getInt(2)},args);
+                (rs,_)->new int[]{rs.getInt(1),rs.getInt(2)},args);
         // Always the complete list, so narrowing a search cannot remove a filter option.
         List<String> governorates = jdbc.queryForList(
                 "SELECT DISTINCT governorate FROM villages WHERE governorate IS NOT NULL ORDER BY governorate", String.class);
@@ -126,7 +126,7 @@ public class VillageMapService {
         return value == null ? "" : value.replace("\u0000", "").trim();
     }
 
-    private static final RowMapper<MapVillage> VILLAGE_MAPPER = (rs, i) -> {
+    private static final RowMapper<MapVillage> VILLAGE_MAPPER = (rs, _) -> {
         long id = rs.getLong("id");
         BigDecimal latitude = rs.getBigDecimal("latitude");
         BigDecimal longitude = rs.getBigDecimal("longitude");

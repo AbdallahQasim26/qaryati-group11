@@ -15,7 +15,14 @@ export const options = {
             gracefulRampDown: '3s'
         }
     },
-    thresholds: { checks: ['rate==1'], http_req_failed: ['rate==0'] }
+    thresholds: {
+        checks: ['rate==1'], http_req_failed: ['rate==0'],
+        // A tagged check both exports statistics for each workload and asserts its result shape.
+        'checks{name:contains}': ['rate==1'], 'checks{name:exact-alias}': ['rate==1'],
+        'checks{name:prefix}': ['rate==1'], 'checks{name:broad-page}': ['rate==1'],
+        'http_req_duration{name:contains}': [], 'http_req_duration{name:exact-alias}': [],
+        'http_req_duration{name:prefix}': [], 'http_req_duration{name:broad-page}': []
+    }
 };
 
 const queries = [
@@ -37,6 +44,9 @@ export function setup() {
 export default function () {
     const [name, query, total] = queries[(__VU + __ITER) % queries.length];
     const response = http.get(`${base}/api/v1/villages/search?name=${query}`, { tags: { name } });
-    check(response, { 'search returns expected count': r => r.status === 200 && r.json('totalElements') === total });
+    check(response, {
+        'search returns expected page': r => r.status === 200 && r.json('totalElements') === total
+            && r.json('villages').length === Math.min(total, 20)
+    }, { name });
     sleep(0.2);
 }
