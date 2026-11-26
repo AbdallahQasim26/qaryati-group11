@@ -27,8 +27,10 @@ public class FactProposalService {
     public FactProposalService(JdbcTemplate jdbc, List<FactPublicationStrategy> strategies) {
         this.jdbc = jdbc;
         for (FactPublicationStrategy s : strategies) {
-            strategiesByCategory.put(s.category().toUpperCase(Locale.ROOT), s);
-            strategiesByDraftType.put(s.draftType(), s);
+            if (strategiesByCategory.putIfAbsent(s.category().toUpperCase(Locale.ROOT), s) != null
+                    || strategiesByDraftType.putIfAbsent(s.draftType(), s) != null) {
+                throw new IllegalStateException("Duplicate fact publication strategy for " + s.category());
+            }
         }
     }
 

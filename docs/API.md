@@ -1,12 +1,12 @@
 # API reference
 
-All paths below start with `/api/v1`. JSON request/response bodies use English identifiers. Send authenticated requests with `Authorization: Bearer <accessToken>`, or from the website with the `qaryati_session` cookie that login sets. With the cookie, POST, PATCH, PUT and DELETE also need the header `X-Qaryati-Request: 1` and a matching scheme, host and effective port when the client sends `Origin`. An invalid marker or origin returns 403. An invalid bearer token never falls back to the cookie. Never put tokens in URLs. Public GETs do not require authentication.
+The default local base URL is `http://localhost:8081/api/v1`. Paths below are relative to it. Login issues an opaque 256-bit token, stores its SHA-256 digest in `auth_sessions` and sets `qaryati_session` with `Path=/api`, `HttpOnly`, `SameSite=Strict`, and `Secure` on HTTPS. Send authenticated requests with `Authorization: Bearer <accessToken>` or the session cookie. With the cookie, POST, PATCH, PUT and DELETE also need `X-Qaryati-Request: 1` and a matching scheme, host and effective port when the client sends `Origin`. An invalid marker or origin returns 403. An invalid bearer token never falls back to the cookie. Never put tokens in URLs. Public GETs are anonymous.
 
 | Method and path | Access | Behavior |
 | --- | --- | --- |
 | GET `/villages` | Public | Compatibility array, ordered by ID and capped at 1,000; use `/search` for complete enumeration |
 | GET `/villages/identity-candidates?name=&governorate=&limit=10` | Public | Exact normalized canonical/alias candidates, stable IDs, regions, coordinates, documented external IDs; limit 1–20; never merges/selects a target |
-| GET `/villages/{villageId}/facts/{category}/{recordId}` | Public | Published typed fact, source ID and baseline; category POPULATION/HISTORY/LANDMARK/ALTERNATIVE_NAME; scoped record ownership or 404 |
+| GET `/villages/{villageId}/facts/{category}/{recordId}` | Public | Published typed fact, source ID and baseline. Categories: POPULATION, HISTORY, LANDMARK, ALTERNATIVE_NAME, AGRICULTURE, FACILITY. Unsupported category 400; absent record for that village 404. |
 | GET `/villages/search?name=&match=CONTAINS&governorate=&page=0&size=6&sortBy=nameAr` | Public | Canonical/alias Arabic/English search; EXACT, PREFIX or default CONTAINS; literal wildcards; page size 1–50 |
 | GET `/villages/{id}` | Public | Basic village DTO; missing village 404 |
 | GET `/villages/map?name=&governorate=&localityType=&historicalStatus=&historicalDistrict=&limit=1000&offset=0` | Public | Bounded lightweight locality DTOs, including those without coordinates; complete matching counts and truncation flag |
@@ -15,8 +15,8 @@ All paths below start with `/api/v1`. JSON request/response bodies use English i
 | GET `/villages/{id}/names`, `/population`, `/history`, `/landmarks`, `/sources` | Public | Existing section DTO lists |
 | GET `/villages/{id}/population/latest` | Public | Latest population; 204 if absent, 404 for missing village |
 | GET `/statistics/overview` | Public | Current database counts, villages by governorate, population records and unique villages by year (definitions below) |
-| POST `/auth/register` | Public | `{email, displayName, password}` → 201 VISITOR user DTO; duplicate email 409 |
-| POST `/auth/login` | Public | `{email, password}` → `{tokenType, accessToken, expiresAt, user}`, and sets the HttpOnly session cookie |
+| POST `/auth/register` | Public | `{email, displayName, password}` → 201 VISITOR user DTO; duplicate email 409; rate limit 429 |
+| POST `/auth/login` | Public | `{email, password}` → 200 `{tokenType, accessToken, expiresAt, user}` and sets the session cookie; invalid credentials 401; rate limit 429 |
 | GET `/auth/session` | Public | `{authenticated, user}`, with `user` null for visitors; always 200, so pages can ask without an error. An invalid cookie is cleared |
 | GET `/auth/me` | Authenticated | Current user DTO, never a password hash |
 | POST `/auth/logout` | Authenticated | Revoke the bearer token or the cookie session → 204; a cookie session also clears the cookie |
@@ -33,6 +33,8 @@ All paths below start with `/api/v1`. JSON request/response bodies use English i
 | GET `/admin/contributions` | ADMIN | Page of contributions. Supports `q`, `status`, `villageId`, `contributorId` and `sort` |
 | GET `/admin/data-quality` | ADMIN | Paged attention signals and counts; `issue`, `q` filters |
 | GET `/admin/audit` | ADMIN | Page of audit events. Supports `q`, `action`, `actorId`, `targetType`, `targetId` and `sort`. See [sort fields and response shapes](ADMINISTRATION.md#api-contract) |
+
+Login and registration use an in-process one-minute budget. Login allows 120 attempts per direct peer and eight per peer and normalized email before successful credential verification clears that identity's counter. Registration allows 60 attempts per peer. On `429`, wait for the `Retry-After` number of seconds. This budget is local to one application process. [Runnable academic workflow](deliverables/A_API_DOCUMENTATION/apidog-import-guide.md#reproducible-workflow)
 | GET `/quality/summary` | VERIFIER, ADMIN | Counts of incomplete localities, records missing sources, source provenance issues and unresolved conflicts |
 | GET `/quality/missing-sources?category=&villageId=&page=0&size=20` | VERIFIER, ADMIN | Published records without a citation (see [data quality](#source-verification-and-data-quality-v16)) |
 | GET `/quality/incomplete-localities?missing=&page=0&size=20` | VERIFIER, ADMIN | Localities and the fields they lack |
@@ -291,7 +293,9 @@ Exactly one `fact` type is accepted; do not also send `draft`.
 | POPULATION | populationCount ≥0, referenceYear 1800–2200, observationType CENSUS/ESTIMATE/PROJECTION/UNKNOWN | notes ≤10,000 |
 | HISTORY | title ≤220, description ≤10,000 | eventYear -10000–2200 or null for undated |
 | LANDMARK | name ≤200, landmarkCategory ≤80, description ≤10,000 | None |
-| ALTERNATIVE_NAME | name ≤180, languageCode ar/en, nameKind FORMER/ALTERNATIVE/TRANSLITERATION | None; CURRENT requires a village identity proposal |
+| ALTERNATIVE_NAME | name ≤180, languageCode ar/en, nameKind FORMER/ALTERNATIVE/TRANSLITERATION | `CURRENT` requires a village identity proposal. |
+| AGRICULTURE | itemName ≤150 | description ≤10,000 |
+| FACILITY | facilityName ≤180, facilityType ≤90 | description ≤10,000 |
 
 Required strings must be nonblank. Example alternative-name object:
 Future population years require observationType PROJECTION; future historical
@@ -301,9 +305,8 @@ events return 400. The comparison uses the current UTC year.
 {"category":"ALTERNATIVE_NAME","name":"Synthetic former spelling","languageCode":"en","nameKind":"FORMER"}
 ```
 
-Agriculture/facilities remain read-only sourced sections; no undocumented category
-is accepted. Village CREATE establishes a new identity; UPDATE corrects its base
-fields while retaining its ID. ADD_FACT and CORRECT_FACT never create a locality.
+Village `CREATE` proposes a new identity. `UPDATE` corrects its base fields and
+retains its ID. `ADD_FACT` and `CORRECT_FACT` require an existing locality.
 
 ### Inspect, correct, approve and reject
 

@@ -15,6 +15,7 @@ import {authChecks, expectedAuthResponse} from './auth-browser-checks.mjs';
 import {communityChecks} from './community-browser-checks.mjs';
 import {adminChecks} from './admin-browser-checks.mjs';
 import {openSection,tabChecks} from './tab-browser-checks.mjs';
+import {academicApiChecks} from './academic-api-checks.mjs';
 
 const workspace = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const driver = join(workspace, 'target/browser-qa/node_modules/playwright/index.mjs');
@@ -1222,6 +1223,7 @@ try {
     if(!communityOnly)await authChecks({base,api,newPage,check,until,results,workspace,password,adminEmail,runId});
     if(!authOnly && !communityOnly)await adminChecks({base,api,newPage,check,until,audit,password,adminEmail,runId});
     if(!authOnly && !communityOnly)await tabChecks({base,api,newPage,check,until,audit,password,adminEmail,results,runId});
+    if (!authOnly && !communityOnly) await academicApiChecks({base, check, runId, adminEmail, password});
     await check('browser runtime and resource checks', async () => {
         assert.deepEqual(accessibilityProblems, []);
         assert.deepEqual(runtimeErrors, []); assert.deepEqual(unexpectedConsole, []); assert.deepEqual(unexpectedResponses, []);

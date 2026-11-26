@@ -29,6 +29,8 @@ class BackendBenchmark {
     private final String base, reviewerToken, editorToken;
     private final long editorId, sourceId;
     private final List<Map<String,Object>> measurements = new ArrayList<>();
+    private final String label = System.getenv("QARYATI_BENCHMARK_LABEL");
+    private final String k6 = System.getenv("QARYATI_BENCHMARK_K6");
 
     BackendBenchmark(JdbcTemplate jdbc, int port, String reviewerToken, String editorToken,long editorId) {
         this.jdbc=jdbc; this.base="http://127.0.0.1:"+port; this.reviewerToken=reviewerToken; this.editorToken=editorToken;this.editorId=editorId;
@@ -55,7 +57,7 @@ class BackendBenchmark {
             benchmark.measureCommunityQueries();
             benchmark.measureDiverseSearches();
             var output=new LinkedHashMap<String,Object>();
-            output.put("label",System.getenv("QARYATI_BENCHMARK_LABEL"));
+            output.put("label",benchmark.label);
             output.put("recordedAt",java.time.OffsetDateTime.now().toString());
             output.put("java",System.getProperty("java.version"));
             output.put("postgres",benchmark.jdbc.queryForObject("SHOW server_version",String.class));
@@ -133,9 +135,13 @@ class BackendBenchmark {
             jdbc.update("INSERT INTO village_landmarks(village_id,name,category,description,source_id) SELECT ?,'Synthetic benchmark landmark '||i,'Synthetic','Synthetic evidence only',? FROM generate_series(1,20) i",profile,sourceId);
             jdbc.update("INSERT INTO village_sources(village_id,source_id,reference_note) VALUES (?,?,'Synthetic benchmark only')",profile,sourceId);
         }
-        jdbc.execute("ANALYZE villages"); jdbc.execute("ANALYZE village_names"); jdbc.execute("ANALYZE locality_metadata"); jdbc.execute("ANALYZE edit_requests");
-        measure(size,"search-selective","/api/v1/villages/search?name=fixture-000042&size=20",false);
-        measure(size,"search-broad-page","/api/v1/villages/search?name=benchmark&size=20&page=5",false);
+        jdbc.execute("VACUUM (ANALYZE) villages"); jdbc.execute("VACUUM (ANALYZE) village_names"); jdbc.execute("ANALYZE locality_metadata"); jdbc.execute("ANALYZE edit_requests");
+        String selective="/api/v1/villages/search?name=fixture-000042&size=20";
+        String broad="/api/v1/villages/search?name=benchmark&size=20&page=5";
+        measure(size,"search-selective",selective,false);
+        measure(size,"search-broad-page",broad,false);
+        capturePlan(size,"actual-api-selective",selective);
+        capturePlan(size,"actual-api-broad-page",broad);
         if (anchoredSearchAvailable()) {
             measure(size,"search-exact","/api/v1/villages/search?name=Synthetic%20benchmark%20fixture-000042&match=EXACT&size=20",false);
             measure(size,"search-prefix","/api/v1/villages/search?name=Synthetic%20benchmark%20fixture-00004&match=PREFIX&size=20",false);
@@ -150,6 +156,19 @@ class BackendBenchmark {
         explain(size,"exact-canonical-name","SELECT id FROM villages WHERE qaryati_search_normalize(name_en)='synthetic benchmark fixture-000042'");
         explain(size,"exact-all-name-candidates","SELECT v.id FROM villages v WHERE v.id IN (SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE 'synthetic benchmark fixture-000042' ESCAPE '!' UNION SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE 'synthetic benchmark fixture-000042' ESCAPE '!' UNION SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE 'synthetic benchmark fixture-000042' ESCAPE '!') ORDER BY v.name_ar,v.id LIMIT 20");
         if(anchoredSearchAvailable()) measureWrites(size);
+        if (k6 != null && !k6.isBlank()) {
+            Path summary = Path.of("target", "k6-" + label + "-" + size + ".json");
+            var command = new ProcessBuilder(k6, "run", "--quiet", "--no-color", "--no-usage-report",
+                    "--summary-export", summary.toString(), "--env", "BASE_URL=" + base,
+                    "--env", "FIXTURE_SIZE=" + size, "k6/academic-search.js").inheritIO();
+            Process load = command.start();
+            try {
+                if (!load.waitFor(65, java.util.concurrent.TimeUnit.SECONDS) || load.exitValue() != 0)
+                    throw new IllegalStateException("k6 did not pass for " + size + " records");
+            } finally {
+                if (load.isAlive()) load.destroyForcibly();
+            }
+        }
     }
 
     private static boolean anchoredSearchAvailable() {
@@ -190,7 +209,7 @@ class BackendBenchmark {
         // Capture real Hibernate SQL and bound values outside timed samples. Only
         // anonymous public search statements containing villages are retained.
         for(String mode:List.of("EXACT","CONTAINS")) {
-            capturePlan("actual-api-"+mode.toLowerCase(Locale.ROOT),
+            capturePlan(10000,"actual-api-"+mode.toLowerCase(Locale.ROOT),
                 "/api/v1/villages/search?name=Synthetic%20benchmark%20fixture-000042&match="+mode+"&size=20");
         }
     }
@@ -249,7 +268,7 @@ class BackendBenchmark {
             if (response.statusCode()!=200 || JsonMapper.builder().build().readTree(response.body()).get("totalElements").asLong()!=expectedTotals.get(workload.getKey()))
                 throw new IllegalStateException("Unexpected fixture matches for "+workload.getKey());
             measure(10000,workload.getKey(),path,false);
-            capturePlan("actual-api-"+workload.getKey(),path);
+            capturePlan(10000,"actual-api-"+workload.getKey(),path);
         }
         var fixture=new LinkedHashMap<String,Object>();
         fixture.put("operation","mixed-fixture-inventory");
@@ -260,7 +279,7 @@ class BackendBenchmark {
         measurements.add(fixture);
     }
 
-    private void capturePlan(String operation,String path) throws Exception {
+    private void capturePlan(int size,String operation,String path) throws Exception {
         SEARCH_SQL.clear();captureSearchSql=true;
         try {
             var response=http.send(HttpRequest.newBuilder(URI.create(base+path)).timeout(Duration.ofSeconds(30)).GET().build(),HttpResponse.BodyHandlers.discarding());
@@ -269,7 +288,7 @@ class BackendBenchmark {
         if(SEARCH_SQL.isEmpty())throw new IllegalStateException("No actual search SQL was captured");
         int sequence=0;
         for(var trace:SEARCH_SQL) {
-            var row=new LinkedHashMap<String,Object>();row.put("syntheticLocalities",10000);row.put("operation",operation+"-"+(++sequence));
+            var row=new LinkedHashMap<String,Object>();row.put("syntheticLocalities",size);row.put("operation",operation+"-"+(++sequence));
             row.put("requestPath",path);
             row.put("sql",trace.sql());row.put("bindings",trace.bindings());
             row.put("plan",jdbc.queryForList("EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT) "+trace.sql(),String.class,trace.bindings().toArray()));

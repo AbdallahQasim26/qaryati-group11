@@ -34,7 +34,8 @@ public class ApiErrorHandler {
         String detail = ex.getReason() == null ? "Request failed" : ex.getReason();
         HttpStatus status = HttpStatus.resolve(ex.getStatusCode().value());
         String title = status != null ? status.getReasonPhrase() : "Error";
-        return buildProblem(ex.getStatusCode(), title, detail, null, request);
+        var problem = buildProblem(ex.getStatusCode(), title, detail, null, request);
+        return ResponseEntity.status(problem.getStatusCode()).headers(ex.getHeaders()).body(problem.getBody());
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

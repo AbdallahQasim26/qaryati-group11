@@ -1,18 +1,16 @@
 # Qaryati backend architecture
 
-Updated 2026-11-24. This document describes the implementation in this
+Updated 2026-11-26. This document describes the implementation in this
 repository. See [Deliverable B System Architecture Report](deliverables/B_SYSTEM_DOCUMENTATION/SYSTEM_ARCHITECTURE_REPORT.md),
 [ADR-001](architecture/ADR-001-backend-architecture.md), [ADR-002](architecture/ADR-002-information-verification.md),
 [ADR-003](architecture/ADR-003-village-identity.md), [ADR-004](architecture/ADR-004-trigram-search-indexing.md),
 [verification policy](VERIFICATION_POLICY.md), [API contract](API.md),
 [schema](ERD.md), [search design](SEARCH_DESIGN.md) and [measurements](PERFORMANCE.md).
 
-The Qais backend audit on 2026-11-06 retains this architecture and the fifteen
-existing migrations. Its only application behavior change normalizes map
-classification filters before enum validation, matching the directory contract.
-It adds search regression coverage and mixed-data PostgreSQL measurements;
-no dashboard feature, schema migration, search service or publication path is
-introduced. See [the milestone evidence](QAIS_BACKEND_MILESTONE_AR.md).
+Flyway V1–V19 define the schema. The academic assessment changes credential
+verification, adds a bounded authentication attempt budget, centralizes typed
+publication dispatch, and changes the query shape used by selected search
+patterns. Publication still occurs inside the existing review transaction.
 
 ## Purpose and actors
 
@@ -154,12 +152,10 @@ VILLAGE/HAMLET/OTHER. External identifiers have database uniqueness per provider
 and per locality/provider. Fact proposals require exact locality IDs; adding an
 alias does not create or rename a locality. See [ADR-003](architecture/ADR-003-village-identity.md).
 
-The legacy CREATE identity contract still requires a current governorate. It
-therefore cannot yet create a newly proposed historical locality whose only
-documented administrative reference is a historical district. Existing sourced
-historical identities can retain their null governorate during UPDATE. Supporting
-that new-identity case through public contributions remains an explicit API/domain
-extension; callers must not invent a governorate to bypass the limitation.
+An identity proposal normally needs a governorate. A proposal with a historical
+district and a historical, depopulated or destroyed status can omit the current
+governorate. Existing historical identities can retain that missing governorate
+during an update.
 
 Published facts have typed relational columns and source foreign keys. Typed fact
 proposal tables extend `edit_requests`; legacy identity drafts retain their

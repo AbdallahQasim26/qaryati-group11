@@ -77,29 +77,25 @@ unambiguous identity matching and contributions require exact locality IDs.
 
 ## Queries, indexes and trade-offs
 
-The default substring query keeps the existing parameterized canonical OR alias
-predicate and a bounded result page. A leading wildcard prevents ordinary B-tree
-name indexes from narrowing the scan. Runtime therefore grows with locality and
-alias volume; broad total counts still inspect matching candidates.
+`VillageSpecifications.withNormalizedName` applies the same escaped pattern to
+Arabic, English and alternate names. For exact, prefix, or substring queries
+with at least 12 non-space normalized characters in `CONTAINS` mode, Hibernate
+Criteria builds a `UNION` of candidate IDs inside the locality query. PostgreSQL
+can choose an index separately for each branch. The outer query retains all
+filters, stable sort tie-breakers, pagination and metadata loading.
 
-For nonempty `EXACT`/`PREFIX` terms, `searchAnchoredVillages` unions three candidate
-ID sets (canonical Arabic, English, aliases) and loads locality metadata with an
-entity graph. Set semantics remove duplicate name matches. V11 adds non-unique
-`text_pattern_ops` expression indexes on the **search** normalization function
-for each name field. V9's different identity-normalization indexes cannot serve
-these expressions. PostgreSQL may still prefer a scan for a very broad prefix.
-Indexes do not make names unique and do not merge homonyms. V12 rebuilds these
-three existing indexes after changing the immutable normalization function; an
-upgrade test forces index use and verifies old Unicode rows remain discoverable.
-No additional index was introduced for this milestone.
+Shorter `CONTAINS` patterns retain the canonical `OR` and alias `IN` path. A
+trial that unioned every name match slowed broad pages and counts. The length
+threshold is a heuristic for the tested workload. Broad terms of any length may
+still be expensive. Both paths return a locality once even if many of its names
+match. An empty term still bypasses name filtering.
 
-No external search service, cache or trigram extension was added. The current
-10,000-row mixed-data audit measured Arabic selective CONTAINS at HTTP p95
-296.12 ms and broad descending search at 470.51 ms; these scans/counts remain
-limitations. The existing targeted indexes serve precise lookup without extra infrastructure.
-See [PERFORMANCE.md](PERFORMANCE.md) for baseline/after measurements and actual
-query-plan evidence. The native profile collections are separate from paginated
-discovery and can grow; search does not fetch all facts for every result.
+V11 adds `text_pattern_ops` indexes on normalized canonical and alternate names.
+V12 rebuilds those indexes after updating Unicode normalization. V19 adds GIN
+trigram indexes for substring matches. The planner may choose a scan for small
+tables or broad matches. V9's identity indexes use a different normalization
+function. The search path introduces no schema migration. See the actual
+[latency and query plans](PERFORMANCE.md).
 
 ## Examples
 

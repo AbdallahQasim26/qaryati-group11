@@ -3,7 +3,7 @@
   "info": {
     "title": "Qaryati - Palestinian Villages Knowledge Platform API",
     "version": "1.0.0",
-    "description": "Comprehensive REST API specification for Qaryati (Palestinian Villages Knowledge Platform).\nDeveloped as the Course Project for Advanced Software Engineering (Fall 2026), under the supervision of Dr. Amjad AbuHassan, Group 11.\n\n**Authors:** Group 11 Development Team\n\n### Key Architectural Features\n- **Authentication:** Dual-mode auth supporting Bearer JWT tokens (`Authorization: Bearer <token>`) and hardened HttpOnly `qaryati_session` cookies with CSRF origin validation and `X-Qaryati-Request: 1`.\n- **Relational Verifiable Facts:** Crowdsourced contributions with baseline hash checks (`baseHash`), concurrency guards, and independent peer moderation.\n- **Resilient External Integrations:** High-performance Decorator Pattern wrapping external Wikidata candidate evidence with LRU caching, rate-limiting semaphores, and exponential retry policies.\n- **Data Quality & Audit Engine:** Automated conflict scanning, immutable revision history, and source provenance classification (Primary/Secondary/Tertiary).",
+    "description": "Comprehensive REST API specification for Qaryati (Palestinian Villages Knowledge Platform).\nDeveloped as the Course Project for Advanced Software Engineering (Fall 2026), under the supervision of Dr. Amjad AbuHassan, Group 11.\n\n**Authors:** Group 11 Development Team\n\n### Key Architectural Features\n- **Authentication:** Dual-mode auth supporting opaque Bearer session tokens (`Authorization: Bearer <token>`) and hardened HttpOnly `qaryati_session` cookies with CSRF origin validation and `X-Qaryati-Request: 1`.\n- **Relational Verifiable Facts:** Crowdsourced contributions with baseline hash checks (`baseHash`), concurrency guards, and independent peer moderation.\n- **Resilient External Integrations:** High-performance Decorator Pattern wrapping external Wikidata candidate evidence with LRU caching, rate-limiting semaphores, and exponential retry policies.\n- **Data Quality & Audit Engine:** Automated conflict scanning, immutable revision history, and source provenance classification (Primary/Secondary/Tertiary).",
     "contact": {
       "name": "Qaryati Platform Development Team (Group 11)",
       "email": "group11-qaryati@birzeit.edu"
@@ -15,7 +15,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:8080/api/v1",
+      "url": "http://localhost:8081/api/v1",
       "description": "Local Development & Testing Server"
     },
     {
@@ -62,8 +62,8 @@
       "bearerAuth": {
         "type": "http",
         "scheme": "bearer",
-        "bearerFormat": "JWT",
-        "description": "Bearer JWT token issued upon successful login or registration. Pass in header: `Authorization: Bearer <token>`."
+        "bearerFormat": "opaque",
+        "description": "Opaque 256-bit session token. Issued on successful login and stored server-side as a SHA-256 digest. Pass it in the Authorization header using the Bearer scheme."
       },
       "cookieAuth": {
         "type": "apiKey",
@@ -997,7 +997,7 @@
           "radiusKm": {
             "type": "number",
             "format": "double",
-            "example": 20.0
+            "example": 20
           },
           "locationAvailable": {
             "type": "boolean",
@@ -1110,7 +1110,7 @@
           },
           "accessToken": {
             "type": "string",
-            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDEiLCJleHAiOjE3NjM5ODAwMDB9..."
+            "example": "<opaque-token-from-login>"
           },
           "expiresAt": {
             "type": "string",
@@ -2008,8 +2008,8 @@
           "changeType": {
             "type": "string",
             "enum": [
-              "PROPOSE_VILLAGE",
-              "EDIT_VILLAGE",
+              "CREATE",
+              "UPDATE",
               "ADD_FACT",
               "CORRECT_FACT"
             ],
@@ -4374,6 +4374,16 @@
               }
             }
           },
+          "400": {
+            "description": "Unsupported fact category or invalid path parameter",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Fact or village not found",
             "content": {
@@ -4502,9 +4512,9 @@
             "schema": {
               "type": "number",
               "format": "double",
-              "default": 20.0,
+              "default": 20,
               "minimum": 0.1,
-              "maximum": 200.0
+              "maximum": 200
             }
           }
         ],
@@ -4589,6 +4599,25 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "Authentication rate limit exceeded",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the next window",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -4615,10 +4644,10 @@
             "description": "Authentication successful",
             "headers": {
               "Set-Cookie": {
-                "description": "HttpOnly SameSite session cookie",
+                "description": "HttpOnly SameSite session cookie; Secure is set for HTTPS requests.",
                 "schema": {
                   "type": "string",
-                  "example": "qaryati_session=...; Path=/; HttpOnly; SameSite=Strict"
+                  "example": "qaryati_session=<opaque-token>; Path=/api; HttpOnly; SameSite=Strict"
                 }
               }
             },
@@ -4630,10 +4659,39 @@
               }
             }
           },
+          "400": {
+            "description": "Invalid login request format or fields",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Invalid email or password or account deactivated",
             "content": {
               "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Authentication rate limit exceeded",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds until the next window",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
@@ -4709,7 +4767,7 @@
           "Authentication"
         ],
         "summary": "Logout user",
-        "description": "Revokes the active session token in the database and clears the HttpOnly cookie.",
+        "description": "Revokes the selected bearer or cookie session. Cookie-based logout also clears the cookie.",
         "security": [
           {
             "bearerAuth": []
@@ -4724,6 +4782,16 @@
           },
           "401": {
             "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Cookie request failed CSRF validation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -5557,19 +5625,19 @@
             }
           },
           "400": {
-            "description": "Self-review forbidden or request not in PENDING status"
+            "description": "Invalid decision, comment or evidence"
           },
           "401": {
             "description": "Unauthenticated"
           },
           "403": {
-            "description": "Requires VERIFIER or ADMIN role"
+            "description": "Reviewer role required or self-review forbidden"
           },
           "404": {
             "description": "Proposal not found"
           },
           "409": {
-            "description": "Conflict during publication (stale baseline)"
+            "description": "Request already reviewed or publication conflict (including stale baseline)"
           }
         }
       }
@@ -5626,6 +5694,16 @@
           },
           "503": {
             "description": "Throttling limit reached (rate limit concurrency full)"
+          },
+          "504": {
+            "description": "External evidence request timed out",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }

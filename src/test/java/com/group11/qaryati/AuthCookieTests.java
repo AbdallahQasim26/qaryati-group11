@@ -43,6 +43,30 @@ class AuthCookieTests {
         QaryatiApplicationTests.database(properties);
     }
 
+    @Test
+    void repeatedLoginFailuresLimitTheNormalizedIdentityAndExposeRetryAfter() throws Exception {
+        String body = """
+                {"email":"unregistered-limit@example.test","password":"wrong-password"}
+                """;
+        for (int attempt = 0; attempt < 8; attempt++) {
+            mvc.perform(post("/api/v1/auth/login").with(request -> {
+                request.setRemoteAddr("192.0.2.21");
+                return request;
+            }).contentType(APPLICATION_JSON).content(body)).andExpect(status().isUnauthorized());
+        }
+        mvc.perform(post("/api/v1/auth/login").with(request -> {
+            request.setRemoteAddr("192.0.2.21");
+            return request;
+        }).header("X-Forwarded-For", "192.0.2.22").contentType(APPLICATION_JSON)
+                .content(body.replace("unregistered-limit", "UNREGISTERED-LIMIT")))
+                .andExpect(status().isTooManyRequests()).andExpect(header().exists("Retry-After"))
+                .andExpect(jsonPath("$.status").value(429)).andExpect(cookie().doesNotExist(COOKIE));
+        mvc.perform(post("/api/v1/auth/login").with(request -> {
+            request.setRemoteAddr("192.0.2.22");
+            return request;
+        }).contentType(APPLICATION_JSON).content(body)).andExpect(status().isUnauthorized());
+    }
+
     private AppUser user(String name, String role) {
         return users.saveAndFlush(new AppUser(name + "@example.test", "Synthetic " + name,
                 passwords.encode("correct-horse-battery"), role));
