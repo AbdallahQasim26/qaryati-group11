@@ -79,7 +79,6 @@ public class VillageMapService {
         String normalized = com.group11.qaryati.village.NameSearch.normalize(search);
         if (!search.isEmpty() && normalized.isEmpty()) normalized = "\uFFFF";
         String pattern = "%" + normalized.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
-<<<<<<< HEAD
         String filter = com.group11.qaryati.village.NameSearch.clean(governorate, 100, "governorate");
         String district = com.group11.qaryati.village.NameSearch.clean(historicalDistrict, 100, "historicalDistrict");
 
@@ -90,11 +89,11 @@ public class VillageMapService {
         if (!search.isEmpty()) {
             where.append("""
                     AND v.id IN (
-                        SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE ?
+                        SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE ? ESCAPE '\\'
                         UNION
-                        SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE ?
+                        SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE ? ESCAPE '\\'
                         UNION
-                        SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE ?
+                        SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE ? ESCAPE '\\'
                     )
                     """);
             args.add(pattern);
@@ -140,25 +139,6 @@ public class VillageMapService {
                         + where,
                 (rs, i) -> new int[]{rs.getInt(1), rs.getInt(2)},
                 args.toArray());
-=======
-        String filter = com.group11.qaryati.village.NameSearch.clean(governorate,100,"governorate");
-        String district = com.group11.qaryati.village.NameSearch.clean(historicalDistrict,100,"historicalDistrict");
-        String where = """
-                WHERE (? = ''
-                    OR qaryati_search_normalize(v.name_ar) LIKE ? ESCAPE '\\'
-                    OR qaryati_search_normalize(v.name_en) LIKE ? ESCAPE '\\'
-                    OR EXISTS (SELECT 1 FROM village_names n WHERE n.village_id=v.id AND qaryati_search_normalize(n.name) LIKE ? ESCAPE '\\'))
-                AND (? = '' OR qaryati_region_key(v.governorate) = qaryati_region_key(?))
-                AND (? = '' OR m.locality_type=?)
-                AND (? = '' OR coalesce(m.historical_status,'UNKNOWN')=?)
-                AND (? = '' OR qaryati_region_key(m.historical_district)=qaryati_region_key(?))
-                """;
-        Object[] args={search,pattern,pattern,pattern,filter,filter,clean(localityType),clean(localityType),clean(historicalStatus),clean(historicalStatus),district,district};
-        var parameters=new java.util.ArrayList<Object>(java.util.Arrays.asList(args)); parameters.add(limit); parameters.add(offset);
-        List<MapVillage> villages = jdbc.query(SELECT_VILLAGES+where+" ORDER BY v.name_ar,v.id LIMIT ? OFFSET ?",VILLAGE_MAPPER,parameters.toArray());
-        int[] counts=jdbc.queryForObject("SELECT count(*) AS total,count(*) FILTER (WHERE v.latitude IS NOT NULL AND v.longitude IS NOT NULL) AS located FROM villages v LEFT JOIN locality_metadata m ON m.village_id=v.id "+where,
-                (rs,_)->new int[]{rs.getInt(1),rs.getInt(2)},args);
->>>>>>> refs/remotes/origin/main
         // Always the complete list, so narrowing a search cannot remove a filter option.
         List<String> governorates = jdbc.queryForList(
                 "SELECT DISTINCT governorate FROM villages WHERE governorate IS NOT NULL ORDER BY governorate", String.class);

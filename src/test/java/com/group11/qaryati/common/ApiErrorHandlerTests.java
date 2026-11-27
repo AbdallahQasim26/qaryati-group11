@@ -150,7 +150,6 @@ class ApiErrorHandlerTests {
     }
 
     @Test
-<<<<<<< HEAD
     @DisplayName("Unexpected Exception returns generic 500 ProblemDetail without leaking internals")
     void testUnexpectedExceptionFallback() {
         RuntimeException ex = new RuntimeException("SQL state 23505 secret column detail");
@@ -165,7 +164,9 @@ class ApiErrorHandlerTests {
         assertThat(body.getDetail()).doesNotContain("SQL");
         assertThat(body.getInstance()).isEqualTo(URI.create("/api/v1/test-endpoint"));
         assertThat(body.getProperties()).containsEntry("correlationId", "test-corr-12345");
-=======
+    }
+
+    @Test
     void persistenceFailuresHaveActionableErrorsWithoutLeakingInternalDetails() {
         String privateDiagnostic = "internal fixture table and constraint";
         var concurrent = handler.handleConcurrent(new ConcurrencyFailureException(privateDiagnostic), request);
@@ -186,6 +187,5 @@ class ApiErrorHandlerTests {
         assertThat(response.getBody().getTitle()).isEqualTo("Error");
         assertThat(response.getBody().getDetail()).isEqualTo("Request failed");
         assertThat(response.getBody().getProperties()).doesNotContainKey("correlationId");
->>>>>>> refs/remotes/origin/main
     }
 }

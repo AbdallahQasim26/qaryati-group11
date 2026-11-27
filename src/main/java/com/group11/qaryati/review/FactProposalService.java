@@ -35,17 +35,12 @@ public class FactProposalService {
         this.jdbc = jdbc;
         this.json = json != null ? json : JsonMapper.builder().build();
         for (FactPublicationStrategy s : strategies) {
-<<<<<<< HEAD
             String key = s.category().toUpperCase(Locale.ROOT);
-            strategiesByCategory.put(key, s);
-            inspectorsByCategory.put(key, s);
-            strategiesByDraftType.put(s.draftType(), s);
-=======
-            if (strategiesByCategory.putIfAbsent(s.category().toUpperCase(Locale.ROOT), s) != null
+            if (strategiesByCategory.putIfAbsent(key, s) != null
                     || strategiesByDraftType.putIfAbsent(s.draftType(), s) != null) {
                 throw new IllegalStateException("Duplicate fact publication strategy for " + s.category());
             }
->>>>>>> refs/remotes/origin/main
+            inspectorsByCategory.put(key, s);
         }
     }
 

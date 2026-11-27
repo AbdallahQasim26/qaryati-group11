@@ -1,23 +1,15 @@
 # API reference
 
-<<<<<<< HEAD
+The local base URL is `http://localhost:8081/api/v1`; all paths below are relative to it.
+
 All paths below start with `/api/v1`. JSON request and response bodies use English identifiers and errors follow the RFC 7807 Problem Details envelope (`type`, `title`, `status`, `detail`, `instance`, `correlationId`, `time`, `timestamp`, `message`, plus `error` on security filter rejections). Send authenticated requests with `Authorization: Bearer <accessToken>`, or from the website with the `qaryati_session` cookie that login sets. With the cookie, POST, PATCH, PUT and DELETE also need the header `X-Qaryati-Request: 1` and a same-host `Origin` or `Referer` when present, otherwise they return 403. When `X-Qaryati-Request` is sent on `POST /auth/login` by a browser, `accessToken` is returned as `null` because the browser relies only on the `HttpOnly` cookie. An invalid bearer token never falls back to the cookie. Never put tokens in URLs. Public GETs do not require authentication. Rate limited routes return `429` with `Retry-After` when `qaryati.rate-limit.enabled=true`.
-=======
-The default local base URL is `http://localhost:8081/api/v1`. Paths below are relative to it. Login issues an opaque 256-bit token, stores its SHA-256 digest in `auth_sessions` and sets `qaryati_session` with `Path=/api`, `HttpOnly`, `SameSite=Strict`, and `Secure` on HTTPS. Send authenticated requests with `Authorization: Bearer <accessToken>` or the session cookie. With the cookie, POST, PATCH, PUT and DELETE also need `X-Qaryati-Request: 1` and a matching scheme, host and effective port when the client sends `Origin`. An invalid marker or origin returns 403. An invalid bearer token never falls back to the cookie. Never put tokens in URLs. Public GETs are anonymous.
->>>>>>> refs/remotes/origin/main
 
 | Method and path | Access | Behavior |
 | --- | --- | --- |
 | GET `/villages` | Public | Compatibility array, ordered by ID and capped at 1,000; use `/search` for complete enumeration |
-<<<<<<< HEAD
 | GET `/villages/identity-candidates?name=&governorate=&limit=10` | Public | Exact normalized canonical/alias candidates, stable IDs, regions, coordinates, documented external IDs; limit 1 to 20; never merges/selects a target |
 | GET `/villages/{villageId}/facts/{category}/{recordId}` | Public | Published typed fact, source ID and baseline; category POPULATION/HISTORY/LANDMARK/ALTERNATIVE_NAME/AGRICULTURE/FACILITY; scoped record ownership or 404 |
 | GET `/villages/search?name=&match=CONTAINS&governorate=&page=0&size=6&sortBy=nameAr` | Public | Canonical/alias Arabic/English search; EXACT, PREFIX or default CONTAINS; literal wildcards; page size 1 to 50 |
-=======
-| GET `/villages/identity-candidates?name=&governorate=&limit=10` | Public | Exact normalized canonical/alias candidates, stable IDs, regions, coordinates, documented external IDs; limit 1–20; never merges/selects a target |
-| GET `/villages/{villageId}/facts/{category}/{recordId}` | Public | Published typed fact, source ID and baseline. Categories: POPULATION, HISTORY, LANDMARK, ALTERNATIVE_NAME, AGRICULTURE, FACILITY. Unsupported category 400; absent record for that village 404. |
-| GET `/villages/search?name=&match=CONTAINS&governorate=&page=0&size=6&sortBy=nameAr` | Public | Canonical/alias Arabic/English search; EXACT, PREFIX or default CONTAINS; literal wildcards; page size 1–50 |
->>>>>>> refs/remotes/origin/main
 | GET `/villages/{id}` | Public | Basic village DTO; missing village 404 |
 | GET `/villages/map?name=&governorate=&localityType=&historicalStatus=&historicalDistrict=&minLat=&maxLat=&minLon=&maxLon=&limit=1000&offset=0` | Public | Bounded lightweight locality DTOs, including optional coordinate bounding box filters; complete matching counts and truncation flag |
 | GET `/villages/{id}/nearby?radiusKm=20` | Public | Located villages within the radius, nearest first; radius above 0 and up to 200 km, otherwise 400; missing village 404 (missing coordinates returns 200 with `locationAvailable: false`) |
@@ -25,8 +17,8 @@ The default local base URL is `http://localhost:8081/api/v1`. Paths below are re
 | GET `/villages/{id}/names`, `/population`, `/history`, `/landmarks`, `/sources`, `/agriculture`, `/facilities`, `/cultural-heritage` | Public | Section DTO lists supporting optional `limit` (1 to 200) and `offset` parameters |
 | GET `/villages/{id}/population/latest` | Public | Latest population; 204 if absent, 404 for missing village |
 | GET `/statistics/overview` | Public | Current database counts, villages by governorate, population records and unique villages by year (definitions below) |
-| POST `/auth/register` | Public | `{email, displayName, password}` → 201 VISITOR user DTO; duplicate email 409; rate limit 429 |
-| POST `/auth/login` | Public | `{email, password}` → 200 `{tokenType, accessToken, expiresAt, user}` and sets the session cookie; invalid credentials 401; rate limit 429 |
+| POST `/auth/register` | Public | `{email, displayName, password}` → 201 VISITOR user DTO; duplicate email 409 |
+| POST `/auth/login` | Public | `{email, password}` → `{tokenType, accessToken, expiresAt, user}`, and sets the HttpOnly session cookie |
 | GET `/auth/session` | Public | `{authenticated, user}`, with `user` null for visitors; always 200, so pages can ask without an error. An invalid cookie is cleared |
 | GET `/auth/me` | Authenticated | Current user DTO, never a password hash |
 | POST `/auth/logout` | Authenticated | Revoke the bearer token or the cookie session → 204; a cookie session also clears the cookie |
@@ -43,7 +35,6 @@ The default local base URL is `http://localhost:8081/api/v1`. Paths below are re
 | GET `/admin/contributions` | ADMIN | Page of contributions. Supports `q`, `status`, `villageId`, `contributorId` and `sort` |
 | GET `/admin/data-quality` | ADMIN | Paged attention signals and counts; `issue`, `q` filters |
 | GET `/admin/audit` | ADMIN | Page of audit events. Supports `q`, `action`, `actorId`, `targetType`, `targetId` and `sort`. See [sort fields and response shapes](ADMINISTRATION.md#api-contract) |
-
 | GET `/quality/summary` | VERIFIER, ADMIN | Counts of incomplete localities, records missing sources, source provenance issues and unresolved conflicts |
 | GET `/quality/missing-sources?category=&villageId=&page=0&size=20` | VERIFIER, ADMIN | Published records without a citation (see [data quality](#source-verification-and-data-quality-v16)) |
 | GET `/quality/incomplete-localities?missing=&page=0&size=20` | VERIFIER, ADMIN | Localities and the fields they lack |
@@ -56,8 +47,6 @@ The default local base URL is `http://localhost:8081/api/v1`. Paths below are re
 | POST `/quality/conflicts/{id}/review` | VERIFIER, ADMIN | `{decision: DISMISSED or CORRECTION_REQUESTED, note, linkedRequestId?}` on an OPEN flag; final; changes no fact |
 | GET `/quality/edit-requests/{id}/conflicts` | VERIFIER, ADMIN | Published records a proposal would disagree with if approved; read-only |
 | GET `/quality/villages/{id}/versions?category=&recordId=&page=0&size=20` | VERIFIER, ADMIN | Read-only history of approved changes with reviewer, evidence, times and reasons |
-
-Login and registration use an in-process one-minute budget. Login allows 120 attempts per direct peer and eight per peer and normalized email before successful credential verification clears that identity's counter. Registration allows 60 attempts per peer. On `429`, wait for the `Retry-After` number of seconds. This budget is local to one application process. [Runnable academic workflow](deliverables/A_API_DOCUMENTATION/apidog-import-guide.md#reproducible-workflow)
 
 Full dashboard DTOs, filters, account version checks, security rules and quality
 signal definitions: [ADMINISTRATION.md](ADMINISTRATION.md).
@@ -304,9 +293,7 @@ Exactly one `fact` type is accepted; do not also send `draft`.
 | POPULATION | populationCount ≥0, referenceYear 1800–2200, observationType CENSUS/ESTIMATE/PROJECTION/UNKNOWN | notes ≤10,000 |
 | HISTORY | title ≤220, description ≤10,000 | eventYear -10000–2200 or null for undated |
 | LANDMARK | name ≤200, landmarkCategory ≤80, description ≤10,000 | None |
-| ALTERNATIVE_NAME | name ≤180, languageCode ar/en, nameKind FORMER/ALTERNATIVE/TRANSLITERATION | `CURRENT` requires a village identity proposal. |
-| AGRICULTURE | itemName ≤150 | description ≤10,000 |
-| FACILITY | facilityName ≤180, facilityType ≤90 | description ≤10,000 |
+| ALTERNATIVE_NAME | name ≤180, languageCode ar/en, nameKind FORMER/ALTERNATIVE/TRANSLITERATION | None; CURRENT requires a village identity proposal |
 
 Required strings must be nonblank. Example alternative-name object:
 Future population years require observationType PROJECTION; future historical
@@ -316,8 +303,9 @@ events return 400. The comparison uses the current UTC year.
 {"category":"ALTERNATIVE_NAME","name":"Synthetic former spelling","languageCode":"en","nameKind":"FORMER"}
 ```
 
-Village `CREATE` proposes a new identity. `UPDATE` corrects its base fields and
-retains its ID. `ADD_FACT` and `CORRECT_FACT` require an existing locality.
+Agriculture/facilities remain read-only sourced sections; no undocumented category
+is accepted. Village CREATE establishes a new identity; UPDATE corrects its base
+fields while retaining its ID. ADD_FACT and CORRECT_FACT never create a locality.
 
 ### Inspect, correct, approve and reject
 
@@ -454,7 +442,7 @@ When a later scan no longer finds the disagreement, because an approved correcti
 
 ### Data quality
 
-`missing-sources` lists published records without a citation: LOCALITY (no source link at all), LOCATION (coordinates with no citation holding exactly that pair), ALTERNATIVE_NAME, LANDMARK, AGRICULTURE and FACILITY. Population and history always have a source in the schema. `incomplete-localities` lists the fields each locality lacks: NAME_EN, COORDINATES, LOCATION_DESCRIPTION, NAME_ORIGIN, LOCALITY_TYPE (missing or OTHER), HISTORICAL_STATUS (missing or UNKNOWN), REGION (no governorate and no historical district), POPULATION and HISTORY. The Admin dashboard checks the same identity, region and location fields. The quality API also checks for missing population records and historical events, so its incomplete-locality count can be higher.
+`missing-sources` lists published records without a citation: LOCALITY (no source link at all), LOCATION (coordinates with no citation holding exactly that pair), ALTERNATIVE_NAME, LANDMARK, AGRICULTURE and FACILITY. Population and history always have a source in the schema. `incomplete-localities` lists the fields each locality lacks: NAME_EN, COORDINATES, LOCATION_DESCRIPTION, NAME_ORIGIN, LOCALITY_TYPE (missing or OTHER), HISTORICAL_STATUS (missing or UNKNOWN), REGION (no governorate and no historical district), POPULATION and HISTORY. These are the same definitions as the Admin dashboard's incomplete flag.
 
 ## External evidence API
 
@@ -466,15 +454,11 @@ Response **200** includes `villageId`, `requiresHumanReview:true`, `evidence`
 with title/publisher/pinned revision URL/note ready for normal submission. Source
 metadata identifies retrieval date and CC0 license. It performs no DB writes.
 
-Failure mapping: 400 invalid locality identifier, 404 missing locality, mapping
-or remote entity, 503 rate-limit/maxlag or local concurrency limit, 504 deadline
-or upstream 504 after retries, and 502 malformed, oversized, redirecting or
-otherwise failed upstream response. The defaults are a two-second connection
-timeout, a five-second complete-response deadline per attempt and a 256 KiB
-body cap. Transport I/O failures and upstream HTTP 503/504 may be retried twice
-with bounded backoff. Rate limits, malformed responses and timeouts do not
-trigger retries. The fixed provider is Wikidata and at most four uncached fetches
-may proceed concurrently per instance.
+Failure mapping: 400 invalid locality identifier; 404 missing locality/mapping/
+remote entity; 503 rate-limit/maxlag; 504 deadline; 502 malformed, oversized,
+redirecting or otherwise failed upstream response. Fixed Wikidata host, bounded
+2s connection/5s total deadline, 256 KiB body cap, no automatic retries. At most
+four upstream requests run concurrently per instance; excess calls return 503.
 A one-minute, 256-entity LRU cache retains original retrieval provenance and
 never stores failed responses. This does not provide per-account rate limiting.
 

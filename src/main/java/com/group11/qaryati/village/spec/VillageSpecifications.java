@@ -70,26 +70,11 @@ public final class VillageSpecifications {
             Subquery<Long> aliasSubquery = query.subquery(Long.class);
             Root<VillageName> aliasRoot = aliasSubquery.from(VillageName.class);
             aliasSubquery.select(aliasRoot.get("village").get("id"))
-<<<<<<< HEAD
                     .where(cb.like(normalizeExpr(cb, aliasRoot.get("name")), pattern, '!'));
 
-            Predicate nameArPredicate = cb.like(normalizeExpr(cb, root.get("nameAr")), pattern, '!');
-            Predicate nameEnPredicate = cb.like(normalizeExpr(cb, root.get("nameEn")), pattern, '!');
-            Predicate aliasPredicate = root.get("id").in(aliasSubquery);
-
-            return cb.or(nameArPredicate, nameEnPredicate, aliasPredicate);
-        };
-    }
-
-    private static Expression<String> normalizeExpr(jakarta.persistence.criteria.CriteriaBuilder cb,
-            jakarta.persistence.criteria.Path<String> path) {
-        return cb.function("qaryati_search_normalize", String.class, path);
-=======
-                    .where(cb.like(cb.function("qaryati_search_normalize", String.class, aliasRoot.get("name")), pattern, '!'));
-
             if (!useCandidateUnion) {
-                return cb.or(cb.like(cb.function("qaryati_search_normalize", String.class, root.get("nameAr")), pattern, '!'),
-                        cb.like(cb.function("qaryati_search_normalize", String.class, root.get("nameEn")), pattern, '!'),
+                return cb.or(cb.like(normalizeExpr(cb, root.get("nameAr")), pattern, '!'),
+                        cb.like(normalizeExpr(cb, root.get("nameEn")), pattern, '!'),
                         root.get("id").in(aliasSubquery));
             }
 
@@ -102,12 +87,15 @@ public final class VillageSpecifications {
         };
     }
 
+    private static Expression<String> normalizeExpr(CriteriaBuilder cb, jakarta.persistence.criteria.Path<String> path) {
+        return cb.function("qaryati_search_normalize", String.class, path);
+    }
+
     private static Subquery<Long> canonicalMatches(CriteriaQuery<?> query, CriteriaBuilder cb, String field, String pattern) {
         Subquery<Long> ids = query.subquery(Long.class);
         Root<Village> village = ids.from(Village.class);
         return ids.select(village.get("id"))
-                .where(cb.like(cb.function("qaryati_search_normalize", String.class, village.get(field)), pattern, '!'));
->>>>>>> refs/remotes/origin/main
+                .where(cb.like(normalizeExpr(cb, village.get(field)), pattern, '!'));
     }
 
     /**

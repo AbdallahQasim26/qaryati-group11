@@ -229,33 +229,8 @@ public class ConflictDetectionService {
             return new ProposalConflicts(requestId, category, (String) request.get("status"), null, List.of(), List.of());
         }
         Long target = facts.target(requestId, category);
-<<<<<<< HEAD
         EditDtos.FactDraft proposed = facts.proposed(requestId, category);
         List<ConflictingRecord> records = finder.find(village, proposed, target);
-=======
-        var proposed = facts.proposed(requestId, category);
-        List<ConflictingRecord> records = switch (proposed) {
-            case EditDtos.PopulationDraft p -> jdbc.query("""
-                SELECT id, population_count, reference_year, observation_type, source_id FROM village_population
-                WHERE village_id=? AND reference_year=? AND population_count<>? AND id IS DISTINCT FROM CAST(? AS BIGINT) ORDER BY id
-                """, (rs, _) -> new ConflictingRecord(rs.getLong("id"), Map.of("populationCount", rs.getLong("population_count"),
-                    "referenceYear", rs.getInt("reference_year"), "observationType", rs.getString("observation_type")),
-                    rs.getObject("source_id", Long.class)), village, p.referenceYear(), p.populationCount(), target);
-            case EditDtos.HistoryDraft h when h.eventYear() != null -> jdbc.query("""
-                SELECT id, event_year, title, source_id FROM village_history_events
-                WHERE village_id=? AND qaryati_normalize(title)=qaryati_normalize(?) AND event_year IS NOT NULL
-                  AND event_year<>? AND id IS DISTINCT FROM CAST(? AS BIGINT) ORDER BY id
-                """, (rs, _) -> new ConflictingRecord(rs.getLong("id"), Map.of("eventYear", rs.getInt("event_year"),
-                    "title", rs.getString("title")), rs.getObject("source_id", Long.class)), village, h.title(), h.eventYear(), target);
-            case EditDtos.LandmarkDraft l -> jdbc.query("""
-                SELECT id, name, category, source_id FROM village_landmarks
-                WHERE village_id=? AND qaryati_normalize(name)=qaryati_normalize(?)
-                  AND lower(btrim(category))<>lower(btrim(?)) AND id IS DISTINCT FROM CAST(? AS BIGINT) ORDER BY id
-                """, (rs, _) -> new ConflictingRecord(rs.getLong("id"), Map.of("name", rs.getString("name"),
-                    "category", rs.getString("category")), rs.getObject("source_id", Long.class)), village, l.name(), l.landmarkCategory(), target);
-            default -> List.of();
-        };
->>>>>>> refs/remotes/origin/main
         var flags = jdbc.query(FLAG_QUERY + " WHERE f.village_id=? AND f.category=? AND f.status IN " + UNRESOLVED
                 + " AND (CAST(? AS BIGINT) IS NULL OR CAST(? AS BIGINT) = ANY(f.record_ids)) ORDER BY f.id",
                 flagMapper(), village, category, target, target);

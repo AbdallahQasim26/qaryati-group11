@@ -3,23 +3,20 @@
   "info": {
     "title": "Qaryati - Palestinian Villages Knowledge Platform API",
     "version": "1.0.0",
-<<<<<<< HEAD
     "description": "Comprehensive REST API specification for Qaryati (Palestinian Villages Knowledge Platform).\nDeveloped as the Course Project for Advanced Software Engineering (Fall 2026), under the supervision of Dr. Amjad AbuHassan, Group 11.\n\n**Authors:** Group 11 Development Team\n\n### Key Architectural Features\n- **Authentication:** Dual mode auth supporting opaque SHA-256 hashed Bearer tokens (`Authorization: Bearer <token>`) and HttpOnly `qaryati_session` cookies with CSRF `Origin` and `Referer` validation and `X-Qaryati-Request: 1`. Browser cookie logins redact `accessToken` in the JSON body while still setting the cookie.\n- **Relational Verifiable Facts:** Crowdsourced contributions with baseline hash checks (`baseHash`), concurrency guards, and independent peer moderation.\n- **Resilient External Integrations:** Decorator chain wrapping external Wikidata candidate evidence with singleflight LRU/TTL caching, `Semaphore(4)` throttling, 256 KiB response limits, and bounded exponential retry policies.\n- **Data Quality & Audit Engine:** Per-village conflict scanning, immutable revision history, and source provenance classification (Primary/Secondary/Tertiary).",
-=======
-    "description": "Comprehensive REST API specification for Qaryati (Palestinian Villages Knowledge Platform).\nDeveloped as the Course Project for Advanced Software Engineering (Fall 2026), under the supervision of Dr. Amjad AbuHassan, Group 11.\n\n**Authors:** Group 11 Development Team\n\n### Key Architectural Features\n- **Authentication:** Dual-mode auth supporting opaque Bearer session tokens (`Authorization: Bearer <token>`) and hardened HttpOnly `qaryati_session` cookies with CSRF origin validation and `X-Qaryati-Request: 1`.\n- **Relational Verifiable Facts:** Crowdsourced contributions with baseline hash checks (`baseHash`), concurrency guards, and independent peer moderation.\n- **External evidence:** Wikidata candidate reads use bounded LRU caching, limited concurrent requests and a response deadline per attempt. Selected transient failures can be retried twice by default.\n- **Data Quality & Audit Engine:** Automated conflict scanning, publication history, and source provenance classification (Primary/Secondary/Tertiary).",
->>>>>>> refs/remotes/origin/main
     "contact": {
-      "name": "Qaryati Platform Development Team (Group 11)"
+      "name": "Qaryati Platform Development Team (Group 11)",
+      "email": "group11-qaryati@birzeit.edu"
+    },
+    "license": {
+      "name": "MIT License",
+      "url": "https://opensource.org/licenses/MIT"
     }
   },
   "servers": [
     {
       "url": "http://localhost:8081/api/v1",
-<<<<<<< HEAD
       "description": "Local Development and Testing Server"
-=======
-      "description": "Local Development & Testing Server"
->>>>>>> refs/remotes/origin/main
     }
   ],
   "tags": [
@@ -61,37 +58,22 @@
       "bearerAuth": {
         "type": "http",
         "scheme": "bearer",
-<<<<<<< HEAD
         "bearerFormat": "Opaque 256-bit token",
         "description": "Opaque 43 character URL safe token issued on login and stored hashed with SHA-256 in `auth_sessions`. Pass in header: `Authorization: Bearer <token>`."
-=======
-        "bearerFormat": "opaque",
-        "description": "Opaque 256-bit session token. Issued on successful login and stored server-side as a SHA-256 digest. Pass it in the Authorization header using the Bearer scheme."
->>>>>>> refs/remotes/origin/main
       },
       "cookieAuth": {
         "type": "apiKey",
         "in": "cookie",
         "name": "qaryati_session",
-<<<<<<< HEAD
         "description": "HttpOnly SameSite=Strict session cookie scoped to `/api`. State-changing requests (POST, PUT, PATCH, DELETE) require header `X-Qaryati-Request: 1`."
-=======
-        "description": "Session cookie with Path=/api, HttpOnly, SameSite=Strict and Secure on HTTPS. State-changing requests require `X-Qaryati-Request: 1` and a matching origin when the client sends an Origin header."
->>>>>>> refs/remotes/origin/main
       }
     },
     "schemas": {
       "ErrorResponse": {
         "type": "object",
-<<<<<<< HEAD
         "description": "RFC 7807 Problem Details envelope returned by controllers and security filters.",
         "properties": {
           "type": {
-=======
-        "description": "Shared error fields. Controller errors also carry Problem Details, while the security filter provides the error alias.",
-        "properties": {
-          "time": {
->>>>>>> refs/remotes/origin/main
             "type": "string",
             "example": "about:blank"
           },
@@ -99,17 +81,12 @@
             "type": "string",
             "example": "Not Found"
           },
-          "timestamp": {
-            "type": "string",
-            "format": "date-time"
-          },
           "status": {
             "type": "integer",
             "example": 404
           },
           "detail": {
             "type": "string",
-<<<<<<< HEAD
             "example": "Village not found"
           },
           "instance": {
@@ -129,15 +106,11 @@
             "type": "string",
             "format": "date-time",
             "example": "2026-11-24T06:00:00Z"
-=======
-            "example": "Authentication required"
->>>>>>> refs/remotes/origin/main
           },
           "message": {
             "type": "string",
             "example": "Village not found"
           },
-<<<<<<< HEAD
           "error": {
             "type": "string",
             "nullable": true,
@@ -149,32 +122,6 @@
           "status",
           "time",
           "timestamp",
-=======
-          "type": {
-            "type": "string",
-            "format": "uri",
-            "example": "about:blank"
-          },
-          "title": {
-            "type": "string",
-            "example": "Resource Not Found"
-          },
-          "detail": {
-            "type": "string",
-            "example": "Village not found"
-          },
-          "instance": {
-            "type": "string",
-            "example": "/api/v1/villages/999"
-          },
-          "correlationId": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "time",
-          "status",
->>>>>>> refs/remotes/origin/main
           "message"
         ]
       },
@@ -208,8 +155,7 @@
               "TOWN",
               "VILLAGE",
               "HAMLET",
-              "OTHER",
-              null
+              "OTHER"
             ],
             "example": "CITY"
           },
@@ -505,7 +451,6 @@
           "nameKind": {
             "type": "string",
             "enum": [
-              "CURRENT",
               "FORMER",
               "ALTERNATIVE",
               "TRANSLITERATION"
@@ -1136,7 +1081,7 @@
           "radiusKm": {
             "type": "number",
             "format": "double",
-            "example": 20
+            "example": 20.0
           },
           "locationAvailable": {
             "type": "boolean",
@@ -1249,7 +1194,7 @@
           },
           "accessToken": {
             "type": "string",
-            "example": "<opaque-token-from-login>"
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMDEiLCJleHAiOjE3NjM5ODAwMDB9..."
           },
           "expiresAt": {
             "type": "string",
@@ -2147,8 +2092,8 @@
           "changeType": {
             "type": "string",
             "enum": [
-              "CREATE",
-              "UPDATE",
+              "PROPOSE_VILLAGE",
+              "EDIT_VILLAGE",
               "ADD_FACT",
               "CORRECT_FACT"
             ],
@@ -2215,9 +2160,8 @@
           },
           "comment": {
             "type": "string",
-            "minLength": 1,
             "maxLength": 2000,
-            "description": "A nonblank reason is required for either decision.",
+            "nullable": true,
             "example": "Cross-referenced with 1945 Village Statistics Table 1."
           },
           "evidence": {
@@ -2225,8 +2169,7 @@
           }
         },
         "required": [
-          "decision",
-          "comment"
+          "decision"
         ]
       },
       "RequestItem": {
@@ -4680,16 +4623,6 @@
               }
             }
           },
-          "400": {
-            "description": "Unsupported fact category or invalid path parameter",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
           "404": {
             "description": "Fact or village not found",
             "content": {
@@ -4825,6 +4758,14 @@
           },
           "429": {
             "description": "Rate limit exceeded when rate limiting is active",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -4860,9 +4801,9 @@
             "schema": {
               "type": "number",
               "format": "double",
-              "default": 20,
+              "default": 20.0,
               "minimum": 0.1,
-              "maximum": 200
+              "maximum": 200.0
             }
           }
         ],
@@ -4947,25 +4888,6 @@
                 }
               }
             }
-          },
-          "429": {
-            "description": "Authentication rate limit exceeded",
-            "headers": {
-              "Retry-After": {
-                "description": "Seconds until the next window",
-                "schema": {
-                  "type": "integer",
-                  "minimum": 1
-                }
-              }
-            },
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         }
       }
@@ -4992,14 +4914,10 @@
             "description": "Authentication successful",
             "headers": {
               "Set-Cookie": {
-                "description": "HttpOnly SameSite session cookie; Secure is set for HTTPS requests.",
+                "description": "HttpOnly SameSite session cookie",
                 "schema": {
                   "type": "string",
-<<<<<<< HEAD
                   "example": "qaryati_session=...; Path=/api; HttpOnly; SameSite=Strict"
-=======
-                  "example": "qaryati_session=<opaque-token>; Path=/api; HttpOnly; SameSite=Strict"
->>>>>>> refs/remotes/origin/main
                 }
               }
             },
@@ -5007,16 +4925,6 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LoginResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid login request format or fields",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -5032,24 +4940,17 @@
             }
           },
           "429": {
-<<<<<<< HEAD
             "description": "Auth rate limit exceeded when rate limiting is active",
-            "content": {
-              "application/json": {
-=======
-            "description": "Authentication rate limit exceeded",
             "headers": {
               "Retry-After": {
-                "description": "Seconds until the next window",
+                "description": "Seconds to wait before retrying",
                 "schema": {
-                  "type": "integer",
-                  "minimum": 1
+                  "type": "integer"
                 }
               }
             },
             "content": {
-              "application/problem+json": {
->>>>>>> refs/remotes/origin/main
+              "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
@@ -5125,7 +5026,7 @@
           "Authentication"
         ],
         "summary": "Logout user",
-        "description": "Revokes the selected bearer or cookie session. Cookie-based logout also clears the cookie.",
+        "description": "Revokes the active session token in the database and clears the HttpOnly cookie.",
         "security": [
           {
             "bearerAuth": []
@@ -5140,16 +5041,6 @@
           },
           "401": {
             "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Cookie request failed CSRF validation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         }
       }
@@ -5760,16 +5651,6 @@
           "401": {
             "description": "Unauthenticated"
           },
-          "403": {
-            "description": "Access denied or the cookie request failed CSRF validation",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
           "409": {
             "description": "Optimistic locking conflict (baseline hash mismatch)",
             "content": {
@@ -5993,57 +5874,19 @@
             }
           },
           "400": {
-<<<<<<< HEAD
             "description": "Invalid decision or missing rejection/approval reason"
-=======
-            "description": "Invalid decision, comment or evidence",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
->>>>>>> refs/remotes/origin/main
           },
           "401": {
             "description": "Unauthenticated"
           },
           "403": {
-<<<<<<< HEAD
             "description": "Requires VERIFIER or ADMIN role, or self-review attempted"
-=======
-            "description": "Reviewer role required or self-review forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              },
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
->>>>>>> refs/remotes/origin/main
           },
           "404": {
             "description": "Proposal not found"
           },
           "409": {
-<<<<<<< HEAD
             "description": "Request already reviewed or stale baseline conflict during publication"
-=======
-            "description": "Request already reviewed or publication conflict (including stale baseline)",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
->>>>>>> refs/remotes/origin/main
           }
         }
       }
@@ -6100,16 +5943,6 @@
           },
           "503": {
             "description": "Throttling limit reached (rate limit concurrency full)"
-          },
-          "504": {
-            "description": "External evidence request timed out",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
           }
         }
       }
