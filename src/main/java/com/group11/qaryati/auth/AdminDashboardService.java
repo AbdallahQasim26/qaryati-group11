@@ -65,7 +65,7 @@ public class AdminDashboardService {
 
     public AdminDtos.Page<AdminDtos.Activity> audit(String q,String action,Long actor,String targetType,
             Long targetId,String sort,int page,int size) {
-        admins.requireAdmin(false);AdminService.validatePage(page,size);q=ListQuery.search(q);
+        admins.requireAdmin(false);com.group11.qaryati.common.PageValidation.validatePage(page,size);q=ListQuery.search(q);
         String order = ListQuery.orderBy(sort,Map.of("occurredAt","occurred_at","action","action",
                 "targetId","target_id"),"event_id");
         String where=" WHERE true";var args=new ArrayList<Object>();
@@ -100,7 +100,7 @@ public class AdminDashboardService {
     }
 
     public AdminDtos.QualityOverview quality(String issue,String q,int page,int size) {
-        admins.requireAdmin(false);AdminService.validatePage(page,size);q=ListQuery.search(q);
+        admins.requireAdmin(false);com.group11.qaryati.common.PageValidation.validatePage(page,size);q=ListQuery.search(q);
         issue=issue.trim().toUpperCase(Locale.ROOT);
         String condition=switch(issue) {
             case "ALL" -> "(incomplete OR missing_evidence OR unverified_location OR possible_duplicate)";

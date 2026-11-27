@@ -9,16 +9,4 @@ public final class StatisticsDtos {
 
     /** A village with at least two distinct record years, so a trend can honestly be drawn. */
     public record PopulationTrendVillage(Long id, String nameAr, String nameEn, long years) { }
-
-    public record Overview(
-            long totalVillages,
-            long locatedVillages,
-            long villagesWithHistory,
-            long villagesWithPopulation,
-            long historyEvents,
-            long populationRecords,
-            long landmarks,
-            long sources,
-            List<GovernorateCount> governorates,
-            List<PopulationTrendVillage> populationTrendVillages) { }
 }

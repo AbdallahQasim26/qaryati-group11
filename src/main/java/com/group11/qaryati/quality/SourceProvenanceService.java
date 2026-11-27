@@ -167,7 +167,7 @@ public class SourceProvenanceService {
         return value == null ? null : value instanceof OffsetDateTime time ? time
                 : ((java.sql.Timestamp) value).toInstant().atOffset(java.time.ZoneOffset.UTC);
     }
-    private static String clean(String value) { return value == null || value.isBlank() ? null : value.trim(); }
+    private static String clean(String value) { return com.group11.qaryati.common.InputSanitizer.trimToNull(value); }
 
     private static final RowMapper<ClassificationChange> CHANGE_MAPPER = (rs, i) -> new ClassificationChange(rs.getLong("id"),
             rs.getString("previous_type"), rs.getString("previous_level"), rs.getString("new_type"), rs.getString("new_level"),

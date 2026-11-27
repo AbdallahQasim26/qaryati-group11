@@ -3,8 +3,7 @@ package com.group11.qaryati.auth;
 import java.nio.charset.StandardCharsets;
 import java.nio.CharBuffer;
 import java.util.Arrays;
-import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
+import com.group11.qaryati.common.exception.ValidationException;
 
 final class PasswordPolicy {
     private PasswordPolicy() { }
@@ -12,7 +11,7 @@ final class PasswordPolicy {
     static void validate(CharSequence password) {
         if (password == null || password.length() < 12 || password.codePoints().allMatch(Character::isWhitespace)
                 || utf8Length(password) > 72) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+            throw new ValidationException(
                     "Password must have at least 12 characters and at most 72 UTF-8 bytes");
         }
     }

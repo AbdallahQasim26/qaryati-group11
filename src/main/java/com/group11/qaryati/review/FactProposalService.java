@@ -20,12 +20,18 @@ import com.group11.qaryati.review.strategy.FactPublicationStrategy;
 @Service
 public class FactProposalService {
     private final JdbcTemplate jdbc;
-    private final JsonMapper json = JsonMapper.builder().build();
+    private final JsonMapper json;
     private final Map<String, FactPublicationStrategy> strategiesByCategory = new HashMap<>();
     private final Map<Class<? extends FactDraft>, FactPublicationStrategy> strategiesByDraftType = new HashMap<>();
 
     public FactProposalService(JdbcTemplate jdbc, List<FactPublicationStrategy> strategies) {
+        this(jdbc, strategies, JsonMapper.builder().build());
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public FactProposalService(JdbcTemplate jdbc, List<FactPublicationStrategy> strategies, JsonMapper json) {
         this.jdbc = jdbc;
+        this.json = json != null ? json : JsonMapper.builder().build();
         for (FactPublicationStrategy s : strategies) {
             strategiesByCategory.put(s.category().toUpperCase(Locale.ROOT), s);
             strategiesByDraftType.put(s.draftType(), s);

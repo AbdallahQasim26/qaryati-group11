@@ -61,6 +61,6 @@ public class EvidenceService {
             """, (rs,i) -> new EditDtos.Evidence(rs.getLong(1),rs.getString(2),rs.getString(3),
                 rs.getString(4),rs.getObject(5,Integer.class),rs.getString(6)),request).stream().findFirst().orElse(null);
     }
-    public static String clean(String value) { return value == null || value.isBlank() ? null : value.trim(); }
+    public static String clean(String value) { return com.group11.qaryati.common.InputSanitizer.trimToNull(value); }
     public static ValidationException bad(String reason) { return new ValidationException(reason); }
 }

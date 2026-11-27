@@ -52,10 +52,10 @@ public class SecurityConfig {
                 .anyRequest().denyAll())
             .exceptionHandling(errors -> errors
                 .authenticationEntryPoint((req, res, ex) -> {
-                    com.group11.qaryati.common.SecurityErrors.write(res,HttpServletResponse.SC_UNAUTHORIZED,"Authentication required");
+                    com.group11.qaryati.common.SecurityErrors.write(req,res,HttpServletResponse.SC_UNAUTHORIZED,"Authentication required");
                 })
                 .accessDeniedHandler((req, res, ex) -> {
-                    com.group11.qaryati.common.SecurityErrors.write(res,HttpServletResponse.SC_FORBIDDEN,"Access denied");
+                    com.group11.qaryati.common.SecurityErrors.write(req,res,HttpServletResponse.SC_FORBIDDEN,"Access denied");
                 }))
             .addFilterBefore(bearerFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();

@@ -217,7 +217,7 @@ public class EditRequestService {
     @PreAuthorize("isAuthenticated()")
     public List<RequestItem> mine(Long editorId, int page, int size) {
         requireCaller(editorId);
-        validatePage(page, size);
+        com.group11.qaryati.common.PageValidation.validatePage(page, size);
         return jdbc.query(QUERY + " WHERE r.editor_id = ? ORDER BY r.id DESC LIMIT ? OFFSET ?",
                 REQUEST_MAPPER, editorId, size, (long) page * size);
     }
@@ -225,21 +225,15 @@ public class EditRequestService {
     @PreAuthorize("hasAnyRole('VERIFIER','ADMIN')")
     public List<RequestItem> pending(int page, int size) {
         requireReadRole(caller(),"VERIFIER","ADMIN");
-        validatePage(page, size);
+        com.group11.qaryati.common.PageValidation.validatePage(page, size);
         return jdbc.query(QUERY + " WHERE r.status = 'PENDING' ORDER BY r.id LIMIT ? OFFSET ?",
                 REQUEST_MAPPER, size, (long) page * size);
-    }
-
-    private void validatePage(int page, int size) {
-        if (page < 0 || size < 1 || size > 100) {
-            throw new ValidationException("Invalid page or size (1-100)");
-        }
     }
 
     @Transactional(readOnly=true, isolation=org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
     @PreAuthorize("hasRole('ADMIN')")
     public EditDtos.RequestPage adminSearch(String status,Long village,Long contributor,String q,String sort,int page,int size) {
-        requireReadRole(caller(),"ADMIN"); validatePage(page,size);
+        requireReadRole(caller(),"ADMIN"); com.group11.qaryati.common.PageValidation.validatePage(page, size);
         String order=ListQuery.orderBy(sort,Map.of("id","r.id","createdAt","r.created_at","status","r.status"),"r.id");
         var args=new java.util.ArrayList<Object>(); String where=" WHERE true";
         if(status!=null && !status.isBlank()) {

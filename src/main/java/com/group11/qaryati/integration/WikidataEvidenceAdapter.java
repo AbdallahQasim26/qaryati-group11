@@ -41,20 +41,20 @@ public class WikidataEvidenceAdapter implements LocalityEvidencePort {
     }
 
     public WikidataEvidenceAdapter() {
-        this(new QaryatiProperties(null, null, null));
+        this(QaryatiProperties.defaults());
     }
 
     // Package-private fixture seam. Production callers cannot choose a host or arbitrary URL.
     WikidataEvidenceAdapter(HttpClient client, URI api, Duration timeout, Clock clock) {
-        this(client, api, timeout, clock, Thread::sleep, new QaryatiProperties(null, null, null));
+        this(client, api, timeout, clock, Thread::sleep, QaryatiProperties.defaults());
     }
 
     WikidataEvidenceAdapter(HttpClient client, URI api, Duration timeout, Clock clock, Sleeper sleeper) {
-        this(client, api, timeout, clock, sleeper, new QaryatiProperties(null, null, null));
+        this(client, api, timeout, clock, sleeper, QaryatiProperties.defaults());
     }
 
     WikidataEvidenceAdapter(HttpClient client, URI api, Duration timeout, Clock clock, Sleeper sleeper, QaryatiProperties properties) {
-        QaryatiProperties props = properties != null ? properties : new QaryatiProperties(null, null, null);
+        QaryatiProperties props = properties != null ? properties : QaryatiProperties.defaults();
         HttpWikidataClient httpClient = new HttpWikidataClient(
                 client,
                 api,

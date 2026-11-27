@@ -48,6 +48,14 @@ class QaryatiPropertiesTests {
         assertThat(properties.auth().sessionDurationHours()).isEqualTo(12);
         assertThat(properties.auth().cookiePath()).isEqualTo("/api");
         assertThat(properties.auth().cookieSameSite()).isEqualTo("Strict");
+
+        // CORS & RateLimit defaults
+        assertThat(properties.cors().allowedOrigins()).containsExactly("http://localhost:8081", "http://127.0.0.1:8081");
+        assertThat(properties.cors().allowCredentials()).isTrue();
+        assertThat(properties.rateLimit().enabled()).isFalse();
+        assertThat(properties.rateLimit().authPerMinute()).isEqualTo(30);
+        assertThat(properties.rateLimit().searchPerMinute()).isEqualTo(180);
+        assertThat(properties.rateLimit().externalPerMinute()).isEqualTo(30);
     }
 
     @Test

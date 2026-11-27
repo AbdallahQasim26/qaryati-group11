@@ -37,12 +37,4 @@ public final class AuthDtos {
 
     public record ChangeRoleRequest(@NotBlank @Size(max=20) String role,
             @Size(max=2000) String reason, @jakarta.validation.constraints.PositiveOrZero Long expectedVersion) { }
-
-    public record UserPageResponse(java.util.List<UserResponse> content, int number, int size,
-            long totalElements, int totalPages, boolean first, boolean last) {
-        public static UserPageResponse of(org.springframework.data.domain.Page<UserResponse> page) {
-            return new UserPageResponse(page.getContent(), page.getNumber(), page.getSize(),
-                    page.getTotalElements(), page.getTotalPages(), page.isFirst(), page.isLast());
-        }
-    }
 }

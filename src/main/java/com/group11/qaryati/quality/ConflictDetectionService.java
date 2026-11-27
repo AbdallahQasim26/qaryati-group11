@@ -69,10 +69,18 @@ public class ConflictDetectionService {
     private final JdbcTemplate jdbc;
     private final QualityAccess access;
     private final FactProposalService facts;
-    private final JsonMapper json = JsonMapper.builder().build();
+    private final JsonMapper json;
 
     public ConflictDetectionService(JdbcTemplate jdbc, QualityAccess access, FactProposalService facts) {
-        this.jdbc = jdbc; this.access = access; this.facts = facts;
+        this(jdbc, access, facts, JsonMapper.builder().build());
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public ConflictDetectionService(JdbcTemplate jdbc, QualityAccess access, FactProposalService facts, JsonMapper json) {
+        this.jdbc = jdbc;
+        this.access = access;
+        this.facts = facts;
+        this.json = json != null ? json : JsonMapper.builder().build();
     }
 
     @Transactional

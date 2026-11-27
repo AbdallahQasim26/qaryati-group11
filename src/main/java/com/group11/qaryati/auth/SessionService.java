@@ -22,13 +22,13 @@ public class SessionService {
     private final SecureRandom random = new SecureRandom();
 
     public SessionService(JdbcTemplate jdbc) {
-        this(jdbc, new QaryatiProperties(null, null, null));
+        this(jdbc, QaryatiProperties.defaults());
     }
 
     @org.springframework.beans.factory.annotation.Autowired
     public SessionService(JdbcTemplate jdbc, QaryatiProperties properties) {
         this.jdbc = jdbc;
-        this.properties = properties != null ? properties : new QaryatiProperties(null, null, null);
+        this.properties = properties != null ? properties : QaryatiProperties.defaults();
     }
 
     @org.springframework.transaction.annotation.Transactional

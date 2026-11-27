@@ -1,5 +1,8 @@
 package com.group11.qaryati.village.map;
 
+import com.group11.qaryati.common.InputSanitizer;
+import com.group11.qaryati.common.exception.ResourceNotFoundException;
+import com.group11.qaryati.common.exception.ValidationException;
 import com.group11.qaryati.village.map.VillageMapDtos.LocationSource;
 import com.group11.qaryati.village.map.VillageMapDtos.MapResponse;
 import com.group11.qaryati.village.map.VillageMapDtos.MapVillage;
@@ -10,12 +13,10 @@ import java.sql.Date;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @Transactional(readOnly = true)
@@ -49,7 +50,7 @@ public class VillageMapService {
         localityType=clean(localityType).toUpperCase(java.util.Locale.ROOT);
         historicalStatus=clean(historicalStatus).toUpperCase(java.util.Locale.ROOT);
         com.group11.qaryati.village.VillageService.validateClassification(localityType,historicalStatus);
-        if(limit<1 || limit>1000 || offset<0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Invalid map pagination");
+        if(limit<1 || limit>1000 || offset<0) throw new ValidationException("Invalid map pagination");
         String search = com.group11.qaryati.village.NameSearch.clean(name,180,"name");
         String normalized=com.group11.qaryati.village.NameSearch.normalize(search);
         if(!search.isEmpty() && normalized.isEmpty()) normalized="\uFFFF";
@@ -80,12 +81,11 @@ public class VillageMapService {
     public NearbyResponse getNearbyVillages(Long villageId, double radiusKm) {
         // Written so that NaN, which fails every comparison, is rejected too.
         if (!(radiusKm > 0 && radiusKm <= MAX_RADIUS_KM)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "radiusKm must be greater than 0 and at most 200");
+            throw new ValidationException("radiusKm must be greater than 0 and at most 200");
         }
         MapVillage origin = jdbc.query(SELECT_VILLAGES + " WHERE v.id = ?", VILLAGE_MAPPER, villageId)
                 .stream().findFirst().orElseThrow(() ->
-                        new ResponseStatusException(HttpStatus.NOT_FOUND, "Village not found"));
+                        new ResourceNotFoundException("Village not found"));
         if (!origin.locationAvailable()) {
             return new NearbyResponse(origin, radiusKm, false, List.of());
         }
@@ -123,7 +123,7 @@ public class VillageMapService {
 
     /** PostgreSQL rejects NUL in text parameters; it can never match a stored value anyway. */
     private static String clean(String value) {
-        return value == null ? "" : value.replace("\u0000", "").trim();
+        return InputSanitizer.trimOrEmpty(value);
     }
 
     private static final RowMapper<MapVillage> VILLAGE_MAPPER = (rs, i) -> {

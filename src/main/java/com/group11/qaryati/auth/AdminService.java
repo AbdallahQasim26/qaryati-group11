@@ -5,14 +5,18 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import com.group11.qaryati.common.ListQuery;
-import org.springframework.http.HttpStatus;
+import com.group11.qaryati.common.PageValidation;
+import com.group11.qaryati.common.exception.BaseDomainException;
+import com.group11.qaryati.common.exception.ConflictException;
+import com.group11.qaryati.common.exception.ForbiddenOperationException;
+import com.group11.qaryati.common.exception.ResourceNotFoundException;
+import com.group11.qaryati.common.exception.ValidationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @PreAuthorize("hasRole('ADMIN')")
@@ -97,16 +101,16 @@ public class AdminService {
     private AdminDtos.User target(Long id) {
         if (id < 1) throw bad("Invalid user ID");
         var result=jdbc.query("SELECT "+USER_COLUMNS+" FROM app_users WHERE id=? FOR UPDATE",USER,id);
-        if(result.isEmpty()) throw new ResponseStatusException(HttpStatus.NOT_FOUND,"User not found");
+        if(result.isEmpty()) throw new ResourceNotFoundException("User not found");
         return result.getFirst();
     }
     private void protectLastAdmin(AdminDtos.User target,String role,boolean active) {
         if (target.active() && target.role().equals("ADMIN") && (!active || !role.equals("ADMIN"))
                 && jdbc.queryForObject("SELECT count(*) FROM app_users WHERE role='ADMIN' AND active",Long.class)<=1)
-            throw new ResponseStatusException(HttpStatus.CONFLICT,"The last active admin must be retained");
+            throw new ConflictException("The last active admin must be retained");
     }
     private void checkVersion(AdminDtos.User target,Long version) {
-        if (version!=null && target.version()!=version) throw new ResponseStatusException(HttpStatus.CONFLICT,"User changed; reload before retrying");
+        if (version!=null && target.version()!=version) throw new ConflictException("User changed; reload before retrying");
     }
     private String role(String input) {
         String role=input==null?"":input.trim().toUpperCase(Locale.ROOT);
@@ -119,8 +123,8 @@ public class AdminService {
         return text;
     }
     static void validatePage(int page,int size) {
-        if(page<0 || size<1 || size>100) throw bad("Invalid page or size (1-100)");
+        PageValidation.validatePage(page, size);
     }
-    static ResponseStatusException bad(String text) { return new ResponseStatusException(HttpStatus.BAD_REQUEST,text); }
-    private static ResponseStatusException forbidden() { return new ResponseStatusException(HttpStatus.FORBIDDEN,"Access denied"); }
+    static BaseDomainException bad(String text) { return new ValidationException(text); }
+    private static BaseDomainException forbidden() { return new ForbiddenOperationException("Access denied"); }
 }

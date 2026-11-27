@@ -2,6 +2,8 @@ package com.group11.qaryati.auth;
 
 import java.util.Locale;
 
+import com.group11.qaryati.common.exception.ConflictException;
+import com.group11.qaryati.common.exception.UnauthorizedException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -15,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -41,14 +42,14 @@ public class AuthController {
         PasswordPolicy.validate(body.password());
         String email = body.email().trim().toLowerCase(Locale.ROOT);
         if (users.findByEmailIgnoreCase(email).isPresent()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered");
+            throw new ConflictException("Email already registered");
         }
         try {
             AppUser user = new AppUser(email, body.displayName().trim(),
                     passwords.encode(body.password()), "VISITOR");
             return AuthDtos.UserResponse.of(users.saveAndFlush(user));
         } catch (DataIntegrityViolationException ex) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered");
+            throw new ConflictException("Email already registered");
         }
     }
 
@@ -56,15 +57,14 @@ public class AuthController {
     public AuthDtos.LoginResponse login(@Valid @RequestBody AuthDtos.LoginRequest body,
             HttpServletRequest request, HttpServletResponse response) {
         if (body.password().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
+            throw new UnauthorizedException("Invalid email or password");
         }
         AppUser user = users.findByEmailIgnoreCase(body.email().trim()).orElse(null);
         // Unknown accounts still perform the BCrypt check to avoid a fast
         // existence oracle. The random dummy value is not an application account.
         boolean matches = passwords.matches(body.password(), user == null ? unmatchedPasswordHash : user.getPasswordHash());
         if (!matches || user == null || !user.isActive()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
-                    "Invalid email or password");
+            throw new UnauthorizedException("Invalid email or password");
         }
         cookies.read(request).ifPresent(sessions::revoke);
         AuthDtos.LoginResponse session = sessions.issue(user);
@@ -84,7 +84,7 @@ public class AuthController {
     @GetMapping("/me")
     public AuthDtos.UserResponse me(@AuthenticationPrincipal ApiPrincipal identity) {
         AppUser user = users.findById(identity.id())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+                .orElseThrow(UnauthorizedException::new);
         return AuthDtos.UserResponse.of(user);
     }
 

@@ -145,4 +145,21 @@ class ApiErrorHandlerTests {
         assertThat(body.getDetail()).isEqualTo("Target not found");
         assertThat(body.getProperties()).containsEntry("message", "Target not found");
     }
+
+    @Test
+    @DisplayName("Unexpected Exception returns generic 500 ProblemDetail without leaking internals")
+    void testUnexpectedExceptionFallback() {
+        RuntimeException ex = new RuntimeException("SQL state 23505 secret column detail");
+        ResponseEntity<ProblemDetail> response = handler.handleUnexpected(ex, request);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
+        ProblemDetail body = response.getBody();
+        assertThat(body).isNotNull();
+        assertThat(body.getStatus()).isEqualTo(500);
+        assertThat(body.getTitle()).isEqualTo("Internal Server Error");
+        assertThat(body.getDetail()).isEqualTo("An unexpected internal error occurred");
+        assertThat(body.getDetail()).doesNotContain("SQL");
+        assertThat(body.getInstance()).isEqualTo(URI.create("/api/v1/test-endpoint"));
+        assertThat(body.getProperties()).containsEntry("correlationId", "test-corr-12345");
+    }
 }

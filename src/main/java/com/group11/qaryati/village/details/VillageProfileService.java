@@ -1,14 +1,13 @@
 package com.group11.qaryati.village.details;
 
+import com.group11.qaryati.common.exception.ResourceNotFoundException;
 import com.group11.qaryati.source.Source;
 import com.group11.qaryati.village.Village;
 import com.group11.qaryati.village.VillageRepository;
 import java.util.List;
 import java.util.Optional;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
@@ -37,7 +36,7 @@ public class VillageProfileService {
 
     private Village requireVillage(Long villageId) {
         return villages.findById(villageId).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Village not found"));
+                new ResourceNotFoundException("Village not found"));
     }
 
     public VillageProfileResponse getProfile(Long villageId) {

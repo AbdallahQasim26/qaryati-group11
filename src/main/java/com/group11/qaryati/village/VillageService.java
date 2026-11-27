@@ -20,13 +20,13 @@ public class VillageService {
     private final QaryatiProperties properties;
 
     public VillageService(VillageRepository villageRepository) {
-        this(villageRepository, new QaryatiProperties(null, null, null));
+        this(villageRepository, QaryatiProperties.defaults());
     }
 
     @org.springframework.beans.factory.annotation.Autowired
     public VillageService(VillageRepository villageRepository, QaryatiProperties properties) {
         this.villageRepository = villageRepository;
-        this.properties = properties != null ? properties : new QaryatiProperties(null, null, null);
+        this.properties = properties != null ? properties : QaryatiProperties.defaults();
     }
 
     public List<VillageResponse> getVillages() {
@@ -65,9 +65,7 @@ public class VillageService {
         validateClassification(localityType, historicalStatus);
 
         int maxPageSize = properties.search().maxPageSize();
-        if (page < 0 || size < 1 || size > maxPageSize || (long)page*size>Integer.MAX_VALUE) {
-            throw new ValidationException("Invalid page or size");
-        }
+        com.group11.qaryati.common.PageValidation.validatePage(page, size, maxPageSize);
 
         Sort order = switch (sortBy) {
             case "id" -> Sort.by(PropertyPath.of((Village village) -> village.getId())).ascending();
@@ -107,7 +105,7 @@ public class VillageService {
     }
 
     private static String clean(String value) {
-        return value == null ? "" : value.replace("\u0000", "").trim();
+        return com.group11.qaryati.common.InputSanitizer.trimOrEmpty(value);
     }
 
     public static void validateClassification(String type, String status) {

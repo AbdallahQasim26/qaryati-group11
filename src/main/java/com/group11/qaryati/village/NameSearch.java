@@ -9,7 +9,7 @@ public final class NameSearch {
     private NameSearch() { }
 
     public static String clean(String value, int maximum, String field) {
-        String result=value==null?"":value.replace("\u0000","").trim();
+        String result = com.group11.qaryati.common.InputSanitizer.trimOrEmpty(value);
         if(result.length()>maximum) throw new ValidationException(field+" is too long (maximum "+maximum+")");
         return result;
     }
