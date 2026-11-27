@@ -36,7 +36,7 @@ public class AdminService {
         this.sessions = sessions;
     }
 
-    static final RowMapper<AdminDtos.User> USER = (r,i) -> new AdminDtos.User(r.getLong("id"),
+    static final RowMapper<AdminDtos.User> USER = (r,_) -> new AdminDtos.User(r.getLong("id"),
             r.getString("email"),r.getString("display_name"),r.getString("role"),r.getBoolean("active"),
             r.getLong("admin_version"),r.getObject("created_at",java.time.OffsetDateTime.class));
     private static final String USER_COLUMNS="id,email,display_name,role,active,admin_version,created_at";

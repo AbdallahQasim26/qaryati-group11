@@ -238,7 +238,7 @@ export async function authChecks({base,api,newPage,check,until,results,workspace
         await record('a delayed session response cannot replace a newer mocked login event',async()=>{
             const race=await page(),pattern='**/api/v1/auth/session';let release;const gate=new Promise(resolve=>{release=resolve;});
             await race.route(pattern,async route=>{await gate;try {await route.fulfill({json:{authenticated:false,user:null}});}catch{/* A newer event aborts this stale fetch. */}});
-            const pending=race.waitForRequest(pattern);await race.goto(base+'/statistics.html',{waitUntil:'domcontentloaded'});await pending;
+            const pending=race.waitForRequest(pattern);await race.goto(base+'/about.html',{waitUntil:'domcontentloaded'});await pending;
             // This focused state-machine race uses a synthetic login event; actual
             // server authentication/authorization are tested separately above.
             await race.evaluate(()=>Qaryati.auth.set({id:999999,displayName:'Synthetic race event',email:'synthetic-race@example.invalid',role:'VISITOR'},{reason:'login'}));

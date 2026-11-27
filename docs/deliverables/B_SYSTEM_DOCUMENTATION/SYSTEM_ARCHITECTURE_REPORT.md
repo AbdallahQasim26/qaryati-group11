@@ -1,46 +1,45 @@
-# Deliverable B: System Documentation & Technology Stack Justification Report
+# Deliverable B — System architecture and technology choices
 
+<<<<<<< HEAD
 **Course:** Advanced Software Engineering (Fall 2026)  
 **Instructor:** Dr. Amjad AbuHassan  
 **Group:** Group 11: Palestinian Villages Knowledge Platform (*Qaryati*)  
 **Authors:** Group 11 Development Team  
 **Document Classification:** Deliverable B (System Architecture, Stack Evaluation & Design Principles)  
 **Deliverable Path:** `docs/deliverables/B_SYSTEM_DOCUMENTATION/SYSTEM_ARCHITECTURE_REPORT.md`  
+=======
+Advanced Software Engineering · Group 11 · Qaryati
+>>>>>>> refs/remotes/origin/main
 
----
+Qaryati documents Palestinian localities, including historical and depopulated places. Public readers discover published knowledge. Registered contributors attach evidence to proposals. An independent verifier or administrator decides whether a proposal should be published. The source and the publication history are available for traceability.
 
-## Executive Summary
+## Technology choices
 
-The **Qaryati** (قريتي) platform is an enterprise-grade digital knowledge base and geospatial archive dedicated to documenting, verifying, and preserving the historical, demographic, cultural, and geographical records of Palestinian localities. The platform models both currently inhabited cities, towns, and hamlets as well as historical, depopulated, and destroyed villages (such as those depopulated in the 1948 Nakba).
+The team's submission checklist identifies the five evaluation dimensions below. The original instructor rubric was unavailable during preparation. The comparison describes architectural trade-offs without comparative throughput estimates.
 
-This report represents the formal submission for **Deliverable B (System Documentation)**. It provides a comprehensive analysis of the system architecture, component boundaries, database design, verification workflows, and resilience patterns. Furthermore, it delivers a rigorous, academic-grade **Technology Stack Justification** defending the choice of **Java 25 / Spring Boot 4.1.2** and **PostgreSQL 17** against prominent industry alternatives (**NestJS / Node.js** and **Django / Python**) across the five core software engineering dimensions mandated by the course evaluation criteria:
-1. **Maintainability**
-2. **Security**
-3. **Testability**
-4. **Scalability**
-5. **Development Efficiency**
+| Dimension | Java 25 and Spring Boot | NestJS / TypeScript | Django / Python |
+| --- | --- | --- | --- |
+| Maintainability | Constructor injection, records for API contracts, and a sealed draft type make workflow dependencies and input variants visible. JPA and JDBC both require clear ownership. | Module boundaries and TypeScript make dependencies explicit. Runtime DTO validation and transaction behavior still require design. | Apps and ORM make domain packaging approachable. Strong API contracts require explicit serializers and validation. |
+| Security | Spring Security handles HTTP access and method guards. The app implements opaque database sessions, cookie CSRF and database-backed ownership checks. | Guards and DI can express the same rules. The team would select the session, cookie and CSRF implementation. | Authentication and CSRF middleware cover typical browser flows; API permissions and object ownership still need explicit rules. |
+| Testability | The Maven wrapper runs JUnit against an owned PostgreSQL cluster, including real locks and direct catalog assertions. | Jest can test isolated modules. PostgreSQL would still be needed to verify locking and the real schema. | Django's test tools support request and model tests; race tests need separate live transactions in PostgreSQL. |
+| Scalability | A single application uses PostgreSQL indexes and a connection pool. Behavior is measured per workload. | Async I/O fits network workloads; database capacity and password hashing still affect throughput. | WSGI/ASGI support multiple concurrency choices; database and query behavior depend on the actual implementation. |
+| Development efficiency | Spring Data supplies common queries, and `JdbcTemplate` exposes locking and reporting SQL where useful. | Modules and decorators can be concise for REST. Migration and ORM choices add implementation decisions. | The ORM and built-in admin support rapid CRUD; Qaryati's review and publication still need dedicated transactions. |
 
----
+PostgreSQL supports the project's composite keys, partial indexes, JSONB audit snapshots, row and advisory locks, and `pg_trgm`. Keeping identity, publication and audit in one database makes atomic publication and recovery from a failed decision easy to demonstrate. A separate search engine would add synchronization and a second availability boundary. [System context and ADRs](../../SYSTEM_ARCHITECTURE.md) · [ERD and isolation](../../ERD.md)
 
-## 1. System Overview & Scope
-
-### 1.1 Purpose & Vision
-Palestinian geographic history faces significant documentation challenges, including fragmented archival records, transliteration ambiguities between Arabic and English, and historical discontinuity caused by displacement. The Qaryati platform provides:
-- **Canonical Toponymic Gazetteers:** Standardized Arabic canonical names, English romanizations, and historical alias tracking without conflating homonymous localities.
-- **Evidence-Attributed Relational Facts:** Every population census observation, historical timeline milestone, architectural landmark, agricultural crop, and public facility is explicitly linked to a verifiable bibliographic or archival citation.
-- **Independent Moderation & Verification:** A strict four-eyes verification model where community-submitted proposals cannot be published without independent review by an authorized verifier or administrator.
-- **Automated Discrepancy & Conflict Detection:** Real-time analysis scanning for contradictory historical records (e.g., competing population estimates for the same year) to flag discrepancies for scholarly adjudication.
-
-### 1.2 System Actors & Role-Based Access Control (RBAC)
+## Use cases
 
 ```mermaid
-flowchart TD
-    Visitor["Public Visitor\n(Unauthenticated)"] -->|"Search, Map, Read Profiles, Analytics"| PublicAPI["Public API Endpoints"]
-    User["Registered Member\n(VISITOR / EDITOR)"] -->|"Submit Evidence-Backed Proposals"| ContribAPI["Contribution Pipeline"]
-    Verifier["Authorized Verifier\n(VERIFIER)"] -->|"Review Proposals, Classify Sources, Resolve Conflicts"| ReviewAPI["Moderation & Quality Engine"]
-    Admin["System Administrator\n(ADMIN)"] -->|"User Governance, Role Management, Audit Logs"| AdminAPI["Administrative Core"]
+flowchart LR
+    publicReader[Public reader] --> discover([Discover localities and read sourced profiles])
+    member[Registered contributor] --> propose([Submit evidence and check own proposals])
+    reviewer[Verifier or administrator] --> decide([Review another contributor's proposal])
+    reviewer --> quality([Classify a source or review a conflict flag])
+    admin[Administrator] --> governance([Manage roles and inspect audit])
+    decide --> provenance([Record decision and publication provenance])
 ```
 
+<<<<<<< HEAD
 | Role | Permissions & Operational Boundaries |
 | :--- | :--- |
 | **Public Visitor** | Read-only access to published directory, profile views, interactive maps, proximity queries, and platform-wide aggregate statistics. |
@@ -187,10 +186,32 @@ flowchart TB
     ServiceLayer --> DataLayer
     DataLayer --> PG
     EDS -.->|"Bounded HTTP + Singleflight Cache"| Wiki
+=======
+## Components
+
+```mermaid
+flowchart TB
+    client[RTL pages and REST clients] --> security[Spring Security and BearerTokenFilter]
+    security --> auth[AuthController]
+    security --> api[REST controllers and DTO validation]
+    auth --> account[AuthenticationService and SessionService]
+    api --> read[VillageService and read services]
+    api --> review[EditRequestService]
+    api --> evidence[ExternalEvidenceService]
+    read --> jpa[JPA repositories and specifications]
+    review --> facts[EvidenceService and FactProposalService]
+    evidence --> port[LocalityEvidencePort decorators]
+    port --> wikidata[Wikidata]
+    jpa --> pg[(PostgreSQL)]
+    review --> pg
+    facts --> pg
+    account --> pg
+>>>>>>> refs/remotes/origin/main
 ```
 
-### 3.2 Key Architectural Design Patterns Applied
+## Key classes and patterns
 
+<<<<<<< HEAD
 Our backend applies several core design patterns to keep each domain clean and testable:
 
 #### 1. Strategy and ISP Split (Typed Fact Inspection and Publication)
@@ -208,61 +229,76 @@ $$\text{CachingLocalityEvidencePort} \longrightarrow \text{ThrottledLocalityEvid
 1. **Caching Decorator:** Uses a lock-free `ConcurrentHashMap` with 60 second TTL, bounded LRU eviction (up to 256 entries), and optional singleflight `CompletableFuture` coalescing on concurrent misses.
 2. **Throttling Decorator:** Bounds concurrent upstream requests with `Semaphore(4)`, returning HTTP 503 (`SERVICE_UNAVAILABLE`) when slots are exhausted.
 3. **Core HTTP Transport:** Enforces connect/read timeouts (`2s` / `5s`), bounded exponential backoff/jitter (`maxRetries = 2`), and a streaming body cap (`LimitedBodySubscriber`, max 256 KiB).
+=======
+```mermaid
+classDiagram
+    AuthController --> AuthenticationService : verify credentials
+    AuthController --> SessionService : manage session
+    AuthenticationService --> AuthAttemptLimiter : check budget
+    EditRequestController --> EditRequestService : submit and review
+    EditRequestService --> EvidenceService : resolve evidence
+    EditRequestService --> FactProposalService : publish typed fact
+    FactProposalService --> FactPublicationStrategy : select by category
+    FactPublicationStrategy <|.. AbstractFactPublicationStrategy
+    AbstractFactPublicationStrategy <|-- PopulationPublicationStrategy
+    AbstractFactPublicationStrategy <|-- FacilityPublicationStrategy
+    VillageService --> VillageSpecifications : compose search
+    ExternalEvidenceService --> LocalityEvidencePort : request evidence
+    LocalityEvidencePort <|.. CachingLocalityEvidencePort
+    LocalityEvidencePort <|.. ThrottledLocalityEvidencePort
+```
 
-### 3.3 Contribution Lifecycle State Machine
+- **Strategy.** `FactProposalService.publish` selects a strategy by category, retrieves its proposed value, and calls `strategy.publish(...)`. Population, names, landmarks, historical events, agriculture and facilities have distinct validation and storage rules. `EditRequestService` controls actor checks and the surrounding transaction. New categories also require DTO and database changes. [Selection and dispatch](../../../src/main/java/com/group11/qaryati/review/FactProposalService.java)
+- **Specification.** `VillageService` composes normalized name, region and classification filters, then supplies a `Pageable` to the repository. Normalized names select candidate IDs and preserve stable ordering and total counts. [Specification](../../../src/main/java/com/group11/qaryati/village/spec/VillageSpecifications.java) · [Search semantics](../../SEARCH_DESIGN.md)
+- **Decorator.** The Wikidata adapter puts bounded caching and throttling around the upstream HTTP client. Cache hits do not need the upstream connection. Timeout, retry and response validation stay in the transport adapter. The candidate is returned for human verification. [Adapter assembly](../../../src/main/java/com/group11/qaryati/integration/WikidataEvidenceAdapter.java) · [Failure behavior](../../EXTERNAL_API_INTEGRATION.md)
+
+The account controller handles HTTP input and cookies. `AuthenticationService` validates credentials and `SessionService` owns session persistence. `EditRequestService` coordinates the request lifecycle, manages legacy identity writes, and assembles review detail. `FactProposalService` selects publication strategies. The remaining coupling is between lifecycle coordination and review-detail reads. The transaction currently groups role, request, locality and fact locks with the write and audit operations. Those invariants govern any future extraction.
+
+## Decision sequence and states
+>>>>>>> refs/remotes/origin/main
+
+```mermaid
+sequenceDiagram
+    participant M as Contributor
+    participant R as Independent reviewer
+    participant S as EditRequestService
+    participant P as PostgreSQL
+    M->>S: Submit typed proposal with evidence
+    S->>P: Validate identity and insert PENDING proposal
+    R->>S: Review proposal ID with reason
+    S->>P: Check actor and lock request
+    alt Pending approval with valid evidence and current baseline
+        S->>P: Lock target and compare baseline when correcting
+        S->>P: Publish fact and record decision and snapshot
+        P-->>S: Commit atomically
+        S-->>R: 200 with final decision
+    else Pending rejection with reason
+        S->>P: Record the rejection and reviewer
+        P-->>S: Commit atomically
+        S-->>R: 200 with final decision
+    else Already decided or stale
+        S-->>R: 409 Conflict
+    end
+```
 
 ```mermaid
 stateDiagram-v2
-    [*] --> PENDING: Contributor Submits Proposal\n(with baseline hash & evidence)
-    
-    state PENDING {
-        [*] --> UnderReview
-        UnderReview --> ConflictDetected: Automated Conflict Scan
-        UnderReview --> AwaitingDecision: Ready for Review
-    }
-
-    PENDING --> REJECTED: Verifier Rejects\n(mandatory reason, no fact published)
-    PENDING --> APPROVED: Verifier Approves\n(independent review, baseline check)
-    
-    state APPROVED {
-        [*] --> AtomicallyPublishFact
-        AtomicallyPublishFact --> InvalidateStaleProposals
-        InvalidateStaleProposals --> RecordVersionAudit
-    }
-
+    [*] --> PENDING: Accepted submission
+    PENDING --> APPROVED: Independent review with reason and atomic publication
+    PENDING --> REJECTED: Independent review with reason
     APPROVED --> [*]
     REJECTED --> [*]
 ```
 
-### 3.4 Proposal Submission & Verification Sequence
+Request locks serialize decisions on the same request. Locality locks, baseline comparisons and uniqueness constraints protect competing proposals. Publication snapshots provide an audit trail of changes. Changed account privileges revoke existing sessions. Source classification and discrepancy flags assist the reviewer and leave the published fact to the contribution workflow. [Complete transaction and evidence rules](../../VERIFICATION_POLICY.md) · [Administration](../../ADMINISTRATION.md)
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Contributor as Contributor (VISITOR)
-    participant API as EditRequestController
-    participant Service as EditRequestService
-    participant Strategy as FactPublicationStrategy
-    participant DB as PostgreSQL 17
-    actor Verifier as Verifier (VERIFIER)
+## Database and evidence
 
-    Contributor->>API: POST /api/v1/edit-requests (Draft, baseHash, Evidence)
-    API->>Service: submit(proposal, principal)
-    Service->>Strategy: computeBaseline(villageId, targetId)
-    Strategy->>DB: SELECT current published fact
-    Strategy-->>Service: baselineHash
-    alt baseHash mismatch
-        Service-->>API: 409 Conflict (Stale Baseline)
-        API-->>Contributor: Error 409
-    else baseHash valid
-        Service->>DB: INSERT INTO edit_requests (status='PENDING')
-        Service->>DB: INSERT INTO proposed_facts
-        Service-->>API: 201 Created (requestId)
-        API-->>Contributor: { id: 142, status: "PENDING" }
-    end
+The [catalog-checked ERD](../../ERD.md) is the complete ER diagram for Flyway V1–V19. `villages.id` identifies a locality, `village_names` stores alternate names, facts cite `sources`, and review/publication rows are tied to their request. V19 adds trigram indexes to the canonical and alternate normalized names. Review snapshots use JSONB while published facts have typed tables and foreign keys.
 
-    Note over Contributor, Verifier: Independent Moderation Phase
+[Requirements traceability](REQUIREMENTS_TRACEABILITY.md) links claims to code, API contracts, constraints and tests. [Performance report](../../PERFORMANCE.md) gives measured workloads and limitations. [Deliverable A](../A_API_DOCUMENTATION/apidog-import-guide.md) gives the API demonstration steps. [Arabic defense guide](../../ACADEMIC_DEFENSE_AR.md) includes the demo and discussion questions.
 
+<<<<<<< HEAD
     Verifier->>API: POST /api/v1/edit-requests/142/review (decision='APPROVED')
     API->>Service: review(142, decision, comment, verifierPrincipal)
     Service->>DB: SELECT FOR UPDATE edit_requests WHERE id=142
@@ -389,3 +425,6 @@ flowchart LR
 2. **Design Patterns:** Strategy plus ISP (`FactInspector` / `FactPublicationStrategy`), Specification (`VillageSpecifications`), Decorator (`ExternalIntegrationConfig` pipeline), and repository/handler separation (`EditRequestService`).
 3. **Schema Coverage:** Complete 34 table ERD aligned with Flyway `V1` through `V20`.
 4. **Verification Rules:** Source tiers, `403` self-review check, `409` baseline conflict checks, and per-village conflict scanning.
+=======
+[ADR-001 — Monolith](../../architecture/ADR-001-backend-architecture.md) · [ADR-002 — Verification](../../architecture/ADR-002-information-verification.md) · [ADR-003 — Stable identity](../../architecture/ADR-003-village-identity.md) · [ADR-004 — Search indexing](../../architecture/ADR-004-trigram-search-indexing.md)
+>>>>>>> refs/remotes/origin/main

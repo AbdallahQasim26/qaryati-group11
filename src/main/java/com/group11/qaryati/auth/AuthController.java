@@ -18,25 +18,49 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
+<<<<<<< HEAD
 
     private final AuthService auth;
     private final SessionCookies cookies;
 
     public AuthController(AuthService auth, SessionCookies cookies) {
         this.auth = auth;
+=======
+    private final AppUserRepository users;
+    private final AuthenticationService authentication;
+    private final SessionService sessions;
+    private final SessionCookies cookies;
+
+    public AuthController(AppUserRepository users, AuthenticationService authentication,
+            SessionService sessions, SessionCookies cookies) {
+        this.users = users;
+        this.authentication = authentication;
+        this.sessions = sessions;
+>>>>>>> refs/remotes/origin/main
         this.cookies = cookies;
     }
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
+<<<<<<< HEAD
     public AuthDtos.UserResponse register(@Valid @RequestBody AuthDtos.RegisterRequest body) {
         return auth.register(body);
+=======
+    public AuthDtos.UserResponse register(@Valid @RequestBody AuthDtos.RegisterRequest body, HttpServletRequest request) {
+        return authentication.register(body, request.getRemoteAddr());
+>>>>>>> refs/remotes/origin/main
     }
 
     @PostMapping("/login")
     public AuthDtos.LoginResponse login(@Valid @RequestBody AuthDtos.LoginRequest body,
             HttpServletRequest request, HttpServletResponse response) {
+<<<<<<< HEAD
         AuthDtos.LoginResponse session = auth.login(body, cookies.read(request));
+=======
+        AppUser user = authentication.authenticate(body, request.getRemoteAddr());
+        cookies.read(request).ifPresent(sessions::revoke);
+        AuthDtos.LoginResponse session = sessions.issue(user);
+>>>>>>> refs/remotes/origin/main
         cookies.write(request, response, session.accessToken(), session.expiresAt());
         String browserMarker = request.getHeader(BearerTokenFilter.CSRF_HEADER);
         if (browserMarker != null && !browserMarker.isBlank()) {

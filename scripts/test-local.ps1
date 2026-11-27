@@ -1,5 +1,6 @@
-param([string]$PostgresBin = 'C:\Program Files\PostgreSQL\18\bin', [switch]$BrowserTests)
+param([string]$PostgresBin = 'C:\Program Files\PostgreSQL\18\bin', [switch]$BrowserTests, [switch]$AcademicDemo)
 $ErrorActionPreference = 'Stop'
+if ($AcademicDemo -and $BrowserTests) { throw 'Choose either -AcademicDemo or -BrowserTests.' }
 $workspace = [IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 foreach ($tool in @('initdb.exe','pg_ctl.exe','createdb.exe','pg_isready.exe','psql.exe')) {
     if (!(Test-Path -LiteralPath (Join-Path $PostgresBin $tool))) { throw "Missing PostgreSQL tool: $tool" }
@@ -66,6 +67,13 @@ try {
     Push-Location $workspace
     try {
         # Never run clean here: the live disposable database is inside target/.
+        if ($AcademicDemo) {
+            & .\mvnw.cmd -Plocality-tools -DskipTests package
+            if ($LASTEXITCODE -ne 0) { throw 'Maven packaging failed' }
+            & node scripts/browser-smoke.mjs --academic-demo
+            if ($LASTEXITCODE -ne 0) { throw 'Isolated academic demonstration failed' }
+            return
+        }
         & .\mvnw.cmd -Plocality-tools verify dependency:build-classpath '-Dmdep.outputFile=target/import-classpath.txt'
         if ($LASTEXITCODE -ne 0) { throw 'Maven verification failed' }
         $reports = @(Get-ChildItem target\locality-build\surefire-reports -Filter 'TEST-*.xml' | Where-Object LastWriteTimeUtc -ge $testStarted)

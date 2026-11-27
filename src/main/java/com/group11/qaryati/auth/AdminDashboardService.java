@@ -36,7 +36,7 @@ public class AdminDashboardService {
                 number(totals,"pending"),number(totals,"approved"),number(totals,"rejected"),
                 jdbc.query(ACTIVITY+" SELECT * FROM activity ORDER BY occurred_at DESC,event_id DESC LIMIT 10",ACTIVITY_MAPPER),
                 number(totals,"contributions"),number(totals,"decisions"),
-                jdbc.query(DAILY_ACTIVITY,(r,i)->new AdminDtos.DailyActivity(r.getObject("day",java.time.LocalDate.class),
+                jdbc.query(DAILY_ACTIVITY,(r,_)->new AdminDtos.DailyActivity(r.getObject("day",java.time.LocalDate.class),
                         r.getLong("submitted"),r.getLong("approved"),r.getLong("rejected")),days));
     }
 
@@ -122,11 +122,11 @@ public class AdminDashboardService {
         long total = number(counts, "filtered_total");
         args.add(size);args.add((long)page*size);
         var rows=jdbc.query(QUALITY+" SELECT * FROM quality WHERE "+condition+search+" ORDER BY id LIMIT ? OFFSET ?",
-                (r,i)->new AdminDtos.Quality(r.getLong("id"),r.getString("name_ar"),r.getString("governorate"),r.getString("historical_district"),
+                (r,_)->new AdminDtos.Quality(r.getLong("id"),r.getString("name_ar"),r.getString("governorate"),r.getString("historical_district"),
                     r.getBoolean("incomplete"),r.getBoolean("missing_evidence"),r.getBoolean("unverified_location"),r.getBoolean("possible_duplicate")),args.toArray());
         return new AdminDtos.QualityOverview(number(counts,"incomplete"),number(counts,"missing"),number(counts,"unverified"),number(counts,"duplicates"),AdminDtos.Page.of(rows,page,size,total));
     }
-    private static final RowMapper<AdminDtos.Activity> ACTIVITY_MAPPER=(r,i)->new AdminDtos.Activity(r.getString("event_id"),r.getString("action"),
+    private static final RowMapper<AdminDtos.Activity> ACTIVITY_MAPPER=(r,_)->new AdminDtos.Activity(r.getString("event_id"),r.getString("action"),
             r.getObject("actor_id",Long.class),r.getString("actor_name"),r.getString("target_type"),r.getLong("target_id"),r.getString("reason"),
             r.getString("previous_value"),r.getString("new_value"),r.getObject("occurred_at",java.time.OffsetDateTime.class));
     private static final String ACTIVITY="""

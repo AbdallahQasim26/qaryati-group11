@@ -50,13 +50,13 @@ class WikidataEvidenceAdapterTests {
     private volatile java.util.concurrent.CountDownLatch bodyGate;
     private volatile IntFunction<Integer> statusSupplier;
     private volatile String retryAfterHeader;
-    private volatile WikidataEvidenceAdapter.Sleeper sleeper = millis -> {};
+    private volatile WikidataEvidenceAdapter.Sleeper sleeper = _ -> {};
     private final AtomicInteger calls = new AtomicInteger();
 
     @BeforeEach void startFixture() throws Exception {
         statusSupplier = null;
         retryAfterHeader = null;
-        sleeper = millis -> {};
+        sleeper = _ -> {};
         calls.set(0);
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         executor = Executors.newCachedThreadPool(task -> {

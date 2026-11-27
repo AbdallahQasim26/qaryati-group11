@@ -42,7 +42,11 @@ class LocalityImportTests {
     }
     private Map<String,Object> row() { return row("Q999900001","اختبار خيالي","Synthetic locality","TOWN","CURRENT","Synthetic"); }
     @SafeVarargs private final byte[] dataset(Map<String,Object>... rows) {
-        return bytes(Map.of("schemaVersion",1,"title","Synthetic isolated test only","sources",List.of(Map.of("key","fixture","title","Synthetic fixture source","publisher","Test fixtures","url","https://example.test/locality-fixture","retrievedOn","2026-11-02","license","Synthetic test data")),"localities",List.of(rows)));
+        var localities = new ArrayList<Map<String, Object>>(rows.length);
+        for (Map<String, Object> row : rows) {
+            localities.add(Objects.requireNonNull(row));
+        }
+        return bytes(Map.of("schemaVersion",1,"title","Synthetic isolated test only","sources",List.of(Map.of("key","fixture","title","Synthetic fixture source","publisher","Test fixtures","url","https://example.test/locality-fixture","retrievedOn","2026-11-02","license","Synthetic test data")),"localities",localities));
     }
     private ImportReport apply(byte[] bytes) { return importer().run(bytes,true,LocalityImporter.sha256(bytes)); }
     private long count(String table) { return jdbc.queryForObject("SELECT count(*) FROM "+table,Long.class); }

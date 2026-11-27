@@ -4,13 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>قريتي | استكشف المدن والبلدات والقرى</title>
-<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/darb.css">
 </head>
 <body>
 <script src="/js/site.js"></script>
-<main id="main">
- <div class="page-title"><h1>استكشف المدن والبلدات والقرى</h1><p>ابحث بالاسم العربي أو الإنجليزي، أو صفِّ التجمعات حسب النوع والمنطقة والحالة التاريخية.</p></div>
- <form class="filters" id="searchForm" role="search">
+<main id="main" class="directory-page">
+ <header class="page-title"><p class="kicker">دليل التجمعات</p><h1>استكشف المدن والبلدات والقرى</h1><p>ابحث بالاسم العربي أو الإنجليزي، أو صفِّ التجمعات حسب النوع والمنطقة والحالة التاريخية.</p></header>
+ <div class="directory-layout">
+ <form class="filters toolbar" id="searchForm" role="search">
   <div class="field field-search"><label for="name">اسم التجمع</label><input id="name" type="search" placeholder="مثال: بتير أو Battir" autocomplete="off" maxlength="180"></div>
   <div class="field"><label for="governorate">المحافظة</label><select id="governorate"><option value="">كل المحافظات</option></select></div>
   <div class="field"><label for="localityType">نوع التجمع</label><select id="localityType"><option value="">كل الأنواع</option><option value="CITY">المدن</option><option value="TOWN">البلدات</option><option value="VILLAGE">القرى</option><option value="HAMLET">التجمعات الصغيرة</option><option value="OTHER">نوع آخر</option></select></div>
@@ -21,18 +22,19 @@
    <option value="nameEn">الاسم الإنجليزي</option>
    <option value="governorate">المحافظة</option>
   </select></div>
-  <button type="submit">بحث</button>
-  <button id="clear" type="button" class="secondary">مسح</button>
+  <div class="actions directory-actions"><button type="submit">بحث</button><button id="clear" type="button" class="secondary">مسح</button></div>
+  <p id="filterMessage" class="field-hint" role="status"></p>
  </form>
+ <section class="directory-results" aria-labelledby="resultsHeading">
  <ul id="activeFilters" class="chips" aria-label="عوامل التصفية النشطة" hidden></ul>
- <p id="filterMessage" class="field-hint" role="status"></p>
  <section id="recent" aria-labelledby="recentHeading" hidden>
   <h2 id="recentHeading" class="section-heading">شاهدتها مؤخرًا</h2>
   <ul class="recent-list"></ul>
  </section>
- <div class="results-heading">
+ <div class="results-heading results-bar">
   <h2 id="resultsHeading" tabindex="-1">التجمعات</h2>
   <span id="count" role="status" aria-live="polite"></span>
+  <div class="view-switch" role="group" aria-label="طريقة عرض النتائج"><button type="button" id="viewCards" aria-pressed="true">بطاقات</button><button type="button" id="viewRows" aria-pressed="false">قائمة</button></div>
  </div>
  <div id="state"></div>
  <div id="cards" class="village-cards" aria-busy="true"></div>
@@ -40,6 +42,8 @@
   <button id="previous" type="button" class="secondary" disabled>السابق</button>
   <span id="pageInfo"></span>
   <button id="next" type="button" class="secondary" disabled>التالي</button>
+ </div>
+ </section>
  </div>
 </main>
 <script src="/js/villages.js" defer></script>

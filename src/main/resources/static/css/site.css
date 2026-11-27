@@ -1,30 +1,40 @@
-/* Qaryati design system. Every page loads this file; js/site.js adds the header and footer.
-   Direction: a quiet cultural archive. Ivory paper, forest green, one terracotta accent, an Arabic
-   naskh face for headings and a clear sans for reading. Fonts are served by this application. */
+/* Qaryati design system, "Darb Al-Qarya" (درب القرية). Every page loads this file and css/darb.css;
+   js/site.js adds the header and footer. Direction: each village explored as a journey. Warm ivory
+   paper, deep olive, sandstone, muted terracotta and a little gold, an Arabic naskh face for headings
+   and a clear sans for reading. Fonts and photos are served by this application. */
 
 @font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 400; font-display: swap; src: url("/css/vendor/fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
 @font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 600; font-display: swap; src: url("/css/vendor/fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
 @font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 400; font-display: swap; src: url("/css/vendor/fonts/ibm-plex-sans-arabic-latin-400-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2212; }
 @font-face { font-family: "IBM Plex Sans Arabic"; font-weight: 600; font-display: swap; src: url("/css/vendor/fonts/ibm-plex-sans-arabic-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2122, U+2212; }
 @font-face { font-family: "Noto Naskh Arabic"; font-weight: 700; font-display: swap; src: url("/css/vendor/fonts/noto-naskh-arabic-arabic-700-normal.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: Alexandria; font-weight: 500 800; font-display: swap; src: url("/css/vendor/fonts/alexandria-arabic.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: Alexandria; font-weight: 500 800; font-display: swap; src: url("/css/vendor/fonts/alexandria-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F, U+20AC, U+2191, U+2193, U+2212; }
 
 /* Tokens. Layout breakpoints are 960px (menu collapses) and 640px (single column). */
 :root {
     /* Color */
-    --ivory: #faf6ee;
-    --paper: #fffdf8;
-    --sand: #f2ebdd;
-    --line: #e3dac8;
-    --line-strong: #8f8a78;
-    --ink: #23261f;
-    --muted: #5c5d50;
-    --forest: #1f4d3a;
-    --forest-deep: #15392a;
-    --forest-tint: #e6efe7;
-    --terracotta: #a2472a;
-    --terracotta-tint: #f8e9e1;
-    --on-forest: #f6f2e8;
-    --on-forest-muted: #cfd9cc;
+    /* "forest" names the primary brand colour; in Darb Al-Qarya it is a deep olive. */
+    --ivory: #F5F0E6;
+    --paper: #fdfaf4;
+    --sand: #ece3d2;
+    --sandstone: #d9c7a6;
+    --line: #ded4c1;
+    --line-strong: #887d68;
+    --ink: #252b25;
+    --muted: #55594c;
+    --forest: #283C2D;
+    --forest-deep: #1f3023;
+    --forest-tint: #e5e8d9;
+    --sage: #788557;
+    --clay: #B46D50;
+    --terracotta: #8e4b34;
+    --terracotta-tint: #f6e7dd;
+    --gold: #C7A46A;
+    --gold-ink: #6f511f;
+    --gold-tint: #f5ecd6;
+    --on-forest: #f8f2e3;
+    --on-forest-muted: #d9dbc6;
     --danger: #96281f;
     --danger-tint: #fbeae7;
     --warning-ink: #684a12;
@@ -32,11 +42,12 @@
     --warning-line: #c79a3c;
     --success-tint: #e6f1e8;
     /* Checked for lightness, chroma, colorblind separation and contrast. */
-    --chart: #1a8568;
-    --chart-2: #be861c;
+    --chart: #45684d;
+    --chart-2: #b67c54;
     /* Type */
     --font-body: "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif;
-    --font-heading: "Noto Naskh Arabic", "IBM Plex Sans Arabic", "Traditional Arabic", Georgia, serif;
+    --font-heading: Alexandria, "IBM Plex Sans Arabic", Tahoma, Arial, sans-serif;
+    --font-display: "Noto Naskh Arabic", var(--font-heading);
     --text-sm: .875rem;
     --text-base: 1rem;
     --text-lg: 1.1875rem;
@@ -55,12 +66,14 @@
     --radius-sm: 6px;
     --radius: 10px;
     --radius-lg: 14px;
-    --shadow: 0 1px 2px rgb(35 38 31 / 5%), 0 4px 14px rgb(35 38 31 / 4%);
-    --content-width: 1160px;
+    --shadow: 0 1px 2px rgb(44 53 25 / 6%), 0 6px 18px rgb(44 53 25 / 6%);
+    --shadow-lift: 0 2px 4px rgb(44 53 25 / 8%), 0 14px 32px rgb(44 53 25 / 10%);
+    --ease: cubic-bezier(.2, .7, .2, 1);
+    --content-width: 1240px;
     --reading-width: 68ch;
     --focus: 3px solid var(--terracotta);
     /* A cross-stitch band: the one ornament, used only at the top of the page. */
-    --tatreez: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8'%3E%3Cpath d='M0 4 4 0l4 4-4 4z' fill='%23a2472a'/%3E%3Cpath d='M12 4l4-4 4 4-4 4z' fill='%231f4d3a'/%3E%3C/svg%3E");
+    --tatreez: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8'%3E%3Cpath d='M0 4 4 0l4 4-4 4z' fill='%239c482c'/%3E%3Cpath d='M12 4l4-4 4 4-4 4z' fill='%2345522a'/%3E%3Ccircle cx='10' cy='4' r='1' fill='%23b48b3a'/%3E%3Ccircle cx='22' cy='4' r='1' fill='%23b48b3a'/%3E%3C/svg%3E");
     color: var(--ink);
     background: var(--ivory);
     font-family: var(--font-body);
@@ -219,38 +232,12 @@ input:user-invalid, select:user-invalid, textarea:user-invalid, .has-error { bor
 .feature h3 { margin: 0; }
 .feature p { margin: 0; color: var(--muted); font-size: var(--text-sm); }
 
-/* Stat tiles and charts */
-.tiles, .metrics { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: var(--space-3); margin: 0; }
-.tile, .metric { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-3) var(--space-4); box-shadow: var(--shadow); }
+/* Stat tiles and chart captions */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: var(--space-3); margin: 0; }
+.tile { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-3) var(--space-4); box-shadow: var(--shadow); }
 .tile dt { margin: 0; font-size: var(--text-sm); color: var(--muted); font-weight: 400; }
 .tile dd { margin: 0; font-size: var(--text-2xl); font-weight: 600; line-height: 1.3; color: var(--forest-deep); white-space: normal; }
-.metric strong { display: block; color: var(--forest-deep); font-size: var(--text-2xl); font-weight: 600; line-height: 1.3; }
-.metric span { color: var(--muted); font-size: var(--text-sm); }
-.metric.is-primary { background: var(--forest); border-color: var(--forest); }
-.metric.is-primary strong, .metric.is-primary span { color: var(--on-forest); }
-.chart { display: grid; gap: var(--space-3); }
-.chart-label { display: flex; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-1); }
-.chart-label strong { font-weight: 600; font-variant-numeric: tabular-nums; }
-.chart .bar-track { display: block; height: 14px; background: var(--sand); border-radius: 4px; overflow: hidden; }
-.chart .bar-fill { height: 100%; background: var(--chart); border-radius: 4px; }
 .chart-caption { margin: var(--space-1) 0 var(--space-3); color: var(--muted); font-size: var(--text-sm); }
-.segments { display: flex; gap: 2px; height: 28px; }
-.segment { min-width: 0; display: flex; align-items: center; padding-inline: var(--space-2); border-radius: 4px; font-size: var(--text-sm); white-space: nowrap; }
-.segment.located { background: var(--chart); color: #fff; }
-.segment.unlocated { background: var(--chart-2); color: #1d120a; }
-.legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); list-style: none; margin: var(--space-3) 0 0; padding: 0; font-size: var(--text-sm); }
-.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-inline-end: var(--space-2); vertical-align: -1px; }
-.chart-table { margin-top: var(--space-3); font-size: var(--text-sm); }
-.chart-table summary { cursor: pointer; color: var(--forest); }
-.trend-chart { display: block; width: 100%; height: auto; max-height: 340px; direction: ltr; margin-top: var(--space-3); }
-.trend-chart text { font-size: 12px; fill: var(--muted); font-variant-numeric: tabular-nums; }
-.trend-chart .grid-line { stroke: var(--line); stroke-width: 1; }
-.trend-chart .series { fill: none; stroke: var(--chart); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.trend-chart .point { fill: var(--chart); stroke: var(--paper); stroke-width: 2; }
-.trend-chart .hit { fill: transparent; }
-.trend-chart g:is(:hover, :focus-visible) .point { r: 6px; }
-.trend-chart g:focus-visible { outline: none; }
-.trend-chart g:focus-visible .hit { stroke: var(--terracotta); stroke-width: 2; }
 
 /* Tables */
 .table-scroll { overflow-x: auto; }
@@ -369,8 +356,6 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .auth-card { padding: var(--space-6); background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: 0 2px 4px rgb(35 38 31 / 3%), 0 12px 32px rgb(35 38 31 / 5%); }
 .auth-brand { display: inline-flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-5); color: var(--forest-deep); text-decoration: none; font-family: var(--font-heading); font-size: 1.7rem; font-weight: 700; line-height: 1.15; }
 .auth-brand small { display: block; margin-top: .375rem; color: var(--muted); font-family: var(--font-body); font-size: .75rem; font-weight: 400; }
-.auth-brand-symbol { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ivory); color: var(--forest); }
-.auth-brand-symbol svg { width: 30px; height: 30px; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .auth-intro { margin-bottom: var(--space-5); }
 .auth-intro #authHeading { font-size: 2rem; margin-bottom: var(--space-2); }
 .auth-intro p { margin: 0; color: var(--muted); font-size: .9375rem; line-height: 1.85; }
@@ -381,7 +366,7 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .auth-field { margin-bottom: var(--space-4); }
 .auth-field label { margin: 0 0 var(--space-2); }
 .auth-field input { min-width: 0; height: 50px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); transition: border-color .15s, box-shadow .15s; }
-.auth-field input:not([type="email"]) { text-align: right; }
+.auth-field input:not([type="email"]) { text-align: match-parent; }
 .auth-field input:hover:not(:focus) { border-color: var(--forest); }
 .auth-field input:focus { border-color: var(--forest); box-shadow: 0 0 0 3px var(--forest-tint); }
 .auth-field input[aria-invalid="true"] { border-color: var(--danger); }
@@ -389,11 +374,12 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .auth-field .field-error { font-weight: 400; }
 .auth-password { position: relative; }
 .auth-password input { padding-left: 4.25rem; }
+:root:dir(ltr) .auth-password input { padding-left: var(--space-3); padding-right: 4.25rem; }
 .auth-password .auth-password-toggle { position: absolute; inset-inline-end: 4px; top: 3px; min-height: 44px; padding: 0 var(--space-2); color: var(--forest); background: transparent; border-radius: var(--radius-sm); font-size: .8125rem; }
 .auth-password .auth-password-toggle:hover:not(:disabled) { background: var(--forest-tint); color: var(--forest-deep); }
 .auth-password-hint { font-size: .8125rem; margin-top: var(--space-2); line-height: 1.8; }
 .auth-submit { width: 100%; min-height: 50px; margin-top: var(--space-2); border-radius: var(--radius-sm); transition: background-color .15s, box-shadow .15s; }
-.auth-submit:hover:not(:disabled) { box-shadow: 0 3px 9px rgb(21 57 42 / 15%); }
+.auth-submit:hover:not(:disabled) { box-shadow: 0 3px 9px rgb(44 53 25 / 15%); }
 .auth-submit:active:not(:disabled) { box-shadow: none; }
 .auth-submit:disabled { opacity: .7; }
 .auth-submit[aria-busy="true"]::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-inline-end: var(--space-2); border: 2px solid currentColor; border-inline-end-color: transparent; border-radius: 50%; vertical-align: middle; animation: auth-spin .8s linear infinite; }
@@ -450,7 +436,7 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .badge.status-REJECTED { background: var(--danger-tint); color: var(--danger); border-color: var(--danger); }
 .pager { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-3); }
 .confirm-dialog { border: 1px solid var(--line); border-radius: var(--radius-lg); padding: var(--space-5); max-width: min(460px, calc(100vw - 2rem)); color: inherit; background: var(--paper); }
-.confirm-dialog::backdrop { background: rgb(21 57 42 / 45%); }
+.confirm-dialog::backdrop { background: rgb(44 53 25 / 45%); }
 .confirm-dialog p { margin: 0 0 var(--space-4); white-space: pre-wrap; }
 
 @media (max-width: 960px) {
@@ -482,10 +468,6 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
     * { scroll-behavior: auto !important; }
 }
 @media (forced-colors: active) {
-    .bar-fill, .segment, .timeline li::before { forced-color-adjust: none; }
+    .timeline li::before { forced-color-adjust: none; }
 }
-:root { --locality-marker-color: var(--forest, #174d3c); }
 .locality-classification { color: var(--ink, #193d31); font-size: .9rem; }
-.locality-marker { display: grid; place-items: center; width: 30px; height: 36px; border-radius: 12px 12px 12px 0; border: 2px solid #fff; background: #174d3c; color: #fff; font-weight: 700; box-shadow: 0 2px 5px #0004; }
-.locality-marker.historical { background: #8c412d; }
-.locality-cluster { display: grid; place-items: center; width: 44px; height: 44px; border: 3px solid #fff; border-radius: 50%; background: var(--forest-deep); color: #fff; font-weight: 700; box-shadow: 0 0 0 3px #174d3c44; }

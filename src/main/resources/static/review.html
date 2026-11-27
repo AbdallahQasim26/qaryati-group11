@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>قريتي | حسابي والمساهمات</title>
-<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/darb.css">
 </head>
 <body class="auth-page">
 <script src="/js/site.js"></script>
@@ -14,10 +14,20 @@
  <p id="accessNotice" class="notice" role="alert" hidden></p>
  <nav id="accountTabs" class="account-tabs section-tabs" data-tab-list aria-label="أقسام الحساب"><a href="#account" data-tab-target="account">حسابي</a><a href="#edit-request" data-tab-target="edit-request" hidden>اقتراح تعديل</a><a href="#my-requests" data-tab-target="my-requests" hidden>طلباتي وقراراتي</a><a href="#review-queue" data-tab-target="review-queue" hidden>مراجعة الطلبات</a><a href="#permissions" data-tab-target="permissions" hidden>الصلاحيات</a></nav>
  <noscript><p class="notice">فعّل JavaScript لاستخدام تسجيل الدخول وإنشاء الحساب وإدارة مساهماتك.</p></noscript>
+ <div class="auth-split">
+ <section class="auth-aside" aria-labelledby="authAsideTitle">
+  <span class="auth-emblem" aria-hidden="true"></span>
+  <h2 id="authAsideTitle">مساحة المساهمين</h2>
+  <ul>
+   <li>أرسل معلومة موثقة عن أي قرية مع مرجعها.</li>
+   <li>يراجعها مدقق مستقل قبل أن تُنشر.</li>
+   <li>تابع قرار كل طلب وسببه من حسابك.</li>
+  </ul>
+ </section>
  <section id="accountSection" class="auth-experience" data-tab-panel="account" data-tab-aliases="loginForm registerForm" tabindex="-1" aria-labelledby="authHeading">
   <div id="authExperience" class="auth-card" aria-busy="true">
    <a class="auth-brand" href="/" aria-label="قريتي — الصفحة الرئيسية">
-    <span class="auth-brand-symbol" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M5 27V13L16 5l11 8v14M3 27h26M12 27V17h8v10"/><path d="M12 11h8"/></svg></span>
+    <span class="brand-mark" aria-hidden="true"></span>
     <span>قريتي<small>معرفةٌ نحفظها معًا</small></span>
    </a>
    <header class="auth-intro">
@@ -107,6 +117,7 @@
   </div>
   <a class="auth-back-link" href="/villages.html">العودة إلى استكشاف القرى <span aria-hidden="true">←</span></a>
  </section>
+ </div>
  <section id="editorSection" class="card" data-tab-panel="edit-request" tabindex="-1" hidden>
   <h2>اقتراح تعديل</h2>
   <p class="notice">لا يُنشر اقتراحك فورًا: يبقى قيد المراجعة حتى يوافق عليه مدقق. أضف فقط ما له مصدر موثوق.</p>

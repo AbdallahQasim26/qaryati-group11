@@ -58,7 +58,7 @@ public class BearerTokenFilter extends OncePerRequestFilter {
      * CORS preflight, which this application never approves, and SameSite=Strict is the second layer.
      */
     private boolean isSameSiteRequest(HttpServletRequest request) {
-        if (request.getHeader(CSRF_HEADER) == null) return false;
+        if (!"1".equals(request.getHeader(CSRF_HEADER))) return false;
         String origin = request.getHeader("Origin");
         if (origin != null) {
             return matchesRequestOrigin(origin, request);
@@ -72,11 +72,19 @@ public class BearerTokenFilter extends OncePerRequestFilter {
 
     private static boolean matchesRequestOrigin(String candidate, HttpServletRequest request) {
         try {
+<<<<<<< HEAD
             URI uri = URI.create(candidate);
             if (uri.getHost() == null || uri.getScheme() == null) {
                 return false;
             }
             int port = uri.getPort() != -1 ? uri.getPort() : ("https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80);
+=======
+            URI uri = URI.create(origin);
+            if (!request.getScheme().equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null
+                    || uri.getUserInfo() != null || !uri.getRawPath().isEmpty()
+                    || uri.getRawQuery() != null || uri.getRawFragment() != null) return false;
+            int port = uri.getPort() != -1 ? uri.getPort() : "https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80;
+>>>>>>> refs/remotes/origin/main
             return request.getServerName().equalsIgnoreCase(uri.getHost()) && request.getServerPort() == port;
         } catch (IllegalArgumentException malformed) {
             return false;

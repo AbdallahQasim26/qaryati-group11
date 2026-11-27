@@ -202,9 +202,10 @@ window.Qaryati = (() => {
         const card = element('article', '', 'card village-card');
         card.append(element('h3', village.nameAr));
         if (village.nameEn) {
-            const english = element('p', village.nameEn, 'english');
-            english.dir = 'ltr';
-            english.style.textAlign = 'right';
+            const english = element('p', '', 'english');
+            const name = element('bdi', village.nameEn);
+            name.lang = 'en';
+            english.append(name);
             card.append(english);
         }
         card.append(element('span', regionLabel(village), 'governorate-tag'));
@@ -491,7 +492,7 @@ window.Qaryati = (() => {
             }
             const signIn = element('a', 'تسجيل الدخول', 'btn outline');
             signIn.href = '/review.html?mode=login#accountSection';
-            const signUp = element('a', 'إنشاء حساب', 'btn outline');
+            const signUp = element('a', 'إنشاء حساب', 'btn');
             signUp.href = '/review.html?mode=register#accountSection';
             for (const link of [signIn, signUp]) {
                 link.setAttribute('aria-disabled', String(state.pending));
@@ -514,8 +515,8 @@ window.Qaryati = (() => {
         const name = element('a', '', 'account-name');
         name.href = '/review.html#accountSection';
         name.dataset.navPage = 'account';
-        name.setAttribute('aria-label', 'حسابي: ' + account.displayName);
-        name.append(element('strong', account.displayName), element('span', ROLE_LABELS[account.role]));
+        // The accessible name is built from the visible text so it always contains what is shown.
+        name.append(element('span', 'حسابي: ', 'visually-hidden'), element('strong', account.displayName), element('span', ' ' + ROLE_LABELS[account.role]));
         const out = element('button', state.pending ? 'جارٍ التنفيذ…' : 'خروج', 'outline');
         out.type = 'button';
         out.id = 'headerLogout';
@@ -535,12 +536,12 @@ window.Qaryati = (() => {
         {href: '/map.html', label: 'خريطة التجمعات'},
         {href: '/compare.html', label: 'مقارنة التجمعات'},
         {href: '/favorites.html', label: 'المفضلة'},
-        {href: '/statistics.html', label: 'الإحصائيات'},
+        {href: '/about.html', label: 'عن قريتي'},
         {href: '/review.html#editorSection', label: 'اقتراح تعديل', roles: ['VISITOR', 'EDITOR', 'VERIFIER', 'ADMIN']},
         {href: '/review.html#reviewSection', label: 'مراجعة الطلبات', roles: ['VERIFIER', 'ADMIN']},
         {href: '/admin.html', label: 'الإدارة', roles: ['ADMIN']},
     ];
-    const SEARCHLESS_PAGES = ['/', '/index.html', '/villages.html'];
+    const SEARCHLESS_PAGES = ['/', '/index.html', '/villages.html', '/map.html'];
     const nav = element('nav', '', 'site-nav');
     nav.id = 'siteNav';
     nav.setAttribute('aria-label', 'التنقل الرئيسي');
@@ -564,7 +565,7 @@ window.Qaryati = (() => {
             if (item.roles && !item.roles.includes(role)) continue;
             const link = element('a', item.label);
             link.href = item.href;
-            link.dataset.navPage = ({'/':'home','/villages.html':'discover','/map.html':'map','/compare.html':'compare','/favorites.html':'favorites','/statistics.html':'statistics','/review.html#accountSection':'account','/review.html#editorSection':'editor','/review.html#reviewSection':'review','/review.html#adminSection':'admin','/admin.html':'admin'})[item.href];
+            link.dataset.navPage = ({'/':'home','/villages.html':'discover','/map.html':'map','/compare.html':'compare','/favorites.html':'favorites','/about.html':'about','/review.html#accountSection':'account','/review.html#editorSection':'editor','/review.html#reviewSection':'review','/review.html#adminSection':'admin','/admin.html':'admin'})[item.href];
             if (isCurrent(item)) link.setAttribute('aria-current', 'page');
             const row = element('li');
             row.append(link);
@@ -578,9 +579,13 @@ window.Qaryati = (() => {
         skip.href = '#' + (document.querySelector('main')?.id || 'main');
         const header = element('header', '', 'site-header');
         const inner = element('div', '', 'site-header-inner');
-        const brand = element('a', 'قريتي', 'brand');
+        const brand = element('a', '', 'brand');
         brand.href = '/';
-        brand.append(element('small', 'منصة التجمعات الفلسطينية'));
+        const mark = element('span', '', 'brand-mark');
+        mark.setAttribute('aria-hidden', 'true');
+        const wordmark = element('span', 'قريتي', 'brand-wordmark');
+        wordmark.append(element('small', 'أطلس التجمعات الفلسطينية'));
+        brand.append(mark, wordmark);
         inner.append(brand);
         if (!SEARCHLESS_PAGES.includes(location.pathname)) {
             const form = element('form', '', 'site-search');
@@ -599,6 +604,7 @@ window.Qaryati = (() => {
         inner.append(accountBox);
         const toggle = element('button', 'القائمة', 'menu-toggle nav-toggle');
         toggle.type = 'button';
+        toggle.setAttribute('aria-label', 'القائمة');
         toggle.setAttribute('aria-expanded', 'false');
         toggle.setAttribute('aria-controls', nav.id);
         const setOpen = open => {
@@ -619,10 +625,21 @@ window.Qaryati = (() => {
         const footer = element('footer', '', 'site-footer');
         const inner = element('div', '', 'site-footer-inner');
         const about = element('div');
-        about.append(element('strong', 'قريتي'), element('p', 'منصة معرفية عن التجمعات الفلسطينية، كل معلومة فيها تُراجع قبل نشرها وتُعرض مع مصدرها.'));
-        const note = element('div');
-        note.append(element('p', 'مشروع جامعي - Group 11'), element('p', 'بيانات الخريطة: OpenStreetMap وOpenFreeMap وOpenMapTiles.'));
-        inner.append(about, note);
+        about.append(element('strong', 'قريتي'), element('p', 'درب القرية: منصة معرفية عن التجمعات الفلسطينية، كل معلومة فيها تُراجع قبل نشرها وتُعرض مع مصدرها.'));
+        const column = (title, links) => {
+            const block = element('nav');
+            block.setAttribute('aria-label', title);
+            const list = element('ul');
+            for (const [text, href] of links) { const row = element('li'); const anchor = element('a', text); anchor.href = href; row.append(anchor); list.append(row); }
+            block.append(element('h2', title), list);
+            return block;
+        };
+        const note = element('div', '', 'footer-note');
+        note.append(element('p', 'مشروع جامعي - Group 11 · بيانات الخريطة: OpenStreetMap وOpenFreeMap وOpenMapTiles · الصور من Wikimedia Commons بتراخيصها المذكورة معها.'));
+        inner.append(about,
+            column('استكشف', [['دليل التجمعات', '/villages.html'], ['الخريطة', '/map.html'], ['مقارنة التجمعات', '/compare.html']]),
+            column('المنصة', [['عن قريتي', '/about.html'], ['كيف تعمل المراجعة', '/about.html#how'], ['ساهم بمعلومة', '/review.html#editorSection'], ['حسابي', '/review.html#accountSection']]),
+            note);
         footer.append(inner);
         document.body.append(footer);
     }
@@ -643,6 +660,15 @@ window.Qaryati = (() => {
 
     const link = (text, href, className) => { const node = element('a', text, className); node.href = href; return node; };
     const sourceLink = (parent, title, url) => { if (title) parent.append(sourceNode(title, url)); };
+    function localityPhoto(locality) {
+        if (locality.nameAr !== 'بتير' || locality.nameEn !== 'Battir' || locality.governorate !== 'Bethlehem') return null;
+        return {
+            src: '/images/battir-terraces.jpg',
+            alt: 'مدرّجات بتير وبيوتها الحجرية',
+            attribution: 'Labour Palestine · 2015',
+            creditUrl: 'https://commons.wikimedia.org/wiki/File:Village_of_Battir.jpg'
+        };
+    }
     return {element, el:element, MISSING, missing:MISSING, governorateLabel, localityTypeLabel, historicalStatusLabel, regionLabel, populationTypeLabel, locationVerified, formatNumber, safeHttpUrl, sourceNode, sourceLink, link,
-        fetchJson, json:fetchJson, showState, toast, favorites, favoriteButton, villageCard, confirmAction, arabicValidation, auth, recent, renderRecent, attachSuggestions};
+        fetchJson, json:fetchJson, showState, toast, favorites, favoriteButton, villageCard, localityPhoto, confirmAction, arabicValidation, auth, recent, renderRecent, attachSuggestions};
 })();

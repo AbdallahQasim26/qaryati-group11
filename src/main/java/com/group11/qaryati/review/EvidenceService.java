@@ -58,7 +58,7 @@ public class EvidenceService {
         return jdbc.query("""
             SELECT s.id,s.title,s.publisher,s.url,s.published_year,r.evidence_note
             FROM edit_requests r JOIN sources s ON s.id=r.evidence_source_id WHERE r.id=?
-            """, (rs,i) -> new EditDtos.Evidence(rs.getLong(1),rs.getString(2),rs.getString(3),
+            """, (rs,_) -> new EditDtos.Evidence(rs.getLong(1),rs.getString(2),rs.getString(3),
                 rs.getString(4),rs.getObject(5,Integer.class),rs.getString(6)),request).stream().findFirst().orElse(null);
     }
     public static String clean(String value) { return com.group11.qaryati.common.InputSanitizer.trimToNull(value); }

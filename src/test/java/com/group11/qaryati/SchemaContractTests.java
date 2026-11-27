@@ -55,7 +55,7 @@ class SchemaContractTests {
                   AND c.table_name <> 'flyway_schema_history'
                 ORDER BY c.table_name, c.ordinal_position
                 """, rs -> {
-                    actual.computeIfAbsent(rs.getString(1), ignored -> new TreeSet<>())
+                    actual.computeIfAbsent(rs.getString(1), _ -> new TreeSet<>())
                             .add(rs.getString(2));
                 });
         assertThat(documented).isEqualTo(actual);
@@ -76,7 +76,7 @@ class SchemaContractTests {
                 JOIN pg_namespace n ON n.oid=child.relnamespace
                 JOIN pg_class parent ON parent.oid=c.confrelid
                 WHERE n.nspname='public' AND c.contype='f'
-                """, (rs, row) -> rs.getString(1) + "->" + rs.getString(2));
+                """, (rs, _) -> rs.getString(1) + "->" + rs.getString(2));
         Map<String, Long> actual = new TreeMap<>();
         relationshipsInDatabase.forEach(edge -> actual.merge(edge, 1L, (left, right) -> left + right));
         assertThat(documented).isEqualTo(actual);

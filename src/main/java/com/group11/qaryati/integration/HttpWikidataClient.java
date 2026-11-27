@@ -118,7 +118,7 @@ public class HttpWikidataClient implements LocalityEvidencePort {
 
         for (int attempt = 0; attempt <= maxRetries; attempt++) {
             CompletableFuture<HttpResponse<byte[]>> pending = client.sendAsync(request,
-                    ignored -> new LimitedBodySubscriber(maxResponseBytes));
+                    _ -> new LimitedBodySubscriber(maxResponseBytes));
             HttpResponse<byte[]> response;
             try {
                 // The deadline includes the complete response body, not just receipt of its headers.

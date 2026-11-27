@@ -21,7 +21,7 @@ public class LandmarkPublicationStrategy extends AbstractFactPublicationStrategy
     private static final List<String> CONFLICT_COLUMNS = List.of("name", "source_id");
     private static final Set<String> NORMALIZED = Set.of("name");
 
-    private static final RowMapper<FactDraft> MAPPER = (rs, i) -> new LandmarkDraft(
+    private static final RowMapper<FactDraft> MAPPER = (rs, _) -> new LandmarkDraft(
             rs.getString("name"),
             rs.getString("category"),
             rs.getString("description")

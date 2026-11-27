@@ -49,6 +49,24 @@ function renderActiveFilters() {
     $('activeFilters').hidden = !chips.length;
 }
 
+async function markVerifiedLocations(params, data, cards, signal) {
+    if (!cards.length) return;
+    const sortedByArabic = params.get('sortBy') === 'nameAr';
+    const query = new URLSearchParams(params);
+    for (const key of ['sortBy', 'page', 'size']) query.delete(key);
+    query.set('limit', sortedByArabic ? String(PAGE_SIZE) : '1000');
+    query.set('offset', sortedByArabic ? String(data.page * PAGE_SIZE) : '0');
+    try {
+        const locations = await fetchJson('/api/v1/villages/map?' + query, {signal});
+        const verified = new Set(locations.villages.filter(Qaryati.locationVerified).map(item => item.id));
+        data.villages.forEach((village, index) => {
+            if (verified.has(village.id)) {
+                cards[index].querySelector('.governorate-tag').after(element('span', 'موقع موثّق', 'location-badge'));
+            }
+        });
+    } catch { /* A map lookup failure gives us no verification to display. */ }
+}
+
 async function loadVillages({moveFocus = false} = {}) {
     clearTimeout(searchTimer);
     searchController?.abort();
@@ -67,7 +85,9 @@ async function loadVillages({moveFocus = false} = {}) {
         // A page number from an old link can lie beyond the results.
         if (!data.villages.length && data.totalElements > 0) { page = 0; return loadVillages(); }
         $('state').replaceChildren();
-        $('cards').replaceChildren(...data.villages.map(villageCard));
+        const cards = data.villages.map(villageCard);
+        $('cards').replaceChildren(...cards);
+        void markVerifiedLocations(params, data, cards, controller.signal);
         $('count').textContent = data.totalElements === 1 ? 'تجمع واحد' : formatNumber(data.totalElements) + ' تجمعات';
         if (!data.totalElements) {
             $('count').textContent = 'لا توجد نتائج';
@@ -95,6 +115,17 @@ $('name').addEventListener('input', () => { clearTimeout(searchTimer); searchTim
 $('governorate').addEventListener('change', restart);
 $('sortBy').addEventListener('change', restart);
 for (const key of ['localityType','historicalStatus','historicalDistrict']) $(key).addEventListener('change',restart);
+/* Cards or compact rows; the choice is a per-browser convenience only. */
+const VIEW_KEY = 'qaryati.directoryView';
+function savedView() { try { return localStorage.getItem(VIEW_KEY) === 'rows' ? 'rows' : 'cards'; } catch { return 'cards'; } }
+function setView(view) {
+    $('cards').classList.toggle('is-list', view === 'rows');
+    $('viewCards').setAttribute('aria-pressed', String(view === 'cards'));
+    $('viewRows').setAttribute('aria-pressed', String(view === 'rows'));
+    try { localStorage.setItem(VIEW_KEY, view); } catch { /* The view still changes for this page. */ }
+}
+$('viewCards').addEventListener('click', () => setView('cards'));
+$('viewRows').addEventListener('click', () => setView('rows'));
 $('clear').addEventListener('click', () => {
     $('name').value = '';
     $('governorate').value = '';
@@ -127,6 +158,7 @@ $('next').addEventListener('click', () => { page++; loadVillages({moveFocus: tru
     })
         .catch(() => { $('filterMessage').textContent = 'تعذر تحميل خيارات المحافظات. يمكنك البحث بالاسم أو إعادة تحميل الصفحة.'; });
     Qaryati.attachSuggestions($('name'));
+    setView(savedView());
     Qaryati.renderRecent($('recent'));
     loadVillages();
 })();

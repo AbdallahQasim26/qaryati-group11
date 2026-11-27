@@ -75,7 +75,7 @@ public class SourceProvenanceService {
         long total = jdbc.queryForObject(REPORT + " SELECT count(*) FROM report" + where, Long.class, args.toArray());
         args.add(size); args.add((long) page * size);
         var rows = jdbc.query(REPORT + " SELECT report.*, (" + usageSum() + ") AS usage FROM report" + where
-                + " ORDER BY id LIMIT ? OFFSET ?", (rs, i) -> new SourceSummary(rs.getLong("id"), rs.getString("title"),
+                + " ORDER BY id LIMIT ? OFFSET ?", (rs, _) -> new SourceSummary(rs.getLong("id"), rs.getString("title"),
                 rs.getString("publisher"), rs.getString("url"), rs.getObject("published_year", Integer.class),
                 rs.getString("source_type"), rs.getString("provenance_level"), issues(rs.getArray("issues")),
                 rs.getLong("usage")), args.toArray());
@@ -177,7 +177,7 @@ public class SourceProvenanceService {
     }
     private static String clean(String value) { return com.group11.qaryati.common.InputSanitizer.trimToNull(value); }
 
-    private static final RowMapper<ClassificationChange> CHANGE_MAPPER = (rs, i) -> new ClassificationChange(rs.getLong("id"),
+    private static final RowMapper<ClassificationChange> CHANGE_MAPPER = (rs, _) -> new ClassificationChange(rs.getLong("id"),
             rs.getString("previous_type"), rs.getString("previous_level"), rs.getString("new_type"), rs.getString("new_level"),
             rs.getString("reason"), new Person(rs.getLong("changed_by"), rs.getString("display_name")),
             rs.getObject("changed_at", OffsetDateTime.class));

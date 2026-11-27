@@ -3,56 +3,100 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>قريتي | منصة المدن والبلدات والقرى الفلسطينية</title>
-<meta name="description" content="قريتي منصة معرفية عن القرى الفلسطينية: أسماؤها ومواقعها وتاريخها وسكانها، مع مصادر معروضة.">
-<link rel="stylesheet" href="/css/site.css">
+<title>قريتي | درب القرية الفلسطينية</title>
+<meta name="description" content="قريتي منصة معرفية عن المدن والبلدات والقرى الفلسطينية: أسماؤها ومواقعها وتاريخها وسكانها، مع مصدر معروض لكل معلومة.">
+<link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/darb.css">
 <script src="/js/home.js" defer></script>
 </head>
 <body data-page="home">
 <script src="/js/site.js"></script>
-<main id="main">
- <section class="hero" aria-labelledby="welcome">
-  <div>
-   <p class="eyebrow">منصة معرفية عن القرى الفلسطينية</p>
-   <h1 id="welcome">لكل قرية ذاكرة، ولكل معلومة مصدر</h1>
-   <p class="hero-lead">تعرّف على أسماء المدن والبلدات والقرى ومواقعها وتاريخها وسكانها، وقارن بينها، مع مصدر معروض لما تقرؤه.</p>
-   <form class="hero-search" action="/villages.html" role="search">
-    <label class="visually-hidden" for="heroSearch">اسم القرية بالعربية أو الإنجليزية</label>
-    <input id="heroSearch" name="name" type="search" placeholder="ابحث باسم القرية بالعربية أو الإنجليزية" autocomplete="off">
-    <button>بحث</button>
-   </form>
-   <div class="actions"><a class="btn" href="/villages.html">استكشف المدن والقرى</a><a class="btn secondary" href="/map.html">افتح الخريطة</a></div>
-   <nav class="chips" aria-label="اكتشف حسب نوع التجمع"><a class="chip" href="/villages.html?localityType=CITY">المدن</a><a class="chip" href="/villages.html?localityType=TOWN">البلدات</a><a class="chip" href="/villages.html?localityType=VILLAGE">القرى</a><a class="chip" href="/villages.html?historicalStatus=DEPOPULATED">القرى المهجّرة</a></nav>
+<main id="main" class="wide">
+ <section class="home-hero" aria-labelledby="welcome">
+  <div class="container">
+   <div class="hero-copy">
+    <p class="kicker">دليل التجمعات الفلسطينية</p>
+    <h1 id="welcome">فلسطين،<br><span>قريةً قرية.</span></h1>
+    <p class="hero-lead">ابدأ باسم تعرفه، وتتبّع تاريخ المكان وأهله ومعالمه في سجلات قريتي ومصادرها.</p>
+    <form class="hero-search" action="/villages.html" role="search">
+     <label class="visually-hidden" for="heroSearch">اسم القرية بالعربية أو الإنجليزية</label>
+     <input id="heroSearch" name="name" type="search" placeholder="ابحث باسم القرية بالعربية أو الإنجليزية" autocomplete="off">
+     <button type="submit">بحث</button>
+    </form>
+    <nav class="chips" aria-label="اكتشف حسب نوع التجمع"><a class="chip" href="/villages.html?localityType=CITY">المدن</a><a class="chip" href="/villages.html?localityType=TOWN">البلدات</a><a class="chip" href="/villages.html?localityType=VILLAGE">القرى</a><a class="chip" href="/villages.html?historicalStatus=DEPOPULATED">القرى المهجّرة</a></nav>
+    <div class="actions hero-links"><a class="text-link" href="/map.html">استكشف على الخريطة</a></div>
+   </div>
+   <figure class="hero-plate">
+    <img class="hero-photo" src="/images/battir-terraces.jpg" alt="بيوت بتير الحجرية ومدرّجاتها الزراعية" width="1280" height="850" fetchpriority="high">
+    <figcaption><strong>مدرّجات بتير</strong><span>2015 · Labour Palestine · <a href="https://commons.wikimedia.org/wiki/File:Village_of_Battir.jpg" rel="noopener noreferrer" target="_blank" lang="en" dir="ltr">CC BY 2.0</a></span></figcaption>
+   </figure>
   </div>
+ </section>
+
+ <div class="container">
   <section id="summary" class="hero-figures" aria-labelledby="summaryHeading" hidden>
-   <h2 id="summaryHeading">المسجل في قريتي حتى الآن</h2>
+   <div><h2 id="summaryHeading">أرقام من الأرشيف</h2><a href="/about.html#how">كيف نوثّق البيانات</a></div>
    <dl id="summaryTiles" class="tiles"></dl>
-   <p>أرقام قاعدة بيانات المنصة، وتغطية جزئية للتجمعات الفلسطينية.</p>
   </section>
- </section>
+  <section id="recent" aria-labelledby="recentHeading" hidden>
+   <h2 id="recentHeading" class="section-heading">شاهدتها مؤخرًا</h2>
+   <ul class="recent-list"></ul>
+  </section>
 
- <section id="recent" aria-labelledby="recentHeading" hidden>
-  <h2 id="recentHeading" class="section-heading">شاهدتها مؤخرًا</h2>
-  <ul class="recent-list"></ul>
- </section>
+  <section id="governorates" class="section-block" aria-labelledby="governoratesHeading" hidden>
+   <div class="section-intro"><p class="kicker">تصفّح بحسب المكان</p><h2 id="governoratesHeading">محافظات في الدليل</h2><p>اختر محافظة لعرض تجمعاتها المسجلة في قريتي.</p></div>
+   <ul id="governorateGrid" class="gov-grid"></ul>
+  </section>
+ </div>
 
- <section id="discover" aria-labelledby="discoverHeading">
-  <div class="heading"><h2 id="discoverHeading">من دليل القرى</h2><span><span id="count" class="muted"></span> · <a href="/villages.html">كل القرى والبحث المتقدم</a></span></div>
-  <div id="state"></div>
-  <div id="cards" class="cards" aria-busy="true"></div>
- </section>
-
- <section aria-labelledby="featuresHeading">
-  <h2 id="featuresHeading" class="section-heading">ماذا يمكنك أن تفعل؟</h2>
-  <div class="feature-grid">
-   <a class="feature" href="/map.html"><h3>خريطة القرى</h3><p>شاهد المواقع الموثقة والقرى القريبة من كل قرية.</p></a>
-   <a class="feature" href="/compare.html"><h3>مقارنة القرى</h3><p>ضع قريتين جنبًا إلى جنب، مع سنة كل رقم ومصدره.</p></a>
-   <a class="feature" href="/favorites.html"><h3>المفضلة</h3><p>احفظ القرى التي تهمك في هذا المتصفح.</p></a>
-   <a class="feature" href="/statistics.html"><h3>الإحصائيات</h3><p>اطّلع على ما تغطيه بيانات المنصة وما ينقصها.</p></a>
-   <a class="feature" href="/review.html#editorSection"><h3>اقتراح تعديل</h3><p>أضف معلومة موثقة أو صحّحها، ويراجعها مدقق قبل نشرها.</p></a>
-   <a class="feature" href="/review.html#accountSection"><h3>حسابي</h3><p>سجّل الدخول وتابع طلباتك وقرارات مراجعتها.</p></a>
+ <section id="discover" class="section-block collection" aria-labelledby="discoverHeading">
+  <div class="container">
+   <div class="collection-head">
+    <div><p class="kicker">درب القرية</p><h2 id="discoverHeading">من ملفات الدليل</h2><p id="count" class="muted"></p></div>
+    <a class="text-link" href="/villages.html">تصفّح الدليل الكامل</a>
+   </div>
+   <div id="state"></div>
+   <div id="cards" class="cards" aria-busy="true"></div>
   </div>
  </section>
+
+ <section class="section-block tinted" aria-labelledby="missionHeading">
+  <div class="container mission">
+   <div>
+    <p class="kicker">لماذا قريتي</p>
+    <h2 id="missionHeading">نحفظ ما يمكن إثباته، ونقول بوضوح ما لم يُوثَّق بعد</h2>
+    <p class="lede">قريتي مشروع جامعي يجمع المعرفة عن المدن والبلدات والقرى الفلسطينية في مكان واحد، ويضع المصدر بجانب كل معلومة.</p>
+    <ul class="pillar-list">
+     <li><div><strong>المصدر أولًا</strong><span>لا تُنشر معلومة دون مرجع يمكن الرجوع إليه.</span></div></li>
+     <li><div><strong>مراجعة بشرية</strong><span>كل إضافة أو تصحيح يمر على مدقق مستقل قبل النشر.</span></div></li>
+     <li><div><strong>صراحة في النقص</strong><span>الفراغ يبقى فراغًا، ولا نملؤه بأرقام أو قصص غير موثقة.</span></div></li>
+    </ul>
+    <p><a class="btn outline" href="/about.html">عن المنصة وطريقة التوثيق</a></p>
+   </div>
+   <figure>
+    <img src="/images/olive-harvest-jenin.jpg" alt="عائلة فلسطينية تقطف الزيتون بالطرق التقليدية في منطقة جنين" width="1280" height="853" loading="lazy">
+    <figcaption>قطاف الزيتون في منطقة جنين، تشرين الثاني 2015 · TrickyH · <a href="https://commons.wikimedia.org/wiki/File:Palestinian_farmers_harvesting_olives,_November_2015.jpg" rel="noopener noreferrer" target="_blank" lang="en" dir="ltr">CC BY-SA 3.0</a></figcaption>
+   </figure>
+  </div>
+ </section>
+
+ <div class="container section-block">
+  <section aria-labelledby="featuresHeading">
+   <div class="section-intro"><h2 id="featuresHeading">ماذا يمكنك أن تفعل؟</h2></div>
+   <div class="feature-grid">
+    <a class="feature" href="/map.html"><h3>خريطة القرى</h3><p>شاهد المواقع الموثقة والقرى القريبة من كل قرية.</p></a>
+    <a class="feature" href="/compare.html"><h3>مقارنة القرى</h3><p>ضع قريتين جنبًا إلى جنب، مع سنة كل رقم ومصدره.</p></a>
+    <a class="feature" href="/favorites.html"><h3>المفضلة</h3><p>احفظ القرى التي تهمك في هذا المتصفح.</p></a>
+    <a class="feature" href="/review.html#editorSection"><h3>اقتراح تعديل</h3><p>أضف معلومة موثقة أو صحّحها، ويراجعها مدقق قبل نشرها.</p></a>
+    <a class="feature" href="/review.html#accountSection"><h3>حسابي</h3><p>سجّل الدخول وتابع طلباتك وقرارات مراجعتها.</p></a>
+   </div>
+  </section>
+  <section class="section-block" aria-labelledby="contributeHeading">
+   <div class="contribute-band">
+    <div><h2 id="contributeHeading">تعرف معلومة موثقة عن قريتك؟</h2><p>أرسلها مع مصدرها. يراجعها مدقق مستقل، وتُنشر باسم مرجعها لا باسم ناقلها.</p></div>
+    <div class="actions"><a class="btn gold" href="/review.html?mode=register#accountSection">أنشئ حسابًا للمساهمة</a><a class="btn ghost-light" href="/about.html#how">كيف تعمل المراجعة</a></div>
+   </div>
+  </section>
+ </div>
 </main>
 </body>
 </html>

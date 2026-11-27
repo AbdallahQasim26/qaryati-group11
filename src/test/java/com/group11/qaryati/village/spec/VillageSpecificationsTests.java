@@ -6,11 +6,16 @@ import com.group11.qaryati.village.Village;
 import com.group11.qaryati.village.details.VillageName;
 import jakarta.persistence.criteria.*;
 import jakarta.persistence.metamodel.Attribute;
+import org.hibernate.query.criteria.HibernateCriteriaBuilder;
+import org.hibernate.query.criteria.JpaFunction;
+import org.hibernate.query.criteria.JpaPredicate;
+import org.hibernate.query.criteria.JpaSubQuery;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.data.jpa.domain.Specification;
 
-import java.util.Collections;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -35,10 +40,12 @@ class VillageSpecificationsTests {
 
         CriteriaBuilder cb = mock(CriteriaBuilder.class);
         Predicate conj = mock(Predicate.class);
+        Root<Village> root = mock();
+        CriteriaQuery<?> query = mock();
         when(cb.conjunction()).thenReturn(conj);
 
-        assertThat(specNull.toPredicate(mock(Root.class), mock(CriteriaQuery.class), cb)).isSameAs(conj);
-        assertThat(specBlank.toPredicate(mock(Root.class), mock(CriteriaQuery.class), cb)).isSameAs(conj);
+        assertThat(specNull.toPredicate(root, query, cb)).isSameAs(conj);
+        assertThat(specBlank.toPredicate(root, query, cb)).isSameAs(conj);
     }
 
     @Test
@@ -50,49 +57,51 @@ class VillageSpecificationsTests {
     }
 
     @Test
-    @DisplayName("withNormalizedName constructs compound predicate for Arabic, English, and alias subquery")
-    @SuppressWarnings("unchecked")
+    @DisplayName("withNormalizedName matches candidate IDs from canonical and alternative names")
     void normalizedNameConstructsCompoundPredicate() {
-        Specification<Village> spec = VillageSpecifications.withNormalizedName("Salfit", "CONTAINS");
+        Specification<Village> spec = VillageSpecifications.withNormalizedName("Salfit historical", "CONTAINS");
         assertThat(spec).isNotNull();
 
-        Root<Village> root = mock(Root.class);
-        CriteriaQuery<?> query = mock(CriteriaQuery.class);
-        CriteriaBuilder cb = mock(CriteriaBuilder.class);
-        Subquery<Long> subquery = mock(Subquery.class);
-        Root<VillageName> aliasRoot = mock(Root.class);
-        Path<Object> nameArPath = mock(Path.class);
-        Path<Object> nameEnPath = mock(Path.class);
-        Path<Object> idPath = mock(Path.class);
-        Path<Object> villagePath = mock(Path.class);
-        Path<Object> villageIdPath = mock(Path.class);
-        Path<Object> aliasNamePath = mock(Path.class);
-        Expression<String> funcExpr = mock(Expression.class);
-        Predicate likePred = mock(Predicate.class);
+        Root<Village> root = mock();
+        CriteriaQuery<?> query = mock();
+        HibernateCriteriaBuilder cb = mock(HibernateCriteriaBuilder.class);
+        Subquery<Long> subquery = mock();
+        Subquery<Long> canonical = mock();
+        JpaSubQuery<Long> union = mock();
+        Root<VillageName> aliasRoot = mock();
+        Path<String> nameArPath = mock();
+        Path<String> nameEnPath = mock();
+        Path<Long> idPath = mock();
+        Path<Village> villagePath = mock();
+        Path<Long> villageIdPath = mock();
+        Path<String> aliasNamePath = mock();
+        JpaFunction<String> funcExpr = mock();
+        JpaPredicate likePred = mock(JpaPredicate.class);
         Predicate inPred = mock(Predicate.class);
-        Predicate orPred = mock(Predicate.class);
-
-        when(query.subquery(Long.class)).thenReturn(subquery);
+        when(query.subquery(Long.class)).thenReturn(subquery).thenReturn(canonical);
         when(subquery.from(VillageName.class)).thenReturn(aliasRoot);
         when(subquery.select(any())).thenReturn(subquery);
         when(subquery.where(any(Predicate.class))).thenReturn(subquery);
 
-        when(aliasRoot.get("village")).thenReturn((Path) villagePath);
-        when(villagePath.get("id")).thenReturn((Path) villageIdPath);
-        when(aliasRoot.get("name")).thenReturn((Path) aliasNamePath);
+        when(aliasRoot.<Village>get("village")).thenReturn(villagePath);
+        when(villagePath.<Long>get("id")).thenReturn(villageIdPath);
+        when(aliasRoot.<String>get("name")).thenReturn(aliasNamePath);
 
-        when(root.get("nameAr")).thenReturn((Path) nameArPath);
-        when(root.get("nameEn")).thenReturn((Path) nameEnPath);
-        when(root.get("id")).thenReturn((Path) idPath);
-        when(idPath.in(eq(subquery))).thenReturn(inPred);
+        when(root.<String>get("nameAr")).thenReturn(nameArPath);
+        when(root.<String>get("nameEn")).thenReturn(nameEnPath);
+        when(root.<Long>get("id")).thenReturn(idPath);
+        when(canonical.from(Village.class)).thenReturn(root);
+        when(canonical.select(any())).thenReturn(canonical);
+        when(canonical.where(any(Predicate.class))).thenReturn(canonical);
+        when(cb.union(false, canonical, canonical, subquery)).thenReturn(union);
+        when(idPath.in(eq(union))).thenReturn(inPred);
 
         when(cb.function(eq("qaryati_search_normalize"), eq(String.class), any())).thenReturn(funcExpr);
         when(cb.like(any(), anyString(), eq('!'))).thenReturn(likePred);
-        when(cb.or(any(), any(), any())).thenReturn(orPred);
-
         Predicate result = spec.toPredicate(root, query, cb);
-        assertThat(result).isSameAs(orPred);
-        verify(cb).or(likePred, likePred, inPred);
+        assertThat(result).isSameAs(inPred);
+        verify(cb).union(false, canonical, canonical, subquery);
+        verify(cb, times(3)).like(funcExpr, "%salfit historical%", '!');
     }
 
     @Test
@@ -101,27 +110,30 @@ class VillageSpecificationsTests {
         Specification<Village> spec = VillageSpecifications.withGovernorate("   ");
         CriteriaBuilder cb = mock(CriteriaBuilder.class);
         Predicate conj = mock(Predicate.class);
+        Root<Village> root = mock();
+        CriteriaQuery<?> query = mock();
         when(cb.conjunction()).thenReturn(conj);
 
-        assertThat(spec.toPredicate(mock(Root.class), mock(CriteriaQuery.class), cb)).isSameAs(conj);
+        assertThat(spec.toPredicate(root, query, cb)).isSameAs(conj);
     }
 
     @Test
     @DisplayName("withGovernorate constructs region key equality predicate")
-    @SuppressWarnings("unchecked")
     void governorateConstructsRegionKeyPredicate() {
         Specification<Village> spec = VillageSpecifications.withGovernorate("Nablus");
-        Root<Village> root = mock(Root.class);
-        CriteriaQuery<?> query = mock(CriteriaQuery.class);
+        Root<Village> root = mock();
+        CriteriaQuery<?> query = mock();
         CriteriaBuilder cb = mock(CriteriaBuilder.class);
-        Path<Object> govPath = mock(Path.class);
-        Expression<String> funcExpr1 = mock(Expression.class);
-        Expression<String> funcExpr2 = mock(Expression.class);
+        Path<String> govPath = mock();
+        Expression<String> governorateLiteral = mock();
+        Expression<String> funcExpr1 = mock();
+        Expression<String> funcExpr2 = mock();
         Predicate eqPred = mock(Predicate.class);
 
-        when(root.get("governorate")).thenReturn((Path) govPath);
-        when(cb.literal("Nablus")).thenReturn(mock(Expression.class));
-        when(cb.function(eq("qaryati_region_key"), eq(String.class), any())).thenReturn(funcExpr1, funcExpr2);
+        when(root.<String>get("governorate")).thenReturn(govPath);
+        when(cb.literal("Nablus")).thenReturn(governorateLiteral);
+        when(cb.function("qaryati_region_key", String.class, govPath)).thenReturn(funcExpr1);
+        when(cb.function("qaryati_region_key", String.class, governorateLiteral)).thenReturn(funcExpr2);
         when(cb.equal(funcExpr1, funcExpr2)).thenReturn(eqPred);
 
         Predicate result = spec.toPredicate(root, query, cb);
@@ -130,23 +142,25 @@ class VillageSpecificationsTests {
 
     @Test
     @DisplayName("withHistoricalDistrict constructs locality join and region key predicate")
-    @SuppressWarnings("unchecked")
     void historicalDistrictConstructsLocalityJoinPredicate() {
         Specification<Village> spec = VillageSpecifications.withHistoricalDistrict("Ramle");
-        Root<Village> root = mock(Root.class);
-        CriteriaQuery<?> query = mock(CriteriaQuery.class);
+        Root<Village> root = mock();
+        CriteriaQuery<?> query = mock();
         CriteriaBuilder cb = mock(CriteriaBuilder.class);
-        Join<Village, LocalityMetadata> localityJoin = mock(Join.class);
-        Path<Object> districtPath = mock(Path.class);
-        Expression<String> funcExpr = mock(Expression.class);
+        Join<Village, LocalityMetadata> localityJoin = mock();
+        Path<String> districtPath = mock();
+        Expression<String> districtLiteral = mock();
+        Expression<String> districtKey = mock();
+        Expression<String> expectedKey = mock();
         Predicate eqPred = mock(Predicate.class);
 
-        when(root.getJoins()).thenReturn(Collections.emptySet());
-        when(root.<Village, LocalityMetadata>join(eq("locality"), eq(JoinType.LEFT))).thenReturn(localityJoin);
-        when(localityJoin.get("historicalDistrict")).thenReturn((Path) districtPath);
-        when(cb.literal("Ramle")).thenReturn(mock(Expression.class));
-        when(cb.function(eq("qaryati_region_key"), eq(String.class), any())).thenReturn(funcExpr);
-        when(cb.equal(any(), any())).thenReturn(eqPred);
+        when(root.getJoins()).thenReturn(Set.of());
+        when(root.<Village, LocalityMetadata>join("locality", JoinType.LEFT)).thenReturn(localityJoin);
+        when(localityJoin.<String>get("historicalDistrict")).thenReturn(districtPath);
+        when(cb.literal("Ramle")).thenReturn(districtLiteral);
+        when(cb.function("qaryati_region_key", String.class, districtPath)).thenReturn(districtKey);
+        when(cb.function("qaryati_region_key", String.class, districtLiteral)).thenReturn(expectedKey);
+        when(cb.equal(districtKey, expectedKey)).thenReturn(eqPred);
 
         Predicate result = spec.toPredicate(root, query, cb);
         assertThat(result).isSameAs(eqPred);
@@ -154,20 +168,19 @@ class VillageSpecificationsTests {
 
     @Test
     @DisplayName("withLocalityType constructs equality predicate and reuses existing join")
-    @SuppressWarnings("unchecked")
     void localityTypeReusesExistingJoin() {
         Specification<Village> spec = VillageSpecifications.withLocalityType("VILLAGE");
-        Root<Village> root = mock(Root.class);
-        CriteriaQuery<?> query = mock(CriteriaQuery.class);
+        Root<Village> root = mock();
+        CriteriaQuery<?> query = mock();
         CriteriaBuilder cb = mock(CriteriaBuilder.class);
-        Join<Village, LocalityMetadata> existingJoin = mock(Join.class);
-        Attribute attr = mock(Attribute.class);
+        Join<Village, LocalityMetadata> existingJoin = mock();
+        Attribute<Village, LocalityMetadata> attr = mock();
         when(attr.getName()).thenReturn("locality");
-        when(existingJoin.getAttribute()).thenReturn(attr);
-        when(root.getJoins()).thenReturn((java.util.Set) Collections.singleton(existingJoin));
+        Mockito.<Attribute<? super Village, ?>>when(existingJoin.getAttribute()).thenReturn(attr);
+        when(root.getJoins()).thenReturn(Set.of(existingJoin));
 
-        Path<Object> typePath = mock(Path.class);
-        when(existingJoin.get("localityType")).thenReturn((Path) typePath);
+        Path<String> typePath = mock();
+        when(existingJoin.<String>get("localityType")).thenReturn(typePath);
         Predicate eqPred = mock(Predicate.class);
         when(cb.equal(typePath, "VILLAGE")).thenReturn(eqPred);
 
@@ -178,21 +191,20 @@ class VillageSpecificationsTests {
 
     @Test
     @DisplayName("withHistoricalStatus coalesces null metadata to UNKNOWN")
-    @SuppressWarnings("unchecked")
     void historicalStatusCoalescesToUnknown() {
         Specification<Village> spec = VillageSpecifications.withHistoricalStatus("DEPOPULATED");
-        Root<Village> root = mock(Root.class);
-        CriteriaQuery<?> query = mock(CriteriaQuery.class);
+        Root<Village> root = mock();
+        CriteriaQuery<?> query = mock();
         CriteriaBuilder cb = mock(CriteriaBuilder.class);
-        Join<Village, LocalityMetadata> localityJoin = mock(Join.class);
-        Path<Object> statusPath = mock(Path.class);
-        Expression<String> coalesceExpr = mock(Expression.class);
+        Join<Village, LocalityMetadata> localityJoin = mock();
+        Path<String> statusPath = mock();
+        Expression<String> coalesceExpr = mock();
         Predicate eqPred = mock(Predicate.class);
 
-        when(root.getJoins()).thenReturn(Collections.emptySet());
-        when(root.<Village, LocalityMetadata>join(eq("locality"), eq(JoinType.LEFT))).thenReturn(localityJoin);
-        when(localityJoin.get("historicalStatus")).thenReturn((Path) statusPath);
-        when(cb.coalesce(any(), eq("UNKNOWN"))).thenReturn(coalesceExpr);
+        when(root.getJoins()).thenReturn(Set.of());
+        when(root.<Village, LocalityMetadata>join("locality", JoinType.LEFT)).thenReturn(localityJoin);
+        when(localityJoin.<String>get("historicalStatus")).thenReturn(statusPath);
+        when(cb.coalesce(statusPath, "UNKNOWN")).thenReturn(coalesceExpr);
         when(cb.equal(coalesceExpr, "DEPOPULATED")).thenReturn(eqPred);
 
         Predicate result = spec.toPredicate(root, query, cb);

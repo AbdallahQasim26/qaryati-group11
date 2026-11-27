@@ -15,8 +15,10 @@ import {authChecks, expectedAuthResponse} from './auth-browser-checks.mjs';
 import {communityChecks} from './community-browser-checks.mjs';
 import {adminChecks} from './admin-browser-checks.mjs';
 import {openSection,tabChecks} from './tab-browser-checks.mjs';
+import {academicApiChecks} from './academic-api-checks.mjs';
 
 const workspace = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const demoOnly = process.argv.includes('--academic-demo');
 const driver = join(workspace, 'target/browser-qa/node_modules/playwright/index.mjs');
 const database = process.env.QARYATI_TEST_DB_URL || '';
 const dataDirectory = process.env.QARYATI_TEST_DATA_DIR || '';
@@ -25,11 +27,11 @@ if (!/^jdbc:postgresql:\/\/127\.0\.0\.1:\d+\/qaryati_test_db$/.test(database)
         || !/^[a-f0-9]{32}$/.test(runId)
         || resolve(dataDirectory) !== resolve(workspace, 'target', 'postgres-test-' + runId, 'data')
         || readFileSync(join(dirname(dataDirectory), 'test-run.id'), 'ascii').trim() !== runId) {
-    throw Error('Use scripts/test-local.ps1 -BrowserTests; arbitrary database targets are refused.');
+    throw Error('Use scripts/test-local.ps1 with -BrowserTests or -AcademicDemo to create an isolated database.');
 }
-if (!existsSync(driver)) throw Error('Install the optional Playwright driver under target/browser-qa first.');
-const {chromium} = await import(pathToFileURL(driver).href);
-const results = join(workspace, 'target/browser-results'); mkdirSync(join(results, 'design'), {recursive:true});
+if (!demoOnly && !existsSync(driver)) throw Error('Install the optional Playwright driver under target/browser-qa first.');
+const results = join(workspace, demoOnly ? 'target/academic-demo' : 'target/browser-results');
+mkdirSync(demoOnly ? results : join(results, 'design'), {recursive:true});
 const requestedPort=Number(process.env.QARYATI_BROWSER_PORT || 0);
 assert.ok(Number.isInteger(requestedPort) && requestedPort>=0 && requestedPort<=65535,'Invalid browser test port');
 async function reservePort(value) {
@@ -81,11 +83,10 @@ async function api(path, method='GET', body, token) {
 }
 async function newPage({allowTiles = false} = {}) {
     const context = await browser.newContext({viewport:{width:1280,height:900},locale:'ar',serviceWorkers:'block'});
-    // The test never navigates to external destinations or uses a real browser profile.
-    await context.route('**/*', route => {
-        const url = new URL(route.request().url());
-        return url.origin === base || (allowTiles && url.origin === 'https://tiles.openfreemap.org') ? route.continue() : route.abort();
-    });
+    // The live tile check uses normal browser caching and attribution requests.
+    // Every other check runs with external services blocked.
+    if (!allowTiles) await context.route('**/*', route =>
+        new URL(route.request().url()).origin === base ? route.continue() : route.abort());
     const page = await context.newPage(); page.setDefaultTimeout(15000);
     page.on('pageerror', () => runtimeErrors.push(phase));
     page.on('console', message => { if (message.type() === 'error' && !message.text().startsWith('Failed to load resource:')) unexpectedConsole.push(phase); });
@@ -102,16 +103,24 @@ async function newPage({allowTiles = false} = {}) {
     });
     return page;
 }
-async function assertPopupOnSelectedMarker(page) {
-    await pause(800); // Let any pan or zoom animation finish before measuring.
-    const marker = await page.locator('.leaflet-marker-icon.is-selected').boundingBox();
-    const tip = await page.locator('.leaflet-popup-tip-container').boundingBox();
-    const popup = await page.locator('.leaflet-popup').boundingBox();
-    const frame = await page.locator('#map').boundingBox();
-    assert.ok(Math.abs((tip.x + tip.width / 2) - (marker.x + marker.width / 2)) < 8, 'Popup is horizontally away from its marker');
-    assert.ok(Math.abs((tip.y + tip.height) - marker.y) < 20, 'Popup is vertically away from its marker');
-    assert.ok(popup.y >= frame.y && popup.x >= frame.x && popup.x + popup.width <= frame.x + frame.width, 'Popup is clipped by the map');
-    assert.ok(marker.y + marker.height <= frame.y + frame.height, 'Selected marker is outside the map');
+const localityCount = page => page.locator('#map [data-locality-count]').evaluateAll(nodes =>
+    nodes.reduce((sum, node) => sum + Number(node.dataset.localityCount), 0));
+async function assertSelectionVisible(page, requireBoundary = false) {
+    await pause(800); // Let the camera animation finish before measuring.
+    const obstruction = await page.evaluate(requireBoundary => {
+        const box = node => node.getBoundingClientRect().toJSON();
+        const frame = box(document.querySelector('#map'));
+        const overlays = [...document.querySelectorAll('#mapToolbar > *, #mapSide, #details')].map(box)
+            .filter(rect => rect.height && rect.width);
+        const features = [...document.querySelectorAll('.locality-marker-icon.is-selected, .locality-boundary')].map(box);
+        const clear = features.length >= (requireBoundary ? 2 : 1) && features.every(rect =>
+            rect.left >= frame.left && rect.right <= frame.right && rect.top >= frame.top && rect.bottom <= frame.bottom
+            && overlays.every(overlay => rect.right <= overlay.left || rect.left >= overlay.right
+                || rect.bottom <= overlay.top || rect.top >= overlay.bottom));
+        return clear ? null : {frame, overlaps:overlays, features};
+    }, requireBoundary);
+    assert.equal(obstruction, null, 'Selected pin or boundary is outside the unobstructed map at ' + page.viewportSize().width
+        + 'px: ' + JSON.stringify(obstruction));
 }
 async function login(page, email) {
     await page.goto(base + '/review.html');
@@ -208,6 +217,30 @@ try {
         await pause(200);
     }
     assert.ok(ready, 'Application startup timeout');
+    if (demoOnly) {
+        await academicApiChecks({base, check, runId, adminEmail, password, report: console.log});
+        console.log('ACADEMIC DEMO VERIFIED: disposable PostgreSQL and loopback HTTP.');
+    } else {
+        await runBrowserSuite();
+    }
+} catch (error) {
+    // Avoid dumping driver call logs, request bodies, passwords or tokens on failure.
+    console.error('Verification failed during: ' + phase + ' (' + error.name + '). Inspect the local test code/artifacts.');
+    // Assertion messages are written in this file and carry no request data.
+    if (error.code === 'ERR_ASSERTION') console.error(error.message.slice(0, 1000));
+    if (error.code === 'QARYATI_CHECK_TIMEOUT') console.error(error.message);
+    const location = error.stack?.split('\n').find(line => /(?:browser-(?:checks|smoke)|academic-api-checks)\.mjs:/.test(line));
+    if (location) console.error(location.trim());
+    if (unexpectedResponses.length) console.error('Unexpected resource responses: ' + JSON.stringify(unexpectedResponses));
+    process.exitCode = 1;
+} finally {
+    if (browser) await browser.close();
+    if (app.exitCode === null) { const closed = once(app, 'exit'); app.kill(); await closed; }
+    appLog.end();
+}
+
+async function runBrowserSuite() {
+    const {chromium} = await import(pathToFileURL(driver).href);
     browser = await chromium.launch({channel:process.env.QARYATI_BROWSER_CHANNEL || 'msedge',headless:true,chromiumSandbox:true});
     if(!authOnly&&!communityOnly) {
     const publicPage = await newPage();
@@ -253,11 +286,11 @@ try {
     await check('homepage and navigation reach every feature', async () => {
         await sitePage.goto(base);
         assert.equal(await sitePage.locator('h1').count(), 1);
-        assert.deepEqual(await navLabels(sitePage), ['الرئيسية','استكشف التجمعات','خريطة التجمعات','مقارنة التجمعات','المفضلة','الإحصائيات']);
+        assert.deepEqual(await navLabels(sitePage), ['الرئيسية','استكشف التجمعات','خريطة التجمعات','مقارنة التجمعات','المفضلة','عن قريتي']);
         assert.equal(await sitePage.locator('#siteNav a[aria-current=page]').textContent(), 'الرئيسية');
         await until(() => sitePage.locator('#summaryTiles .tile').first().isVisible(), 'Home statistics');
         assert.ok((await sitePage.locator('#summaryTiles').textContent()).includes('5'));
-        for (const [label, heading] of [['استكشف التجمعات','استكشف المدن والبلدات والقرى'],['خريطة التجمعات','خريطة التجمعات الفلسطينية'],['مقارنة التجمعات','مقارنة التجمعات الفلسطينية'],['المفضلة','التجمعات المفضلة'],['الإحصائيات','إحصائيات التجمعات الفلسطينية']]) {
+        for (const [label, heading] of [['استكشف التجمعات','استكشف المدن والبلدات والقرى'],['خريطة التجمعات','خريطة التجمعات الفلسطينية'],['مقارنة التجمعات','مقارنة التجمعات الفلسطينية'],['المفضلة','التجمعات المفضلة'],['عن قريتي','ذاكرة المكان كما ترويها مصادره']]) {
             await sitePage.goto(base);
             await sitePage.locator('#siteNav').getByRole('link', {name:label}).click();
             await until(async () => (await sitePage.locator('h1').textContent()) === heading, 'Navigation to ' + label);
@@ -271,9 +304,43 @@ try {
         await sitePage.waitForURL('**/villages.html?name=battir');
         await until(async () => await sitePage.locator('.village-card').count() === 1, 'Home search results');
         assert.equal(await sitePage.locator('#name').inputValue(), 'battir');
-        await sitePage.goto(base + '/statistics.html');
+        await sitePage.goto(base + '/about.html');
         await sitePage.locator('#siteSearch').fill('برقين'); await sitePage.locator('#siteSearch').press('Enter');
         await until(async () => (await sitePage.locator('.village-card').first().textContent().catch(() => '')).includes('برقين'), 'Header search');
+    });
+    await check('retired statistics page is absent from public navigation and shared links resolve', async () => {
+        await sitePage.goto(base);
+        await sitePage.locator('#summary').waitFor();
+        await sitePage.locator('.account-box').getByRole('link', {name:'تسجيل الدخول'}).waitFor();
+        assert.equal(await sitePage.getByRole('link', {name:'الإحصائيات', exact:true}).count(), 0);
+        const links = await sitePage.locator('.site-header a[href], .site-footer a[href], .feature[href], #summary a[href]').evaluateAll(anchors =>
+            [...new Set(anchors.filter(anchor => anchor.origin === location.origin).map(anchor => anchor.href))]);
+        for (const href of links) {
+            assert.notEqual(new URL(href).pathname, '/statistics.html');
+            assert.ok((await sitePage.request.get(href)).ok(), 'Navigation destination: ' + href);
+        }
+        await sitePage.locator('#summary').getByRole('link', {name:'كيف نوثّق البيانات'}).click();
+        await sitePage.waitForURL('**/about.html#how');
+        assert.ok(await sitePage.locator('#how').isVisible());
+        assert.equal((await sitePage.request.get(base + '/statistics.html')).status(), 401);
+        assert.equal((await sitePage.request.get(base + '/js/statistics.js')).status(), 404);
+    });
+    await check('village journey deep links and directory location verification', async () => {
+        const page = await newPage();
+        const battir = (await api('/api/v1/villages')).find(village => village.nameEn === 'Battir');
+        await page.goto(base + '/villages.html?name=Battir');
+        await page.locator('.village-card .location-badge').waitFor();
+        await page.locator('#viewRows').click();
+        assert.equal(await page.locator('#viewRows').getAttribute('aria-pressed'), 'true');
+        assert.ok(await page.locator('#cards').evaluate(node => node.classList.contains('is-list')));
+        await page.setViewportSize({width:390,height:844});
+        await page.goto(base + '/village.html?id=' + battir.id + '#chapter-history');
+        await page.locator('#villagePhoto img').waitFor();
+        const history = page.locator('#sectionNav a[href="#chapter-history"]');
+        await until(async () => (await history.getAttribute('aria-current')) === 'true', 'Deep linked chapter selected');
+        await page.locator('#sectionNav a[href="#chapter-sources"]').click();
+        await until(async () => (await page.locator('#sectionNav a[href="#chapter-sources"]').getAttribute('aria-current')) === 'true', 'Source chapter selected');
+        await page.context().close();
     });
     await check('search is debounced, keeps its state and explains empty results', async () => {
         const requests = [];
@@ -294,8 +361,9 @@ try {
         await until(async () => await sitePage.locator('.village-card').count() === 5, 'Clear search');
         await sitePage.locator('.village-card', {hasText:'بتير'}).getByRole('link', {name:/على الخريطة/}).click();
         await until(async () => (await sitePage.locator('#detailName').textContent()) === 'بتير', 'Card opens map');
-        await sitePage.locator('#detailCompare').click();
-        await until(async () => (await sitePage.locator('#firstVillage option:checked').textContent()).includes('بتير'), 'Map opens comparison');
+        await sitePage.locator('#detailProfile').click();
+        await sitePage.getByRole('link', {name:'قارن مع تجمع آخر'}).click();
+        await until(async () => (await sitePage.locator('#firstVillage option:checked').textContent()).includes('بتير'), 'Profile opens comparison');
     });
     await check('page failure states and retry', async () => {
         const failing = '**/api/v1/villages/search*';
@@ -306,11 +374,12 @@ try {
         await sitePage.locator('#state button').click();
         await until(async () => await sitePage.locator('.village-card').count() === 5, 'Search retry');
         await sitePage.route('**/api/v1/statistics/overview', route => route.fulfill({status:500,json:{}}));
-        await sitePage.goto(base + '/statistics.html');
-        await until(async () => (await sitePage.locator('#message').textContent()).includes('خطأ في الخادم'), 'Statistics failure');
+        await sitePage.goto(base);
+        await until(async () => await sitePage.locator('.village-card').count() === 5, 'Homepage works when its summary request fails');
+        assert.equal(await sitePage.locator('#summary').isVisible(), false);
         await sitePage.unroute('**/api/v1/statistics/overview');
-        await sitePage.locator('#refresh').click();
-        await until(() => sitePage.locator('#dashboard').isVisible(), 'Statistics retry');
+        await sitePage.reload();
+        await sitePage.locator('#summary').waitFor();
     });
     await check('comparison uses real records and refuses a village against itself', async () => {
         const villages = await api('/api/v1/villages');
@@ -401,58 +470,36 @@ try {
         assert.equal(await buttons.first().getAttribute('aria-pressed'), 'true');
         await page.context().close();
     });
-    await check('statistics match the database and label what they describe', async () => {
+    await check('homepage statistics and governorate filters use public database aggregates', async () => {
         const data = await api('/api/v1/statistics/overview');
         assert.equal(data.totalVillages, 5);
-        await sitePage.goto(base + '/statistics.html');
-        await sitePage.locator('#dashboard').waitFor({state:'visible'});
-        assert.ok((await sitePage.locator('.page-title').textContent()).includes('إحصائيات البيانات المسجلة في منصة قريتي'));
-        assert.equal(await sitePage.locator('#metrics .metric').count(), 9);
-        assert.equal(await sitePage.locator('#governorateChart .chart-label').count(), data.governorates.length);
-        assert.ok((await sitePage.locator('#governorateChart .chart-label').first().textContent()).includes('نابلس'));
-        assert.ok((await sitePage.locator('#locatedLegend').textContent()).includes('5'));
-        assert.equal(await sitePage.locator('.segment').count(), 1);
-        assert.equal(await sitePage.locator('#trendEmpty').isVisible(), false);
-        await sitePage.locator('.trend-chart').waitFor();
-        assert.equal(await sitePage.locator('#trendVillage option').count(), 5);
-        assert.equal(await sitePage.locator('.trend-chart .point').count(), new Set((await api(`/api/v1/villages/${await sitePage.locator('#trendVillage').inputValue()}/population`)).map(item => item.referenceYear)).size);
-        await sitePage.screenshot({path:join(results,'statistics-desktop.png'),fullPage:true});
-        await sitePage.locator('#governorateChart .chart-label').first().getByRole('link').click();
+        await sitePage.goto(base);
+        await sitePage.locator('#summary').waitFor();
+        const governorates = data.governorates.filter(item => item.governorate);
+        assert.deepEqual(await sitePage.locator('#summaryTiles dd').allTextContents(),
+            [data.totalVillages, data.verifiedCoordinates, governorates.length, data.sources].map(String));
+        assert.equal(await sitePage.locator('#governorateGrid a').count(), governorates.length);
+        await sitePage.locator('#governorateGrid a[href$="governorate=Nablus"]').click();
         await until(async () => await sitePage.locator('.village-card').count() === 2, 'Governorate link filters villages');
         assert.equal(await sitePage.locator('#governorate').inputValue(), 'Nablus');
     });
-    await check('population trend draws only sufficient dated records', async () => {
-        const data = await api('/api/v1/statistics/overview');
-        await sitePage.route('**/api/v1/statistics/overview', route => route.fulfill({json:{...data,populationTrendVillages:[]}}));
-        await sitePage.goto(base + '/statistics.html');
-        await until(() => sitePage.locator('#trendEmpty').isVisible(), 'No trend when no village has enough records');
-        assert.equal(await sitePage.locator('.trend-chart').count(), 0);
-        await sitePage.unroute('**/api/v1/statistics/overview');
-        data.populationTrendVillages = [{id:1,nameAr:'سبسطية',nameEn:'Sebastia',years:3}];
-        data.locatedVillages = 3; data.villagesWithCoordinates = 3;
-        await sitePage.route('**/api/v1/statistics/overview', route => route.fulfill({json:data}));
+    await check('village population chart uses dated records and handles zero values', async () => {
+        const profileUrl = '/api/v1/villages/1/profile';
+        const profile = await api(profileUrl);
         const record = (year, count) => ({id:year,populationCount:count,referenceYear:year,sourceTitle:'مصدر اختباري',sourceUrl:'https://example.invalid/s',notes:null});
-        await sitePage.route('**/api/v1/villages/1/population', route => route.fulfill({json:[record(2017, 3000), record(1997, 2000), record(2007, 2600)]}));
-        await sitePage.goto(base + '/statistics.html');
-        await sitePage.locator('.trend-chart').waitFor();
-        assert.equal(await sitePage.locator('.trend-chart .point').count(), 3);
-        assert.equal(await sitePage.locator('.segment').count(), 2);
-        assert.equal(await sitePage.locator('#trendTable tbody tr').first().locator('td').first().textContent(), '1997');
-        const bottom = await sitePage.locator('.trend-chart .grid-line').first().getAttribute('y1');
-        assert.ok(Number(bottom) > 200, 'The value axis must start at zero');
-        await sitePage.screenshot({path:join(results,'statistics-trend.png'),fullPage:true});
-        await sitePage.setViewportSize({width:375,height:812}); assert.ok(await noOverflow(sitePage));
-        await sitePage.screenshot({path:join(results,'statistics-mobile.png'),fullPage:true});
-        await sitePage.setViewportSize({width:1280,height:900});
-        await sitePage.route('**/api/v1/villages/1/population', route => route.fulfill({json:[record(2017, 3000)]}));
-        await sitePage.goto(base + '/statistics.html');
-        await until(async () => (await sitePage.locator('#trendStatus').textContent()).includes('لا يُعرض'), 'A single record is not a trend');
-        assert.equal(await sitePage.locator('.trend-chart').count(), 0);
-        await sitePage.route('**/api/v1/villages/1/population', route => route.fulfill({json:[record(2000, 0),record(2010, 0)]}));
-        await sitePage.goto(base + '/statistics.html'); await sitePage.locator('.trend-chart').waitFor();
-        assert.equal(await sitePage.locator('.trend-chart .point').count(), 2);
-        assert.equal(await sitePage.locator('.trend-chart').evaluate(node => /NaN|Infinity/.test(node.outerHTML)), false, 'Zero populations must produce finite chart coordinates');
-        await sitePage.unroute('**/api/v1/statistics/overview'); await sitePage.unroute('**/api/v1/villages/1/population');
+        let population = [record(2017, 3000)];
+        await sitePage.route('**' + profileUrl, route => route.fulfill({json:{...profile, population}}));
+        await sitePage.goto(base + '/village.html?id=1');
+        await sitePage.locator('#populationRecords .population-row').waitFor();
+        assert.equal(await sitePage.locator('#populationChart').isVisible(), false);
+        population = [record(2010, 0), record(2000, 0)];
+        await sitePage.reload();
+        const chart = sitePage.locator('.pop-chart');
+        await chart.waitFor();
+        assert.equal(await chart.locator('.bar').count(), 2);
+        assert.deepEqual(await chart.locator('g text').allTextContents(), ['2000','2010']);
+        assert.equal(await chart.evaluate(node => /NaN|Infinity/.test(node.outerHTML)), false);
+        await sitePage.unroute('**' + profileUrl);
     });
     await check('timeline orders documented events without inventing dates', async () => {
         const sebastia = (await api('/api/v1/villages')).find(village => village.nameEn === 'Sebastia');
@@ -502,7 +549,7 @@ try {
         await sitePage.keyboard.press('Escape');
         assert.equal(await sitePage.locator('#siteNav').isVisible(), false);
         assert.equal(await sitePage.evaluate(() => document.activeElement.classList.contains('menu-toggle')), true);
-        for (const [path, name] of [['/','home'],['/villages.html','villages'],['/village.html?id=1','village'],['/compare.html','compare'],['/favorites.html','favorites'],['/statistics.html','statistics'],['/review.html','review'],['/map.html','map']]) {
+        for (const [path, name] of [['/','home'],['/villages.html','villages'],['/village.html?id=1','village'],['/compare.html','compare'],['/favorites.html','favorites'],['/review.html','review'],['/map.html','map']]) {
             await sitePage.goto(base + path); await pause(300);
             assert.ok(await noOverflow(sitePage), 'Horizontal overflow on ' + path);
             assert.equal(await sitePage.locator('h1').count(), 1, 'One heading on ' + path);
@@ -537,8 +584,10 @@ try {
         await page.evaluate(() => localStorage.setItem('qaryati.recent.v1', '{bad'));
         await page.reload(); await page.locator('#cards .card').first().waitFor();
         assert.equal(await page.locator('#recent').isVisible(), false);
-        await page.goto(base + '/map.html?village=1'); await page.locator('#detailFavorite .favorite-button').click();
-        assert.equal(await page.locator('#detailFavorite .favorite-button').getAttribute('aria-pressed'), 'true');
+        await page.goto(base + '/map.html?village=1');
+        await page.locator('#detailProfile').click();
+        await page.locator('#profile .favorite-button').click();
+        assert.equal(await page.locator('#profile .favorite-button').getAttribute('aria-pressed'), 'true');
         await page.context().close();
     });
     await check('profile sections, year labels and role-based edit link', async () => {
@@ -548,10 +597,19 @@ try {
         await page.locator('#profile').waitFor({state:'visible'});
         assert.equal(await page.locator('.population-row .population-year').first().textContent(), '2017');
         assert.ok((await page.locator('#profileFacts').textContent()).includes('سنة 2017'));
-        for (const id of ['identity','location','historyTimeline','population','names','landmarks','agriculture','facilities','references']) {
-            assert.equal(await page.locator('#sectionNav a[href="#' + id + '"]').count(), 1, 'Section link for ' + id);
-            assert.equal(await page.locator('#' + id).count(), 1, 'Section ' + id);
+        // The route of seven chapters, in order, each holding its documented sections.
+        assert.deepEqual(await page.locator('#sectionNav a').evaluateAll(links => links.map(link => link.getAttribute('href'))),
+            ['#chapter-identity','#chapter-history','#chapter-population','#chapter-heritage','#chapter-economy','#chapter-geography','#chapter-sources']);
+        for (const [chapter, ids] of Object.entries({'chapter-identity':['identity','names'],'chapter-history':['historyTimeline'],'chapter-population':['population'],
+                'chapter-heritage':['landmarks'],'chapter-economy':['agriculture','facilities'],'chapter-geography':['location'],'chapter-sources':['references']})) {
+            for (const id of ids) assert.equal(await page.locator('#' + chapter + ' #' + id).count(), 1, 'Section ' + id + ' in ' + chapter);
         }
+        assert.ok(await page.locator('#populationChart .pop-chart').isVisible(), 'Population chart for several dated records');
+        assert.ok((await page.locator('#provenance').textContent()).includes('الموقع'));
+        // Related villages appear only when real nearby or same-governorate records exist.
+        await pause(800);
+        if (await page.locator('#related').isVisible()) assert.ok(await page.locator('#related a').count() > 0);
+        assert.equal(await page.getByRole('link', {name:'ساهم بمعلومة موثقة'}).getAttribute('href'), '/review.html?village=' + villages.find(village => village.nameEn === 'Battir').id + '#editorSection');
         assert.ok(await page.getByRole('link', {name:'عرض التجمع على الخريطة'}).isVisible());
         assert.ok(await page.getByRole('link', {name:'اقترح تعديلًا'}).isVisible());
         const noLocation = await api('/api/v1/villages/1/profile');
@@ -568,101 +626,173 @@ try {
         await audit(page, '/', 'home', () => page.locator('#cards .card').first().waitFor());
         await audit(page, '/villages.html?name=' + encodeURIComponent('ب'), 'villages', () => page.locator('.village-card').first().waitFor());
         await audit(page, '/village.html?id=' + id('Battir'), 'village', () => page.locator('#profile').waitFor({state:'visible'}));
-        await audit(page, '/map.html?village=' + id('Sebastia'), 'map', () => page.locator('.leaflet-popup-content').waitFor());
+        await audit(page, '/map.html?village=' + id('Sebastia'), 'map', () => page.locator('#details').waitFor());
         await audit(page, '/compare.html?first=' + id('Battir') + '&second=' + id('Burqin'), 'compare', () => page.locator('#comparison table').waitFor());
         await page.evaluate(ids => localStorage.setItem('qaryati.favorites.v1', JSON.stringify(ids)), [String(id('Battir')), String(id('Burqin'))]);
         await audit(page, '/favorites.html', 'favorites', () => page.locator('#favorites .card').first().waitFor());
-        await audit(page, '/statistics.html', 'statistics', () => page.locator('.trend-chart').waitFor());
         await audit(page, '/review.html', 'account', () => page.locator('#loginForm').waitFor({state:'visible'}));
+        await audit(page, '/review.html?mode=register#accountSection', 'registration', () => page.locator('#registerForm').waitFor({state:'visible'}));
+        await audit(page, '/about.html', 'about', () => page.locator('#teamTitle').waitFor({state:'visible'}));
         await page.context().close();
         assert.deepEqual(accessibilityProblems, []);
     });
     const mapPage = await newPage();
-    const markers = mapPage.locator('.leaflet-marker-icon');
     const mapStatus = () => mapPage.locator('#status').textContent();
-    await check('map page navigation and five sourced markers', async () => {
-        await mapPage.goto(base); await mapPage.locator('#siteNav').getByRole('link', {name:'خريطة التجمعات'}).click();
-        await mapPage.waitForURL('**/map.html');
+    const buttons = mapPage.locator('#villageList .village-item');
+    const count = () => localityCount(mapPage);
+    const selectResult = name => buttons.filter({hasText:name}).click();
+    const boundaryQuery = 'https://services8.arcgis.com/**/query?*';
+    const mapFixtures = (await api('/api/v1/villages/map')).villages;
+    const battir = mapFixtures.find(village => village.nameEn === 'Battir');
+    const sebastia = mapFixtures.find(village => village.nameEn === 'Sebastia');
+    // Synthetic geometry is confined to the smoke test. The live check separately exercises PCBS.
+    await mapPage.route(boundaryQuery, route => {
+        const geometry = new URL(route.request().url()).searchParams.get('geometry');
+        const village = [battir, sebastia].find(row => `${row.longitude},${row.latitude}` === geometry);
+        const features = [];
+        if (village) {
+            const {longitude:x, latitude:y} = village;
+            const names = village === battir ? {NAMEAR:'بتّير', NAMEEN:village.nameEn} : {NAMEAR:village.nameAr};
+            features.push({type:'Feature', properties:names, geometry:{type:'Polygon',
+                coordinates:[[[x-.012,y-.006],[x+.01,y-.005],[x+.008,y+.006],[x-.012,y-.006]]]}});
+        } else {
+            features.push({type:'Feature', properties:{NAMEAR:'اسم آخر'}, geometry:null});
+        }
+        return route.fulfill({json:{type:'FeatureCollection',features}});
+    });
+    await check('edge-to-edge map, website navigation and collapsible overlay', async () => {
+        await mapPage.goto(base);
+        await mapPage.locator('#siteNav').getByRole('link', {name:'خريطة التجمعات'}).click();
+        await until(async () => await count() === 5, 'Expected five sourced points');
         assert.equal(await mapPage.locator('h1').textContent(), 'خريطة التجمعات الفلسطينية');
-        assert.equal(await mapPage.locator('#search').getAttribute('placeholder'), 'ابحث عن تجمع...');
-        await until(async () => await markers.count() === 5, 'Expected five markers');
-        assert.equal(await mapPage.locator('#villageList .village-item').count(), 5);
+        assert.equal(await buttons.count(), 5);
         assert.equal(await mapPage.locator('#map').evaluate(node => getComputedStyle(node).direction), 'ltr');
+        assert.equal(await mapPage.locator('#siteSearch, #localityLegend, #measureMap, #locateMap, #fullscreenMap, #fitMap').count(), 0);
+        const frame = await mapPage.locator('#map').boundingBox();
+        assert.equal(frame.x, 0);
+        assert.equal(frame.width, 1280);
+        assert.ok(frame.height >= 900 * .85 - 1);
+        assert.ok(await mapPage.locator('#map .leaflet-marker-icon').evaluateAll(pins => pins.every(pin =>
+            pin.getBoundingClientRect().top >= document.querySelector('#mapToolbar').getBoundingClientRect().bottom)),
+        'Overview pins clear the top toolbar');
+        await mapPage.locator('#panelToggle').click();
+        assert.equal(await mapPage.locator('#panelToggle').getAttribute('aria-expanded'), 'false');
+        assert.equal(await mapPage.locator('#mapSide').isVisible(), false);
+        assert.deepEqual(await mapPage.locator('#map').boundingBox(), frame);
+        await mapPage.locator('#panelToggle').click();
+        assert.ok(await mapPage.locator('#mapSide').isVisible());
+        assert.deepEqual(await mapPage.locator('#map').boundingBox(), frame);
     });
     await check('map stays usable when tiles are blocked', async () => {
-        // newPage aborts every external request, so all tile requests fail here.
         await until(() => mapPage.locator('#tileNotice').isVisible(), 'Missing tile failure notice');
-        assert.equal(await markers.count(), 5);
+        assert.equal(await count(), 5);
+        await mapPage.locator('#retryTiles').click();
+        await until(() => mapPage.locator('#tileNotice').isVisible(), 'Failure remains explicit after retry');
+        await mapPage.locator('#mapLayer').selectOption('arabic');
+        await until(() => mapPage.locator('#tileNotice').isVisible(), 'Unavailable vector style reports failure');
+        await mapPage.locator('#mapLayer').selectOption('streets');
+        await until(() => mapPage.locator('#tileNotice').isVisible(), 'Street tiles can be selected again');
     });
-    await check('marker click shows popup details and nearby villages', async () => {
-        await mapPage.locator('.leaflet-marker-icon[title^="سبسطية"]').click();
-        await mapPage.locator('.leaflet-popup-content').waitFor();
-        assert.ok((await mapPage.locator('.leaflet-popup-content').textContent()).includes('Sebastia'));
-        assert.ok((await mapPage.locator('#detailFacts').textContent()).includes('32.275813'));
-        assert.ok((await mapPage.locator('#detailLocation').textContent()).includes('OpenStreetMap'));
-        assert.match(await mapPage.locator('#detailLocation a').getAttribute('href'), /^https:\/\/www\.openstreetmap\.org\/node\/\d+$/);
-        assert.equal(await mapPage.locator('#detailLocation a').getAttribute('rel'), 'noopener noreferrer');
-        assert.ok(mapPage.url().includes('village='));
-        await until(async () => await mapPage.locator('#nearbyList .village-item').count() === 2, 'Expected two nearby villages at 20 km');
-        assert.equal(await mapPage.locator('.leaflet-marker-icon.is-selected').count(), 1);
-        assert.equal(await mapPage.locator('.leaflet-marker-icon.is-nearby').count(), 2);
-        assert.equal(await mapPage.locator('path.leaflet-interactive, .leaflet-overlay-pane path').count(), 1);
+    await check('pins open a floating record and fit the sourced boundary', async () => {
+        const oldZoom = await mapPage.evaluate(() => map.getZoom());
+        const pin = mapPage.locator('.locality-marker-icon[title="سبسطية"]');
+        assert.equal(await pin.locator('svg').count(), 1);
+        await pin.click();
+        await mapPage.locator('#boundarySource').waitFor();
+        assert.match(await mapPage.locator('#boundarySource').getAttribute('href'), /^https:\/\/services8\.arcgis\.com\//);
+        assert.equal(await mapPage.locator('#detailName').textContent(), 'سبسطية');
+        assert.equal(await mapPage.locator('#detailEnglish bdi').textContent(), 'Sebastia');
+        assert.equal(await mapPage.locator('#detailVerified').textContent(), 'موقع موثّق');
+        assert.match(await mapPage.url(), new RegExp('village=' + sebastia.id + '$'));
+        await assertSelectionVisible(mapPage, true);
+        assert.ok(await mapPage.evaluate(() => map.getZoom()) > oldZoom);
+        assert.equal(await mapPage.locator('.locality-marker-icon.is-selected').count(), 1);
+        assert.equal(await mapPage.locator('.locality-boundary').count(), 1);
     });
-    await check('nearby radius and nearby navigation', async () => {
+    await check('nearby results retain their distances and replace the current selection', async () => {
+        await mapPage.locator('#nearbySection summary').click();
+        const nearby = mapPage.locator('#nearbyList .village-item');
+        await until(async () => await nearby.count() === 2, 'Expected two nearby villages at 20 km');
+        assert.match(await nearby.first().textContent(), /كم/);
         await mapPage.locator('#radius').selectOption('100');
-        await until(async () => await mapPage.locator('#nearbyList .village-item').count() === 4, 'Expected four villages at 100 km');
+        await until(async () => await nearby.count() === 4, 'Expected four villages at 100 km');
         await mapPage.locator('#radius').selectOption('5');
         await until(async () => (await mapPage.locator('#nearbyStatus').textContent()).includes('لا توجد تجمعات'), 'Expected nearby empty state');
         await mapPage.locator('#radius').selectOption('20');
-        await until(async () => await mapPage.locator('#nearbyList .village-item').count() === 2, 'Expected nearby results');
-        await mapPage.locator('#nearbyList .village-item').first().click();
-        await until(async () => (await mapPage.locator('#detailName').textContent()) !== 'سبسطية', 'Nearby selection');
+        await until(async () => await nearby.count() === 2, 'Expected nearby results again');
+        const fallback = mapPage.waitForResponse(response => response.url().includes('/query?'));
+        await nearby.first().click();
+        await fallback;
+        assert.notEqual(await mapPage.locator('#detailName').textContent(), 'سبسطية');
+        assert.equal(await mapPage.locator('.locality-boundary').count(), 0);
+        assert.equal(await mapPage.locator('#boundarySource').isVisible(), false);
+        await assertSelectionVisible(mapPage);
+        await mapPage.locator('#nearbySection summary').click();
+        await mapPage.locator('#resetView').click();
+        assert.equal(await mapPage.locator('#details').isVisible(), false);
+        assert.equal(await mapPage.locator('.locality-marker-icon.is-selected').count(), 0);
+        assert.equal(await mapPage.evaluate(() => map.getZoom()), 8);
+        assert.equal(new URL(mapPage.url()).search, '');
     });
-    await check('map search and governorate filter update markers without reload', async () => {
+    await check('Arabic and English map search and governorate filtering', async () => {
         await mapPage.evaluate(() => { globalThis.qaryatiSamePage = true; });
         await mapPage.locator('#search').fill('Battir');
-        await until(async () => await markers.count() === 1, 'English map search');
+        await until(async () => await count() === 1, 'English map search');
         await mapPage.locator('#search').fill('برقين');
-        await until(async () => await markers.count() === 1 && (await mapPage.locator('#villageList').textContent()).includes('برقين'), 'Arabic map search');
+        await until(async () => await count() === 1 && (await mapPage.locator('#villageList').textContent()).includes('برقين'), 'Arabic map search');
         await mapPage.locator('#search').fill('لا-توجد-تجمع');
-        await until(async () => await markers.count() === 0 && (await mapStatus()).includes('لا توجد تجمعات'), 'Map empty state');
+        await until(async () => await count() === 0 && (await mapStatus()).includes('لا توجد تجمعات'), 'Map empty state');
+        await mapPage.locator('#mapAdvancedFilters summary').click();
         await mapPage.locator('#resetFilters').click();
-        await until(async () => await markers.count() === 5, 'Map reset');
-        assert.ok((await mapPage.locator('#governorate option').allTextContents()).includes('نابلس'));
+        await until(async () => await count() === 5, 'Map reset');
         await mapPage.locator('#governorate').selectOption('Nablus');
-        await until(async () => await markers.count() === 2, 'Governorate marker filter');
+        await until(async () => await count() === 2, 'Governorate marker filter');
         assert.equal(await mapPage.evaluate(() => globalThis.qaryatiSamePage), true);
+        await mapPage.locator('#resetFilters').click();
+        await mapPage.locator('#mapAdvancedFilters summary').click();
+        await until(async () => await count() === 5, 'Reset all filters');
     });
-    await check('list selection focuses marker and popup links to the profile', async () => {
-        await mapPage.locator('#resetFilters').click(); await until(async () => await markers.count() === 5, 'Map reset');
-        await mapPage.locator('#villageList .village-item', {hasText:'بتير'}).click();
-        await until(async () => (await mapPage.locator('.leaflet-popup-content').textContent().catch(() => '')).includes('Battir'), 'List popup');
-        await assertPopupOnSelectedMarker(mapPage);
-        await mapPage.locator('.leaflet-popup-content a').click();
-        await mapPage.locator('#profile').waitFor({state:'visible'});
-        assert.ok((await mapPage.locator('#summary').textContent()).includes('Battir'));
-        assert.ok((await mapPage.locator('#locationInfo').textContent()).includes('OpenStreetMap'));
+    await check('results open the locality card with its authentic photograph and profile link', async () => {
+        await selectResult('بتير');
+        await mapPage.locator('#boundarySource').waitFor();
+        assert.equal(await mapPage.locator('#detailEnglish bdi').textContent(), 'Battir');
+        await until(() => mapPage.locator('#detailImage').evaluate(image => image.complete && image.naturalWidth > 0), 'Authentic archive image renders');
+        await mapPage.locator('#detailDescription').waitFor();
+        await assertSelectionVisible(mapPage, true);
+        await mapPage.locator('#detailProfile').click();
+        await mapPage.locator('#profile').waitFor();
+        assert.match(await mapPage.locator('#summary').textContent(), /Battir/);
+        assert.match(await mapPage.locator('#locationInfo').textContent(), /OpenStreetMap/);
         await mapPage.getByRole('link', {name:'عرض التجمع على الخريطة'}).click();
         await mapPage.waitForURL('**/map.html?village=*');
         await until(async () => (await mapPage.locator('#detailName').textContent()) === 'بتير', 'Profile deep link');
     });
-    await check('keyboard can open a marker', async () => {
-        const marker = mapPage.locator('.leaflet-marker-icon[title^="برقين"]');
-        await marker.focus(); await mapPage.keyboard.press('Enter');
+    await check('keyboard opens a pin and close restores map focus', async () => {
+        await mapPage.locator('#search').fill('برقين');
+        await until(async () => await count() === 1, 'Filtered pin is ready for keyboard selection');
+        const pin = mapPage.locator('.locality-marker-icon[title="برقين"]');
+        await pin.press('Enter');
         await until(async () => (await mapPage.locator('#detailName').textContent()) === 'برقين', 'Keyboard marker selection');
+        assert.equal(await mapPage.evaluate(() => document.activeElement.id), 'detailName');
+        await mapPage.locator('#closeDetails').press('Enter');
+        assert.equal(await mapPage.locator('#details').isVisible(), false);
+        assert.equal(await mapPage.evaluate(() => document.activeElement.title), 'برقين');
     });
     await check('villages without coordinates stay listed with an explanation', async () => {
         const body = await api('/api/v1/villages/map');
         body.villages.push({id:987654,nameAr:'تجمع بلا موقع اختبارية',nameEn:null,governorate:'Test',locationAvailable:false,latitude:null,longitude:null,profileUrl:'/village.html?id=987654',locationSource:null});
         body.total = 6;
         await mapPage.route('**/api/v1/villages/map?*', route => route.fulfill({json:body}));
+        await mapPage.route('**/api/v1/villages/987654/profile', route => route.fulfill({json:{}}));
         await mapPage.goto(base + '/map.html');
         await until(async () => await mapPage.locator('#villageList .village-item').count() === 6, 'Unlocated village listed');
-        assert.equal(await markers.count(), 5);
+        assert.equal(await count(), 5);
         await mapPage.locator('#villageList .village-item', {hasText:'تجمع بلا موقع'}).click();
-        assert.ok((await mapPage.locator('#detailLocation').textContent()).includes('لم يتوفر موقع موثق'));
+        assert.equal(await mapPage.locator('#detailVerified').textContent(), 'الموقع غير موثّق');
+        assert.equal(await mapPage.locator('.locality-marker-icon.is-selected, .locality-boundary').count(), 0);
         assert.equal(await mapPage.locator('#nearbySection').isVisible(), false);
         await mapPage.unroute('**/api/v1/villages/map?*');
+        await mapPage.unroute('**/api/v1/villages/987654/profile');
     });
     await check('untrusted map text remains inert', async () => {
         const body = await api('/api/v1/villages/map');
@@ -673,9 +803,8 @@ try {
         await mapPage.goto(base + '/map.html');
         await mapPage.locator('#villageList .village-item').first().waitFor();
         await mapPage.locator('#villageList .village-item').first().click();
-        await mapPage.locator('.leaflet-popup-content').waitFor();
-        assert.ok((await mapPage.locator('.leaflet-popup-content').textContent()).includes('<img'));
-        assert.equal(await mapPage.locator('.leaflet-popup-content img, #details img, #villageList img, #governorate img').count(), 0);
+        assert.equal(await mapPage.locator('#detailName').textContent(), payload);
+        assert.equal(await mapPage.locator('#details img[src], #villageList img, #governorate img').count(), 0);
         assert.equal(await mapPage.locator('a[href^="javascript:"]').count(), 0);
         assert.equal(await mapPage.evaluate(() => globalThis.qaryatiMapXss), undefined);
         await mapPage.unroute('**/api/v1/villages/map?*');
@@ -691,7 +820,7 @@ try {
         await until(async () => (await mapStatus()).includes('تعذر الاتصال'), 'Network failure message');
         await mapPage.unroute('**/api/v1/villages/map?*');
         await mapPage.locator('#retry').click();
-        await until(async () => await markers.count() === 5, 'Retry recovers');
+        await until(async () => await count() === 5, 'Retry recovers');
         assert.equal(await mapPage.locator('#retry').isVisible(), false);
     });
     await check('unverified coordinate pairs remain in the list without map markers',async()=>{
@@ -700,7 +829,7 @@ try {
         await mapPage.route('**/api/v1/villages/map?*',route=>route.fulfill({json:body}));
         await mapPage.goto(base+'/map.html');
         await until(async()=>await mapPage.locator('#villageList .village-item').count()===5,'Unverified locality still listed');
-        assert.equal(await markers.count(),4);
+        assert.equal(await count(),4);
         await mapPage.locator('#villageList .village-item').first().click();
         assert.equal(await mapPage.locator('#nearbySection').isVisible(),false);
         await mapPage.unroute('**/api/v1/villages/map?*');
@@ -709,35 +838,87 @@ try {
         const body=await api('/api/v1/villages/map');
         for (const item of body.villages) delete item.locationSource.verified;
         await mapPage.route('**/api/v1/villages/map?*',route=>route.fulfill({json:body}));
-        await mapPage.goto(base+'/map.html');await until(async()=>await markers.count()===5,'Legacy V7 citations');
+        await mapPage.goto(base+'/map.html');await until(async()=>await count()===5,'Legacy V8 citations');
         await mapPage.unroute('**/api/v1/villages/map?*');
     });
     await check('missing map deep link', async () => {
         await mapPage.goto(base + '/map.html?village=999999');
         await until(async () => (await mapStatus()).includes('غير موجود'), 'Missing deep link message');
-        assert.equal(await markers.count(), 5);
+        assert.equal(await count(), 5);
     });
-    await check('mobile map and list views', async () => {
+    await check('mobile map overlay and bottom sheet keep the boundary and map controls clear', async () => {
         await mapPage.setViewportSize({width:375,height:812}); await mapPage.goto(base + '/map.html');
-        await until(async () => await markers.count() === 5, 'Mobile markers');
-        assert.ok(await mapPage.locator('#map').isVisible());
+        await until(async () => await count() === 5, 'Mobile markers');
+        assert.ok(await mapPage.locator('#governorate').isVisible());
         assert.equal(await mapPage.locator('#villageList').isVisible(), false);
-        assert.ok(await mapPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        await mapPage.screenshot({path:join(results,'map-mobile.png'),fullPage:true});
-        await mapPage.locator('#viewList').click();
+        const frame = await mapPage.locator('#map').boundingBox();
+        await mapPage.locator('#panelToggle').click();
         assert.ok(await mapPage.locator('#villageList').isVisible());
-        assert.equal(await mapPage.locator('#map').isVisible(), false);
-        assert.ok(await mapPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-        await mapPage.locator('#villageList .village-item').first().click();
-        await mapPage.locator('.leaflet-popup-content').waitFor();
-        assert.ok(await mapPage.locator('#map').isVisible());
-        assert.ok(await mapPage.locator('#details').isVisible());
-        await assertPopupOnSelectedMarker(mapPage);
-        assert.ok(await mapPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        assert.deepEqual(await mapPage.locator('#map').boundingBox(), frame);
+        await selectResult('بتير');
+        await mapPage.locator('#boundarySource').waitFor();
+        assert.equal(await mapPage.locator('#mapSide').isVisible(), false);
+        const sheet = await mapPage.locator('#details').boundingBox();
+        assert.ok(Math.abs(sheet.y + sheet.height - frame.y - frame.height) < 2);
+        assert.equal(sheet.width, frame.width);
+        assert.ok(await mapPage.locator('#detailProfile').isVisible());
         await mapPage.screenshot({path:join(results,'map-mobile-selected.png'),fullPage:true});
+        await assertSelectionVisible(mapPage, true);
+        assert.ok(await noOverflow(mapPage));
+        await mapPage.setViewportSize({width:320,height:740});
+        await assertSelectionVisible(mapPage, true);
+        assert.ok(await noOverflow(mapPage));
         await mapPage.setViewportSize({width:1280,height:900});
+        await assertSelectionVisible(mapPage, true);
     });
-    // Optional because it needs internet and uses OpenFreeMap's servers: keep it occasional.
+    // Keep live provider checks occasional. The default suite exercises the offline fallback.
+    if (process.env.QARYATI_BROWSER_REAL_TILES === '1') await check('real tiles and PCBS boundaries render on desktop and mobile; village mini-map keeps OpenStreetMap', async () => {
+        const page = await newPage({allowTiles:true});
+        try {
+            await page.setViewportSize({width:1440,height:900});
+            const osmRequest = page.waitForRequest(request => request.url().startsWith('https://tile.openstreetmap.org/'));
+            await page.goto(base + '/map.html');
+            const requested = await osmRequest;
+            assert.ok((await requested.headerValue('referer'))?.startsWith(base));
+            const rasterReady = async (root, hostname) => {
+                await until(() => page.locator(root + ' img.leaflet-tile-loaded').evaluateAll((tiles, host) =>
+                    tiles.some(tile => new URL(tile.src).hostname === host && tile.complete && tile.naturalWidth >= 256), hostname), 'Decoded tiles from ' + hostname);
+            };
+            await rasterReady('#map', 'tile.openstreetmap.org');
+            const credit = page.locator('#map .leaflet-control-attribution');
+            assert.match(await credit.textContent(), /OpenStreetMap contributors/);
+            assert.ok(await credit.isVisible());
+            await pause(300);
+            await page.screenshot({path:join(results,'map-streets-desktop.png')});
+            await page.locator('#mapLayer').selectOption('terrain');
+            await rasterReady('#map', 'tile.openmaps.fr');
+            assert.match(await credit.textContent(), /OpenTopoMap/);
+            await page.locator('#mapLayer').selectOption('satellite');
+            await rasterReady('#map', 'gibs.earthdata.nasa.gov');
+            assert.match(await credit.textContent(), /NASA/);
+            await page.locator('#mapLayer').selectOption('streets');
+            await page.locator('#villageList .village-item', {hasText:'بتير'}).click();
+            await page.locator('#boundarySource').waitFor();
+            await assertSelectionVisible(page, true);
+            await rasterReady('#map', 'tile.openstreetmap.org');
+            await pause(300);
+            await page.screenshot({path:join(results,'map-boundary-desktop.png')});
+            await page.setViewportSize({width:390,height:844});
+            await rasterReady('#map', 'tile.openstreetmap.org');
+            await assertSelectionVisible(page, true);
+            assert.ok(await noOverflow(page));
+            const mobileCredit = await credit.boundingBox();
+            const mobileCard = await page.locator('#details').boundingBox();
+            assert.ok(mobileCredit.y + mobileCredit.height <= mobileCard.y, 'Attribution stays clear of the bottom sheet');
+            await page.screenshot({path:join(results,'map-boundary-mobile.png'),fullPage:true});
+            await page.goto(base + '/village.html?id=' + battir.id + '#chapter-geography');
+            await rasterReady('#miniMap', 'tile.openstreetmap.org');
+            assert.match(await page.locator('#miniMap .leaflet-control-attribution').textContent(), /OpenStreetMap contributors/);
+            await page.locator('#miniMap .leaflet-control-zoom-in').click();
+            await rasterReady('#miniMap', 'tile.openstreetmap.org');
+            await page.locator('#chapter-geography').screenshot({path:join(results,'village-location-mobile.png')});
+        } finally { await page.context().close(); }
+    });
     if (process.env.QARYATI_BROWSER_REAL_TILES === '1') await check('real base map shows Arabic labels and no Hebrew', async () => {
         const tilePage = await newPage({allowTiles:true});
         const baseMapReady = () => until(() => tilePage.evaluate(() => {
@@ -761,13 +942,16 @@ try {
             assert.equal(state, 'none');
         };
         await tilePage.goto(base + '/map.html');
-        await until(async () => await tilePage.locator('.leaflet-marker-icon').count() === 5, 'Markers with real tiles');
+        await tilePage.locator('#mapLayer').selectOption('arabic');
+        await until(async () => await localityCount(tilePage) === 5, 'Markers with real tiles');
         await baseMapReady(); await pause(1500);
         await tilePage.screenshot({path:join(results,'map-desktop.png')});
         await assertLabels();
-        await tilePage.locator('.leaflet-marker-icon[title^="سبسطية"]').click();
+        await tilePage.locator('.locality-marker-icon[title="سبسطية"]').click();
+        await tilePage.locator('#boundarySource').waitFor();
+        await tilePage.locator('#nearbySection summary').click();
         await until(async () => await tilePage.locator('#nearbyList .village-item').count() === 2, 'Nearby with real tiles');
-        await assertPopupOnSelectedMarker(tilePage);
+        await assertSelectionVisible(tilePage, true);
         await baseMapReady(); await pause(1000);
         await assertLabels();
         await tilePage.screenshot({path:join(results,'map-desktop-zoomed.png')});
@@ -780,10 +964,13 @@ try {
         for (const credit of ['OpenFreeMap', 'OpenMapTiles', 'OpenStreetMap']) assert.ok(credits.includes(credit), 'Missing credit: ' + credit);
         assert.ok(await tilePage.locator('.leaflet-control-attribution').isVisible());
         const attribution = await tilePage.locator('.leaflet-control-attribution').boundingBox();
-        assert.ok(attribution.y + attribution.height <= 900, 'Attribution is below the fold');
+        const mapBox = await tilePage.locator('#map').boundingBox();
+        assert.ok(attribution.y + attribution.height <= mapBox.y + mapBox.height, 'Attribution is outside the map');
         await tilePage.screenshot({path:join(results,'map-desktop-selected.png')});
         // Street-level zooms carry the most local names, so check them as well as the overview.
         await tilePage.locator('#villageList .village-item', {hasText:'دير استيا'}).click();
+        await tilePage.locator('#boundarySource').waitFor();
+        await assertSelectionVisible(tilePage, true);
         for (const zoom of [12, 15]) {
             await tilePage.evaluate(level => map.setZoom(level, {animate:false}), zoom);
             await pause(500); await baseMapReady(); await pause(1500);
@@ -864,7 +1051,7 @@ try {
         await visitorPage.evaluate(() => { location.hash = ''; });
         // A forged account grants nothing: the server's answer replaces it, and a forged cookie is refused.
         const forged = await newPage();
-        await forged.goto(base + '/statistics.html');
+        await forged.goto(base + '/about.html');
         await forged.evaluate(() => sessionStorage.setItem('qaryati.account', JSON.stringify({displayName:'Forged',role:'ADMIN'})));
         await forged.reload();
         await until(async () => !(await has(forged, 'الإدارة')) && await forged.evaluate(() => sessionStorage.getItem('qaryati.account') === null), 'Forged account cleared');
@@ -888,7 +1075,7 @@ try {
         assert.ok(!verifierPage.url().includes(cookie.value));
     });
     await check('login survives every page, refresh and a new tab, and the header shows it', async () => {
-        for (const path of ['/', '/map.html', '/village.html?id=1', '/compare.html', '/favorites.html', '/villages.html', '/statistics.html']) {
+        for (const path of ['/', '/map.html', '/village.html?id=1', '/compare.html', '/favorites.html', '/villages.html', '/about.html']) {
             await verifierPage.goto(base + path);
             await until(async () => (await verifierPage.locator('.account-name').textContent().catch(() => '')).includes('مستخدم اختبار verifier'), 'Account shown on ' + path);
             assert.equal(await verifierPage.locator('.account-box').getByRole('link', {name:'تسجيل الدخول'}).count(), 0);
@@ -906,7 +1093,7 @@ try {
         await otherTab.close();
         // Other browsers and anonymous visitors see none of it.
         const stranger = await newPage();
-        await stranger.goto(base + '/statistics.html');
+        await stranger.goto(base + '/about.html');
         await stranger.locator('.account-box').getByRole('link', {name:'تسجيل الدخول'}).waitFor();
         assert.equal((await navLabels(stranger)).includes('مراجعة الطلبات'), false);
         await stranger.context().close();
@@ -1007,7 +1194,7 @@ try {
         assert.ok(await visitorPage.locator('[data-tab-target="my-requests"]').isVisible());
         await visitorPage.unroute('**/api/v1/auth/logout');
         const otherTab = await visitorPage.context().newPage();
-        await otherTab.goto(base + '/statistics.html'); await otherTab.locator('.account-name').waitFor();
+        await otherTab.goto(base + '/about.html'); await otherTab.locator('.account-name').waitFor();
         await visitorPage.locator('#logout').click(); await visitorPage.locator('#loginForm').waitFor({state:'visible'});
         assert.equal(await visitorPage.locator('#mineSection').isVisible(), false);
         assert.equal((await visitorPage.context().cookies()).some(cookie => cookie.name === 'qaryati_session'), false);
@@ -1023,7 +1210,7 @@ try {
         await page.locator('#reloadMine').click();
         await page.locator('#loginForm').waitFor({state:'visible'});
         assert.ok(((await page.locator('#message').textContent())+(await page.locator('#authFeedback').textContent())).includes('جلستك'));
-        await page.goto(base + '/statistics.html');
+        await page.goto(base + '/about.html');
         await page.locator('.account-box').getByRole('link', {name:'تسجيل الدخول'}).waitFor();
         await page.context().close();
     });
@@ -1061,6 +1248,7 @@ try {
     if(!communityOnly)await authChecks({base,api,newPage,check,until,results,workspace,password,adminEmail,runId});
     if(!authOnly && !communityOnly)await adminChecks({base,api,newPage,check,until,audit,password,adminEmail,runId});
     if(!authOnly && !communityOnly)await tabChecks({base,api,newPage,check,until,audit,password,adminEmail,results,runId});
+    if (!authOnly && !communityOnly) await academicApiChecks({base, check, runId, adminEmail, password});
     await check('browser runtime and resource checks', async () => {
         assert.deepEqual(accessibilityProblems, []);
         assert.deepEqual(runtimeErrors, []); assert.deepEqual(unexpectedConsole, []); assert.deepEqual(unexpectedResponses, []);
@@ -1071,19 +1259,4 @@ try {
         }
     });
     console.log('BROWSER VERIFIED: ' + passed + ' checks passed, 0 failed. '+(authOnly?'Focused authentication suite.':communityOnly?'Focused community suite.':'Full browser suite.')+' Disposable PostgreSQL only.');
-} catch (error) {
-    // Avoid dumping driver call logs, request bodies, passwords or tokens on failure.
-    console.error('Browser verification failed during: ' + phase + ' (' + error.name + '). Inspect the local test code/artifacts.');
-    // Assertion messages are written in this file and carry no request data.
-    if (error.code === 'ERR_ASSERTION') console.error(error.message.slice(0, 1000));
-    if (error.code === 'QARYATI_CHECK_TIMEOUT') console.error(error.message);
-    console.error('Failed phase: ' + phase);
-    const location=error.stack?.split('\n').find(line=>line.includes('community-browser-checks.mjs:') || line.includes('browser-smoke.mjs:') || line.includes('locality-browser-checks.mjs:') || line.includes('milestone-browser-checks.mjs:') || line.includes('auth-browser-checks.mjs:'));
-    if(location) console.error(location.trim());
-    if (unexpectedResponses.length) console.error('Unexpected resource responses: ' + JSON.stringify(unexpectedResponses));
-    process.exitCode = 1;
-} finally {
-    if (browser) await browser.close();
-    if (app.exitCode === null) { const closed = once(app, 'exit'); app.kill(); await closed; }
-    appLog.end();
 }

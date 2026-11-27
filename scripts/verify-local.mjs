@@ -24,48 +24,34 @@ try {
     assert.equal(statistics.totalVillages, mapData.total);
     browser = await chromium.launch({channel:'msedge',headless:true,chromiumSandbox:true});
     const context = await browser.newContext({viewport:{width:1365,height:960},locale:'ar',serviceWorkers:'block'});
-    await context.route('**/*', route => {
-        const origin = new URL(route.request().url()).origin;
-        return origin === base || origin === 'https://tiles.openfreemap.org' ? route.continue() : route.abort();
-    });
     const page = await context.newPage(); page.setDefaultTimeout(15000);
     page.on('pageerror', () => errors.push('runtime error'));
-    for (const path of ['/', '/compare.html', '/favorites.html', '/statistics.html', '/review.html', '/map.html']) {
+    for (const path of ['/', '/compare.html', '/favorites.html', '/about.html', '/review.html', '/map.html']) {
         const response = await page.goto(base + path); assert.equal(response.status(), 200);
         assert.equal(await page.locator('.site-nav').count(), 1); checks++;
         if (path === '/') {
             await until(async () => (await page.locator('#count').textContent()).includes(String(mapData.total)), 'Homepage count');
+            await page.locator('#summary').waitFor({state:'visible'});
+            assert.equal(await page.locator('#summaryTiles dd').first().textContent(), statistics.totalVillages.toLocaleString('en'));
             await page.screenshot({path:join(results,'home-desktop.png'),fullPage:true});
-        }
-        if (path === '/statistics.html') {
-            await page.locator('#dashboard').waitFor({state:'visible'});
-            assert.equal(await page.locator('[data-metric=totalVillages] strong').textContent(), String(statistics.totalVillages));
-            await page.screenshot({path:join(results,'statistics-desktop.png'),fullPage:true});
         }
         if (path === '/favorites.html') {
             await until(async () => (await page.locator('#message').textContent()).includes('لم تضف'), 'Fresh browser favorites');
         }
         if (path === '/map.html') {
-            await until(async () => await page.locator('.leaflet-marker-icon').count() === mapData.locatedCount, 'Live map markers');
+            await until(async () => await page.locator('#statTotal').textContent() === mapData.total.toLocaleString('en'), 'Live map results');
             let loaded = false;
             try {
-                await until(() => page.evaluate(() => {
-                    const layer = typeof baseLayer !== 'undefined' && baseLayer?.getMaplibreMap();
-                    return Boolean(layer) && layer.isStyleLoaded() && layer.areTilesLoaded();
-                }), 'External tiles unavailable', 30000); loaded = true;
+                await until(() => page.locator('#map img.leaflet-tile-loaded').evaluateAll(tiles =>
+                    tiles.some(tile => new URL(tile.src).hostname === 'tile.openstreetmap.org' && tile.naturalWidth >= 256)),
+                    'External tiles unavailable'); loaded = true;
             } catch { /* Network is a separate dependency; report its actual status below. */ }
             if (loaded) {
-                const labels = await page.evaluate(() => {
-                    const layer = baseLayer.getMaplibreMap();
-                    const ids = layer.getStyle().layers.filter(l => l.layout?.['text-field'] && JSON.stringify(l.layout['text-field']).includes('name:ar')).map(l => l.id);
-                    return layer.queryRenderedFeatures({layers:ids}).map(f => f.properties['name:ar'] ?? f.properties['name:latin'] ?? '');
-                });
-                assert.ok(labels.some(t => /[\u0600-\u06ff]/.test(t))); assert.equal(labels.some(t => /[\u0590-\u05ff]/.test(t)), false);
                 const credits = await page.locator('.leaflet-control-attribution').textContent();
-                for (const name of ['OpenFreeMap','OpenMapTiles','OpenStreetMap']) assert.ok(credits.includes(name));
+                assert.ok(credits.includes('OpenStreetMap contributors'));
                 const bounds = await page.locator('.leaflet-control-attribution').boundingBox();
                 assert.ok(bounds.y + bounds.height <= 960, 'Attribution should be visible in the desktop viewport');
-                console.log('LIVE MAP: external tiles loaded; Arabic labels and attribution verified.');
+                console.log('LIVE MAP: OpenStreetMap raster tiles and attribution verified.');
             } else console.log('LIVE MAP: external tiles unavailable; marker/list fallback verified.');
             await page.screenshot({path:join(results,'map-desktop.png'),fullPage:true});
         }

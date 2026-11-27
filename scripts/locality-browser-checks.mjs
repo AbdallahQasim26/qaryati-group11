@@ -65,11 +65,12 @@ export async function localityChecks({base,api,newPage,check,until,audit,workspa
         await page.goto(base+'/map.html?village='+city.id);await page.locator('#details').waitFor({state:'visible'});
         const row=dataset.localities.find(r=>r.nameEn==='Ramallah');
         const point=all.find(r=>r.id===city.id);assert.equal(point.latitude,row.coordinates.latitude);assert.equal(point.longitude,row.coordinates.longitude);
+        await page.locator('#mapAdvancedFilters summary').click();
         await page.locator('#localityType').selectOption('CITY');
         await until(async()=>await page.locator('#villageList .village-item').count()===18,'Map city filter');
+        await page.locator('#resetView').click();
         // Clusters represent actual source-backed points, including hidden child markers.
         await until(async()=>await page.locator('.leaflet-marker-icon [data-locality-count]').evaluateAll(nodes=>nodes.reduce((sum,node)=>sum+Number(node.dataset.localityCount),0))===17,'Seventeen represented city coordinates');
-        assert.ok((await page.locator('#localityLegend').textContent()).includes('مدينة'));
         const clusters=page.locator('.locality-cluster-icon');
         assert.ok(await clusters.count()>0,'Nearby city markers are clustered');
         const zoom=await page.evaluate(()=>map.getZoom());
@@ -77,7 +78,7 @@ export async function localityChecks({base,api,newPage,check,until,audit,workspa
         await until(async()=>await page.evaluate(()=>map.getZoom())>zoom,'Keyboard opens a cluster');
         await page.locator('#localityType').selectOption('');await page.locator('#historicalStatus').selectOption('DEPOPULATED');
         await until(async()=>await page.locator('#villageList .village-item').count()===2,'Historical map filter');
-        assert.equal(await page.locator('.locality-marker.historical').count(),1);
+        assert.equal(await page.locator('.locality-marker-icon svg').count(),1);
     });
     await check('localities real statistics classify each identity once',async()=>{
         const after=await api('/api/v1/statistics/overview');
@@ -85,9 +86,9 @@ export async function localityChecks({base,api,newPage,check,until,audit,workspa
         const types=Object.fromEntries(after.localityTypes.map(t=>[t.value,t.count]));
         assert.equal(types.CITY,18);assert.equal(types.TOWN,8);assert.equal(types.VILLAGE,9);
         assert.equal(after.localityTypes.reduce((n,t)=>n+t.count,0),after.totalVillages);
-        await page.goto(base+'/statistics.html');await page.locator('#dashboard').waitFor({state:'visible'});
-        assert.ok((await page.locator('#typeChart').textContent()).includes('مدينة'));
-        assert.ok((await page.locator('#populationSourceTable').textContent()).includes('2017'));
+        assert.ok(after.populationBySource.some(record=>record.year===2017));
+        await page.goto(base);await page.locator('#summary').waitFor({state:'visible'});
+        assert.deepEqual((await page.locator('#summaryTiles dd').allTextContents()).slice(0,2),[String(after.totalVillages),String(after.verifiedCoordinates)]);
         writeFileSync(join(results,'localities-statistics.json'),JSON.stringify(after,null,2));
     });
     await check('localities favorites keep legacy IDs and include a city',async()=>{
@@ -106,7 +107,7 @@ export async function localityChecks({base,api,newPage,check,until,audit,workspa
     await check('localities responsive RTL and accessibility with imported records',async()=>{
         await audit(page,'/villages.html?localityType=CITY','localities-directory',()=>page.locator('.village-card').first().waitFor());
         await audit(page,'/village.html?id='+historic.id,'localities-historical',()=>page.locator('#profile').waitFor({state:'visible'}));
-        await audit(page,'/statistics.html','localities-statistics',()=>page.locator('#dashboard').waitFor({state:'visible'}));
+        await audit(page,'/','localities-home',()=>page.locator('#summary').waitFor({state:'visible'}));
         await audit(page,'/map.html?village='+historic.id,'localities-map',()=>page.locator('#details').waitFor({state:'visible'}));
         assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
     });

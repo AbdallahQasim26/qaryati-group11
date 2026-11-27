@@ -59,7 +59,7 @@ public final class LocalityImporter {
         var tx = new TransactionTemplate(transactions);
         tx.setReadOnly(!apply);
         tx.setIsolationLevel(org.springframework.transaction.TransactionDefinition.ISOLATION_SERIALIZABLE);
-        return tx.execute(status -> {
+        return tx.execute(_ -> {
             boolean schemaReady = Boolean.TRUE.equals(jdbc.queryForObject(
                     "SELECT to_regclass('locality_metadata') IS NOT NULL", Boolean.class));
             if (apply && !schemaReady) throw new IllegalStateException("Apply V9 explicitly before import");
