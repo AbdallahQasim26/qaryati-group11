@@ -34,14 +34,14 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-    client[RTL pages and REST clients] --> security[Spring Security and BearerTokenFilter]
+    client[RTL pages and REST clients] --> security[Spring Security, RateLimitingFilter, and BearerTokenFilter]
     security --> auth[AuthController]
     security --> api[REST controllers and DTO validation]
-    auth --> account[AuthenticationService and SessionService]
-    api --> read[VillageService and read services]
-    api --> review[EditRequestService]
+    auth --> account[AuthService, AuthAttemptLimiter, and SessionService]
+    api --> read[VillageService, VillageProfileService, and read caches]
+    api --> review[EditRequestService and proposal handlers]
     api --> evidence[ExternalEvidenceService]
-    read --> jpa[JPA repositories and specifications]
+    read --> jpa[JPA repositories, VillageSearchRepository, and VillageProfileQueryRepository]
     review --> facts[EvidenceService and FactProposalService]
     evidence --> port[LocalityEvidencePort decorators]
     port --> wikidata[Wikidata]
@@ -55,27 +55,34 @@ flowchart TB
 
 ```mermaid
 classDiagram
-    AuthController --> AuthenticationService : verify credentials
-    AuthController --> SessionService : manage session
-    AuthenticationService --> AuthAttemptLimiter : check budget
+    AuthController --> AuthService : delegate auth and session checks
+    AuthService --> AuthAttemptLimiter : check per-identity budget
+    AuthService --> SessionService : issue and cache hashed sessions
     EditRequestController --> EditRequestService : submit and review
+    EditRequestService --> ContributionAccessGuard : verify actor role
+    EditRequestService --> ContributionQueryRepository : inspect queues
+    EditRequestService --> VillageIdentityProposalHandler : stage and publish drafts
     EditRequestService --> EvidenceService : resolve evidence
     EditRequestService --> FactProposalService : publish typed fact
-    FactProposalService --> FactPublicationStrategy : select by category
+    FactProposalService --> FactInspector : inspect published baseline
+    FactProposalService --> FactPublicationStrategy : stage and publish by category
     FactPublicationStrategy <|.. AbstractFactPublicationStrategy
     AbstractFactPublicationStrategy <|-- PopulationPublicationStrategy
     AbstractFactPublicationStrategy <|-- FacilityPublicationStrategy
+    VillageService --> VillageSearchRepository : 3-way UNION candidate search
     VillageService --> VillageSpecifications : compose search
+    VillageProfileService --> VillageProfileQueryRepository : consolidated profile reads
     ExternalEvidenceService --> LocalityEvidencePort : request evidence
     LocalityEvidencePort <|.. CachingLocalityEvidencePort
     LocalityEvidencePort <|.. ThrottledLocalityEvidencePort
 ```
 
-- **Strategy.** `FactProposalService.publish` selects a strategy by category, retrieves its proposed value, and calls `strategy.publish(...)`. Population, names, landmarks, historical events, agriculture and facilities have distinct validation and storage rules. `EditRequestService` controls actor checks and the surrounding transaction. New categories also require DTO and database changes. [Selection and dispatch](../../../src/main/java/com/group11/qaryati/review/FactProposalService.java)
-- **Specification.** `VillageService` composes normalized name, region and classification filters, then supplies a `Pageable` to the repository. Normalized names select candidate IDs and preserve stable ordering and total counts. [Specification](../../../src/main/java/com/group11/qaryati/village/spec/VillageSpecifications.java) · [Search semantics](../../SEARCH_DESIGN.md)
-- **Decorator.** The Wikidata adapter puts bounded caching and throttling around the upstream HTTP client. Cache hits do not need the upstream connection. Timeout, retry and response validation stay in the transport adapter. The candidate is returned for human verification. [Adapter assembly](../../../src/main/java/com/group11/qaryati/integration/WikidataEvidenceAdapter.java) · [Failure behavior](../../EXTERNAL_API_INTEGRATION.md)
+- **Strategy and ISP.** `FactProposalService` separates read-only inspection (`FactInspector`) from write staging/publication (`FactPublicationStrategy`), delegating per category across population, names, landmarks, historical events, agriculture, and facilities with duplicate-strategy guards. `EditRequestService` coordinates review transactions while delegating access checks (`ContributionAccessGuard`), queue reads (`ContributionQueryRepository`), and locality identity drafts (`VillageIdentityProposalHandler`). [Selection and dispatch](../../../src/main/java/com/group11/qaryati/review/FactProposalService.java)
+- **Specification and UNION discovery.** `VillageService` resolves normalized name candidates through `VillageSearchRepository` (`EXACT` equality, `PREFIX` escaped B-tree range scan, and `CONTAINS` substring matching) and composes `VillageSpecifications` filters (`qaryati_region_key`, `localityType`, `historicalStatus`) cleanly with JPA pagination. [Specification](../../../src/main/java/com/group11/qaryati/village/spec/VillageSpecifications.java) · [Search semantics](../../SEARCH_DESIGN.md)
+- **Decorator.** `ExternalIntegrationConfig` wraps `HttpWikidataClient` (`2s`/`5s` timeouts, `256 KiB` body cap, `maxRetries=2`) inside `ThrottledLocalityEvidencePort` (`Semaphore(4)`) and `CachingLocalityEvidencePort` (60s TTL, LRU 256, singleflight `CompletableFuture` coalescing). [Adapter assembly](../../../src/main/java/com/group11/qaryati/integration/WikidataEvidenceAdapter.java) · [Failure behavior](../../EXTERNAL_API_INTEGRATION.md)
+- **Caching, rate limiting, and per-village conflict detection.** `CacheConfig` provides bounded 60s read caches (`statisticsOverview`, `villageProfiles`, `mapDefault`, `villagesList`) with `AFTER_COMMIT` eviction on publication (`LocalityCacheEvictionListener`), `SessionService` caches valid session tokens for 30s with instant revocation on role/status changes, `RateLimitingFilter` and `AuthAttemptLimiter` enforce API quotas, and `ConflictDetectionService` uses per-village advisory locks (`hashtextextended`) and village-scoped CTE branches so concurrent approvals across different localities run in parallel.
 
-The account controller handles HTTP input and cookies. `AuthenticationService` validates credentials and `SessionService` owns session persistence. `EditRequestService` coordinates the request lifecycle, manages legacy identity writes, and assembles review detail. `FactProposalService` selects publication strategies. The remaining coupling is between lifecycle coordination and review-detail reads. The transaction currently groups role, request, locality and fact locks with the write and audit operations. Those invariants govern any future extraction.
+The account controller delegates HTTP/cookie handling to `AuthService`, which enforces per-identity login budgets via `AuthAttemptLimiter` and manages hashed sessions through `SessionService`. `EditRequestService` orchestrates request lifecycles while delegating authorization, query projections, and typed fact strategies to specialized collaborators under atomic PostgreSQL transactions.
 
 ## Decision sequence and states
 
@@ -120,4 +127,4 @@ The [catalog-checked ERD](../../ERD.md) is the complete ER diagram for Flyway V1
 
 [Requirements traceability](REQUIREMENTS_TRACEABILITY.md) links claims to code, API contracts, constraints and tests. [Performance report](../../PERFORMANCE.md) gives measured workloads and limitations. [Deliverable A](../A_API_DOCUMENTATION/apidog-import-guide.md) gives the API demonstration steps. [Arabic defense guide](../../ACADEMIC_DEFENSE_AR.md) includes the demo and discussion questions.
 
-[ADR-001 — Monolith](../../architecture/ADR-001-backend-architecture.md) · [ADR-002 — Verification](../../architecture/ADR-002-information-verification.md) · [ADR-003 — Stable identity](../../architecture/ADR-003-village-identity.md) · [ADR-004 — Search indexing](../../architecture/ADR-004-trigram-search-indexing.md)
+[ADR-001 (Monolith)](../../architecture/ADR-001-backend-architecture.md) · [ADR-002 (Verification)](../../architecture/ADR-002-information-verification.md) · [ADR-003 (Stable identity)](../../architecture/ADR-003-village-identity.md) · [ADR-004 (Search indexing)](../../architecture/ADR-004-trigram-search-indexing.md) · [ADR-005 (Caching and rate limiting)](../../architecture/ADR-005-caching-and-rate-limiting.md)
