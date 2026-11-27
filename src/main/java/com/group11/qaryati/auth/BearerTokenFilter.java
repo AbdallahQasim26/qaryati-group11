@@ -60,10 +60,23 @@ public class BearerTokenFilter extends OncePerRequestFilter {
     private boolean isSameSiteRequest(HttpServletRequest request) {
         if (request.getHeader(CSRF_HEADER) == null) return false;
         String origin = request.getHeader("Origin");
-        if (origin == null) return true;
+        if (origin != null) {
+            return matchesRequestOrigin(origin, request);
+        }
+        String referer = request.getHeader("Referer");
+        if (referer != null && !referer.isBlank()) {
+            return matchesRequestOrigin(referer, request);
+        }
+        return true;
+    }
+
+    private static boolean matchesRequestOrigin(String candidate, HttpServletRequest request) {
         try {
-            URI uri = URI.create(origin);
-            int port = uri.getPort() != -1 ? uri.getPort() : "https".equals(uri.getScheme()) ? 443 : 80;
+            URI uri = URI.create(candidate);
+            if (uri.getHost() == null || uri.getScheme() == null) {
+                return false;
+            }
+            int port = uri.getPort() != -1 ? uri.getPort() : ("https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80);
             return request.getServerName().equalsIgnoreCase(uri.getHost()) && request.getServerPort() == port;
         } catch (IllegalArgumentException malformed) {
             return false;

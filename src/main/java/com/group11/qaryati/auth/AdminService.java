@@ -11,6 +11,7 @@ import com.group11.qaryati.common.exception.ConflictException;
 import com.group11.qaryati.common.exception.ForbiddenOperationException;
 import com.group11.qaryati.common.exception.ResourceNotFoundException;
 import com.group11.qaryati.common.exception.ValidationException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -23,7 +24,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class AdminService {
     private static final Set<String> ROLES = Set.of("VISITOR", "EDITOR", "VERIFIER", "ADMIN");
     private final JdbcTemplate jdbc;
-    public AdminService(JdbcTemplate jdbc) { this.jdbc=jdbc; }
+    private final SessionService sessions;
+
+    public AdminService(JdbcTemplate jdbc) {
+        this(jdbc, null);
+    }
+
+    @Autowired
+    public AdminService(JdbcTemplate jdbc, SessionService sessions) {
+        this.jdbc = jdbc;
+        this.sessions = sessions;
+    }
 
     static final RowMapper<AdminDtos.User> USER = (r,i) -> new AdminDtos.User(r.getLong("id"),
             r.getString("email"),r.getString("display_name"),r.getString("role"),r.getBoolean("active"),
@@ -65,7 +76,7 @@ public class AdminService {
             jdbc.update("INSERT INTO user_role_changes(user_id,changed_by,previous_role,new_role,reason) VALUES (?,?,?,?,?)",
                     id,principal.id(),target.role(),role,reason);
             jdbc.update("UPDATE app_users SET role=?,admin_version=admin_version+1 WHERE id=?",role,id);
-            jdbc.update("DELETE FROM auth_sessions WHERE user_id=?",id);
+            revokeUserSessions(id);
         }
         return target(id);
     }
@@ -81,9 +92,17 @@ public class AdminService {
             jdbc.update("INSERT INTO user_account_changes(user_id,changed_by,previous_active,new_active,reason) VALUES (?,?,?,?,?)",
                     id,principal.id(),target.active(),body.active(),reason);
             jdbc.update("UPDATE app_users SET active=?,admin_version=admin_version+1 WHERE id=?",body.active(),id);
-            jdbc.update("DELETE FROM auth_sessions WHERE user_id=?",id);
+            revokeUserSessions(id);
         }
         return target(id);
+    }
+
+    private void revokeUserSessions(long userId) {
+        if (sessions != null) {
+            sessions.revokeAllForUser(userId);
+        } else {
+            jdbc.update("DELETE FROM auth_sessions WHERE user_id=?", userId);
+        }
     }
 
     private void lockActor(ApiPrincipal principal) {

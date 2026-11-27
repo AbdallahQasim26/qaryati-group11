@@ -1,16 +1,10 @@
 package com.group11.qaryati.auth;
 
-import java.util.Locale;
-
-import com.group11.qaryati.common.exception.ConflictException;
-import com.group11.qaryati.common.exception.UnauthorizedException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -18,74 +12,49 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * Thin HTTP &amp; cookie transport adapter for authentication endpoints.
+ */
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
-    private final AppUserRepository users;
-    private final PasswordEncoder passwords;
-    private final SessionService sessions;
-    private final SessionCookies cookies;
-    private final String unmatchedPasswordHash;
 
-    public AuthController(AppUserRepository users, PasswordEncoder passwords,
-            SessionService sessions, SessionCookies cookies) {
-        this.users = users;
-        this.passwords = passwords;
-        this.sessions = sessions;
+    private final AuthService auth;
+    private final SessionCookies cookies;
+
+    public AuthController(AuthService auth, SessionCookies cookies) {
+        this.auth = auth;
         this.cookies = cookies;
-        this.unmatchedPasswordHash = passwords.encode(java.util.UUID.randomUUID().toString());
     }
 
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public AuthDtos.UserResponse register(@Valid @RequestBody AuthDtos.RegisterRequest body) {
-        PasswordPolicy.validate(body.password());
-        String email = body.email().trim().toLowerCase(Locale.ROOT);
-        if (users.findByEmailIgnoreCase(email).isPresent()) {
-            throw new ConflictException("Email already registered");
-        }
-        try {
-            AppUser user = new AppUser(email, body.displayName().trim(),
-                    passwords.encode(body.password()), "VISITOR");
-            return AuthDtos.UserResponse.of(users.saveAndFlush(user));
-        } catch (DataIntegrityViolationException ex) {
-            throw new ConflictException("Email already registered");
-        }
+        return auth.register(body);
     }
 
     @PostMapping("/login")
     public AuthDtos.LoginResponse login(@Valid @RequestBody AuthDtos.LoginRequest body,
             HttpServletRequest request, HttpServletResponse response) {
-        if (body.password().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
-            throw new UnauthorizedException("Invalid email or password");
-        }
-        AppUser user = users.findByEmailIgnoreCase(body.email().trim()).orElse(null);
-        // Unknown accounts still perform the BCrypt check to avoid a fast
-        // existence oracle. The random dummy value is not an application account.
-        boolean matches = passwords.matches(body.password(), user == null ? unmatchedPasswordHash : user.getPasswordHash());
-        if (!matches || user == null || !user.isActive()) {
-            throw new UnauthorizedException("Invalid email or password");
-        }
-        cookies.read(request).ifPresent(sessions::revoke);
-        AuthDtos.LoginResponse session = sessions.issue(user);
+        AuthDtos.LoginResponse session = auth.login(body, cookies.read(request));
         cookies.write(request, response, session.accessToken(), session.expiresAt());
+        String browserMarker = request.getHeader(BearerTokenFilter.CSRF_HEADER);
+        if (browserMarker != null && !browserMarker.isBlank()) {
+            // Browser JS reads only the HttpOnly cookie; redact token from response JSON to limit XSS exposure.
+            return new AuthDtos.LoginResponse(session.tokenType(), null, session.expiresAt(), session.user());
+        }
         return session;
     }
 
     /** Lets public pages ask who is logged in without treating "nobody" as an error. */
     @GetMapping("/session")
     public AuthDtos.SessionResponse session(@AuthenticationPrincipal ApiPrincipal identity) {
-        return identity == null ? new AuthDtos.SessionResponse(false, null)
-                : users.findById(identity.id())
-                        .map(user -> new AuthDtos.SessionResponse(true, AuthDtos.UserResponse.of(user)))
-                        .orElse(new AuthDtos.SessionResponse(false, null));
+        return auth.session(identity);
     }
 
     @GetMapping("/me")
     public AuthDtos.UserResponse me(@AuthenticationPrincipal ApiPrincipal identity) {
-        AppUser user = users.findById(identity.id())
-                .orElseThrow(UnauthorizedException::new);
-        return AuthDtos.UserResponse.of(user);
+        return auth.me(identity);
     }
 
     @PostMapping("/logout")
@@ -93,9 +62,9 @@ public class AuthController {
     public void logout(HttpServletRequest request, HttpServletResponse response) {
         String authorization = request.getHeader("Authorization");
         if (authorization != null && authorization.startsWith("Bearer ")) {
-            sessions.revoke(authorization.substring(7).trim());
+            auth.revokeSession(authorization.substring(7).trim());
         } else {
-            cookies.read(request).ifPresent(sessions::revoke);
+            cookies.read(request).ifPresent(auth::revokeSession);
             cookies.clear(request, response);
         }
     }
