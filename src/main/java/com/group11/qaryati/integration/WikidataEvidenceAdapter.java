@@ -4,20 +4,17 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.time.Clock;
 import java.time.Duration;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 import com.group11.qaryati.config.QaryatiProperties;
 
 /**
- * Composite adapter assembling the resilient LocalityEvidencePort pipeline using the Decorator Pattern.
- * Pipeline order: CachingLocalityEvidencePort -> ThrottledLocalityEvidencePort -> HttpWikidataClient.
+ * Adapter facade delegating to the {@link ExternalIntegrationConfig}-assembled {@link LocalityEvidencePort}
+ * pipeline. Kept for backward-compatible unit fixture tests; production Spring beans wire directly via
+ * {@link ExternalIntegrationConfig#localityEvidencePort(QaryatiProperties)}.
  */
-@Component
 public class WikidataEvidenceAdapter implements LocalityEvidencePort {
-    public static final int MAX_RESPONSE_BYTES = 262_144;
-    public static final int MAX_CONCURRENT_REQUESTS = 4;
-    public static final int MAX_RETRIES = 2;
+    public static final int MAX_RESPONSE_BYTES = QaryatiProperties.defaults().external().maxResponseBytes();
+    public static final int MAX_CONCURRENT_REQUESTS = QaryatiProperties.defaults().external().maxConcurrentRequests();
+    public static final int MAX_RETRIES = QaryatiProperties.defaults().external().maxRetries();
 
     @FunctionalInterface
     public interface Sleeper {
@@ -26,7 +23,6 @@ public class WikidataEvidenceAdapter implements LocalityEvidencePort {
 
     private final LocalityEvidencePort pipeline;
 
-    @Autowired
     public WikidataEvidenceAdapter(QaryatiProperties properties) {
         this(
                 HttpClient.newBuilder()
@@ -54,30 +50,8 @@ public class WikidataEvidenceAdapter implements LocalityEvidencePort {
     }
 
     WikidataEvidenceAdapter(HttpClient client, URI api, Duration timeout, Clock clock, Sleeper sleeper, QaryatiProperties properties) {
-        QaryatiProperties props = properties != null ? properties : QaryatiProperties.defaults();
-        HttpWikidataClient httpClient = new HttpWikidataClient(
-                client,
-                api,
-                timeout,
-                clock,
-                sleeper != null ? sleeper::sleep : Thread::sleep,
-                props.external().maxResponseBytes(),
-                props.external().maxRetries(),
-                props.external().initialBackoffMillis(),
-                props.external().retryAfterCeilingSeconds()
-        );
-
-        ThrottledLocalityEvidencePort throttledPort = new ThrottledLocalityEvidencePort(
-                httpClient,
-                props.external().maxConcurrentRequests()
-        );
-
-        this.pipeline = new CachingLocalityEvidencePort(
-                throttledPort,
-                Duration.ofSeconds(props.external().cacheTtlSeconds()),
-                props.external().maxCacheSize(),
-                clock
-        );
+        this.pipeline = ExternalIntegrationConfig.buildPipeline(
+                client, api, timeout, clock, sleeper, properties, false);
     }
 
     @Override

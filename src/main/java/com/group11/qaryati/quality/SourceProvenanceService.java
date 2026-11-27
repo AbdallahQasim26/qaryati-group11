@@ -139,8 +139,16 @@ public class SourceProvenanceService {
                 new Person(((Number) row.get("classified_by")).longValue(), (String) row.get("display_name")),
                 time(row.get("classified_at")), ((Number) row.get("version")).longValue());
         Map<String, Long> usage = new LinkedHashMap<>();
-        for (var entry : USAGE.entrySet()) usage.put(entry.getKey(), jdbc.queryForObject(
-                "SELECT count(*) FROM " + entry.getValue() + " WHERE " + column(entry.getValue()) + "=?", Long.class, id));
+        String usageSql = "SELECT " + String.join(", ", USAGE.entrySet().stream()
+                .map(entry -> "(SELECT count(*) FROM " + entry.getValue() + " WHERE "
+                        + column(entry.getValue()) + "=?) AS \"" + entry.getKey() + "\"")
+                .toList());
+        Object[] usageArgs = new Object[USAGE.size()];
+        Arrays.fill(usageArgs, id);
+        Map<String, Object> usageRow = jdbc.queryForMap(usageSql, usageArgs);
+        for (String key : USAGE.keySet()) {
+            usage.put(key, ((Number) usageRow.get(key)).longValue());
+        }
         var history = jdbc.query("""
             SELECT h.*, u.display_name FROM source_classification_changes h JOIN app_users u ON u.id=h.changed_by
             WHERE h.source_id=? ORDER BY h.id DESC

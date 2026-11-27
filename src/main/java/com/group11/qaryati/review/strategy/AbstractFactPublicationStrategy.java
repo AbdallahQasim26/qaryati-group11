@@ -63,7 +63,8 @@ public abstract class AbstractFactPublicationStrategy implements FactPublication
         }
 
         var existing = jdbc.queryForList(
-                "SELECT * FROM " + targetTable() + " WHERE village_id=? AND " + String.join(" AND ", clauses),
+                "SELECT id, source_id, " + String.join(", ", proposalColumns()) + " FROM " + targetTable()
+                        + " WHERE village_id=? AND " + String.join(" AND ", clauses),
                 args.toArray());
 
         if (!existing.isEmpty()) {
@@ -137,7 +138,9 @@ public abstract class AbstractFactPublicationStrategy implements FactPublication
 
     @Override
     public FactDraft getProposed(Long requestId) {
-        return jdbc.queryForObject("SELECT * FROM " + proposalTable() + " WHERE request_id=?", rowMapper(), requestId);
+        return jdbc.queryForObject(
+                "SELECT " + String.join(", ", proposalColumns()) + " FROM " + proposalTable() + " WHERE request_id=?",
+                rowMapper(), requestId);
     }
 
     @Override
@@ -147,8 +150,10 @@ public abstract class AbstractFactPublicationStrategy implements FactPublication
 
     @Override
     public PublishedFact inspect(Long villageId, Long recordId) {
+        String cols = String.join(", ", proposalColumns().stream().map(c -> "t." + c).toList());
         var rows = jdbc.query(
-                "SELECT t.*, md5(to_jsonb(t)::text) AS baseline FROM " + targetTable() + " t WHERE village_id=? AND id=?",
+                "SELECT t.id, t.village_id, t.source_id, " + cols + ", md5(to_jsonb(t)::text) AS baseline FROM "
+                        + targetTable() + " t WHERE t.village_id=? AND t.id=?",
                 (rs, rowNum) -> new PublishedFact(villageId, category(), recordId, rs.getObject("source_id", Long.class),
                         rowMapper().mapRow(rs, rowNum), rs.getString("baseline")),
                 villageId, recordId);
@@ -161,7 +166,10 @@ public abstract class AbstractFactPublicationStrategy implements FactPublication
     @Override
     public Map<String, Object> getCurrent(Long villageId, Long targetId) {
         if (targetId == null) return null;
-        var rows = jdbc.queryForList("SELECT * FROM " + targetTable() + " WHERE id=? AND village_id=?", targetId, villageId);
+        String cols = String.join(", ", proposalColumns());
+        var rows = jdbc.queryForList(
+                "SELECT id, village_id, source_id, " + cols + " FROM " + targetTable() + " WHERE id=? AND village_id=?",
+                targetId, villageId);
         if (rows.isEmpty()) {
             throw new ResourceNotFoundException("Published fact not found in target village");
         }

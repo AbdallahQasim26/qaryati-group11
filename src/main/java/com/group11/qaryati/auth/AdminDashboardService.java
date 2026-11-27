@@ -114,9 +114,12 @@ public class AdminDashboardService {
             SELECT count(*) FILTER(WHERE incomplete) AS incomplete,
               count(*) FILTER(WHERE missing_evidence) AS missing,
               count(*) FILTER(WHERE unverified_location) AS unverified,
-              count(*) FILTER(WHERE possible_duplicate) AS duplicates FROM quality WHERE true
+              count(*) FILTER(WHERE possible_duplicate) AS duplicates,
+              count(*) FILTER(WHERE\s""" + condition + """
+              ) AS filtered_total
+            FROM quality WHERE true
             """+search,args.toArray());
-        long total=jdbc.queryForObject(QUALITY+" SELECT count(*) FROM quality WHERE "+condition+search,Long.class,args.toArray());
+        long total = number(counts, "filtered_total");
         args.add(size);args.add((long)page*size);
         var rows=jdbc.query(QUALITY+" SELECT * FROM quality WHERE "+condition+search+" ORDER BY id LIMIT ? OFFSET ?",
                 (r,i)->new AdminDtos.Quality(r.getLong("id"),r.getString("name_ar"),r.getString("governorate"),r.getString("historical_district"),
