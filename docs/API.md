@@ -1,18 +1,18 @@
 # API reference
 
-All paths below start with `/api/v1`. JSON request/response bodies use English identifiers. Send authenticated requests with `Authorization: Bearer <accessToken>`, or from the website with the `qaryati_session` cookie that login sets. With the cookie, POST, PATCH, PUT and DELETE also need the header `X-Qaryati-Request: 1` and a same-host `Origin` when one is sent, otherwise they return 403. An invalid bearer token never falls back to the cookie. Never put tokens in URLs. Public GETs do not require authentication.
+All paths below start with `/api/v1`. JSON request and response bodies use English identifiers and errors follow the RFC 7807 Problem Details envelope (`type`, `title`, `status`, `detail`, `instance`, `correlationId`, `time`, `timestamp`, `message`, plus `error` on security filter rejections). Send authenticated requests with `Authorization: Bearer <accessToken>`, or from the website with the `qaryati_session` cookie that login sets. With the cookie, POST, PATCH, PUT and DELETE also need the header `X-Qaryati-Request: 1` and a same-host `Origin` or `Referer` when present, otherwise they return 403. When `X-Qaryati-Request` is sent on `POST /auth/login` by a browser, `accessToken` is returned as `null` because the browser relies only on the `HttpOnly` cookie. An invalid bearer token never falls back to the cookie. Never put tokens in URLs. Public GETs do not require authentication. Rate limited routes return `429` with `Retry-After` when `qaryati.rate-limit.enabled=true`.
 
 | Method and path | Access | Behavior |
 | --- | --- | --- |
 | GET `/villages` | Public | Compatibility array, ordered by ID and capped at 1,000; use `/search` for complete enumeration |
-| GET `/villages/identity-candidates?name=&governorate=&limit=10` | Public | Exact normalized canonical/alias candidates, stable IDs, regions, coordinates, documented external IDs; limit 1–20; never merges/selects a target |
-| GET `/villages/{villageId}/facts/{category}/{recordId}` | Public | Published typed fact, source ID and baseline; category POPULATION/HISTORY/LANDMARK/ALTERNATIVE_NAME; scoped record ownership or 404 |
-| GET `/villages/search?name=&match=CONTAINS&governorate=&page=0&size=6&sortBy=nameAr` | Public | Canonical/alias Arabic/English search; EXACT, PREFIX or default CONTAINS; literal wildcards; page size 1–50 |
+| GET `/villages/identity-candidates?name=&governorate=&limit=10` | Public | Exact normalized canonical/alias candidates, stable IDs, regions, coordinates, documented external IDs; limit 1 to 20; never merges/selects a target |
+| GET `/villages/{villageId}/facts/{category}/{recordId}` | Public | Published typed fact, source ID and baseline; category POPULATION/HISTORY/LANDMARK/ALTERNATIVE_NAME/AGRICULTURE/FACILITY; scoped record ownership or 404 |
+| GET `/villages/search?name=&match=CONTAINS&governorate=&page=0&size=6&sortBy=nameAr` | Public | Canonical/alias Arabic/English search; EXACT, PREFIX or default CONTAINS; literal wildcards; page size 1 to 50 |
 | GET `/villages/{id}` | Public | Basic village DTO; missing village 404 |
-| GET `/villages/map?name=&governorate=&localityType=&historicalStatus=&historicalDistrict=&limit=1000&offset=0` | Public | Bounded lightweight locality DTOs, including those without coordinates; complete matching counts and truncation flag |
-| GET `/villages/{id}/nearby?radiusKm=20` | Public | Located villages within the radius, nearest first; radius above 0 and up to 200 km, otherwise 400; missing village 404 |
-| GET `/villages/{id}/profile` | Public | Base fields, names, population, history, landmarks, sources, agriculture, facilities, `locationSource` (or null) and a `revision` snapshot identifier |
-| GET `/villages/{id}/names`, `/population`, `/history`, `/landmarks`, `/sources` | Public | Existing section DTO lists |
+| GET `/villages/map?name=&governorate=&localityType=&historicalStatus=&historicalDistrict=&minLat=&maxLat=&minLon=&maxLon=&limit=1000&offset=0` | Public | Bounded lightweight locality DTOs, including optional coordinate bounding box filters; complete matching counts and truncation flag |
+| GET `/villages/{id}/nearby?radiusKm=20` | Public | Located villages within the radius, nearest first; radius above 0 and up to 200 km, otherwise 400; missing village 404 (missing coordinates returns 200 with `locationAvailable: false`) |
+| GET `/villages/{id}/profile` | Public | Base fields, names, population, history, landmarks, sources, agriculture, facilities, `culturalHeritage`, `historicalOverview`, `municipalAffiliation`, structured location fields (`subDistrict`, `topography`, `elevationMeters`, `landAreaDunums`), `locationSource` (or null) and a `revision` snapshot identifier |
+| GET `/villages/{id}/names`, `/population`, `/history`, `/landmarks`, `/sources`, `/agriculture`, `/facilities`, `/cultural-heritage` | Public | Section DTO lists supporting optional `limit` (1 to 200) and `offset` parameters |
 | GET `/villages/{id}/population/latest` | Public | Latest population; 204 if absent, 404 for missing village |
 | GET `/statistics/overview` | Public | Current database counts, villages by governorate, population records and unique villages by year (definitions below) |
 | POST `/auth/register` | Public | `{email, displayName, password}` → 201 VISITOR user DTO; duplicate email 409 |
@@ -387,17 +387,15 @@ private pending content or contributor account data.
 ### Safe errors
 
 ```json
-{"time":"2026-11-04T12:00:00Z","status":409,"message":"Published fact changed after submission"}
+{"type":"about:blank","title":"Conflict","status":409,"detail":"Published fact changed after submission","instance":"/api/v1/edit-requests","correlationId":"c1b2a3","time":"2026-11-27T12:00:00Z","timestamp":"2026-11-27T12:00:00Z","message":"Published fact changed after submission"}
 ```
 
 Validation/domain errors use 400, not 422; nonexisting referenced IDs use 404;
-duplicates/stale state/constraint/concurrency conflicts use 409. No partial
-publication is retained on a failing transaction. Security errors use the same
-three fields plus the legacy `error` alias. API tests cover every status class.
+duplicates/stale state/constraint/concurrency conflicts use 409; rate-limited requests return 429 with `Retry-After`. No partial publication is retained on a failing transaction. Security filter errors use the same Problem Details fields plus the legacy `error` alias. Automated API and contract tests cover every status class.
 
 ## Source verification and data quality (V16)
 
-Every endpoint under `/quality` needs a VERIFIER or ADMIN account. The role is read from the database on each request, so a token issued before a demotion or deactivation is refused. Cookie requests that change data need `X-Qaryati-Request: 1` like every other write. Pages take `page` from 0 and `size` 1–100; other values, and unknown filter values, return 400. Unknown IDs return 404.
+Every endpoint under `/quality` needs an active VERIFIER or ADMIN account. `SessionService` caches valid session lookups for up to 30 seconds and `AdminService` evicts all cached sessions for a user immediately on role demotion or deactivation, so stale privileges are refused. Cookie requests that change data need `X-Qaryati-Request: 1` like every other write. Pages take `page` from 0 and `size` 1 to 100; other values, and unknown filter values, return 400. Unknown IDs return 404.
 
 **Nothing here publishes or edits a fact.** A published fact still changes only through an approved `CORRECT_FACT` request in the existing review workflow, under its existing rules.
 

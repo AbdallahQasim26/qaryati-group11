@@ -11,7 +11,7 @@
 
 ## 1. Overview & Specification Files
 
-This deliverable fulfills the mandatory requirement for **Deliverable A (API Documentation)** using **API-Dog** (or any OpenAPI 3.0 compliant tool, such as Swagger UI, Postman, or Insomnia). The entire Qaryati RESTful API surface—consisting of **45 fully implemented endpoints** across **8 functional domains**—has been formally specified with type-safe schemas, validation constraints, security definitions, and realistic Palestinian locality examples.
+This deliverable fulfills the mandatory requirement for **Deliverable A (API Documentation)** using **API-Dog** (or any OpenAPI 3.0 compliant tool, such as Swagger UI, Postman, or Insomnia). The entire Qaryati RESTful API surface, consisting of **48 implemented endpoints** across **8 functional domains**, has been formally specified with type-safe schemas, validation constraints, security definitions, and realistic Palestinian locality examples.
 
 ### Deliverable Artifacts
 
@@ -45,31 +45,31 @@ Follow these simple steps to import the complete Qaryati API collection into **A
 6. Click **Confirm** to complete the import.
 
 ### Step 3: Verify Imported Tags & Endpoints
-Once imported, you will see exactly **45 endpoints** neatly categorized under 8 functional tags:
-- 📁 **Villages** (4 endpoints) — Directory queries, search normalization, and candidate discovery.
-- 📁 **Profiles** (8 endpoints) — Detailed profiles, names, population, history, landmarks, and facts.
-- 📁 **Map** (2 endpoints) — Spatial bounding queries and great-circle radius proximity.
-- 📁 **Authentication** (5 endpoints) — Registration, BCrypt login, session validation, and logout.
-- 📁 **Administration** (7 endpoints) — System overview, user governance, roles, and audit trail.
-- 📁 **Contributions** (6 endpoints) — Proposal submission, baseline locking, review, and Wikidata evidence.
-- 📁 **Quality** (12 endpoints) — Conflict detection engine, source classification, and version history.
-- 📁 **Statistics** (1 endpoint) — Platform-wide demographics and repeatable-read analytics.
+Once imported, you will see **48 endpoints** categorized under 8 functional tags:
+- **Villages** (4 endpoints): Directory queries, search normalization, and candidate discovery.
+- **Profiles** (11 endpoints): Detailed profiles, names, population, history, landmarks, agriculture, facilities, cultural heritage, sources, and facts.
+- **Map** (2 endpoints): Spatial bounding queries and great-circle radius proximity.
+- **Authentication** (5 endpoints): Registration, BCrypt login, session validation, and logout.
+- **Administration** (7 endpoints): System overview, user governance, roles, data quality, and audit trail.
+- **Contributions** (6 endpoints): Proposal submission, baseline locking, review, and Wikidata evidence.
+- **Quality** (12 endpoints): Conflict detection engine, source classification, and version history.
+- **Statistics** (1 endpoint): Platform-wide demographics and repeatable-read analytics.
 
 ---
 
 ## 3. Environment Variables Configuration
 
-In API-Dog, configure the project environment to test against local or remote staging servers:
+In API-Dog, configure the project environment to test against local or remote servers:
 
 1. Click the **Environment** dropdown at the top right (default: *No Environment*) and select **Manage Environments**.
 2. Create an environment named **Local Development**:
-   - **Base URL:** `http://localhost:8080/api/v1`
+   - **Base URL:** `http://localhost:8081/api/v1`
 3. Add the following environment variables:
 
 | Variable Name | Initial Value | Scope | Description |
 | :--- | :--- | :--- | :--- |
-| `baseUrl` | `http://localhost:8080/api/v1` | Environment | Application API root path. |
-| `accessToken` | *(auto-set by Login script)* | Project | Active Bearer JWT session token. |
+| `baseUrl` | `http://localhost:8081/api/v1` | Environment | Application API root path. |
+| `accessToken` | *(auto-set by Login script)* | Project | Active opaque 256-bit Bearer token. |
 | `csrfHeader` | `1` | Project | Required for cookie mutations (`X-Qaryati-Request`). |
 | `villageId` | `42` | Test | Sample village ID (*Ein Karem* / عين كارم). |
 | `adminEmail` | `admin@qaryati.local` | Test | Seeded platform administrator account. |
@@ -80,12 +80,12 @@ In API-Dog, configure the project environment to test against local or remote st
 ## 4. Authentication & Automated Session Scripting
 
 The platform supports two secure authentication modes:
-1. **Bearer Token Authentication:** Header `Authorization: Bearer <accessToken>`.
-2. **HttpOnly Cookie Authentication:** `qaryati_session` cookie + header `X-Qaryati-Request: 1` on POST/PUT/PATCH/DELETE mutations.
+1. **Bearer Token Authentication:** Header `Authorization: Bearer <accessToken>` (opaque 43 character URL-safe token stored hashed with SHA-256 in `auth_sessions`).
+2. **HttpOnly Cookie Authentication:** `qaryati_session` cookie + header `X-Qaryati-Request: 1` on POST/PUT/PATCH/DELETE mutations (`POST /auth/login` with `X-Qaryati-Request: 1` redacts `accessToken` to `null` for browser flows).
 
 ### Automated Login Post-Processor Script in API-Dog
 
-To automatically extract the JWT token and populate the `accessToken` environment variable upon login:
+To automatically extract the Bearer token and populate the `accessToken` environment variable upon login (do not send `X-Qaryati-Request` in API clients that read `accessToken`):
 
 1. In API-Dog, click on **Authentication** $\rightarrow$ `POST /auth/login`.
 2. Go to the **Post-Processor** (or **Tests**) tab.
@@ -204,7 +204,7 @@ flowchart TD
        "comment": "Verified against British Mandate official census tables."
      }
      ```
-   - *Expectation:* Returns 200 OK. Atomically publishes the fact, updates locality revision hash, records version history, and flags self-review attempts with 400 Bad Request.
+   - *Expectation:* Returns 200 OK. Atomically publishes the fact, updates locality revision hash, records version history, and rejects self-review attempts with 403 Forbidden.
 
 ### Scenario 5: External Evidence Retrieval via Resilient Decorator
 *Requires Authenticated User.*
@@ -244,13 +244,14 @@ The Qaryati platform adheres strictly to standard HTTP status codes:
 | **200 OK** | Request succeeded | Standard successful GET, PATCH, and PUT responses. |
 | **201 Created** | Resource created | Successful registration (`/auth/register`) or proposal submission (`/edit-requests`). |
 | **204 No Content** | Succeeded without body | Successful logout (`/auth/logout`) or absent optional data (`/population/latest`). |
-| **400 Bad Request** | Malformed input | Failed schema validation, bad enum parameter, or self-review attempt. |
+| **400 Bad Request** | Malformed input | Failed schema validation or bad enum parameter. |
 | **401 Unauthorized** | Unauthenticated | Missing or expired Bearer token / session cookie. |
-| **403 Forbidden** | Insufficient role | Accessing Admin/Verifier routes without required privileges. |
+| **403 Forbidden** | Insufficient role | Accessing Admin/Verifier routes without required privileges, or attempting self-review. |
 | **404 Not Found** | Resource absent | Locality, user, or fact does not exist in the database. |
 | **409 Conflict** | State collision | Stale baseline hash (`baseHash`), duplicate email, or optimistic lock failure. |
+| **429 Too Many Requests** | Quota exceeded | Tiered per-IP rate limit exceeded (`Retry-After` header returned). |
 | **502 Bad Gateway** | Upstream failure | External Wikidata API unreachable or returned malformed response. |
-| **503 Unavailable** | Rate limited | External port concurrency throttle limit reached. |
+| **503 Unavailable** | Throttled upstream | External port concurrency throttle limit reached (`Semaphore(4)`). |
 
 ---
 
@@ -258,8 +259,8 @@ The Qaryati platform adheres strictly to standard HTTP status codes:
 
 - [x] OpenAPI 3.0.3 specification produced in ordered YAML ([`openapi.yaml`](openapi.yaml))
 - [x] OpenAPI 3.0.3 specification produced in formatted JSON ([`openapi.json`](openapi.json))
-- [x] All 45 REST endpoints across 8 functional modules comprehensively documented
-- [x] Security schemes defined for Bearer JWT (`bearerAuth`) and HttpOnly Cookie (`cookieAuth`)
+- [x] All 48 REST endpoints across 8 functional modules documented
+- [x] Security schemes defined for opaque Bearer tokens (`bearerAuth`) and HttpOnly Cookie (`cookieAuth`)
 - [x] Full request and response DTO schemas with validation rules and realistic Palestinian data
 - [x] API-Dog import and environment configuration guide included ([`apidog-import-guide.md`](apidog-import-guide.md))
 - [x] Automated pre/post-request scripts provided for token extraction and session management

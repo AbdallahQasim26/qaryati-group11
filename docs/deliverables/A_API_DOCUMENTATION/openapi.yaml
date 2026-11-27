@@ -14,18 +14,19 @@ info:
 
     ### Key Architectural Features
 
-    - **Authentication:** Dual-mode auth supporting Bearer JWT tokens (`Authorization:
-    Bearer <token>`) and hardened HttpOnly `qaryati_session` cookies with CSRF origin
-    validation and `X-Qaryati-Request: 1`.
+    - **Authentication:** Dual mode auth supporting opaque SHA-256 hashed Bearer tokens
+    (`Authorization: Bearer <token>`) and HttpOnly `qaryati_session` cookies with
+    CSRF `Origin` and `Referer` validation and `X-Qaryati-Request: 1`. Browser cookie
+    logins redact `accessToken` in the JSON body while still setting the cookie.
 
     - **Relational Verifiable Facts:** Crowdsourced contributions with baseline hash
     checks (`baseHash`), concurrency guards, and independent peer moderation.
 
-    - **Resilient External Integrations:** High-performance Decorator Pattern wrapping
-    external Wikidata candidate evidence with LRU caching, rate-limiting semaphores,
-    and exponential retry policies.
+    - **Resilient External Integrations:** Decorator chain wrapping external Wikidata
+    candidate evidence with singleflight LRU/TTL caching, `Semaphore(4)` throttling,
+    256 KiB response limits, and bounded exponential retry policies.
 
-    - **Data Quality & Audit Engine:** Automated conflict scanning, immutable revision
+    - **Data Quality & Audit Engine:** Per-village conflict scanning, immutable revision
     history, and source provenance classification (Primary/Secondary/Tertiary).'
   contact:
     name: Qaryati Platform Development Team (Group 11)
@@ -34,10 +35,8 @@ info:
     name: MIT License
     url: https://opensource.org/licenses/MIT
 servers:
-- url: http://localhost:8080/api/v1
-  description: Local Development & Testing Server
-- url: https://qaryati.group11.palestine.dev/api/v1
-  description: Production Staging Server
+- url: http://localhost:8081/api/v1
+  description: Local Development and Testing Server
 tags:
 - name: Villages
   description: Canonical and alias village directory search, normalized matching,
@@ -68,39 +67,58 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
-      bearerFormat: JWT
-      description: 'Bearer JWT token issued upon successful login or registration.
-        Pass in header: `Authorization: Bearer <token>`.'
+      bearerFormat: Opaque 256-bit token
+      description: 'Opaque 43 character URL safe token issued on login and stored hashed
+        with SHA-256 in `auth_sessions`. Pass in header: `Authorization: Bearer <token>`.'
     cookieAuth:
       type: apiKey
       in: cookie
       name: qaryati_session
-      description: 'HttpOnly SameSite session cookie. State-changing requests (POST,
-        PUT, PATCH, DELETE) require header `X-Qaryati-Request: 1`.'
+      description: 'HttpOnly SameSite=Strict session cookie scoped to `/api`. State-changing
+        requests (POST, PUT, PATCH, DELETE) require header `X-Qaryati-Request: 1`.'
   schemas:
     ErrorResponse:
       type: object
+      description: RFC 7807 Problem Details envelope returned by controllers and security filters.
       properties:
+        type:
+          type: string
+          example: about:blank
+        title:
+          type: string
+          example: Not Found
+        status:
+          type: integer
+          example: 404
+        detail:
+          type: string
+          example: Village not found
+        instance:
+          type: string
+          example: /api/v1/villages/999
+        correlationId:
+          type: string
+          example: 6f8c2a1b-91d4-43c1-b2f0-10a8a3d5f214
+        time:
+          type: string
+          format: date-time
+          example: '2026-11-24T06:00:00Z'
         timestamp:
           type: string
           format: date-time
           example: '2026-11-24T06:00:00Z'
-        status:
-          type: integer
-          example: 404
-        error:
-          type: string
-          example: Not Found
         message:
           type: string
           example: Village not found
-        path:
+        error:
           type: string
-          example: /api/v1/villages/999
+          nullable: true
+          description: Optional compatibility alias populated by security filters.
+          example: Authentication required
       required:
-      - timestamp
       - status
-      - error
+      - time
+      - timestamp
       - message
     VillageResponse:
       type: object
@@ -641,11 +659,58 @@ components:
             $ref: '#/components/schemas/ExternalId'
         localitySources:
           $ref: '#/components/schemas/LocalitySources'
+        historicalOverview:
+          type: string
+          nullable: true
+        municipalAffiliation:
+          type: string
+          nullable: true
+        subDistrict:
+          type: string
+          nullable: true
+        topography:
+          type: string
+          nullable: true
+        elevationMeters:
+          type: integer
+          nullable: true
+        landAreaDunums:
+          type: number
+          nullable: true
+        culturalHeritage:
+          type: array
+          items:
+            $ref: '#/components/schemas/CulturalHeritageItem'
       required:
       - id
       - nameAr
       - historicalStatus
       - revision
+    CulturalHeritageItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        heritageType:
+          type: string
+          enum:
+          - CRAFT
+          - FOOD
+          - PRACTICE
+          - TRADITION
+          - OTHER
+        name:
+          type: string
+        description:
+          type: string
+          nullable: true
+        sourceTitle:
+          type: string
+          nullable: true
+        sourceUrl:
+          type: string
+          nullable: true
     MapVillage:
       type: object
       properties:
@@ -3264,6 +3329,111 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /villages/{villageId}/agriculture:
+    get:
+      tags:
+      - Profiles
+      summary: Get village agriculture records
+      parameters:
+      - name: villageId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          default: 0
+          minimum: 0
+      responses:
+        '200':
+          description: List of agriculture records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AgricultureItem'
+        '404':
+          description: Village not found
+  /villages/{villageId}/facilities:
+    get:
+      tags:
+      - Profiles
+      summary: Get village public facilities
+      parameters:
+      - name: villageId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          default: 0
+          minimum: 0
+      responses:
+        '200':
+          description: List of facility records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FacilityItem'
+        '404':
+          description: Village not found
+  /villages/{villageId}/cultural-heritage:
+    get:
+      tags:
+      - Profiles
+      summary: Get village cultural heritage entries
+      parameters:
+      - name: villageId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+      - name: offset
+        in: query
+        schema:
+          type: integer
+          default: 0
+          minimum: 0
+      responses:
+        '200':
+          description: List of cultural heritage items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CulturalHeritageItem'
+        '404':
+          description: Village not found
   /villages/{villageId}/facts/{category}/{recordId}:
     get:
       tags:
@@ -3359,6 +3529,26 @@ paths:
           type: integer
           default: 0
           minimum: 0
+      - name: minLat
+        in: query
+        schema:
+          type: number
+          format: double
+      - name: maxLat
+        in: query
+        schema:
+          type: number
+          format: double
+      - name: minLon
+        in: query
+        schema:
+          type: number
+          format: double
+      - name: maxLon
+        in: query
+        schema:
+          type: number
+          format: double
       responses:
         '200':
           description: Map markers payload
@@ -3367,7 +3557,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/MapResponse'
         '400':
-          description: Invalid parameters
+          description: Invalid parameters or coordinate bounds
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded when rate limiting is active
           content:
             application/json:
               schema:
@@ -3410,7 +3606,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
         '404':
-          description: Origin village not found or has no coordinates
+          description: Origin village not found (if village exists without coordinates, returns 200 with locationAvailable false)
           content:
             application/json:
               schema:
@@ -3453,7 +3649,8 @@ paths:
       - Authentication
       summary: Authenticate user
       description: Authenticates user credentials using constant-time BCrypt matching.
-        Returns Bearer accessToken and sets HttpOnly `qaryati_session` cookie.
+        Returns Bearer accessToken (redacted to null when X-Qaryati-Request is sent
+        by browser pages) and sets HttpOnly `qaryati_session` cookie.
       requestBody:
         required: true
         content:
@@ -3468,13 +3665,19 @@ paths:
               description: HttpOnly SameSite session cookie
               schema:
                 type: string
-                example: qaryati_session=...; Path=/; HttpOnly; SameSite=Strict
+                example: qaryati_session=...; Path=/api; HttpOnly; SameSite=Strict
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/LoginResponse'
         '401':
           description: Invalid email or password or account deactivated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Auth rate limit exceeded when rate limiting is active
           content:
             application/json:
               schema:
@@ -3855,7 +4058,7 @@ paths:
           - INCOMPLETE
           - MISSING_EVIDENCE
           - UNVERIFIED_LOCATION
-          - POSSIBLE_DUPLICATES
+          - POSSIBLE_DUPLICATE
           default: ALL
       - name: q
         in: query
@@ -4051,15 +4254,15 @@ paths:
               schema:
                 $ref: '#/components/schemas/RequestItem'
         '400':
-          description: Self-review forbidden or request not in PENDING status
+          description: Invalid decision or missing rejection/approval reason
         '401':
           description: Unauthenticated
         '403':
-          description: Requires VERIFIER or ADMIN role
+          description: Requires VERIFIER or ADMIN role, or self-review attempted
         '404':
           description: Proposal not found
         '409':
-          description: Conflict during publication (stale baseline)
+          description: Request already reviewed or stale baseline conflict during publication
   /edit-requests/evidence/wikidata/{villageId}:
     get:
       tags:

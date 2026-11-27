@@ -1,4 +1,4 @@
-# Qaryati — Palestinian Villages Knowledge Platform
+# Qaryati: Palestinian Villages Knowledge Platform
 
 ## Course Project Deliverables (Fall 2026)
 
@@ -6,11 +6,11 @@ This repository fulfills the course requirements for **Advanced Software Enginee
 
 | Deliverable / Artifact | Path & Links | Description |
 | :--- | :--- | :--- |
-| **Deliverable A (API Documentation)** | [`docs/deliverables/A_API_DOCUMENTATION/`](docs/deliverables/A_API_DOCUMENTATION/) | Complete OpenAPI 3.0.3 specification ([`openapi.yaml`](docs/deliverables/A_API_DOCUMENTATION/openapi.yaml) / [`openapi.json`](docs/deliverables/A_API_DOCUMENTATION/openapi.json)) and 1-click [API-Dog Import Guide](docs/deliverables/A_API_DOCUMENTATION/apidog-import-guide.md). |
-| **Deliverable B (System Architecture Report)** | [`docs/deliverables/B_SYSTEM_DOCUMENTATION/`](docs/deliverables/B_SYSTEM_DOCUMENTATION/) | Formal [System Architecture & Stack Justification Report](docs/deliverables/B_SYSTEM_DOCUMENTATION/SYSTEM_ARCHITECTURE_REPORT.md) defending Spring Boot (Java 25) vs. NestJS and Django across Maintainability, Security, Testability, Scalability, and Efficiency. |
-| **Architectural Decision Records (ADRs)** | [`docs/architecture/`](docs/architecture/) | [ADR-001 (Monolith)](docs/architecture/ADR-001-backend-architecture.md), [ADR-002 (Verification)](docs/architecture/ADR-002-information-verification.md), [ADR-003 (Identity)](docs/architecture/ADR-003-village-identity.md), and [ADR-004 (Trigram Search)](docs/architecture/ADR-004-trigram-search-indexing.md). |
-| **Performance & Load Testing** | [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) | Mandatory k6 load testing suite under 50 concurrent virtual users and PostgreSQL Trigram GIN indexing evidence ($70\times$ search speedup, sub-$5\text{ ms}$ latency). |
-| **Automated Test Suite** | [`scripts/test-local.ps1`](scripts/test-local.ps1) | **292 automated tests** (0 failures, 0 errors, 0 skipped) executing against an isolated headless PostgreSQL cluster. |
+| **Deliverable A (API Documentation)** | [`docs/deliverables/A_API_DOCUMENTATION/`](docs/deliverables/A_API_DOCUMENTATION/) | Complete OpenAPI 3.0.3 specification ([`openapi.yaml`](docs/deliverables/A_API_DOCUMENTATION/openapi.yaml) / [`openapi.json`](docs/deliverables/A_API_DOCUMENTATION/openapi.json)) and [API-Dog Import Guide](docs/deliverables/A_API_DOCUMENTATION/apidog-import-guide.md). |
+| **Deliverable B (System Architecture Report)** | [`docs/deliverables/B_SYSTEM_DOCUMENTATION/`](docs/deliverables/B_SYSTEM_DOCUMENTATION/) | [System Architecture & Stack Justification Report](docs/deliverables/B_SYSTEM_DOCUMENTATION/SYSTEM_ARCHITECTURE_REPORT.md) comparing Spring Boot (Java 25) against NestJS and Django across Maintainability, Security, Testability, Scalability, and Development Efficiency. |
+| **Architectural Decision Records (ADRs)** | [`docs/architecture/`](docs/architecture/) | [ADR-001 (Monolith)](docs/architecture/ADR-001-backend-architecture.md), [ADR-002 (Verification)](docs/architecture/ADR-002-information-verification.md), [ADR-003 (Identity)](docs/architecture/ADR-003-village-identity.md), [ADR-004 (Trigram Search)](docs/architecture/ADR-004-trigram-search-indexing.md), and [ADR-005 (Caching and Rate Limiting)](docs/architecture/ADR-005-caching-and-rate-limiting.md). |
+| **Performance & Load Testing** | [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) | Load testing evidence, query plans for PostgreSQL Trigram GIN indexing and region keys, and read/write concurrency improvements. |
+| **Automated Test Suite** | [`scripts/test-local.ps1`](scripts/test-local.ps1) | **312 automated tests** (0 failures, 0 errors, 0 skipped) executing against an isolated headless PostgreSQL cluster. |
 
 ## Palestinian localities data expansion
 
@@ -68,7 +68,7 @@ Java 25 LTS, the Maven wrapper, and PostgreSQL 18 are the current project config
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-local.ps1 -DisableBootstrap
 ```
 
-Open <http://localhost:8081/> and use navigation to reach comparison, favorites, statistics, the map and account. Flyway validates/applies the existing V1–V8 migrations at startup; none were changed during conflict resolution. If 8081 is occupied, inspect its process before restarting anything. No deployment is needed.
+Open <http://localhost:8081/> and use navigation to reach comparison, favorites, statistics, the map and account. Flyway validates and applies the V1 through V20 migrations at startup. If 8081 is occupied, inspect its process before restarting anything. No deployment is needed.
 
 Run the full Java tests and build safely against the identity-checked disposable cluster (never `.env` or Neon):
 
@@ -76,7 +76,7 @@ Run the full Java tests and build safely against the identity-checked disposable
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-local.ps1
 ```
 
-The test suite executes **292 unit and integration tests** with 0 failures, 0 errors, and 0 skipped.
+The test suite executes **312 unit and integration tests** with 0 failures, 0 errors, and 0 skipped. Environment specific Spring profiles (`dev`, `test`, `prod`) are also provided under `src/main/resources/`.
 
 Add `-BrowserTests` after installing the test-only Playwright driver as described below. `scripts/milestone-browser-checks.mjs` extends the existing browser suite with navigation, mobile layouts, comparison validation and citations, favorites persistence/storage failures, actual statistics/zero/error states, chronological/undated timeline fixtures, and clear search. Fixtures for richer history/population are clearly synthetic browser responses and are never written into the developer database. Backend aggregation, empty/partial coordinates, duplicate population sources, public access, and search escaping are covered in `src/test/java/com/group11/qaryati/StatisticsApiTests.java`.
 
@@ -188,14 +188,14 @@ Create `.env` from `.env.example`, then:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-local.ps1
 ```
 
-Open <http://localhost:8081/>. The local runner checks `.env` for a loopback development database. Flyway installs pending schema migrations through V19 (including typed agriculture/facility proposals and trigram search indexes) on application startup; it does not import the starter JSON. Review the separate importer preview/apply instructions before adding data. If port 8081 already has your running application, the test runner preserves it and uses a disposable application on another port.
+Open <http://localhost:8081/>. The local runner checks `.env` for a loopback development database. Flyway installs pending schema migrations through V20 (typed proposals, trigram search indexes, extended locality metadata, cultural heritage, and region key indexes) on application startup; it does not import the starter JSON. Review the separate importer preview/apply instructions before adding data. If port 8081 already has your running application, the test runner preserves it and uses a disposable application on another port.
 
 Active administrators can use `/admin.html` for database statistics, user and
 contribution management, quality signals and audit history. See
 [the administration guide](docs/ADMINISTRATION.md) for V14, API contracts,
 concurrency protection and isolated verification. The legacy account/review
 page remains available. Normal application startup applies any pending Flyway
-migrations through V19; tests use only their own disposable database.
+migrations through V20; tests use only their own disposable database.
 
 For an existing local Admin, use the [secure email/password reset procedure](docs/LOCAL_ADMIN_RESET_AR.md).
 Bootstrap settings only create the initial Admin and never reset an existing

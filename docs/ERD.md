@@ -14,7 +14,7 @@ V12 changes search/filter functions and rebuilds those existing indexes; it adds
 no table, column, relationship or new index. V13 adds local sharing identity/history
 tables; V14 adds account activation/version fields, optional legacy role-change reasons,
 and account-state audit history. V15 adds private local Admin credential-change
-audit without storing password hashes or secrets. V16 adds source classification with its history, and conflict flags for human review. V17 adds admin activity time indexes. V18 adds typed agriculture and facility proposals. The 33-table diagram below represents V1–V18.
+audit without storing password hashes or secrets. V16 adds source classification with its history, and conflict flags for human review. V17 adds admin activity time indexes. V18 adds typed agriculture and facility proposals. V19 adds pg_trgm GIN indexes for substring search. V20 extends locality_metadata, adds village_cultural_heritage, and adds region key indexes. The 34-table diagram below represents V1 through V20.
 This is the application schema produced in the disposable test database, not a
 claim that migrations were applied to the developer database. The diagram lists
 all application tables and every column; Flyway's bookkeeping table and V8

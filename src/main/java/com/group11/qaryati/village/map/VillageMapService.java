@@ -78,7 +78,7 @@ public class VillageMapService {
         String search = com.group11.qaryati.village.NameSearch.clean(name, 180, "name");
         String normalized = com.group11.qaryati.village.NameSearch.normalize(search);
         if (!search.isEmpty() && normalized.isEmpty()) normalized = "\uFFFF";
-        String pattern = "%" + normalized.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
+        String pattern = "%" + normalized.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
         String filter = com.group11.qaryati.village.NameSearch.clean(governorate, 100, "governorate");
         String district = com.group11.qaryati.village.NameSearch.clean(historicalDistrict, 100, "historicalDistrict");
 
@@ -89,11 +89,11 @@ public class VillageMapService {
         if (!search.isEmpty()) {
             where.append("""
                     AND v.id IN (
-                        SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE ? ESCAPE '!'
+                        SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE ?
                         UNION
-                        SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE ? ESCAPE '!'
+                        SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE ?
                         UNION
-                        SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE ? ESCAPE '!'
+                        SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE ?
                     )
                     """);
             args.add(pattern);

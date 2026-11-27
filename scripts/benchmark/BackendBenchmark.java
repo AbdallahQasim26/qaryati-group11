@@ -89,7 +89,7 @@ class BackendBenchmark {
                                 try {
                                     Object statement=connectionMethod.invoke(connection,connectionArgs);
                                     if(!captureSearchSql || !(statement instanceof java.sql.PreparedStatement prepared)
-                                            || !(connectionArgs[0] instanceof String sql) || !sql.contains("from villages")) return statement;
+                                            || !(connectionArgs[0] instanceof String sql) || !sql.toLowerCase(Locale.ROOT).contains("from villages")) return statement;
                                     Map<Integer,Object> bindings=new TreeMap<>();
                                     return java.lang.reflect.Proxy.newProxyInstance(BackendBenchmark.class.getClassLoader(),new Class<?>[]{java.sql.PreparedStatement.class},(statementProxy,statementMethod,statementArgs)->{
                                         String operation=statementMethod.getName();

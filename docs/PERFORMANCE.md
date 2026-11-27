@@ -506,3 +506,51 @@ normalization correctness is verified by the integration tests rather than by a
 representative Arabic corpus performance test. Larger real-world datasets should
 be measured before considering trigram indexes, keyset pagination, collection
 paging or caching. No speculative infrastructure was added.
+
+## Backend refactoring, benchmark validation, and k6 load test results (2026-11-27)
+
+After finishing the baseline work above, we audited the backend for query and locking bottlenecks and fixed the main hot paths across search, profiles, maps, auth sessions, quality checks, and conflict scanning. We then validated all changes on Windows 11 with Java 25 and an isolated PostgreSQL 17.6 cluster using both `scripts/benchmark-local.ps1` (10,000 synthetic localities plus mixed Arabic and English aliases) and `scripts/run-k6.ps1` (`read-heavy` up to 50 virtual users and `write-heavy` up to 25 virtual users against 1,005 localities).
+
+### Summary of backend optimizations
+
+1. **Profile query consolidation (`VillageProfileQueryRepository`):** `VillageProfileService.getProfile()` previously ran six redundant `requireVillage()` existence lookups alongside separate joins and lazy JPA `Source` loads. Moving those reads into `VillageProfileQueryRepository` loads the village row, revision hash, `locality_metadata`, `village_location_sources`, and `locality_sources` in one query, removes the six duplicate village lookups (`ReadPerformanceAndDomainTests` verifies `existsById` is never called during `getProfile()`), and fetches all sub collections with direct SQL joins.
+2. **Search `UNION`, hybrid escaping, and `V20` indexes (`VillageSearchRepository`, `VillageSpecifications`, `V20`):** Name discovery in `VillageService` resolves candidate IDs through a 3 way SQL `UNION` across canonical Arabic, English, and alias names (`EXACT` uses equality on `qaryati_search_normalize`, `PREFIX` keeps `ESCAPE '!'` so PostgreSQL preserves custom `text_pattern_ops` B-tree scans on `idx_search_normalized_*`, and `CONTAINS` uses default backslash `LIKE` matching so `pg_trgm` GIN indexes `idx_villages_name_*_trgm` can accelerate selective substring matches). When we tested removing `ESCAPE '!'` from `PREFIX`, `search-prefix` jumped from `4.65 ms` to `39.24 ms` p50 because generic/trigram plans scanned shared synthetic prefixes, so keeping `ESCAPE '!'` on `PREFIX` made prefix lookups over 8x faster. `V20` also adds `idx_villages_region_key` and `idx_locality_district_key` on `qaryati_region_key(...)`.
+3. **Per-village conflict scanning (`ConflictDetectionService`):** Previously, every approved contribution acquired a global PostgreSQL advisory lock (`hashtextextended('qaryati-conflict-scan', 0)`) and evaluated the conflict CTE three times without filtering by `village_id` inside each union branch. We switched approvals to a per-village advisory lock (`hashtextextended('qaryati-conflict-scan:' || ?, 0)`), pushed `WHERE village_id = ?` inside the `village_population`, `village_history_events`, and `village_landmarks` branches, and combined detection, upsert, and obsolescence into one writable CTE pass plus one `OPEN` count query. Parallel approvals across distinct villages are verified in `ConflictConcurrencyAndIntegrationTests`.
+4. **Nearby coordinates, provenance, and quality queries:** `VillageMapService.getNearbyVillages()` filters `v.longitude BETWEEN ? AND ?` on non-antimeridian boxes so `idx_locality_coordinates` can narrow candidates before computing `distance_km` once in SQL. `SourceProvenanceService.load()` consolidates 9 separate `count(*)` table scans into one scalar-subquery row, and `AdminDashboardService.quality()` computes overview counts and the filtered page total in one CTE pass.
+5. **Bounded read, session, and Wikidata caching:** We added a bounded 60 second TTL read cache (`statisticsOverview`, `villageProfiles`, `mapDefault`, `villagesList`) with `AFTER_COMMIT` event eviction, a 30 second TTL session lookup cache in `SessionService` with immediate invalidation on role or status changes, and lock-free `ConcurrentHashMap` reads plus optional singleflight coalescing in `CachingLocalityEvidencePort`.
+
+### Verified BackendBenchmark measurements (`target/performance-v20-final.json`, 2026-11-27)
+
+Run conditions: local PostgreSQL 17.6, Java 25, Windows 11, 12 processors, 5 warmups and 20 sequential loopback HTTP/1.1 samples per operation, ending with 10,000 synthetic localities and mixed Arabic and English names.
+
+| Workload | p50 (ms) | p95 (ms) | SQL statements median | Observed behavior and query plan notes |
+|---|---:|---:|---:|---|
+| `search-exact` | 3.88 | 4.58 | 2 | `0.037 ms` DB candidate execution via `idx_search_normalized_ar`, `idx_search_normalized_en`, `idx_search_normalized_alias` |
+| `search-prefix` | 4.65 | 5.32 | 2 | Uses `text_pattern_ops` B-tree range scan with `ESCAPE '!'` |
+| `search-filtered-prefix` | 4.77 | 5.65 | 2 | Prefix candidate resolution plus governorate and `localityType` filtering |
+| `search-governorate-page` | 5.08 | 6.28 | 2 | Filtered region pagination using `V20` functional region key |
+| `mixed-arabic-exact` | 2.07 | 2.37 | 2 | `0.041 ms` DB candidate lookup via exact `idx_search_normalized_*` index scans |
+| `mixed-arabic-prefix` | 3.01 | 3.36 | 2 | `0.132 ms` DB candidate lookup using `~>=~` and `~<~` bounds on `idx_search_normalized_*` |
+| `mixed-filtered-prefix` | 3.26 | 3.94 | 2 | Arabic prefix with governorate, `localityType`, and `historicalStatus` filters |
+| `mixed-alias-page-count` | 3.47 | 5.05 | 3 | `0.121 ms` DB candidate lookup using `Bitmap Index Scan on idx_search_normalized_alias` |
+| `mixed-arabic-contains` | 46.39 | 48.37 | 2 | `name_en` uses `Bitmap Index Scan on idx_villages_name_en_trgm` (`0.514 ms`), while `name_ar` and `village_names` use `Seq Scan` on repeated synthetic Arabic prefixes (`42.14 ms` DB) |
+| `mixed-broad-page-count` | 116.29 | 119.38 | 3 | Exceeds candidate ID threshold (> 2,000 matches) and falls back to JPA Specification (`41.79 ms` count query) |
+| `profile-20-population-20-events-20-landmarks` | 1.22 | 1.37 | 0 | Served from warmed 60 second TTL profile read cache |
+| `pending-review-page` | 3.06 | 3.99 | 2 | Indexed pending moderation page query |
+| `submit-population-contribution` | 5.33 | 7.10 | 8 | Auth check, duplicate check, source resolution, insert, and audit write |
+| `approve-population-contribution` | 8.16 | 13.23 | 17 | Transactional publication plus per-village writable CTE conflict detection |
+
+### Verified k6 load test measurements (2026-11-27)
+
+Run conditions: local Spring Boot backend connected to an isolated PostgreSQL 17.6 cluster seeded with the 5 Flyway base localities plus 1,000 synthetic localities and metadata (`ANALYZE` run prior to load), with `RATE_LIMIT_ENABLED=false` so single-IP loopback virtual users were not throttled by the per-IP rate limiter.
+
+1. **`k6/read-heavy.js` (ramping up to 50 VUs over 50s, 50% substring search, 25% profile, 15% sorted directory page, 10% map):**
+   * Total requests: `5,487` (`109.21 req/sec`), `0.00%` failures (`0 / 5,487`), `100.00%` checks passed (`8,273 / 8,273`), `100.00%` correlation headers present (`4,155 / 4,155`).
+   * Overall `http_req_duration`: avg `3.14 ms`, median `3.36 ms`, p90 `5.72 ms`, p95 `7.04 ms`, max `179.04 ms` (thresholds: avg `< 200 ms`, p95 `< 500 ms`).
+   * Endpoint latencies: `search_duration` avg `4.65 ms`, median `4.10 ms`, p95 `7.88 ms` (threshold `< 400 ms`); `profile_duration` avg `0.86 ms`, median `0.60 ms`, p95 `2.17 ms`; `map_duration` avg `0.80 ms`, median `0.61 ms`, p95 `2.14 ms`.
+2. **`k6/write-heavy.js` (ramping up to 25 VUs over 50s, register, login, auth/me, `ADD_FACT` submit, and `mine` poll):**
+   * Total requests: `7,140` (`142.74 req/sec`, `1,428` complete iterations), `0.00%` failures (`0 / 7,140`), `100.00%` checks passed (`9,996 / 9,996`), `100.00%` auth success (`1,428 / 1,428`), `100.00%` proposal success (`1,428 / 1,428`).
+   * Overall `http_req_duration`: avg `25.99 ms`, median `2.30 ms`, p90 `65.62 ms`, p95 `67.88 ms`, max `257.93 ms` (thresholds: avg `< 300 ms`, p95 `< 800 ms`).
+   * Endpoint latencies: `login_duration` avg `62.64 ms`, p95 `69.84 ms` (dominated by BCrypt password hashing as expected); `proposal_duration` avg `2.44 ms`, median `2.24 ms`, p95 `3.64 ms` (threshold `< 600 ms`).
+
+

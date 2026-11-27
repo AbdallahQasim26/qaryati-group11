@@ -19,11 +19,11 @@ public class VillageSearchRepository {
     }
 
     public List<Long> findCandidateVillageIds(String term, String matchMode) {
+        String normalized = NameSearch.normalize(term);
+        if (!term.isEmpty() && normalized.isEmpty()) {
+            normalized = "\uFFFF";
+        }
         if ("EXACT".equals(matchMode)) {
-            String normalized = NameSearch.normalize(term);
-            if (!term.isEmpty() && normalized.isEmpty()) {
-                normalized = "\uFFFF";
-            }
             return jdbc.queryForList("""
                     SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) = ?
                     UNION
@@ -33,13 +33,31 @@ public class VillageSearchRepository {
                     """, Long.class, normalized, normalized, normalized);
         }
 
-        String pattern = NameSearch.pattern(term, matchMode);
+        if ("PREFIX".equals(matchMode)) {
+            // Keep ESCAPE '!' for prefix searches so PostgreSQL preserves custom text_pattern_ops B-tree plans.
+            String prefixPattern = NameSearch.pattern(term, "PREFIX");
+            return jdbc.queryForList("""
+                    SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE ? ESCAPE '!'
+                    UNION
+                    SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE ? ESCAPE '!'
+                    UNION
+                    SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE ? ESCAPE '!'
+                    """, Long.class, prefixPattern, prefixPattern, prefixPattern);
+        }
+
+        // Default backslash escaping preserves literal wildcards while keeping native PostgreSQL ~~
+        // operator matching so pg_trgm GIN indexes can accelerate selective CONTAINS lookups.
+        String escaped = normalized.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+        String pattern = switch (matchMode) {
+            case "CONTAINS" -> "%" + escaped + "%";
+            default -> NameSearch.pattern(term, matchMode);
+        };
         return jdbc.queryForList("""
-                SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE ? ESCAPE '!'
+                SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE ?
                 UNION
-                SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE ? ESCAPE '!'
+                SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE ?
                 UNION
-                SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE ? ESCAPE '!'
+                SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE ?
                 """, Long.class, pattern, pattern, pattern);
     }
 }

@@ -1,9 +1,10 @@
 # Qaryati backend architecture
 
-Updated 2026-11-24. This document describes the implementation in this
+Updated 2026-11-27. This document describes the implementation in this
 repository. See [Deliverable B System Architecture Report](deliverables/B_SYSTEM_DOCUMENTATION/SYSTEM_ARCHITECTURE_REPORT.md),
 [ADR-001](architecture/ADR-001-backend-architecture.md), [ADR-002](architecture/ADR-002-information-verification.md),
 [ADR-003](architecture/ADR-003-village-identity.md), [ADR-004](architecture/ADR-004-trigram-search-indexing.md),
+[ADR-005](architecture/ADR-005-caching-and-rate-limiting.md),
 [verification policy](VERIFICATION_POLICY.md), [API contract](API.md),
 [schema](ERD.md), [search design](SEARCH_DESIGN.md) and [measurements](PERFORMANCE.md).
 
@@ -76,8 +77,7 @@ state, decision and audit must commit together. Splitting them across services
 would introduce distributed consistency and operational work without an identified
 need. The existing working code, frontend URLs, authentication and importer are
 retained. No new message broker, search service or deployment system is
-required. A bounded in-process, one-minute cache is used only for read-only
-Wikidata evidence; it never caches authorization or publication decisions.
+required. Bounded in-process TTL caches are used for read-only Wikidata evidence (`CachingLocalityEvidencePort`), public read endpoints (`BoundedTtlCacheManager` with `AFTER_COMMIT` eviction on publication), and authentication sessions (`SessionService` 30 second cache with immediate eviction on role/status change); per-IP API quotas are enforced by `RateLimitingFilter` when enabled.
 
 | Alternative | Assessment for this backend |
 | --- | --- |

@@ -2,7 +2,7 @@
 
 **Course:** Advanced Software Engineering (Fall 2026)  
 **Instructor:** Dr. Amjad AbuHassan  
-**Group:** Group 11 — Palestinian Villages Knowledge Platform (*Qaryati*)  
+**Group:** Group 11: Palestinian Villages Knowledge Platform (*Qaryati*)  
 **Authors:** Group 11 Development Team  
 **Document Classification:** Deliverable B (System Architecture, Stack Evaluation & Design Principles)  
 **Deliverable Path:** `docs/deliverables/B_SYSTEM_DOCUMENTATION/SYSTEM_ARCHITECTURE_REPORT.md`  
@@ -81,27 +81,27 @@ quadrantChart
 
 #### Criterion 2: Security
 * **Spring Boot (Java 25):**  
-  **Spring Security** provides a battle-tested, standardized security filter chain. In Qaryati, we leverage dual-mode authentication:
-  - Stateless Bearer JWT tokens for automated tools and external API consumers.
-  - HttpOnly, `SameSite=Strict` session cookies for browser clients with automated protection against Cross-Site Scripting (XSS).
-  - Explicit Cross-Site Request Forgery (CSRF) defenses requiring same-origin checks and custom headers (`X-Qaryati-Request: 1`).
-  - Automated constant-time BCrypt matching with dummy work factor execution to prevent timing-attack username enumeration.
-  - 100% parameterized SQL via JPA and `JdbcTemplate` eliminating SQL injection vectors.
+  **Spring Security** handles our security filter chain. In Qaryati, we implemented dual mode authentication:
+  1. Opaque 256-bit Bearer tokens (43 URL-safe characters stored hashed with SHA-256 in `auth_sessions`) for automated tools and external API clients.
+  2. HttpOnly, `SameSite=Strict` session cookies scoped to `/api` for browser clients, with `accessToken` redacted (`null`) in the JSON login response when `X-Qaryati-Request` is present so page scripts never touch raw tokens.
+  3. Cross-Site Request Forgery (CSRF) checks requiring custom header `X-Qaryati-Request: 1` alongside same-host `Origin` and `Referer` validation, plus `Forwarded` header handling (`server.forward-headers-strategy=framework`).
+  4. Constant-time BCrypt matching with a precomputed dummy hash to avoid username enumeration timing leaks, tiered per-IP rate limiting (`RateLimitingFilter`), and `@NoControlChars` input validation.
+  5. Parameterized SQL across JPA and `JdbcTemplate` so user input never gets concatenated into SQL.
 * **NestJS (Node.js):**  
-  Relies on third-party middleware (Passport.js, express-session, csurf). Many popular packages (such as `csurf`) have been deprecated or unmaintained, forcing development teams to build custom security layers with higher vulnerability surfaces.
+  Often depends on third party middleware packages (Passport.js, express-session, custom CSRF helpers) where maintaining consistent cookie/header rules takes extra boilerplate.
 * **Django (Python):**  
-  Django includes robust default middleware (CSRF, clickjacking, session cookies). However, its tightly coupled template-centric authentication makes dual-mode APIs (JWT + Cookie with selective CSRF exemptions) complex to configure cleanly without leaky third-party extensions like `djangorestframework-simplejwt`.
+  Django includes strong built-in session and CSRF middleware for HTML forms, though supporting both opaque API Bearer tokens and cookie based CSRF rules for a single page frontend adds extra configuration.
 
 #### Criterion 3: Testability
 * **Spring Boot (Java 25):**  
-  Offers the industry's most sophisticated testing framework. `spring-boot-starter-test` integrates JUnit 5, AssertJ, and `MockMvc` for slice testing. In Qaryati, the test suite executes **292 unit and integration tests** in isolated environments:
-  - Temporary, disposable PostgreSQL database instances are spun up dynamically via `scripts/test-local.ps1` with real Flyway migrations applied from scratch.
-  - `@Transactional` rollbacks guarantee test isolation without polluting data.
-  - Virtual and platform threads simulate high-concurrency races (e.g. testing the `71311` PostgreSQL advisory lock and optimistic locking `baseHash` collisions).
+  `spring-boot-starter-test` integrates JUnit 5, AssertJ, and `MockMvc`. In Qaryati, our suite runs **312 unit and integration tests** in an isolated setup:
+  1. Disposable local PostgreSQL 17 database clusters are started via `scripts/test-local.ps1` with all Flyway migrations (`V1` through `V20`) applied from scratch.
+  2. `@Transactional` rollbacks keep normal integration tests isolated without touching `.env` or developer data.
+  3. Concurrent test threads exercise database locks, per-village conflict detection, and session invalidation against real PostgreSQL transactions.
 * **NestJS (Node.js):**  
-  Uses Jest. Asynchronous event loop timing can cause subtle flakiness in database integration tests. Spinning up real ephemeral PostgreSQL clusters requires external Docker orchestration, slowing down local developer verification.
+  Uses Jest, where mocked unit tests are fast but testing real PostgreSQL advisory locks and row locks requires extra local DB setup scripts.
 * **Django (Python):**  
-  `django.test.TestCase` wraps tests in transactions, which is efficient, but Python's Global Interpreter Lock (GIL) makes genuine multi-threaded concurrency testing (such as concurrent double-review races or Semaphore throttling) difficult or impossible to test reliably in-process.
+  `django.test.TestCase` works well for sequential tests, while testing multi-threaded database lock contention in Python runs into threading limits around shared connections and the GIL.
 
 #### Criterion 4: Scalability & Concurrency
 * **Spring Boot (Java 25):**  
@@ -126,8 +126,8 @@ quadrantChart
 | **Typing & Compiler Safety** | Nominal Static (Compile-time) | Structural Static (Erased at runtime) | Dynamic (Runtime only) | **Spring Boot:** Eliminates runtime model regressions. |
 | **Concurrency Model** | Multi-threaded + HikariCP Pool | Single-threaded Event Loop | Multi-process WSGI / Async ASGI | **Spring Boot:** Superior CPU-bound hashing & throughput. |
 | **Database Migrations** | Flyway (Explicit SQL Versioning) | TypeORM / Prisma Migrations | Django ORM Migrations (Auto-diff) | **Spring Boot:** 100% deterministic, audit-compliant SQL. |
-| **Security Framework** | Spring Security (Enterprise-grade) | Passport.js + Ad-hoc Middleware | Django Built-in Security Middleware | **Spring Boot:** Unified JWT + Cookie CSRF defense. |
-| **Integration Test Isolation** | JUnit 5 + Disposable PostgreSQL | Jest + Mocking / Docker | Pytest / Django Test Runner | **Spring Boot:** Headless real-database cluster tests. |
+| **Security Framework** | Spring Security | Passport.js and Express middleware | Django Security Middleware | **Spring Boot:** Unified opaque Bearer tokens plus cookie CSRF rules. |
+| **Integration Test Isolation** | JUnit 5 and Disposable PostgreSQL | Jest and local test DB setup | Pytest / Django Test Runner | **Spring Boot:** Headless real database cluster tests (`test-local.ps1`). |
 | **Design Pattern Support** | First-class DI, Strategy, Decorator | DI Container, Module-based | Class-based Views / Mixins | **Spring Boot:** Clean OCP / SRP pattern implementation. |
 
 ---
@@ -147,8 +147,8 @@ flowchart TB
 
     subgraph SecurityBoundary [Security & Filter Layer]
         SecFilter["SecurityConfig & SessionCookies"]
-        BearerFilter["BearerTokenFilter (Stateless JWT)"]
-        CSRFFilter["CSRF & Origin Header Validator"]
+        RateLimit["RateLimitingFilter (Fixed Window)"]
+        BearerFilter["BearerTokenFilter (Opaque Token + Cookie CSRF)"]
     end
 
     subgraph ControllerLayer [REST API Controllers]
@@ -161,18 +161,19 @@ flowchart TB
     end
 
     subgraph ServiceLayer [Domain Service Layer]
-        VS["VillageService (Specification Pattern)"]
-        VPS["VillageProfileService"]
-        ERS["EditRequestService (Moderation Engine)"]
-        FPS["FactProposalService (Strategy Pattern)"]
-        DQS["DataQualityService & ConflictDetection"]
-        EDS["ExternalEvidenceService (Decorator Pattern)"]
+        VS["VillageService (Specification + UNION Search)"]
+        VPS["VillageProfileService (ProfileQueryRepository)"]
+        AS["AuthService & Cached SessionService"]
+        ERS["EditRequestService + Proposal Handlers"]
+        FPS["FactProposalService (FactInspector / Strategy)"]
+        DQS["DataQualityService & Per-Village ConflictDetection"]
+        EDS["ExternalEvidenceService (Decorator Chain)"]
     end
 
     subgraph DataLayer [Persistence & Data Layer]
         JPA["Spring Data JPA Repositories"]
         JDBC["JdbcTemplate (Publication Locks & Advisory Locks)"]
-        Flyway["Flyway Migrations (V1 - V19)"]
+        Flyway["Flyway Migrations (V1 to V20)"]
     end
 
     subgraph Storage [Database & External]
@@ -185,30 +186,28 @@ flowchart TB
     ControllerLayer --> ServiceLayer
     ServiceLayer --> DataLayer
     DataLayer --> PG
-    EDS -.->|"Bounded HTTP + LRU Cache"| Wiki
+    EDS -.->|"Bounded HTTP + Singleflight Cache"| Wiki
 ```
 
 ### 3.2 Key Architectural Design Patterns Applied
 
-To satisfy course engineering requirements (such as Instructor Rules 6, 8, and PDF guidelines), the backend applies established design patterns:
+Our backend applies several core design patterns to keep each domain clean and testable:
 
-#### 1. Strategy Pattern (Typed Fact Publication — OCP / SRP) — *Refactored by AliFoq*
-* **Problem:** Sourced factual contributions encompass multiple distinct categories (population censuses, historical events, landmarks, alternative names, agriculture, and facilities). Using monolithic `if-else` or `switch` blocks in `FactProposalService` violates the Open-Closed Principle (OCP) and Single Responsibility Principle (SRP).
-* **Solution:** We introduced the `FactPublicationStrategy` interface. Each category implements its own strategy (`PopulationPublicationStrategy`, `HistoryPublicationStrategy`, `LandmarkPublicationStrategy`, `NamePublicationStrategy`, `AgriculturePublicationStrategy`, `FacilityPublicationStrategy`).
-* **Benefit:** Adding a new factual domain requires creating an isolated strategy class without modifying the review transaction or proposal validation logic.
+#### 1. Strategy and ISP Split (Typed Fact Inspection and Publication)
+We wanted to add new contribution categories (such as agriculture and public facilities in `V18`) without editing giant conditional branches in `FactProposalService` or `EditRequestService`.
+1. Read-only inspection and baseline checks are separated into `FactInspector` (Interface Segregation Principle).
+2. Write staging, validation, conflict checks, and publication extend it in `FactPublicationStrategy`, implemented by `PopulationPublicationStrategy`, `HistoryPublicationStrategy`, `LandmarkPublicationStrategy`, `NamePublicationStrategy`, `AgriculturePublicationStrategy`, and `FacilityPublicationStrategy`.
+3. Adding another fact table only requires registering a new strategy bean, and `EditRequestService` itself stays focused by delegating role checks, queue queries, and village drafts to `ContributionAccessGuard`, `ContributionQueryRepository`, and `VillageIdentityProposalHandler`.
 
-#### 2. Specification Pattern (Dynamic Directory Queries) — *Implemented by AliFoq*
-* **Problem:** Searching Palestinian localities requires composing optional criteria (Arabic name, English name, governorate, locality classification, historical status, historical district) with dynamic sorting and pagination. Rigid JPQL queries led to query proliferation and join redundancy.
-* **Solution:** We implemented `VillageSpecifications.java` extending Spring Data JPA's `JpaSpecificationExecutor`. Predicates are dynamically combined using `Specification.allOf(...)`, with helper `getOrCreateLocalityJoin` ensuring at most one `LEFT JOIN locality_metadata` is generated.
-* **Benefit:** Safe, type-safe Criteria API queries that leverage PostgreSQL trigram indexes seamlessly.
+#### 2. Specification Pattern and `UNION` Search
+`VillageSpecifications.java` composes optional filters (governorate, historical district, locality type, historical status, normalized name) using `Specification.allOf(...)` while reusing a single `LEFT JOIN locality_metadata`. For name queries, `VillageSearchRepository` resolves candidate locality IDs using a 3-way `UNION` over Arabic names, English names, and aliases so PostgreSQL uses `V11` B-tree indexes (`EXACT` equality / `PREFIX`) and `V19` trigram GIN indexes (`CONTAINS`).
 
-#### 3. Decorator Pattern (External Provider Resilience) — *Implemented by AliFoq*
-* **Problem:** Integrating external Wikidata candidate evidence exposes the system to third-party network failures, latency spikes, rate-limit bans, and payload memory exhaustion.
-* **Solution:** Refactored `WikidataEvidenceAdapter` into a clean **Decorator Chain**:
-  $$\text{CachingLocalityEvidencePort} \longrightarrow \text{ThrottledLocalityEvidencePort} \longrightarrow \text{HttpWikidataClient}$$
-  - **Caching Decorator:** Intercepts calls with an in-memory synchronized LRU cache (1-minute TTL), returning cached candidates in $<5\text{ ms}$ without consuming network resources.
-  - **Throttling Decorator:** Enforces strict concurrency limits using a `Semaphore(5)`, failing fast with HTTP 503 (`SERVICE_UNAVAILABLE`) under burst traffic.
-  - **Core HTTP Transport:** Executes HTTP requests with bounded exponential backoff/jitter and response-body capping (`LimitedBodySubscriber` max 500 KB) to prevent memory exhaustion attacks.
+#### 3. Decorator Pattern (External Wikidata Integration)
+`ExternalIntegrationConfig` builds the `LocalityEvidencePort` chain from `QaryatiProperties`:
+$$\text{CachingLocalityEvidencePort} \longrightarrow \text{ThrottledLocalityEvidencePort} \longrightarrow \text{HttpWikidataClient}$$
+1. **Caching Decorator:** Uses a lock-free `ConcurrentHashMap` with 60 second TTL, bounded LRU eviction (up to 256 entries), and optional singleflight `CompletableFuture` coalescing on concurrent misses.
+2. **Throttling Decorator:** Bounds concurrent upstream requests with `Semaphore(4)`, returning HTTP 503 (`SERVICE_UNAVAILABLE`) when slots are exhausted.
+3. **Core HTTP Transport:** Enforces connect/read timeouts (`2s` / `5s`), bounded exponential backoff/jitter (`maxRetries = 2`), and a streaming body cap (`LimitedBodySubscriber`, max 256 KiB).
 
 ### 3.3 Contribution Lifecycle State Machine
 
@@ -268,8 +267,8 @@ sequenceDiagram
     API->>Service: review(142, decision, comment, verifierPrincipal)
     Service->>DB: SELECT FOR UPDATE edit_requests WHERE id=142
     alt Verifier is same as Contributor
-        Service-->>API: 400 Bad Request (Self-Review Forbidden)
-        API-->>Verifier: Error 400
+        Service-->>API: 403 Forbidden (Self-Review Forbidden)
+        API-->>Verifier: Error 403
     else Independent Verifier
         Service->>Strategy: publish(draft, villageId, sourceId)
         Strategy->>DB: INSERT/UPDATE published fact table
@@ -285,55 +284,56 @@ sequenceDiagram
 
 ## 4. Database Design & Entity Relationship Architecture
 
-### 4.1 Schema Evolution (Flyway V1 – V19)
-The Qaryati relational schema is strictly managed by **19 Flyway migration scripts**:
-- `V1` – `V9`: Base tables, initial localities, population records, historical events, landmarks, sources, and locality metadata.
-- `V10`: Typed relational proposal tables (`proposed_villages`, `proposed_population`, `proposed_history`, `proposed_landmarks`, `proposed_names`) and `contribution_publications`.
-- `V11` – `V12`: Arabic normalization functions and anchored search indexes.
-- `V13` – `V15`: Data sharing tables, user versioning/activation auditing, and administrator credential reset trails.
-- `V16`: Source provenance classification tiers (`PRIMARY`, `SECONDARY`, `TERTIARY`) and automated conflict tracking flags.
-- `V17`: Indexed timestamps for rapid administrative timeline reporting.
-- `V18`: Agricultural crop proposals (`proposed_agriculture`) and public facility proposals (`proposed_facilities`) (*Authored by AliFoq*).
-- `V19`: **Trigram Generalized Inverted Indexes (`pg_trgm` GIN)** on normalized canonical and alias names for sub-millisecond substring searching (*Authored by AliFoq*).
+### 4.1 Schema Evolution (Flyway V1 to V20)
+The Qaryati relational schema is managed by **20 Flyway migration scripts** (`docs/ERD.md` is verified column by column against PostgreSQL by `SchemaContractTests`):
+1. `V1` to `V9`: Core tables (`villages`, `village_names`, `village_population`, `village_history_events`, `village_landmarks`, `village_agriculture`, `village_facilities`, `sources`, `village_sources`, `village_location_sources`, `locality_metadata`, `locality_external_ids`, `app_users`, `edit_requests`).
+2. `V10`: Typed relational proposal tables (`edit_population_proposals`, `edit_history_proposals`, `edit_landmark_proposals`, `edit_name_proposals`) and `contribution_publications`.
+3. `V11` to `V12`: Unicode Arabic/English normalization (`qaryati_search_normalize`, `qaryati_region_key`) and anchored search indexes.
+4. `V13` to `V15`: Data sharing checkpoint tables, account activation and role auditing, and local Admin credential change logs.
+5. `V16`: Source classification (`source_classifications`, `source_classification_changes`) and conflict review flags (`fact_conflict_flags`).
+6. `V17`: Admin activity timeline indexes.
+7. `V18`: Typed agriculture (`edit_agriculture_proposals`) and facility (`edit_facility_proposals`) proposals.
+8. `V19`: Trigram GIN indexes (`pg_trgm`) on normalized canonical and alias names.
+9. `V20`: Extended metadata fields on `locality_metadata` (`historical_overview`, `municipal_affiliation`, `sub_district`, `topography`, `elevation_meters`, `land_area_dunums`), the new `village_cultural_heritage` table, and region key expression indexes (`idx_villages_region_key`, `idx_locality_district_key`).
 
-### 4.2 Comprehensive Entity-Relationship Diagram (ERD)
+### 4.2 High Level Entity Relationship Overview
 
 ```mermaid
 erDiagram
     villages ||--o| locality_metadata : "has metadata"
     villages ||--o{ village_names : "has aliases"
     villages ||--o{ village_population : "has census records"
-    villages ||--o{ village_history : "has historical events"
+    villages ||--o{ village_history_events : "has historical events"
     villages ||--o{ village_landmarks : "has landmarks"
     villages ||--o{ village_sources : "cites"
     villages ||--o{ village_agriculture : "cultivates"
     villages ||--o{ village_facilities : "operates"
+    villages ||--o{ village_cultural_heritage : "preserves heritage"
     villages ||--o{ locality_external_ids : "mapped to"
 
     sources ||--o{ village_sources : "cited by"
     sources ||--o{ village_names : "attests"
     sources ||--o{ village_population : "documents"
-    sources ||--o{ village_history : "records"
+    sources ||--o{ village_history_events : "records"
     sources ||--o{ village_landmarks : "cites"
-    sources ||--o{ source_classifications : "classified under"
-    sources ||--o{ source_classification_history : "audit"
+    sources ||--o| source_classifications : "classified under"
+    sources ||--o{ source_classification_changes : "audit"
 
     app_users ||--o{ edit_requests : "submits"
     app_users ||--o{ edit_reviews : "moderates"
     app_users ||--o{ user_account_changes : "governed by"
-    app_users ||--o{ user_sessions : "holds"
+    app_users ||--o{ auth_sessions : "holds"
 
     edit_requests ||--o| edit_reviews : "receives decision"
-    edit_requests ||--o| proposed_villages : "contains"
-    edit_requests ||--o| proposed_population : "contains"
-    edit_requests ||--o| proposed_history : "contains"
-    edit_requests ||--o| proposed_landmarks : "contains"
-    edit_requests ||--o| proposed_names : "contains"
-    edit_requests ||--o| proposed_agriculture : "contains"
-    edit_requests ||--o| proposed_facilities : "contains"
+    edit_requests ||--o| edit_population_proposals : "contains"
+    edit_requests ||--o| edit_history_proposals : "contains"
+    edit_requests ||--o| edit_landmark_proposals : "contains"
+    edit_requests ||--o| edit_name_proposals : "contains"
+    edit_requests ||--o| edit_agriculture_proposals : "contains"
+    edit_requests ||--o| edit_facility_proposals : "contains"
     edit_requests ||--o| contribution_publications : "publishes snapshot"
 
-    quality_conflict_flags }o--|| villages : "flags discrepancy on"
+    fact_conflict_flags }o--|| villages : "flags discrepancy on"
 ```
 
 ---
@@ -352,49 +352,40 @@ Each bibliographic citation in `sources` is categorized into a formal provenance
 | **TERTIARY** | General encyclopedias, compiled community web portals, and unreviewed oral summaries. | Community websites, Wikipedia, unverified surveys. | Insufficient on its own to resolve conflicting primary records. |
 
 ### 5.2 Independent Review & Anti-Collusion Enforcement
-- **Prohibition of Self-Review:** The review transaction explicitly verifies:
-  $$\text{request}.\text{contributorId} \neq \text{reviewer}.\text{principalId}$$
-  Attempting to review one's own proposal throws HTTP 400 Bad Request, even for users holding the `ADMIN` role.
-- **Optimistic Concurrency Control:** Every proposal targeting an existing fact computes a deterministic hash of the existing record:
-  $$\text{baselineHash} = \text{MD5}(\text{targetRecordValues})$$
-  If a concurrent review commits changes between proposal creation and moderation, the baseline hash check fails with HTTP 409 Conflict, completely eliminating lost-update anomalies.
+1. **Prohibition of Self-Review:** The review transaction verifies `request.editorId != reviewer.id`. Attempting to review your own proposal throws HTTP `403 Forbidden`, even for `ADMIN` users.
+2. **Optimistic Concurrency Control:** Every proposal targeting an existing fact computes an MD5 hash of the current database row (`baseHash`). If a concurrent review updates the record before moderation, the baseline check fails with HTTP `409 Conflict`.
 
-### 5.3 Automated Conflict Detection Engine
-The `ConflictDetectionService` continuously monitors relational facts and detects anomalies:
-- **Discrepant Year Population:** Identifies multiple population census records claimed for the exact same reference year with conflicting headcounts.
-- **Date Anachronisms:** Flags historical milestones dated prior to established settlement foundations.
-- **Unverified Identity Merges:** Prevents merging two distinct localities sharing the same name (*homonyms*).
+### 5.3 Conflict Detection Engine
+`ConflictDetectionService` scans published facts for disagreements using a per-village PostgreSQL advisory lock and village-scoped CTE branches, and only ever writes conflict flags (`OPEN`, `DISMISSED`, `CORRECTION_REQUESTED`, `OBSOLETE`) without editing facts:
+1. **Population Value Disagreement:** Flags multiple population records for the same locality and `reference_year` whose counts differ.
+2. **History Date Disagreement:** Flags dated `village_history_events` in the same locality whose normalized titles match while their `event_year` values differ.
+3. **Landmark Category Disagreement:** Flags `village_landmarks` in the same locality whose normalized names match while their normalized `category` values differ.
 
 ---
 
 ## 6. Architectural Decision Records (ADR) Summary
 
-The evolution of Qaryati's software architecture is governed by four formal Architectural Decision Records:
+Our architecture is documented across five ADRs:
 
 ```mermaid
 flowchart LR
-    ADR1["ADR-001\nModular Monolith\n(Domain Boundaries)"] --> ADR2["ADR-002\nHuman Verification\n(Atomic Publication)"]
-    ADR2 --> ADR3["ADR-003\nLocality Identity\n(Stable IDs vs Names)"]
-    ADR3 --> ADR4["ADR-004\nTrigram Search\n(GIN Indexing)"]
+    ADR1["ADR-001\nModular Monolith"] --> ADR2["ADR-002\nHuman Verification"]
+    ADR2 --> ADR3["ADR-003\nLocality Identity"]
+    ADR3 --> ADR4["ADR-004\nTrigram Search"]
+    ADR4 --> ADR5["ADR-005\nCaching & Rate Limits"]
 ```
 
-1. **[ADR-001: Preserve One Transactional Backend with Domain Package Boundaries](file:///d:/uni%20projects/qaryati/qaryati-group11/docs/architecture/ADR-001-backend-architecture.md)**
-   - *Decision:* Evolve into a modular monolith rather than microservices to avoid distributed transaction failures during multi-table publication.
-2. **[ADR-002: Human Review Publishes Typed, Sourced Contributions Atomically](file:///d:/uni%20projects/qaryati/qaryati-group11/docs/architecture/ADR-002-information-verification.md)**
-   - *Decision:* Enforce independent verification, typed category proposal tables, and locked correction baselines.
-3. **[ADR-003: Locality IDs Define Identity; Names Support Discovery](file:///d:/uni%20projects/qaryati/qaryati-group11/docs/architecture/ADR-003-village-identity.md)**
-   - *Decision:* `villages.id` is the immutable primary key. Homonymous localities remain separate rows. Added historical locality extension allowing null modern governorates for 1948 depopulated villages (*Extension authored by AliFoq*).
-4. **[ADR-004: Trigram GIN Indexing for Fast Normalized Substring Search](file:///d:/uni%20projects/qaryati/qaryati-group11/docs/architecture/ADR-004-trigram-search-indexing.md)**
-   - *Decision:* Deploy PostgreSQL `pg_trgm` GIN indexes (`V19`) on normalized Arabic/English names, reducing substring query times to $<5\text{ ms}$ (*Authored by AliFoq*).
+1. **[ADR-001: Preserve One Transactional Backend with Domain Package Boundaries](docs/architecture/ADR-001-backend-architecture.md):** Single modular Spring Boot backend so multi table publication stays atomic.
+2. **[ADR-002: Human Review Publishes Typed, Sourced Contributions Atomically](docs/architecture/ADR-002-information-verification.md):** Independent verification, typed proposal tables, and baseline locks.
+3. **[ADR-003: Locality IDs Define Identity; Names Support Discovery](docs/architecture/ADR-003-village-identity.md):** `villages.id` is immutable; homonymous localities remain distinct rows.
+4. **[ADR-004: Trigram GIN Indexing for Fast Normalized Substring Search](docs/architecture/ADR-004-trigram-search-indexing.md):** `pg_trgm` GIN indexes (`V19`) for substring search.
+5. **[ADR-005: Bounded Read Caching, Session Caching, and API Rate Limiting](docs/architecture/ADR-005-caching-and-rate-limiting.md):** In-memory bounded TTL caches, `AFTER_COMMIT` invalidation, session lookup cache, and tiered IP rate limiting.
 
 ---
 
-## 7. Deliverable B Submission Verification Checklist
+## 7. Deliverable B Verification Summary
 
-- [x] **Comprehensive Architecture Report:** Complete overview of system purpose, boundaries, and modular monolith design.
-- [x] **Formal Technology Stack Justification:** Thorough side-by-side defense of Spring Boot (Java 25) vs. NestJS and Django across Maintainability, Security, Testability, Scalability, and Development Efficiency.
-- [x] **Design Patterns Catalogued:** Detailed analysis of Strategy (OCP/SRP), Specification (Criteria queries), and Decorator (Resilient external port).
-- [x] **Lifecycle Visualizations:** Mermaid state machine and sequence diagrams illustrating atomic four-eyes verification and baseline conflict checks.
-- [x] **Database Design & ERD:** Complete 33-table schema analysis covering migrations V1 through V19.
-- [x] **Data Verification Policy:** Formal documentation of source tiers (Primary/Secondary/Tertiary), anti-collusion rules, and conflict detection.
-- [x] **Full ADR Collection:** Synthesized ADR-001, ADR-002, ADR-003, and ADR-004.
+1. **Architecture and Stack Defense:** Comparison of Spring Boot (Java 25), NestJS, and Django across Maintainability, Security, Testability, Scalability, and Development Efficiency.
+2. **Design Patterns:** Strategy plus ISP (`FactInspector` / `FactPublicationStrategy`), Specification (`VillageSpecifications`), Decorator (`ExternalIntegrationConfig` pipeline), and repository/handler separation (`EditRequestService`).
+3. **Schema Coverage:** Complete 34 table ERD aligned with Flyway `V1` through `V20`.
+4. **Verification Rules:** Source tiers, `403` self-review check, `409` baseline conflict checks, and per-village conflict scanning.
