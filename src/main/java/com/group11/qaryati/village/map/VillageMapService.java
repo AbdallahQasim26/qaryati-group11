@@ -3,6 +3,7 @@ package com.group11.qaryati.village.map;
 import com.group11.qaryati.common.InputSanitizer;
 import com.group11.qaryati.common.exception.ResourceNotFoundException;
 import com.group11.qaryati.common.exception.ValidationException;
+import com.group11.qaryati.config.CacheConfig;
 import com.group11.qaryati.village.map.VillageMapDtos.LocationSource;
 import com.group11.qaryati.village.map.VillageMapDtos.MapResponse;
 import com.group11.qaryati.village.map.VillageMapDtos.MapVillage;
@@ -10,9 +11,10 @@ import com.group11.qaryati.village.map.VillageMapDtos.NearbyResponse;
 import com.group11.qaryati.village.map.VillageMapDtos.NearbyVillage;
 import java.math.BigDecimal;
 import java.sql.Date;
-import java.util.Comparator;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
@@ -42,40 +44,106 @@ public class VillageMapService {
     }
 
     public MapResponse getMapVillages(String name, String governorate) {
-        return getMapVillages(name,governorate,"","","",1000,0);
+        return getMapVillages(name, governorate, "", "", "", 1000, 0, null, null, null, null);
     }
 
     public MapResponse getMapVillages(String name, String governorate, String localityType,
             String historicalStatus, String historicalDistrict, int limit, int offset) {
-        localityType=clean(localityType).toUpperCase(java.util.Locale.ROOT);
-        historicalStatus=clean(historicalStatus).toUpperCase(java.util.Locale.ROOT);
-        com.group11.qaryati.village.VillageService.validateClassification(localityType,historicalStatus);
-        if(limit<1 || limit>1000 || offset<0) throw new ValidationException("Invalid map pagination");
-        String search = com.group11.qaryati.village.NameSearch.clean(name,180,"name");
-        String normalized=com.group11.qaryati.village.NameSearch.normalize(search);
-        if(!search.isEmpty() && normalized.isEmpty()) normalized="\uFFFF";
-        String pattern = "%" + normalized.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
-        String filter = com.group11.qaryati.village.NameSearch.clean(governorate,100,"governorate");
-        String district = com.group11.qaryati.village.NameSearch.clean(historicalDistrict,100,"historicalDistrict");
-        String where = """
-                WHERE (? = ''
-                    OR qaryati_search_normalize(v.name_ar) LIKE ? ESCAPE '\\'
-                    OR qaryati_search_normalize(v.name_en) LIKE ? ESCAPE '\\'
-                    OR EXISTS (SELECT 1 FROM village_names n WHERE n.village_id=v.id AND qaryati_search_normalize(n.name) LIKE ? ESCAPE '\\'))
-                AND (? = '' OR qaryati_region_key(v.governorate) = qaryati_region_key(?))
-                AND (? = '' OR m.locality_type=?)
-                AND (? = '' OR coalesce(m.historical_status,'UNKNOWN')=?)
-                AND (? = '' OR qaryati_region_key(m.historical_district)=qaryati_region_key(?))
-                """;
-        Object[] args={search,pattern,pattern,pattern,filter,filter,clean(localityType),clean(localityType),clean(historicalStatus),clean(historicalStatus),district,district};
-        var parameters=new java.util.ArrayList<Object>(java.util.Arrays.asList(args)); parameters.add(limit); parameters.add(offset);
-        List<MapVillage> villages = jdbc.query(SELECT_VILLAGES+where+" ORDER BY v.name_ar,v.id LIMIT ? OFFSET ?",VILLAGE_MAPPER,parameters.toArray());
-        int[] counts=jdbc.queryForObject("SELECT count(*) AS total,count(*) FILTER (WHERE v.latitude IS NOT NULL AND v.longitude IS NOT NULL) AS located FROM villages v LEFT JOIN locality_metadata m ON m.village_id=v.id "+where,
-                (rs,i)->new int[]{rs.getInt(1),rs.getInt(2)},args);
+        return getMapVillages(name, governorate, localityType, historicalStatus, historicalDistrict,
+                limit, offset, null, null, null, null);
+    }
+
+    @Cacheable(
+            cacheNames = CacheConfig.MAP_DEFAULT,
+            key = "'default'",
+            condition = "@cacheGuard.shouldCache()"
+                    + " && (#name == null || #name.isEmpty())"
+                    + " && (#governorate == null || #governorate.isEmpty())"
+                    + " && (#localityType == null || #localityType.isEmpty())"
+                    + " && (#historicalStatus == null || #historicalStatus.isEmpty())"
+                    + " && (#historicalDistrict == null || #historicalDistrict.isEmpty())"
+                    + " && #minLat == null && #maxLat == null && #minLon == null && #maxLon == null"
+                    + " && #limit == 1000 && #offset == 0")
+    public MapResponse getMapVillages(String name, String governorate, String localityType,
+            String historicalStatus, String historicalDistrict, int limit, int offset,
+            Double minLat, Double maxLat, Double minLon, Double maxLon) {
+        localityType = clean(localityType).toUpperCase(java.util.Locale.ROOT);
+        historicalStatus = clean(historicalStatus).toUpperCase(java.util.Locale.ROOT);
+        com.group11.qaryati.village.VillageService.validateClassification(localityType, historicalStatus);
+        if (limit < 1 || limit > 1000 || offset < 0) {
+            throw new ValidationException("Invalid map pagination");
+        }
+        validateBoundingBox(minLat, maxLat, minLon, maxLon);
+
+        String search = com.group11.qaryati.village.NameSearch.clean(name, 180, "name");
+        String normalized = com.group11.qaryati.village.NameSearch.normalize(search);
+        if (!search.isEmpty() && normalized.isEmpty()) normalized = "\uFFFF";
+        String pattern = "%" + normalized.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
+        String filter = com.group11.qaryati.village.NameSearch.clean(governorate, 100, "governorate");
+        String district = com.group11.qaryati.village.NameSearch.clean(historicalDistrict, 100, "historicalDistrict");
+
+        StringBuilder where = new StringBuilder("""
+                WHERE 1=1
+                """);
+        List<Object> args = new ArrayList<>();
+        if (!search.isEmpty()) {
+            where.append("""
+                    AND v.id IN (
+                        SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE ? ESCAPE '!'
+                        UNION
+                        SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE ? ESCAPE '!'
+                        UNION
+                        SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE ? ESCAPE '!'
+                    )
+                    """);
+            args.add(pattern);
+            args.add(pattern);
+            args.add(pattern);
+        }
+        if (!filter.isEmpty()) {
+            where.append(" AND qaryati_region_key(v.governorate) = qaryati_region_key(?)");
+            args.add(filter);
+        }
+        if (!localityType.isEmpty()) {
+            where.append(" AND m.locality_type = ?");
+            args.add(localityType);
+        }
+        if (!historicalStatus.isEmpty()) {
+            where.append(" AND coalesce(m.historical_status, 'UNKNOWN') = ?");
+            args.add(historicalStatus);
+        }
+        if (!district.isEmpty()) {
+            where.append(" AND qaryati_region_key(m.historical_district) = qaryati_region_key(?)");
+            args.add(district);
+        }
+        if (minLat != null && maxLat != null) {
+            where.append(" AND v.latitude BETWEEN ? AND ?");
+            args.add(minLat);
+            args.add(maxLat);
+        }
+        if (minLon != null && maxLon != null) {
+            where.append(" AND v.longitude BETWEEN ? AND ?");
+            args.add(minLon);
+            args.add(maxLon);
+        }
+
+        List<Object> pageArgs = new ArrayList<>(args);
+        pageArgs.add(limit);
+        pageArgs.add(offset);
+        List<MapVillage> villages = jdbc.query(
+                SELECT_VILLAGES + where + " ORDER BY v.name_ar, v.id LIMIT ? OFFSET ?",
+                VILLAGE_MAPPER,
+                pageArgs.toArray());
+        int[] counts = jdbc.queryForObject(
+                "SELECT count(*) AS total, count(*) FILTER (WHERE v.latitude IS NOT NULL AND v.longitude IS NOT NULL) AS located FROM villages v LEFT JOIN locality_metadata m ON m.village_id=v.id "
+                        + where,
+                (rs, i) -> new int[]{rs.getInt(1), rs.getInt(2)},
+                args.toArray());
         // Always the complete list, so narrowing a search cannot remove a filter option.
         List<String> governorates = jdbc.queryForList(
                 "SELECT DISTINCT governorate FROM villages WHERE governorate IS NOT NULL ORDER BY governorate", String.class);
-        return new MapResponse(villages, counts[0], counts[1], governorates,offset+villages.size()<counts[0],offset,limit);
+        return new MapResponse(villages, counts[0], counts[1], governorates,
+                offset + villages.size() < counts[0], offset, limit);
     }
 
     public NearbyResponse getNearbyVillages(Long villageId, double radiusKm) {
@@ -91,37 +159,85 @@ public class VillageMapService {
         }
         double latitude = origin.latitude().doubleValue();
         double longitude = origin.longitude().doubleValue();
-        // Bound candidates in SQL and calculate the radius in PostgreSQL; never load every place.
-        double latRange=radiusKm/110.0;
-        double lonRange=Math.min(180,radiusKm/(111.0*Math.max(0.001,Math.cos(Math.toRadians(latitude)))));
-        List<MapVillage> others = jdbc.query(SELECT_VILLAGES + """
-                WHERE v.id <> ? AND v.latitude BETWEEN ? AND ?
-                  AND (abs(v.longitude-?)<=? OR 360-abs(v.longitude-?)<=?)
-                  AND 6371.0088*2*asin(sqrt(least(1.0,
-                    power(sin(radians(v.latitude-?)/2),2)+cos(radians(?))*cos(radians(v.latitude))*power(sin(radians(v.longitude-?)/2),2)))) <= ?
-                ORDER BY power(v.latitude-?,2)+power((v.longitude-?)*cos(radians(?)),2),v.id LIMIT 200
-                """, VILLAGE_MAPPER,villageId,latitude-latRange,latitude+latRange,longitude,lonRange,longitude,lonRange,latitude,latitude,longitude,radiusKm,latitude,longitude,latitude);
-        record Candidate(MapVillage village, double distanceKm) { }
-        List<NearbyVillage> nearby = others.stream()
-                .map(v -> new Candidate(v, GeoDistance.haversineKm(latitude, longitude,
-                        v.latitude().doubleValue(), v.longitude().doubleValue())))
-                .filter(c -> c.distanceKm() <= radiusKm)
-                .sorted(Comparator.comparingDouble((Candidate candidate) -> candidate.distanceKm())
-                        .thenComparing(c -> c.village().id()))
-                .map(c -> new NearbyVillage(c.village().id(), c.village().nameAr(),
-                        c.village().nameEn(), c.village().governorate(), c.village().latitude(),
-                        c.village().longitude(), c.village().profileUrl(),
-                        Math.round(c.distanceKm() * 100) / 100.0))
-                .toList();
+        double minLat = Math.max(-90.0, latitude - radiusKm / 110.0);
+        double maxLat = Math.min(90.0, latitude + radiusKm / 110.0);
+        double lonRange = Math.min(180.0, radiusKm / (111.0 * Math.max(0.001, Math.cos(Math.toRadians(latitude)))));
+
+        String lonPredicate;
+        double lonBoundA;
+        double lonBoundB;
+        if (longitude - lonRange < -180.0) {
+            lonPredicate = "(v.longitude >= ? OR v.longitude <= ?)";
+            lonBoundA = longitude - lonRange + 360.0;
+            lonBoundB = longitude + lonRange;
+        } else if (longitude + lonRange > 180.0) {
+            lonPredicate = "(v.longitude >= ? OR v.longitude <= ?)";
+            lonBoundA = longitude - lonRange;
+            lonBoundB = longitude + lonRange - 360.0;
+        } else {
+            // Plain BETWEEN allows PostgreSQL to use idx_locality_coordinates cleanly.
+            lonPredicate = "v.longitude BETWEEN ? AND ?";
+            lonBoundA = longitude - lonRange;
+            lonBoundB = longitude + lonRange;
+        }
+
+        String sql = """
+                SELECT * FROM (
+                    SELECT v.id, v.name_ar, v.name_en, v.governorate, v.latitude, v.longitude,
+                           s.title, s.publisher, s.url, l.retrieved_on, l.verification_note, l.verified, l.location_kind,
+                           m.locality_type, coalesce(m.historical_status,'UNKNOWN') AS historical_status, m.historical_district,
+                           6371.0088 * 2 * asin(sqrt(least(1.0,
+                               power(sin(radians(v.latitude - ?) / 2), 2)
+                               + cos(radians(?)) * cos(radians(v.latitude)) * power(sin(radians(v.longitude - ?) / 2), 2)))) AS distance_km
+                    FROM villages v
+                    LEFT JOIN locality_metadata m ON m.village_id = v.id
+                    LEFT JOIN village_location_sources l ON l.village_id = v.id
+                         AND l.latitude = v.latitude AND l.longitude = v.longitude
+                    LEFT JOIN sources s ON s.id = l.source_id
+                    WHERE v.id <> ?
+                      AND v.latitude BETWEEN ? AND ?
+                      AND\s""" + lonPredicate + """
+                ) candidates
+                WHERE candidates.distance_km <= ?
+                ORDER BY candidates.distance_km, candidates.id
+                LIMIT 200
+                """;
+
+        List<NearbyVillage> nearby = jdbc.query(sql, (rs, i) -> {
+            long id = rs.getLong("id");
+            BigDecimal lat = rs.getBigDecimal("latitude");
+            BigDecimal lon = rs.getBigDecimal("longitude");
+            double roundedKm = Math.round(rs.getDouble("distance_km") * 100.0) / 100.0;
+            return new NearbyVillage(id, rs.getString("name_ar"), rs.getString("name_en"),
+                    rs.getString("governorate"), lat, lon, "/village.html?id=" + id, roundedKm);
+        }, latitude, latitude, longitude, villageId, minLat, maxLat, lonBoundA, lonBoundB, radiusKm);
+
         return new NearbyResponse(origin, radiusKm, true, nearby);
     }
 
     public Optional<LocationSource> getLocationSource(Long villageId) {
         return jdbc.query(SELECT_VILLAGES + " WHERE v.id = ?", VILLAGE_MAPPER, villageId).stream()
-                .findFirst().map(village -> village.locationSource());
+                .findFirst().map(MapVillage::locationSource);
     }
 
-    /** PostgreSQL rejects NUL in text parameters; it can never match a stored value anyway. */
+    private static void validateBoundingBox(Double minLat, Double maxLat, Double minLon, Double maxLon) {
+        if ((minLat == null) != (maxLat == null) || (minLon == null) != (maxLon == null)) {
+            throw new ValidationException("Both minimum and maximum coordinate bounds are required");
+        }
+        if (minLat != null) {
+            if (!Double.isFinite(minLat) || !Double.isFinite(maxLat)
+                    || minLat < -90.0 || maxLat > 90.0 || minLat > maxLat) {
+                throw new ValidationException("Invalid latitude bounds");
+            }
+        }
+        if (minLon != null) {
+            if (!Double.isFinite(minLon) || !Double.isFinite(maxLon)
+                    || minLon < -180.0 || maxLon > 180.0 || minLon > maxLon) {
+                throw new ValidationException("Invalid longitude bounds");
+            }
+        }
+    }
+
     private static String clean(String value) {
         return InputSanitizer.trimOrEmpty(value);
     }
@@ -135,10 +251,11 @@ public class VillageMapService {
         Date retrievedOn = rs.getDate("retrieved_on");
         LocationSource source = rs.getString("title") == null ? null : new LocationSource(
                 rs.getString("title"), rs.getString("publisher"), rs.getString("url"),
-                retrievedOn == null ? null : retrievedOn.toLocalDate(), rs.getString("verification_note"),rs.getBoolean("verified"),rs.getString("location_kind"));
+                retrievedOn == null ? null : retrievedOn.toLocalDate(), rs.getString("verification_note"),
+                rs.getBoolean("verified"), rs.getString("location_kind"));
         return new MapVillage(id, rs.getString("name_ar"), rs.getString("name_en"),
                 rs.getString("governorate"), located, located ? latitude : null,
                 located ? longitude : null, "/village.html?id=" + id, source,
-                rs.getString("locality_type"),rs.getString("historical_status"),rs.getString("historical_district"));
+                rs.getString("locality_type"), rs.getString("historical_status"), rs.getString("historical_district"));
     };
 }

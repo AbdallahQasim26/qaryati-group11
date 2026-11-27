@@ -4,22 +4,32 @@ import com.group11.qaryati.locality.LocalityMetadata;
 import com.group11.qaryati.village.NameSearch;
 import com.group11.qaryati.village.Village;
 import com.group11.qaryati.village.details.VillageName;
+import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import jakarta.persistence.criteria.Subquery;
+import java.util.Collection;
 import org.springframework.data.jpa.domain.Specification;
 
 /**
  * Composable Spring Data JPA specifications for Village search and directory queries.
- * Replaces hardcoded JPQL search query strings with type-safe, reusable predicates.
+ * Aligns EXACT matches with equality predicates for B-tree index usage and supports
+ * candidate-ID narrowing from UNION index lookups.
  *
  * @author AliFoq
  */
 public final class VillageSpecifications {
 
     private VillageSpecifications() {
+    }
+
+    /** Restricts results to a pre-resolved collection of locality IDs. */
+    public static Specification<Village> withIds(Collection<Long> ids) {
+        return (root, query, cb) -> (ids == null || ids.isEmpty())
+                ? cb.disjunction()
+                : root.get("id").in(ids);
     }
 
     /**
@@ -33,34 +43,41 @@ public final class VillageSpecifications {
             if (term == null || term.isBlank()) {
                 return cb.conjunction();
             }
+            if ("EXACT".equals(matchMode)) {
+                String exact = NameSearch.normalize(term);
+                if (!term.isEmpty() && exact.isEmpty()) {
+                    exact = "\uFFFF";
+                }
+                Subquery<Long> aliasSubquery = query.subquery(Long.class);
+                Root<VillageName> aliasRoot = aliasSubquery.from(VillageName.class);
+                aliasSubquery.select(aliasRoot.get("village").get("id"))
+                        .where(cb.equal(normalizeExpr(cb, aliasRoot.get("name")), exact));
+                return cb.or(
+                        cb.equal(normalizeExpr(cb, root.get("nameAr")), exact),
+                        cb.equal(normalizeExpr(cb, root.get("nameEn")), exact),
+                        root.get("id").in(aliasSubquery)
+                );
+            }
+
             String pattern = NameSearch.pattern(term, matchMode);
 
             // Subquery for matching alternative / historical names in village_names
             Subquery<Long> aliasSubquery = query.subquery(Long.class);
             Root<VillageName> aliasRoot = aliasSubquery.from(VillageName.class);
             aliasSubquery.select(aliasRoot.get("village").get("id"))
-                    .where(cb.like(
-                            cb.function("qaryati_search_normalize", String.class, aliasRoot.get("name")),
-                            pattern,
-                            '!'
-                    ));
+                    .where(cb.like(normalizeExpr(cb, aliasRoot.get("name")), pattern, '!'));
 
-            Predicate nameArPredicate = cb.like(
-                    cb.function("qaryati_search_normalize", String.class, root.get("nameAr")),
-                    pattern,
-                    '!'
-            );
-
-            Predicate nameEnPredicate = cb.like(
-                    cb.function("qaryati_search_normalize", String.class, root.get("nameEn")),
-                    pattern,
-                    '!'
-            );
-
+            Predicate nameArPredicate = cb.like(normalizeExpr(cb, root.get("nameAr")), pattern, '!');
+            Predicate nameEnPredicate = cb.like(normalizeExpr(cb, root.get("nameEn")), pattern, '!');
             Predicate aliasPredicate = root.get("id").in(aliasSubquery);
 
             return cb.or(nameArPredicate, nameEnPredicate, aliasPredicate);
         };
+    }
+
+    private static Expression<String> normalizeExpr(jakarta.persistence.criteria.CriteriaBuilder cb,
+            jakarta.persistence.criteria.Path<String> path) {
+        return cb.function("qaryati_search_normalize", String.class, path);
     }
 
     /**

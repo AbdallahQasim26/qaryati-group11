@@ -201,6 +201,21 @@ erDiagram
         date verified_on
         bigint identity_source_id FK
         bigint classification_source_id FK
+        text historical_overview
+        varchar municipal_affiliation
+        varchar sub_district
+        varchar topography
+        integer elevation_meters
+        numeric land_area_dunums
+    }
+    village_cultural_heritage {
+        bigint id PK
+        bigint village_id FK
+        varchar heritage_type
+        varchar name
+        text description
+        bigint source_id FK
+        timestamptz created_at
     }
     locality_external_ids {
         bigint village_id FK
@@ -359,6 +374,8 @@ erDiagram
     villages ||--o{ fact_conflict_flags : review_flags
     app_users |o--o{ fact_conflict_flags : optional_reviewer
     edit_requests |o--o{ fact_conflict_flags : optional_correction_request
+    villages ||--o{ village_cultural_heritage : cultural_heritage
+    sources |o--o{ village_cultural_heritage : optional_citation
 ```
 
 ## Keys, consistency and normalization

@@ -11,6 +11,8 @@ import com.group11.qaryati.common.exception.ForbiddenOperationException;
 import com.group11.qaryati.common.exception.ResourceNotFoundException;
 import com.group11.qaryati.common.exception.ValidationException;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Service;
@@ -19,6 +21,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.group11.qaryati.auth.ApiPrincipal;
+import com.group11.qaryati.locality.LocalityPublishedEvent;
 import com.group11.qaryati.review.EditDtos.RequestItem;
 import com.group11.qaryati.review.EditDtos.SubmitRequest;
 import com.group11.qaryati.review.EditDtos.VillageDraft;
@@ -32,15 +35,24 @@ public class EditRequestService {
     private final jakarta.validation.Validator validator;
     private final com.group11.qaryati.quality.ConflictDetectionService conflicts;
     private final Map<String, FactPublicationStrategy> factStrategies;
+    private final ApplicationEventPublisher events;
 
     public EditRequestService(JdbcTemplate jdbc, FactProposalService facts, EvidenceService evidence,
             jakarta.validation.Validator validator, com.group11.qaryati.quality.ConflictDetectionService conflicts,
             List<FactPublicationStrategy> strategies) {
+        this(jdbc, facts, evidence, validator, conflicts, strategies, null);
+    }
+
+    @Autowired
+    public EditRequestService(JdbcTemplate jdbc, FactProposalService facts, EvidenceService evidence,
+            jakarta.validation.Validator validator, com.group11.qaryati.quality.ConflictDetectionService conflicts,
+            List<FactPublicationStrategy> strategies, ApplicationEventPublisher events) {
         this.jdbc = jdbc;
         this.facts = facts;
         this.evidence = evidence;
         this.validator = validator;
         this.conflicts = conflicts;
+        this.events = events;
         this.factStrategies = strategies.stream()
                 .collect(java.util.stream.Collectors.toUnmodifiableMap(
                         s -> s.category().toUpperCase(Locale.ROOT),
@@ -489,6 +501,9 @@ public class EditRequestService {
                 """,r.id(),villageId,r.category(),publication.recordId(),source,publication.before(),publication.after());
             // Flags any disagreement this publication creates, for a person to review. Writes flags only.
             conflicts.detectAfterPublication(villageId);
+            if (events != null) {
+                events.publishEvent(new LocalityPublishedEvent(villageId));
+            }
         }
         jdbc.update("UPDATE edit_requests SET status = ? WHERE id = ?", decision, r.id());
         jdbc.update("""
