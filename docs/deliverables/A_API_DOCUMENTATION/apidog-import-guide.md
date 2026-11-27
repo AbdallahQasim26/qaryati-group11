@@ -2,7 +2,7 @@
 
 Advanced Software Engineering · Group 11 · Qaryati
 
-In Apidog, open **Settings → Import Data** and select either [OpenAPI YAML](openapi.yaml) or [OpenAPI JSON](openapi.json). Confirm the OpenAPI format and check the preview for 45 operations. Import one file per project to avoid duplicates. Select a local environment and set its server to `http://localhost:8081/api/v1`, or use the disposable application's actual loopback port. [Apidog import steps](https://docs.apidog.com/en/manual-import-633884m0) · [API reference](../../API.md)
+In Apidog, open **Settings → Import Data** and select either [OpenAPI YAML](openapi.yaml) or [OpenAPI JSON](openapi.json). Confirm the OpenAPI format and check the preview for 48 operations. Import one file per project to avoid duplicates. Select a local environment and set its server to `http://localhost:8081/api/v1`, or use the disposable application's actual loopback port. [Apidog import steps](https://docs.apidog.com/en/manual-import-633884m0) · [API reference](../../API.md)
 
 Use an isolated PostgreSQL instance for examples that write data. The automated demo creates a new loopback database and administrator, prints each method, path and status, then stops its own application and database.
 

@@ -45,9 +45,18 @@ public class LocalityVersionService {
 
     private final JdbcTemplate jdbc;
     private final QualityAccess access;
-    private final JsonMapper json = JsonMapper.builder().build();
+    private final JsonMapper json;
 
-    public LocalityVersionService(JdbcTemplate jdbc, QualityAccess access) { this.jdbc = jdbc; this.access = access; }
+    public LocalityVersionService(JdbcTemplate jdbc, QualityAccess access) {
+        this(jdbc, access, JsonMapper.builder().build());
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public LocalityVersionService(JdbcTemplate jdbc, QualityAccess access, JsonMapper json) {
+        this.jdbc = jdbc;
+        this.access = access;
+        this.json = json != null ? json : JsonMapper.builder().build();
+    }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public Page<Version> versions(Long village, String category, Long record, int page, int size) {

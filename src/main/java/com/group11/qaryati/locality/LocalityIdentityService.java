@@ -1,17 +1,16 @@
 package com.group11.qaryati.locality;
 
+import com.group11.qaryati.common.exception.ValidationException;
 import com.group11.qaryati.village.NameSearch;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 /** Discovery of published identities only; a name match never selects or merges a locality. */
 @Service
@@ -24,7 +23,7 @@ public class LocalityIdentityService {
         String term=NameSearch.normalize(NameSearch.clean(name,180,"name"));
         String region=NameSearch.clean(governorate,100,"governorate");
         if (term.isEmpty() || limit<1 || limit>20) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"A name and limit between 1 and 20 are required");
+            throw new ValidationException("A name and limit between 1 and 20 are required");
         }
         var rows=jdbc.queryForList("""
             SELECT v.id,v.name_ar,v.name_en,v.governorate,v.latitude,v.longitude,

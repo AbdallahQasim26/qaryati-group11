@@ -6,6 +6,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -19,8 +20,8 @@ import com.group11.qaryati.review.FactProposalService;
 
 /**
  * Finds published facts that disagree with each other and flags them for a person to review.
- * Detection and review only ever write flags. A fact changes solely through an approved
- * CORRECT_FACT request in the existing workflow, after which the flag becomes OBSOLETE.
+ * Uses per-village advisory locking and village-scoped CTE branches so concurrent approvals
+ * across distinct localities never serialize behind a global lock or scan unrelated rows.
  */
 @Service
 public class ConflictDetectionService {
@@ -29,36 +30,10 @@ public class ConflictDetectionService {
     private static final String UNRESOLVED = "('OPEN','CORRECTION_REQUESTED')";
     private static final String LIVE = "('OPEN','DISMISSED','CORRECTION_REQUESTED')";
 
-    /**
-     * Two published records about the same thing in the same locality whose values differ.
-     * The fingerprint covers the values, so correcting either record produces a new one.
-     */
-    private static final String DETECTED = """
-        WITH found AS (
-          SELECT village_id, 'POPULATION' AS category, 'POPULATION_VALUE_DISAGREEMENT' AS conflict_type,
-            array_agg(id ORDER BY id) AS record_ids,
-            jsonb_build_object('referenceYear', reference_year, 'records', jsonb_agg(jsonb_build_object(
-              'recordId', id, 'populationCount', population_count, 'observationType', observation_type,
-              'sourceId', source_id) ORDER BY id)) AS details
-          FROM village_population GROUP BY village_id, reference_year
-          HAVING count(DISTINCT population_count) > 1
-          UNION ALL
-          SELECT village_id, 'HISTORY', 'HISTORY_DATE_DISAGREEMENT', array_agg(id ORDER BY id),
-            jsonb_build_object('title', min(title), 'records', jsonb_agg(jsonb_build_object(
-              'recordId', id, 'eventYear', event_year, 'title', title, 'sourceId', source_id) ORDER BY id))
-          FROM village_history_events WHERE event_year IS NOT NULL
-          GROUP BY village_id, qaryati_normalize(title) HAVING count(DISTINCT event_year) > 1
-          UNION ALL
-          SELECT village_id, 'LANDMARK', 'LANDMARK_CATEGORY_DISAGREEMENT', array_agg(id ORDER BY id),
-            jsonb_build_object('name', min(name), 'records', jsonb_agg(jsonb_build_object(
-              'recordId', id, 'category', category, 'name', name, 'sourceId', source_id) ORDER BY id))
-          FROM village_landmarks GROUP BY village_id, qaryati_normalize(name)
-          HAVING count(DISTINCT lower(btrim(category))) > 1
-        ), detected AS (
-          SELECT found.*, encode(sha256(convert_to(conflict_type || ':' || village_id || ':' || details::text, 'UTF8')), 'hex') AS fingerprint
-          FROM found WHERE CAST(? AS BIGINT) IS NULL OR village_id = CAST(? AS BIGINT)
-        )
-        """;
+    @FunctionalInterface
+    private interface ProposalConflictFinder {
+        List<ConflictingRecord> find(Long villageId, EditDtos.FactDraft draft, Long targetId);
+    }
 
     private static final String FLAG_QUERY = """
         SELECT f.*, f.details::text AS details_text, v.name_ar, u.display_name AS reviewer_name
@@ -69,10 +44,23 @@ public class ConflictDetectionService {
     private final JdbcTemplate jdbc;
     private final QualityAccess access;
     private final FactProposalService facts;
-    private final JsonMapper json = JsonMapper.builder().build();
+    private final JsonMapper json;
+    private final Map<String, ProposalConflictFinder> proposalFinders;
 
     public ConflictDetectionService(JdbcTemplate jdbc, QualityAccess access, FactProposalService facts) {
-        this.jdbc = jdbc; this.access = access; this.facts = facts;
+        this(jdbc, access, facts, JsonMapper.builder().build());
+    }
+
+    @Autowired
+    public ConflictDetectionService(JdbcTemplate jdbc, QualityAccess access, FactProposalService facts, JsonMapper json) {
+        this.jdbc = jdbc;
+        this.access = access;
+        this.facts = facts;
+        this.json = json != null ? json : JsonMapper.builder().build();
+        this.proposalFinders = Map.of(
+                "POPULATION", this::findPopulationConflicts,
+                "HISTORY", this::findHistoryConflicts,
+                "LANDMARK", this::findLandmarkConflicts);
     }
 
     @Transactional
@@ -94,22 +82,75 @@ public class ConflictDetectionService {
     }
 
     private ScanResult detect(Long village) {
-        // Scans run one at a time, so two of them cannot both decide a flag is new or obsolete.
-        jdbc.queryForList("SELECT pg_advisory_xact_lock(hashtextextended('qaryati-conflict-scan',0))");
-        long detected = jdbc.queryForObject(DETECTED + " SELECT count(*) FROM detected", Long.class, village, village);
-        long created = jdbc.queryForList(DETECTED + """
-            INSERT INTO fact_conflict_flags(village_id,category,conflict_type,record_ids,details,fingerprint)
-            SELECT village_id,category,conflict_type,record_ids,details,fingerprint FROM detected
-            ON CONFLICT (fingerprint) WHERE status IN %s DO UPDATE SET last_detected_at=CURRENT_TIMESTAMP
-            RETURNING (xmax = 0) AS inserted
-            """.formatted(LIVE), Boolean.class, village, village).stream().filter(Boolean.TRUE::equals).count();
-        int obsolete = jdbc.update(DETECTED + """
-            UPDATE fact_conflict_flags f SET status='OBSOLETE', obsolete_at=CURRENT_TIMESTAMP
-            WHERE f.status IN %s AND (CAST(? AS BIGINT) IS NULL OR f.village_id=CAST(? AS BIGINT))
-              AND NOT EXISTS (SELECT 1 FROM detected d WHERE d.fingerprint=f.fingerprint)
-            """.formatted(UNRESOLVED), village, village, village, village);
+        if (village != null) {
+            jdbc.queryForList("SELECT pg_advisory_xact_lock(hashtextextended('qaryati-conflict-scan:' || ?, 0))",
+                    village.toString());
+        } else {
+            jdbc.queryForList("SELECT pg_advisory_xact_lock(hashtextextended('qaryati-conflict-scan', 0))");
+        }
+
+        boolean scoped = village != null;
+        String whereVillage = scoped ? " WHERE village_id = ? " : "";
+        String andVillage = scoped ? " AND village_id = ? " : "";
+        String andFlagVillage = scoped ? " AND f.village_id = ? " : "";
+        Object[] args = scoped ? new Object[]{village, village, village, village} : new Object[0];
+
+        String writableScanSql = """
+                WITH found AS (
+                  SELECT village_id, 'POPULATION' AS category, 'POPULATION_VALUE_DISAGREEMENT' AS conflict_type,
+                    array_agg(id ORDER BY id) AS record_ids,
+                    jsonb_build_object('referenceYear', reference_year, 'records', jsonb_agg(jsonb_build_object(
+                      'recordId', id, 'populationCount', population_count, 'observationType', observation_type,
+                      'sourceId', source_id) ORDER BY id)) AS details
+                  FROM village_population
+                """ + whereVillage + """
+                  GROUP BY village_id, reference_year
+                  HAVING count(DISTINCT population_count) > 1
+                  UNION ALL
+                  SELECT village_id, 'HISTORY', 'HISTORY_DATE_DISAGREEMENT', array_agg(id ORDER BY id),
+                    jsonb_build_object('title', min(title), 'records', jsonb_agg(jsonb_build_object(
+                      'recordId', id, 'eventYear', event_year, 'title', title, 'sourceId', source_id) ORDER BY id))
+                  FROM village_history_events
+                  WHERE event_year IS NOT NULL
+                """ + andVillage + """
+                  GROUP BY village_id, qaryati_normalize(title) HAVING count(DISTINCT event_year) > 1
+                  UNION ALL
+                  SELECT village_id, 'LANDMARK', 'LANDMARK_CATEGORY_DISAGREEMENT', array_agg(id ORDER BY id),
+                    jsonb_build_object('name', min(name), 'records', jsonb_agg(jsonb_build_object(
+                      'recordId', id, 'category', category, 'name', name, 'sourceId', source_id) ORDER BY id))
+                  FROM village_landmarks
+                """ + whereVillage + """
+                  GROUP BY village_id, qaryati_normalize(name)
+                  HAVING count(DISTINCT lower(btrim(category))) > 1
+                ), detected AS (
+                  SELECT found.*, encode(sha256(convert_to(conflict_type || ':' || village_id || ':' || details::text, 'UTF8')), 'hex') AS fingerprint
+                  FROM found
+                ), upserted AS (
+                  INSERT INTO fact_conflict_flags(village_id, category, conflict_type, record_ids, details, fingerprint)
+                  SELECT village_id, category, conflict_type, record_ids, details, fingerprint FROM detected
+                  ON CONFLICT (fingerprint) WHERE status IN\s""" + LIVE + """
+                  DO UPDATE SET last_detected_at = CURRENT_TIMESTAMP
+                  RETURNING (xmax = 0) AS inserted
+                ), obsoleted AS (
+                  UPDATE fact_conflict_flags f SET status = 'OBSOLETE', obsolete_at = CURRENT_TIMESTAMP
+                  WHERE f.status IN\s""" + UNRESOLVED + andFlagVillage + """
+                    AND NOT EXISTS (SELECT 1 FROM detected d WHERE d.fingerprint = f.fingerprint)
+                  RETURNING f.id
+                )
+                SELECT
+                  (SELECT count(*) FROM detected) AS detected_count,
+                  (SELECT count(*) FROM upserted WHERE inserted) AS created_count,
+                  (SELECT count(*) FROM obsoleted) AS obsolete_count
+                """;
+
+        long[] counts = jdbc.queryForObject(writableScanSql, (rs, i) -> new long[]{
+                rs.getLong("detected_count"),
+                rs.getLong("created_count"),
+                rs.getLong("obsolete_count")
+        }, args);
+
         long open = jdbc.queryForObject("SELECT count(*) FROM fact_conflict_flags WHERE status='OPEN'", Long.class);
-        return new ScanResult(detected, created, obsolete, open);
+        return new ScanResult(counts[0], counts[1], (int) counts[2], open);
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -183,35 +224,52 @@ public class ConflictDetectionService {
         var request = requests.getFirst();
         String category = (String) request.get("category");
         Long village = (Long) request.get("village_id");
-        if (!CATEGORIES.contains(category))
+        ProposalConflictFinder finder = proposalFinders.get(category);
+        if (finder == null) {
             return new ProposalConflicts(requestId, category, (String) request.get("status"), null, List.of(), List.of());
+        }
         Long target = facts.target(requestId, category);
-        var proposed = facts.proposed(requestId, category);
-        List<ConflictingRecord> records = switch (proposed) {
-            case EditDtos.PopulationDraft p -> jdbc.query("""
-                SELECT id, population_count, reference_year, observation_type, source_id FROM village_population
-                WHERE village_id=? AND reference_year=? AND population_count<>? AND id IS DISTINCT FROM CAST(? AS BIGINT) ORDER BY id
-                """, (rs, _) -> new ConflictingRecord(rs.getLong("id"), Map.of("populationCount", rs.getLong("population_count"),
-                    "referenceYear", rs.getInt("reference_year"), "observationType", rs.getString("observation_type")),
-                    rs.getObject("source_id", Long.class)), village, p.referenceYear(), p.populationCount(), target);
-            case EditDtos.HistoryDraft h when h.eventYear() != null -> jdbc.query("""
-                SELECT id, event_year, title, source_id FROM village_history_events
-                WHERE village_id=? AND qaryati_normalize(title)=qaryati_normalize(?) AND event_year IS NOT NULL
-                  AND event_year<>? AND id IS DISTINCT FROM CAST(? AS BIGINT) ORDER BY id
-                """, (rs, _) -> new ConflictingRecord(rs.getLong("id"), Map.of("eventYear", rs.getInt("event_year"),
-                    "title", rs.getString("title")), rs.getObject("source_id", Long.class)), village, h.title(), h.eventYear(), target);
-            case EditDtos.LandmarkDraft l -> jdbc.query("""
-                SELECT id, name, category, source_id FROM village_landmarks
-                WHERE village_id=? AND qaryati_normalize(name)=qaryati_normalize(?)
-                  AND lower(btrim(category))<>lower(btrim(?)) AND id IS DISTINCT FROM CAST(? AS BIGINT) ORDER BY id
-                """, (rs, _) -> new ConflictingRecord(rs.getLong("id"), Map.of("name", rs.getString("name"),
-                    "category", rs.getString("category")), rs.getObject("source_id", Long.class)), village, l.name(), l.landmarkCategory(), target);
-            default -> List.of();
-        };
+        EditDtos.FactDraft proposed = facts.proposed(requestId, category);
+        List<ConflictingRecord> records = finder.find(village, proposed, target);
         var flags = jdbc.query(FLAG_QUERY + " WHERE f.village_id=? AND f.category=? AND f.status IN " + UNRESOLVED
                 + " AND (CAST(? AS BIGINT) IS NULL OR CAST(? AS BIGINT) = ANY(f.record_ids)) ORDER BY f.id",
                 flagMapper(), village, category, target, target);
         return new ProposalConflicts(requestId, category, (String) request.get("status"), target, records, flags);
+    }
+
+    private List<ConflictingRecord> findPopulationConflicts(Long village, EditDtos.FactDraft draft, Long target) {
+        EditDtos.PopulationDraft p = (EditDtos.PopulationDraft) draft;
+        return jdbc.query("""
+                SELECT id, population_count, reference_year, observation_type, source_id FROM village_population
+                WHERE village_id=? AND reference_year=? AND population_count<>? AND id IS DISTINCT FROM CAST(? AS BIGINT) ORDER BY id
+                """, (rs, i) -> new ConflictingRecord(rs.getLong("id"), Map.of("populationCount", rs.getLong("population_count"),
+                        "referenceYear", rs.getInt("reference_year"), "observationType", rs.getString("observation_type")),
+                rs.getObject("source_id", Long.class)), village, p.referenceYear(), p.populationCount(), target);
+    }
+
+    private List<ConflictingRecord> findHistoryConflicts(Long village, EditDtos.FactDraft draft, Long target) {
+        EditDtos.HistoryDraft h = (EditDtos.HistoryDraft) draft;
+        if (h.eventYear() == null) {
+            return List.of();
+        }
+        return jdbc.query("""
+                SELECT id, event_year, title, source_id FROM village_history_events
+                WHERE village_id=? AND qaryati_normalize(title)=qaryati_normalize(?) AND event_year IS NOT NULL
+                  AND event_year<>? AND id IS DISTINCT FROM CAST(? AS BIGINT) ORDER BY id
+                """, (rs, i) -> new ConflictingRecord(rs.getLong("id"), Map.of("eventYear", rs.getInt("event_year"),
+                        "title", rs.getString("title")), rs.getObject("source_id", Long.class)),
+                village, h.title(), h.eventYear(), target);
+    }
+
+    private List<ConflictingRecord> findLandmarkConflicts(Long village, EditDtos.FactDraft draft, Long target) {
+        EditDtos.LandmarkDraft l = (EditDtos.LandmarkDraft) draft;
+        return jdbc.query("""
+                SELECT id, name, category, source_id FROM village_landmarks
+                WHERE village_id=? AND qaryati_normalize(name)=qaryati_normalize(?)
+                  AND lower(btrim(category))<>lower(btrim(?)) AND id IS DISTINCT FROM CAST(? AS BIGINT) ORDER BY id
+                """, (rs, i) -> new ConflictingRecord(rs.getLong("id"), Map.of("name", rs.getString("name"),
+                        "category", rs.getString("category")), rs.getObject("source_id", Long.class)),
+                village, l.name(), l.landmarkCategory(), target);
     }
 
     private RowMapper<ConflictFlag> flagMapper() {
@@ -226,10 +284,10 @@ public class ConflictDetectionService {
         };
     }
 
-    private static List<Long> recordIds(Object array) {
+    static List<Long> recordIds(Object array) {
         try {
             Object value = array instanceof java.sql.Array sql ? sql.getArray() : array;
-            return Arrays.stream((Object[]) value).map(item -> ((Number) item).longValue()).toList();
+            return value == null ? List.of() : Arrays.stream((Object[]) value).map(v -> ((Number) v).longValue()).toList();
         } catch (java.sql.SQLException ex) { throw new IllegalStateException(ex); }
     }
 }

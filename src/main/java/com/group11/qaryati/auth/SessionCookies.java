@@ -19,12 +19,12 @@ public class SessionCookies {
     private final QaryatiProperties properties;
 
     public SessionCookies() {
-        this(new QaryatiProperties(null, null, null));
+        this(QaryatiProperties.defaults());
     }
 
     @org.springframework.beans.factory.annotation.Autowired
     public SessionCookies(QaryatiProperties properties) {
-        this.properties = properties != null ? properties : new QaryatiProperties(null, null, null);
+        this.properties = properties != null ? properties : QaryatiProperties.defaults();
     }
 
     public Optional<String> read(HttpServletRequest request) {

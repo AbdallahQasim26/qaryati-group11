@@ -43,7 +43,7 @@ public class BearerTokenFilter extends OncePerRequestFilter {
                     // Expired or revoked: the visitor simply continues as anonymous.
                     cookies.clear(request, response);
                 } else if (!SAFE_METHODS.contains(request.getMethod()) && !isSameSiteRequest(request)) {
-                    com.group11.qaryati.common.SecurityErrors.write(response,HttpServletResponse.SC_FORBIDDEN,"Cross-site request refused");
+                    com.group11.qaryati.common.SecurityErrors.write(request,response,HttpServletResponse.SC_FORBIDDEN,"Cross-site request refused");
                     return;
                 } else {
                     authenticate(user.get());
@@ -60,13 +60,26 @@ public class BearerTokenFilter extends OncePerRequestFilter {
     private boolean isSameSiteRequest(HttpServletRequest request) {
         if (!"1".equals(request.getHeader(CSRF_HEADER))) return false;
         String origin = request.getHeader("Origin");
-        if (origin == null) return true;
+        if (origin != null) {
+            return matchesRequestOrigin(origin, request);
+        }
+        String referer = request.getHeader("Referer");
+        if (referer != null && !referer.isBlank()) {
+            return matchesRequestOrigin(referer, request);
+        }
+        return true;
+    }
+
+    private static boolean matchesRequestOrigin(String candidate, HttpServletRequest request) {
         try {
-            URI uri = URI.create(origin);
+            URI uri = URI.create(candidate);
             if (!request.getScheme().equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null
-                    || uri.getUserInfo() != null || !uri.getRawPath().isEmpty()
-                    || uri.getRawQuery() != null || uri.getRawFragment() != null) return false;
-            int port = uri.getPort() != -1 ? uri.getPort() : "https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80;
+                    || uri.getUserInfo() != null
+                    || (candidate.equals(request.getHeader("Origin"))
+                            && (!uri.getRawPath().isEmpty() || uri.getRawQuery() != null || uri.getRawFragment() != null))) {
+                return false;
+            }
+            int port = uri.getPort() != -1 ? uri.getPort() : ("https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80);
             return request.getServerName().equalsIgnoreCase(uri.getHost()) && request.getServerPort() == port;
         } catch (IllegalArgumentException malformed) {
             return false;

@@ -3,6 +3,8 @@ package com.group11.qaryati.common;
 import java.net.URI;
 import java.time.Instant;
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -24,8 +26,14 @@ import com.group11.qaryati.common.exception.BaseDomainException;
 @RestControllerAdvice
 public class ApiErrorHandler {
 
+    private static final Logger log = LoggerFactory.getLogger(ApiErrorHandler.class);
+
     @ExceptionHandler(BaseDomainException.class)
     public ResponseEntity<ProblemDetail> handleDomainException(BaseDomainException ex, HttpServletRequest request) {
+        if (ex.getStatusCode().is5xxServerError()) {
+            log.warn("Domain error [status={}, correlationId={}]: {}",
+                    ex.getStatusCode().value(), MDC.get(CorrelationIdFilter.MDC_KEY), ex.getReason(), ex);
+        }
         return buildProblem(ex.getStatusCode(), ex.getTitle(), ex.getReason(), ex.getType(), request);
     }
 
@@ -40,11 +48,15 @@ public class ApiErrorHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ProblemDetail> handleIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
+        log.warn("Data integrity conflict [correlationId={}]: {}",
+                MDC.get(CorrelationIdFilter.MDC_KEY), ex.getMostSpecificCause().getMessage());
         return buildProblem(HttpStatus.CONFLICT, "Conflict", "The operation conflicts with stored data", null, request);
     }
 
     @ExceptionHandler(ConcurrencyFailureException.class)
     public ResponseEntity<ProblemDetail> handleConcurrent(ConcurrencyFailureException ex, HttpServletRequest request) {
+        log.warn("Concurrency failure [correlationId={}]: {}",
+                MDC.get(CorrelationIdFilter.MDC_KEY), ex.getMessage());
         return buildProblem(HttpStatus.CONFLICT, "Conflict", "Concurrent change detected; reload and retry", null, request);
     }
 
@@ -70,6 +82,22 @@ public class ApiErrorHandler {
                 .map(e -> e.getField() + ": " + e.getDefaultMessage())
                 .orElse("Invalid request");
         return buildProblem(HttpStatus.BAD_REQUEST, "Bad Request", message, null, request);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ProblemDetail> handleUnexpected(Exception ex, HttpServletRequest request) {
+        if (ex instanceof org.springframework.web.ErrorResponse errorResponse) {
+            ProblemDetail body = errorResponse.getBody();
+            HttpStatus resolved = HttpStatus.resolve(errorResponse.getStatusCode().value());
+            String title = body.getTitle() != null ? body.getTitle()
+                    : (resolved != null ? resolved.getReasonPhrase() : "Error");
+            return buildProblem(errorResponse.getStatusCode(), title, body.getDetail(), body.getType(), request);
+        }
+        log.error("Unhandled exception [path={}, correlationId={}]",
+                request != null ? request.getRequestURI() : "",
+                MDC.get(CorrelationIdFilter.MDC_KEY), ex);
+        return buildProblem(HttpStatus.INTERNAL_SERVER_ERROR, "Internal Server Error",
+                "An unexpected internal error occurred", null, request);
     }
 
     private ResponseEntity<ProblemDetail> buildProblem(HttpStatusCode status, String title, String detail, URI type, HttpServletRequest request) {

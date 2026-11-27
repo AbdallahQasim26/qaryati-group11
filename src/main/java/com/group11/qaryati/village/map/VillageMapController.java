@@ -23,8 +23,13 @@ public class VillageMapController {
             @RequestParam(name = "historicalStatus", defaultValue = "") String historicalStatus,
             @RequestParam(name = "historicalDistrict", defaultValue = "") String historicalDistrict,
             @RequestParam(name = "limit", defaultValue = "1000") int limit,
-            @RequestParam(name = "offset", defaultValue = "0") int offset) {
-        return service.getMapVillages(name, governorate, localityType, historicalStatus, historicalDistrict, limit, offset);
+            @RequestParam(name = "offset", defaultValue = "0") int offset,
+            @RequestParam(name = "minLat", required = false) Double minLat,
+            @RequestParam(name = "maxLat", required = false) Double maxLat,
+            @RequestParam(name = "minLon", required = false) Double minLon,
+            @RequestParam(name = "maxLon", required = false) Double maxLon) {
+        return service.getMapVillages(name, governorate, localityType, historicalStatus, historicalDistrict,
+                limit, offset, minLat, maxLat, minLon, maxLon);
     }
 
     @GetMapping("/{id}/nearby")

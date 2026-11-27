@@ -42,7 +42,7 @@ class QualityAccess {
     }
 
     static void validatePage(int page, int size) {
-        if (page < 0 || size < 1 || size > 100) throw bad("Invalid page or size (1-100)");
+        com.group11.qaryati.common.PageValidation.validatePage(page, size);
     }
 
     /** Blank means "no filter"; anything else must be one of the allowed values. */

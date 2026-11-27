@@ -11,27 +11,44 @@ import tools.jackson.databind.json.JsonMapper;
 import com.group11.qaryati.common.exception.ConflictException;
 import com.group11.qaryati.common.exception.ResourceNotFoundException;
 import com.group11.qaryati.review.EditDtos.*;
+import com.group11.qaryati.review.strategy.FactInspector;
 import com.group11.qaryati.review.strategy.FactPublicationStrategy;
 
 /** 
- * Typed relational proposal coordinator delegating category operations to registered
- * {@link FactPublicationStrategy} instances using the Strategy Pattern (OCP / SRP).
+ * Typed relational proposal coordinator delegating read inspection to {@link FactInspector}
+ * and write publication to {@link FactPublicationStrategy} instances (ISP / OCP / SRP).
  */
 @Service
 public class FactProposalService {
     private final JdbcTemplate jdbc;
-    private final JsonMapper json = JsonMapper.builder().build();
+    private final JsonMapper json;
     private final Map<String, FactPublicationStrategy> strategiesByCategory = new HashMap<>();
+    private final Map<String, FactInspector> inspectorsByCategory = new HashMap<>();
     private final Map<Class<? extends FactDraft>, FactPublicationStrategy> strategiesByDraftType = new HashMap<>();
 
     public FactProposalService(JdbcTemplate jdbc, List<FactPublicationStrategy> strategies) {
+        this(jdbc, strategies, JsonMapper.builder().build());
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public FactProposalService(JdbcTemplate jdbc, List<FactPublicationStrategy> strategies, JsonMapper json) {
         this.jdbc = jdbc;
+        this.json = json != null ? json : JsonMapper.builder().build();
         for (FactPublicationStrategy s : strategies) {
-            if (strategiesByCategory.putIfAbsent(s.category().toUpperCase(Locale.ROOT), s) != null
+            String key = s.category().toUpperCase(Locale.ROOT);
+            if (strategiesByCategory.putIfAbsent(key, s) != null
                     || strategiesByDraftType.putIfAbsent(s.draftType(), s) != null) {
                 throw new IllegalStateException("Duplicate fact publication strategy for " + s.category());
             }
+            inspectorsByCategory.put(key, s);
         }
+    }
+
+    public FactInspector getInspector(String category) {
+        if (category == null) throw EvidenceService.bad("Unsupported fact category");
+        FactInspector inspector = inspectorsByCategory.get(category.trim().toUpperCase(Locale.ROOT));
+        if (inspector == null) throw EvidenceService.bad("Unsupported fact category");
+        return inspector;
     }
 
     public FactPublicationStrategy getStrategy(String category) {
@@ -50,7 +67,7 @@ public class FactProposalService {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public PublishedFact inspect(Long village, String category, Long record) {
-        return getStrategy(category).inspect(village, record);
+        return getInspector(category).inspect(village, record);
     }
 
     public void lockVillage(Long village) {
@@ -88,19 +105,19 @@ public class FactProposalService {
     }
 
     public FactDraft proposed(Long request, String category) {
-        return getStrategy(category).getProposed(request);
+        return getInspector(category).getProposed(request);
     }
 
     public Long target(Long request, String category) {
-        return getStrategy(category).getTargetRecordId(request);
+        return getInspector(category).getTargetRecordId(request);
     }
 
     public Map<String, Object> current(String category, Long village, Long target) {
-        return target == null ? null : getStrategy(category).getCurrent(village, target);
+        return target == null ? null : getInspector(category).getCurrent(village, target);
     }
 
     public boolean stale(Long request, String category, Long village, String baseline) {
-        return getStrategy(category).isStale(request, village, baseline);
+        return getInspector(category).isStale(request, village, baseline);
     }
 
     public Published publish(Long request, String category, Long village, Long source, String baseline) {

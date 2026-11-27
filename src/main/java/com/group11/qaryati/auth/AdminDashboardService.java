@@ -65,7 +65,7 @@ public class AdminDashboardService {
 
     public AdminDtos.Page<AdminDtos.Activity> audit(String q,String action,Long actor,String targetType,
             Long targetId,String sort,int page,int size) {
-        admins.requireAdmin(false);AdminService.validatePage(page,size);q=ListQuery.search(q);
+        admins.requireAdmin(false);com.group11.qaryati.common.PageValidation.validatePage(page,size);q=ListQuery.search(q);
         String order = ListQuery.orderBy(sort,Map.of("occurredAt","occurred_at","action","action",
                 "targetId","target_id"),"event_id");
         String where=" WHERE true";var args=new ArrayList<Object>();
@@ -100,7 +100,7 @@ public class AdminDashboardService {
     }
 
     public AdminDtos.QualityOverview quality(String issue,String q,int page,int size) {
-        admins.requireAdmin(false);AdminService.validatePage(page,size);q=ListQuery.search(q);
+        admins.requireAdmin(false);com.group11.qaryati.common.PageValidation.validatePage(page,size);q=ListQuery.search(q);
         issue=issue.trim().toUpperCase(Locale.ROOT);
         String condition=switch(issue) {
             case "ALL" -> "(incomplete OR missing_evidence OR unverified_location OR possible_duplicate)";
@@ -114,9 +114,12 @@ public class AdminDashboardService {
             SELECT count(*) FILTER(WHERE incomplete) AS incomplete,
               count(*) FILTER(WHERE missing_evidence) AS missing,
               count(*) FILTER(WHERE unverified_location) AS unverified,
-              count(*) FILTER(WHERE possible_duplicate) AS duplicates FROM quality WHERE true
+              count(*) FILTER(WHERE possible_duplicate) AS duplicates,
+              count(*) FILTER(WHERE\s""" + condition + """
+              ) AS filtered_total
+            FROM quality WHERE true
             """+search,args.toArray());
-        long total=jdbc.queryForObject(QUALITY+" SELECT count(*) FROM quality WHERE "+condition+search,Long.class,args.toArray());
+        long total = number(counts, "filtered_total");
         args.add(size);args.add((long)page*size);
         var rows=jdbc.query(QUALITY+" SELECT * FROM quality WHERE "+condition+search+" ORDER BY id LIMIT ? OFFSET ?",
                 (r,_)->new AdminDtos.Quality(r.getLong("id"),r.getString("name_ar"),r.getString("governorate"),r.getString("historical_district"),

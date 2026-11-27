@@ -1,17 +1,21 @@
 package com.group11.qaryati.config;
 
 import java.net.URI;
+import java.util.List;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.ConstructorBinding;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.validation.annotation.Validated;
 
 /**
  * Type-safe configuration properties for the Qaryati platform.
- * Centralizes search bounds, external integration policies, and session/cookie parameters.
+ * Centralizes search bounds, external integration policies, session/cookie parameters,
+ * CORS policy, and rate-limiting defaults.
  * 
  * @author AliFoq
  */
@@ -20,13 +24,29 @@ import org.springframework.validation.annotation.Validated;
 public record QaryatiProperties(
         @NotNull @Valid SearchProperties search,
         @NotNull @Valid ExternalProperties external,
-        @NotNull @Valid AuthProperties auth
+        @NotNull @Valid AuthProperties auth,
+        @NotNull @Valid CorsProperties cors,
+        @NotNull @Valid RateLimitProperties rateLimit
 ) {
+    @ConstructorBinding
     public QaryatiProperties {
         if (search == null) search = new SearchProperties(180, 50, 6);
         if (external == null) external = new ExternalProperties(
                 URI.create("https://www.wikidata.org/w/api.php"), 2, 5, 4, 60, 256, 262_144, 2, 100L, 2L);
         if (auth == null) auth = new AuthProperties(12, "/api", "Strict");
+        if (cors == null) cors = new CorsProperties(
+                List.of("http://localhost:8081", "http://127.0.0.1:8081"),
+                List.of("GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"),
+                true);
+        if (rateLimit == null) rateLimit = new RateLimitProperties(false, 30, 180, 30);
+    }
+
+    public QaryatiProperties(SearchProperties search, ExternalProperties external, AuthProperties auth) {
+        this(search, external, auth, null, null);
+    }
+
+    public static QaryatiProperties defaults() {
+        return new QaryatiProperties(null, null, null, null, null);
     }
 
     public record SearchProperties(
@@ -95,6 +115,45 @@ public record QaryatiProperties(
             this.sessionDurationHours = sessionDurationHours > 0 ? sessionDurationHours : 12;
             this.cookiePath = cookiePath != null && !cookiePath.isBlank() ? cookiePath : "/api";
             this.cookieSameSite = cookieSameSite != null && !cookieSameSite.isBlank() ? cookieSameSite : "Strict";
+        }
+    }
+
+    public record CorsProperties(
+            @NotEmpty List<String> allowedOrigins,
+            @NotEmpty List<String> allowedMethods,
+            boolean allowCredentials
+    ) {
+        public CorsProperties(
+                @DefaultValue("http://localhost:8081,http://127.0.0.1:8081") List<String> allowedOrigins,
+                @DefaultValue("GET,POST,PATCH,PUT,DELETE,OPTIONS") List<String> allowedMethods,
+                @DefaultValue("true") boolean allowCredentials
+        ) {
+            this.allowedOrigins = (allowedOrigins == null || allowedOrigins.isEmpty())
+                    ? List.of("http://localhost:8081", "http://127.0.0.1:8081")
+                    : List.copyOf(allowedOrigins);
+            this.allowedMethods = (allowedMethods == null || allowedMethods.isEmpty())
+                    ? List.of("GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS")
+                    : List.copyOf(allowedMethods);
+            this.allowCredentials = allowCredentials;
+        }
+    }
+
+    public record RateLimitProperties(
+            boolean enabled,
+            @Min(1) int authPerMinute,
+            @Min(1) int searchPerMinute,
+            @Min(1) int externalPerMinute
+    ) {
+        public RateLimitProperties(
+                @DefaultValue("false") boolean enabled,
+                @DefaultValue("30") int authPerMinute,
+                @DefaultValue("180") int searchPerMinute,
+                @DefaultValue("30") int externalPerMinute
+        ) {
+            this.enabled = enabled;
+            this.authPerMinute = authPerMinute > 0 ? authPerMinute : 30;
+            this.searchPerMinute = searchPerMinute > 0 ? searchPerMinute : 180;
+            this.externalPerMinute = externalPerMinute > 0 ? externalPerMinute : 30;
         }
     }
 }

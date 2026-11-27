@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
@@ -22,13 +23,19 @@ public class VillageProfileController {
     }
 
     @GetMapping("/names")
-    public List<VillageProfileResponse.NameItem> names(@PathVariable Long villageId) {
-        return service.getNames(villageId);
+    public List<VillageProfileResponse.NameItem> names(
+            @PathVariable Long villageId,
+            @RequestParam(name = "limit", required = false) Integer limit,
+            @RequestParam(name = "offset", defaultValue = "0") int offset) {
+        return service.getNames(villageId, limit, offset);
     }
 
     @GetMapping("/population")
-    public List<VillageProfileResponse.PopulationItem> population(@PathVariable Long villageId) {
-        return service.getPopulation(villageId);
+    public List<VillageProfileResponse.PopulationItem> population(
+            @PathVariable Long villageId,
+            @RequestParam(name = "limit", required = false) Integer limit,
+            @RequestParam(name = "offset", defaultValue = "0") int offset) {
+        return service.getPopulation(villageId, limit, offset);
     }
 
     @GetMapping("/population/latest")
@@ -39,17 +46,50 @@ public class VillageProfileController {
     }
 
     @GetMapping("/history")
-    public List<VillageProfileResponse.HistoryItem> history(@PathVariable Long villageId) {
-        return service.getHistory(villageId);
+    public List<VillageProfileResponse.HistoryItem> history(
+            @PathVariable Long villageId,
+            @RequestParam(name = "limit", required = false) Integer limit,
+            @RequestParam(name = "offset", defaultValue = "0") int offset) {
+        return service.getHistory(villageId, limit, offset);
     }
 
     @GetMapping("/landmarks")
-    public List<VillageProfileResponse.LandmarkItem> landmarks(@PathVariable Long villageId) {
-        return service.getLandmarks(villageId);
+    public List<VillageProfileResponse.LandmarkItem> landmarks(
+            @PathVariable Long villageId,
+            @RequestParam(name = "limit", required = false) Integer limit,
+            @RequestParam(name = "offset", defaultValue = "0") int offset) {
+        return service.getLandmarks(villageId, limit, offset);
     }
 
     @GetMapping("/sources")
-    public List<VillageProfileResponse.SourceItem> sources(@PathVariable Long villageId) {
-        return service.getSources(villageId);
+    public List<VillageProfileResponse.SourceItem> sources(
+            @PathVariable Long villageId,
+            @RequestParam(name = "limit", required = false) Integer limit,
+            @RequestParam(name = "offset", defaultValue = "0") int offset) {
+        return service.getSources(villageId, limit, offset);
+    }
+
+    @GetMapping("/agriculture")
+    public List<VillageProfileResponse.AgricultureItem> agriculture(
+            @PathVariable Long villageId,
+            @RequestParam(name = "limit", required = false) Integer limit,
+            @RequestParam(name = "offset", defaultValue = "0") int offset) {
+        return service.getAgriculture(villageId, limit, offset);
+    }
+
+    @GetMapping("/facilities")
+    public List<VillageProfileResponse.FacilityItem> facilities(
+            @PathVariable Long villageId,
+            @RequestParam(name = "limit", required = false) Integer limit,
+            @RequestParam(name = "offset", defaultValue = "0") int offset) {
+        return service.getFacilities(villageId, limit, offset);
+    }
+
+    @GetMapping("/cultural-heritage")
+    public List<VillageProfileResponse.CulturalHeritageItem> culturalHeritage(
+            @PathVariable Long villageId,
+            @RequestParam(name = "limit", required = false) Integer limit,
+            @RequestParam(name = "offset", defaultValue = "0") int offset) {
+        return service.getCulturalHeritage(villageId, limit, offset);
     }
 }

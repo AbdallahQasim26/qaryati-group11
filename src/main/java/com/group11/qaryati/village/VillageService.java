@@ -1,34 +1,48 @@
 package com.group11.qaryati.village;
 
 import java.util.List;
-
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
-import org.springframework.data.core.PropertyPath;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.core.PropertyPath;
 import org.springframework.stereotype.Service;
+import com.group11.qaryati.common.InputSanitizer;
+import com.group11.qaryati.common.PageValidation;
 import com.group11.qaryati.common.exception.ResourceNotFoundException;
 import com.group11.qaryati.common.exception.ValidationException;
+import com.group11.qaryati.config.CacheConfig;
 import com.group11.qaryati.config.QaryatiProperties;
 import com.group11.qaryati.village.spec.VillageSpecifications;
 
 @Service
 public class VillageService {
 
+    private static final int MAX_INDEXED_CANDIDATE_IDS = 2000;
+
     private final VillageRepository villageRepository;
     private final QaryatiProperties properties;
+    private final VillageSearchRepository searchCandidates;
 
     public VillageService(VillageRepository villageRepository) {
-        this(villageRepository, new QaryatiProperties(null, null, null));
+        this(villageRepository, QaryatiProperties.defaults(), null);
     }
 
-    @org.springframework.beans.factory.annotation.Autowired
     public VillageService(VillageRepository villageRepository, QaryatiProperties properties) {
-        this.villageRepository = villageRepository;
-        this.properties = properties != null ? properties : new QaryatiProperties(null, null, null);
+        this(villageRepository, properties, null);
     }
 
+    @Autowired
+    public VillageService(VillageRepository villageRepository, QaryatiProperties properties,
+            VillageSearchRepository searchCandidates) {
+        this.villageRepository = villageRepository;
+        this.properties = properties != null ? properties : QaryatiProperties.defaults();
+        this.searchCandidates = searchCandidates;
+    }
+
+    @Cacheable(cacheNames = CacheConfig.VILLAGES_LIST, key = "'top1000'", condition = "@cacheGuard.shouldCache()")
     public List<VillageResponse> getVillages() {
         return villageRepository.findTop1000ByOrderByIdAsc()
                 .stream()
@@ -49,25 +63,23 @@ public class VillageService {
 
     public VillagePageResponse searchVillages(String name, String governorate, int page, int size,
             String sortBy, String localityType, String historicalStatus, String historicalDistrict) {
-        return searchVillages(name,governorate,page,size,sortBy,localityType,historicalStatus,historicalDistrict,"CONTAINS");
+        return searchVillages(name, governorate, page, size, sortBy, localityType, historicalStatus, historicalDistrict, "CONTAINS");
     }
 
     public VillagePageResponse searchVillages(String name, String governorate, int page, int size,
-            String sortBy, String localityType, String historicalStatus, String historicalDistrict,String match) {
-        return searchVillages(name,governorate,page,size,sortBy,localityType,historicalStatus,historicalDistrict,match,"ASC");
+            String sortBy, String localityType, String historicalStatus, String historicalDistrict, String match) {
+        return searchVillages(name, governorate, page, size, sortBy, localityType, historicalStatus, historicalDistrict, match, "ASC");
     }
 
     public VillagePageResponse searchVillages(String name, String governorate, int page, int size,
-            String sortBy, String localityType, String historicalStatus, String historicalDistrict,String match,String direction) {
-        localityType=clean(localityType).toUpperCase(java.util.Locale.ROOT);
-        historicalStatus=clean(historicalStatus).toUpperCase(java.util.Locale.ROOT);
-        match=clean(match).toUpperCase(java.util.Locale.ROOT);
+            String sortBy, String localityType, String historicalStatus, String historicalDistrict, String match, String direction) {
+        localityType = clean(localityType).toUpperCase(java.util.Locale.ROOT);
+        historicalStatus = clean(historicalStatus).toUpperCase(java.util.Locale.ROOT);
+        match = clean(match).toUpperCase(java.util.Locale.ROOT);
         validateClassification(localityType, historicalStatus);
 
         int maxPageSize = properties.search().maxPageSize();
-        if (page < 0 || size < 1 || size > maxPageSize || (long)page*size>Integer.MAX_VALUE) {
-            throw new ValidationException("Invalid page or size");
-        }
+        PageValidation.validatePage(page, size, maxPageSize);
 
         Sort order = switch (sortBy) {
             case "id" -> Sort.by(PropertyPath.of((Village village) -> village.getId())).ascending();
@@ -76,19 +88,33 @@ public class VillageService {
             case "governorate" -> Sort.by(PropertyPath.of((Village village) -> village.getGovernorate())).ascending();
             default -> throw new ValidationException("Invalid sort field");
         };
-        if ("DESC".equalsIgnoreCase(direction)) order=order.descending();
+        if ("DESC".equalsIgnoreCase(direction)) order = order.descending();
         else if (!"ASC".equalsIgnoreCase(direction)) throw new ValidationException("Invalid sort direction (ASC, DESC)");
 
         PageRequest pageable = PageRequest.of(
-                page, size, sortBy.equals("id")?order:order.and(Sort.by(PropertyPath.of((Village village) -> village.getId())).ascending()));
+                page, size, sortBy.equals("id") ? order : order.and(Sort.by(PropertyPath.of((Village village) -> village.getId())).ascending()));
 
         String search = NameSearch.clean(name, properties.search().maxNameLength(), "name");
-        String region = NameSearch.clean(governorate,100,"governorate");
-        String district = NameSearch.clean(historicalDistrict,100,"historicalDistrict");
+        String region = NameSearch.clean(governorate, 100, "governorate");
+        String district = NameSearch.clean(historicalDistrict, 100, "historicalDistrict");
 
-        // Dynamically compose specifications using allOf (.and() logic)
+        Specification<Village> nameSpec;
+        if (search.isEmpty() || searchCandidates == null) {
+            nameSpec = VillageSpecifications.withNormalizedName(search, match);
+        } else {
+            // Validate match mode eagerly, then resolve matching IDs via 3-way indexed UNION.
+            NameSearch.pattern("", match);
+            List<Long> candidateIds = searchCandidates.findCandidateVillageIds(search, match);
+            if (candidateIds.isEmpty()) {
+                return new VillagePageResponse(List.of(), page, size, 0, 0);
+            }
+            nameSpec = candidateIds.size() <= MAX_INDEXED_CANDIDATE_IDS
+                    ? VillageSpecifications.withIds(candidateIds)
+                    : VillageSpecifications.withNormalizedName(search, match);
+        }
+
         Specification<Village> spec = Specification.allOf(
-                VillageSpecifications.withNormalizedName(search, match),
+                nameSpec,
                 VillageSpecifications.withGovernorate(region),
                 VillageSpecifications.withHistoricalDistrict(district),
                 VillageSpecifications.withLocalityType(clean(localityType)),
@@ -107,12 +133,12 @@ public class VillageService {
     }
 
     private static String clean(String value) {
-        return value == null ? "" : value.replace("\u0000", "").trim();
+        return InputSanitizer.trimOrEmpty(value);
     }
 
     public static void validateClassification(String type, String status) {
-        if ((!clean(type).isEmpty() && !List.of("CITY","TOWN","VILLAGE","HAMLET","OTHER").contains(type))
-                || (!clean(status).isEmpty() && !List.of("CURRENT","HISTORICAL","DEPOPULATED","DESTROYED","UNKNOWN").contains(status))) {
+        if ((!clean(type).isEmpty() && !List.of("CITY", "TOWN", "VILLAGE", "HAMLET", "OTHER").contains(type))
+                || (!clean(status).isEmpty() && !List.of("CURRENT", "HISTORICAL", "DEPOPULATED", "DESTROYED", "UNKNOWN").contains(status))) {
             throw new ValidationException("Invalid locality classification");
         }
     }
@@ -122,6 +148,9 @@ public class VillageService {
                 village.getId(),
                 village.getNameAr(),
                 village.getNameEn(),
-                village.getGovernorate(), village.getLocalityType(), village.getHistoricalStatus(), village.getHistoricalDistrict());
+                village.getGovernorate(),
+                village.getLocalityType(),
+                village.getHistoricalStatus(),
+                village.getHistoricalDistrict());
     }
 }

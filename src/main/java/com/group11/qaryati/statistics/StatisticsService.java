@@ -1,9 +1,11 @@
 package com.group11.qaryati.statistics;
 
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
+import com.group11.qaryati.config.CacheConfig;
 
 @Service
 public class StatisticsService {
@@ -11,6 +13,7 @@ public class StatisticsService {
 
     public StatisticsService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
+    @Cacheable(cacheNames = CacheConfig.STATISTICS_OVERVIEW, key = "'overview'", condition = "@cacheGuard.shouldCache()")
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public StatisticsOverview overview() {
         // Independent subqueries avoid multiplying records through one-to-many joins.

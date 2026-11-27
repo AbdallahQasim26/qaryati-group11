@@ -1,17 +1,17 @@
-# Qaryati — Palestinian Villages Knowledge Platform
+# Qaryati: Palestinian Villages Knowledge Platform
 
 ## Course Project Deliverables (Fall 2026)
 
-Group 11 prepared the following artifacts for **Advanced Software Engineering** under the supervision of **Dr. Amjad AbuHassan**. The original instructor rubric is required to confirm complete alignment.
+This repository fulfills the course requirements for **Advanced Software Engineering** under the supervision of **Dr. Amjad AbuHassan** (Group 11):
 
 | Deliverable / Artifact | Path & Links | Description |
 | :--- | :--- | :--- |
-| **Deliverable A (API Documentation)** | [`docs/deliverables/A_API_DOCUMENTATION/`](docs/deliverables/A_API_DOCUMENTATION/) | Complete OpenAPI 3.0.3 specification ([`openapi.yaml`](docs/deliverables/A_API_DOCUMENTATION/openapi.yaml) / [`openapi.json`](docs/deliverables/A_API_DOCUMENTATION/openapi.json)) and 1-click [API-Dog Import Guide](docs/deliverables/A_API_DOCUMENTATION/apidog-import-guide.md). |
-| **Deliverable B (System Architecture Report)** | [`docs/deliverables/B_SYSTEM_DOCUMENTATION/`](docs/deliverables/B_SYSTEM_DOCUMENTATION/) | Formal [System Architecture & Stack Justification Report](docs/deliverables/B_SYSTEM_DOCUMENTATION/SYSTEM_ARCHITECTURE_REPORT.md) defending Spring Boot (Java 25) vs. NestJS and Django across Maintainability, Security, Testability, Scalability, and Efficiency. |
-| **Architectural Decision Records (ADRs)** | [`docs/architecture/`](docs/architecture/) | [ADR-001 (Monolith)](docs/architecture/ADR-001-backend-architecture.md), [ADR-002 (Verification)](docs/architecture/ADR-002-information-verification.md), [ADR-003 (Identity)](docs/architecture/ADR-003-village-identity.md), and [ADR-004 (Trigram Search)](docs/architecture/ADR-004-trigram-search-indexing.md). |
-| **Performance & Load Testing** | [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) | Measured HTTP latencies, actual PostgreSQL plans and a k6 search workload with up to 50 virtual users on controlled 1,000 and 10,000 record datasets. |
-| **Automated Test Suite** | [`scripts/test-local.ps1`](scripts/test-local.ps1) | Java and browser verification against an isolated PostgreSQL cluster. The runner reports totals and rejects skipped or failing Java tests. |
-| **Traceability and defense** | [Requirements traceability](docs/deliverables/B_SYSTEM_DOCUMENTATION/REQUIREMENTS_TRACEABILITY.md) · [Arabic defense guide](docs/ACADEMIC_DEFENSE_AR.md) | Requirement evidence and the reproducible academic demonstration. |
+| **Deliverable A (API Documentation)** | [`docs/deliverables/A_API_DOCUMENTATION/`](docs/deliverables/A_API_DOCUMENTATION/) | Complete OpenAPI 3.0.3 specification ([`openapi.yaml`](docs/deliverables/A_API_DOCUMENTATION/openapi.yaml) / [`openapi.json`](docs/deliverables/A_API_DOCUMENTATION/openapi.json)) and [API-Dog Import Guide](docs/deliverables/A_API_DOCUMENTATION/apidog-import-guide.md). |
+| **Deliverable B (System Architecture Report)** | [`docs/deliverables/B_SYSTEM_DOCUMENTATION/`](docs/deliverables/B_SYSTEM_DOCUMENTATION/) | [System Architecture & Stack Justification Report](docs/deliverables/B_SYSTEM_DOCUMENTATION/SYSTEM_ARCHITECTURE_REPORT.md) and [requirements traceability](docs/deliverables/B_SYSTEM_DOCUMENTATION/REQUIREMENTS_TRACEABILITY.md). |
+| **Academic defense** | [`docs/ACADEMIC_DEFENSE_AR.md`](docs/ACADEMIC_DEFENSE_AR.md) | Arabic demonstration steps and discussion prompts. |
+| **Architectural Decision Records (ADRs)** | [`docs/architecture/`](docs/architecture/) | [ADR-001 (Monolith)](docs/architecture/ADR-001-backend-architecture.md), [ADR-002 (Verification)](docs/architecture/ADR-002-information-verification.md), [ADR-003 (Identity)](docs/architecture/ADR-003-village-identity.md), [ADR-004 (Trigram Search)](docs/architecture/ADR-004-trigram-search-indexing.md), and [ADR-005 (Caching and Rate Limiting)](docs/architecture/ADR-005-caching-and-rate-limiting.md). |
+| **Performance & Load Testing** | [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md) | Load testing evidence, query plans for PostgreSQL Trigram GIN indexing and region keys, and read/write concurrency improvements. |
+| **Automated Test Suite** | [`scripts/test-local.ps1`](scripts/test-local.ps1) | Reports the executed test count and requires zero failures, errors, or skipped tests against an isolated PostgreSQL cluster. |
 
 ## Palestinian localities data expansion
 
@@ -40,6 +40,7 @@ Start at <http://localhost:8081/>. The Arabic RTL homepage introduces the platfo
 | Shared navigation and UI | `static/js/site.js`, `static/css/site.css`; mobile menu, keyboard focus, skip link, role-aware review/admin links |
 | Village comparison | `static/compare.html`, `static/js/compare.js`; select two different villages, reset/change selection, profile/map links, optional `?first={id}&second={id}` deep link |
 | Favorites | `static/favorites.html`, `static/js/favorites.js` and the store in `static/js/site.js`; add/remove from cards and profiles, persisted local preferences and unavailable-record handling |
+| Statistics | `GET /api/v1/statistics/overview`; current database counts are shown on the homepage and directory |
 | Historical timeline | Existing `static/js/village.js`; dated events sorted oldest first, undated events last, citations and expandable long descriptions |
 
 Paths in this table are relative to `src/main/resources/`. All content comes from the existing APIs. Missing comparison fields explicitly show **لا تتوفر معلومات موثقة**; population records always retain their reference year and citation. The timeline uses the stored event year only; it does not infer dates. Empty history has an explicit empty state.
@@ -68,7 +69,7 @@ Java 25 LTS, the Maven wrapper, and PostgreSQL 18 are the current project config
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-local.ps1 -DisableBootstrap
 ```
 
-Open <http://localhost:8081/> and use navigation to reach comparison, favorites, the map and account. The homepage displays a summary of recorded localities. Flyway validates/applies the existing V1–V8 migrations at startup; none were changed during conflict resolution. If 8081 is occupied, inspect its process before restarting anything. No deployment is needed.
+Open <http://localhost:8081/> and use navigation to reach comparison, favorites, statistics, the map and account. Flyway validates and applies the V1 through V20 migrations at startup. If 8081 is occupied, inspect its process before restarting anything. No deployment is needed.
 
 Run the full Java tests and build safely against the identity-checked disposable cluster (never `.env` or Neon):
 
@@ -76,9 +77,9 @@ Run the full Java tests and build safely against the identity-checked disposable
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-local.ps1
 ```
 
-The runner prints the exact totals for the current revision after verifying that the integration suite executed against the disposable cluster.
+The runner reports the unit and integration test totals and rejects any failures, errors, or skipped tests. Environment-specific Spring profiles (`dev`, `test`, `prod`) are also provided under `src/main/resources/`.
 
-Add `-BrowserTests` after installing the test-only Playwright driver as described below. `scripts/milestone-browser-checks.mjs` extends the existing browser suite with navigation, mobile layouts, comparison validation and citations, favorites persistence/storage failures, zero counts on the homepage, chronological/undated timeline fixtures, and clear search. Fixtures for richer history/population are clearly synthetic browser responses and are never written into the developer database. Backend aggregation, empty/partial coordinates, duplicate population sources, public access, and search escaping are covered in `src/test/java/com/group11/qaryati/StatisticsApiTests.java`.
+Add `-BrowserTests` after installing the test-only Playwright driver as described below. `scripts/milestone-browser-checks.mjs` extends the existing browser suite with navigation, mobile layouts, comparison validation and citations, favorites persistence/storage failures, actual statistics/zero/error states, chronological/undated timeline fixtures, and clear search. Fixtures for richer history/population are clearly synthetic browser responses and are never written into the developer database. Backend aggregation, empty/partial coordinates, duplicate population sources, public access, and search escaping are covered in `src/test/java/com/group11/qaryati/StatisticsApiTests.java`.
 
 After starting the normal local application, an additional smoke check makes only public GET requests to `http://localhost:8081`, uses a fresh isolated browser context for favorites, and checks real map tiles when available:
 
@@ -96,9 +97,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-local.ps1
 node scripts/verify-local.mjs
 ```
 
-The real-tile option checks street, terrain and satellite rendering, including OpenStreetMap in the village mini-map. It also verifies Arabic labels and settlement-label filtering in the optional vector layer. Logs and screenshots stay under ignored `target/`.
+The real-tile option additionally verifies Arabic labels, attribution, settlement-label filtering, marker popups and nearby navigation. Logs from this run are ignored local artifacts in `target/milestone-verification.log`, `target/milestone-local-startup.log`, and `target/local-browser-verification.log`.
 
-Known limits: basemap tiles require network access to the selected provider. The markers and list stay usable when a provider fails. Missing historical data requires sourced records. Population records retain their original year and observation method.
+Known limits: base map tiles require OpenFreeMap/network availability; the local marker/list fallback remains usable when tiles fail. Missing historical data cannot be displayed until sourced records are added. Population counts from different years must not be interpreted as directly equivalent.
 
 ## The website
 
@@ -120,7 +121,7 @@ Each village card and profile links to the profile, the map, the comparison and 
 
 **Design system.** `css/site.css` starts with CSS custom properties for color, type, spacing, radii, shadows, widths and focus, and every component is built from them: header, navigation, footer, buttons, forms, cards, filter chips, stat tiles, charts, tables, timeline, and loading, empty and error states. `css/map.css` adds only what the map needs. Headings use Noto Naskh Arabic and text uses IBM Plex Sans Arabic, both under the SIL Open Font License and served from `css/vendor/fonts` with their licences, so no font server is needed; Tahoma and Arial are the fallback. The only ornament is the cross-stitch band at the top of each page. Shared behaviour lives in `js/site.js`: header, session, favorites, recently viewed, suggestions, village cards, confirmation dialog and inline form errors.
 
-**Sessions.** Logging in sets the cookie `qaryati_session`, holding the same server-side session as a bearer token (a random value stored only as a hash in `auth_sessions`, valid for 12 hours). It is `HttpOnly`, so page scripts cannot read it; `SameSite=Strict`; limited to `/api`; and `Secure` when the request is HTTPS, so it still works on local HTTP. A login therefore survives page changes, refreshes and new tabs in that browser until it expires or the user logs out, and logout deletes the session on the server. `js/site.js` asks `GET /api/v1/auth/session` on every page and when a tab becomes visible, and draws the account box and role links from the answer. Account names and roles are no longer cached in browser storage: an explicit loading state waits for the server, and a failed check offers retry without presenting unconfirmed account actions. Requests that change data with the cookie must send `X-Qaryati-Request: 1`. If the browser sends `Origin`, its scheme, host and effective port must match the request. A mismatch returns 403. A cross-site page cannot add that header without a CORS preflight, which this application never approves. Bearer clients are unchanged and need no extra header. Because the cookie is unreadable, a logout that cannot reach the server stays logged in and says so.
+**Sessions.** Logging in sets the cookie `qaryati_session`, holding the same server-side session as a bearer token (a random value stored only as a hash in `auth_sessions`, valid for 12 hours). It is `HttpOnly`, so page scripts cannot read it; `SameSite=Strict`; limited to `/api`; and `Secure` when the request is HTTPS, so it still works on local HTTP. A login therefore survives page changes, refreshes and new tabs in that browser until it expires or the user logs out, and logout deletes the session on the server. `js/site.js` asks `GET /api/v1/auth/session` on every page and when a tab becomes visible, and draws the account box and role links from the answer. Account names and roles are no longer cached in browser storage: an explicit loading state waits for the server, and a failed check offers retry without presenting unconfirmed account actions. Requests that change data with the cookie must send the `X-Qaryati-Request` header and, when the browser sends `Origin`, come from the same host, otherwise they return 403. A cross-site page cannot add that header without a CORS preflight, which this application never approves. Bearer clients are unchanged and need no extra header. Because the cookie is unreadable, a logout that cannot reach the server stays logged in and says so.
 
 **Account experience.** `/review.html?mode=login` and `/review.html?mode=register` open one focused Arabic RTL form at a time. Existing `#loginForm`, `#registerForm`, `#accountSection` and role-section deep links remain supported. Registration creates a server-assigned VISITOR, confirms success, then opens login with the email filled in. `js/auth.js` owns account-page presentation and field feedback; `Qaryati.auth` in `js/site.js` remains the shared session owner. The signed-in card shows actual account data and permitted links, without invented counts. Passwords/tokens are never saved in browser storage; CSRF and backend contracts are unchanged. See [the current verification report](docs/COMMUNITY_MILESTONE_AR.md) for test results and local screenshot locations.
 
@@ -140,7 +141,7 @@ tests, limitations and measured plans are in [the community report](docs/COMMUNI
 
 **Favorites.** Stored in this browser's `localStorage` under `qaryati.favorites.v1` as village IDs only, with no database table. Legacy entries containing IDs and Arabic names remain readable. They do not follow an account or sync between devices, and clearing browser data removes them. Malformed stored data is ignored. If storage is unavailable, favorites last only until the page is left, and the page says so. The page reads current names from the server, and says when a saved village no longer exists.
 
-**Statistics.** The public `GET /api/v1/statistics/overview` aggregates Qaryati's records in one read-only database snapshot. The homepage uses it for archive counts and governorate links. Village profiles display sourced population records and include a chart when records span at least two distinct years. The Admin Dashboard provides analytics through its own authenticated endpoints.
+**Statistics.** `GET /api/v1/statistics/overview` aggregates the database in SQL within one read-only snapshot. The numbers describe the records in Qaryati, not all Palestinian villages, and the page says so. A village counts as located only with both coordinates, as on the map. "Sources" counts the rows of `sources`, including location citations. A population trend is offered only for a village with records from at least two different years, on an axis starting at zero. Charts are plain HTML and SVG with no chart library. Governorate totals and population-trend records also have accessible tables. Both statistics JSON contracts remain supported by the same endpoint.
 
 **History timeline.** The village profile sorts `history` events by `eventYear` and can reverse the order. Only a year is stored, so nothing more precise is shown, and negative years read as BC ("ق.م"). Events without a year stay in a separate group at the end, labelled "تاريخ غير محدد", because their position would otherwise imply a date. Long descriptions collapse with a "عرض المزيد" button.
 
@@ -148,17 +149,13 @@ tests, limitations and measured plans are in [the community report](docs/COMMUNI
 
 ## Interactive village map
 
-`/map.html` shows source-backed locality centres with clustered pins, a floating search toolbar, and a collapsible results panel. Visitors can switch basemaps and inspect nearby places from the results panel. Selecting a pin opens a locality card that becomes a bottom sheet on mobile. `/map.html?village={id}` opens a locality directly.
+`/map.html` (Arabic title **خريطة القرى الفلسطينية**, navigation label **الخريطة**) shows villages as markers on a base map with Arabic labels. Visitors can zoom and pan, search in Arabic or English, filter by governorate, open a popup and the full profile, and discover nearby villages within a chosen radius. Every village card links to the map, as does the profile of any village with a location, and `/map.html?village={id}` opens a village directly.
 
-**How it works.** [`js/map.js`](src/main/resources/static/js/map.js) uses [Leaflet](https://leafletjs.com/) for pins, clustering and controls. The libraries and their licences are served locally. A failed layer can be retried or changed while the pins and the list remain available. The endpoints are in [docs/API.md](docs/API.md).
+**How it works.** [`js/map.js`](src/main/resources/static/js/map.js) uses [Leaflet](https://leafletjs.com/) 1.9.4 for markers, popups and controls. The libraries are served from this application under `static/js/vendor` and `static/css/vendor`, each with its licence, and no API key is needed. Only the base map data comes from outside, and no geocoding happens while the page runs. If the base map fails or WebGL is unavailable, a notice appears below the map and the markers and list keep working. The endpoints are in [docs/API.md](docs/API.md).
 
-**Locality boundaries.** A selection with verified coordinates queries the [Palestinian Central Bureau of Statistics 2017 census locality layer](https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0). The map draws the census polygon when the verified centre intersects a single locality whose Arabic or English name matches. Historical, depopulated and destroyed localities, unmatched records and failed lookups fall back to the verified pin when available.
+**Base map.** OpenFreeMap vector tiles (free, no key or registration, attribution required, no uptime guarantee), drawn by MapLibre GL 5.24.0 through the `maplibre-gl-leaflet` 0.1.4 bridge. These add about 1.2 MB, loaded on this page only, plus `mapbox-gl-rtl-text` 0.3.0 for joined Arabic letters. Raster OpenStreetMap tiles were rejected because they show Hebrew labels across the West Bank, and CARTO because it now requires an API key. `useArabicLabels` in `map.js` shows each OSM feature's `name:ar`, falling back to `name:latin`, and hides the `label_state` region layer. Labels are therefore only as complete as OSM's Arabic names.
 
-**Basemaps.** [`basemap.js`](src/main/resources/static/js/basemap.js) registers the default OpenStreetMap raster streets for both maps, OpenTopoMap terrain from Openmaps.fr, and NASA EOSDIS GIBS Blue Marble for regional satellite context. Blue Marble is a static composite and stays at its native maximum resolution when zoomed in. Raster labels are provided by each map supplier. Select the OpenFreeMap Arabic layer to load MapLibre and apply the Arabic-name rules.
-
-The application lets the browser cache visible tiles using provider response headers. It sends an origin referrer on cross-origin tile requests and displays attribution for the active layer. Terrain is available under Openmaps.fr's noncommercial usage and traffic limits. These public services have capacity constraints. [OpenStreetMap tile policy](https://operations.osmfoundation.org/policies/tiles/) · [Openmaps.fr tile policy](https://openmaps.fr/tile-usage-policy.html) · [NASA GIBS documentation](https://nasa-gibs.github.io/gibs-api-docs/)
-
-**Labels in the Arabic layer.** The existing vector style uses `name:ar` with a `name:latin` fallback and hides the region-label layer. It also applies the reviewed settlement-name snapshot in `js/map-hidden-places.js`, generated by `scripts/build-settlement-labels.mjs` and the manual include and exclude list.
+**Settlement labels.** The map hides the names of Israeli settlements and outposts. Only labels are hidden: tiles do not identify which buildings and roads belong to a settlement, so those shapes remain, unnamed. Tiles have no settlement tag either, so `js/map-hidden-places.js` lists the OSM names to hide. `scripts/build-settlement-labels.mjs` generates it from three rules: the OSM place links to a Wikidata item that is an instance of Israeli settlement or outpost; or it has a Hebrew name and lies in the West Bank area outside OSM's Israel relation; or it is in the `include` list of `scripts/settlement-labels-manual.json`. Places in that file's `exclude` list are kept. A Hebrew name is not enough on its own, because Silwan, Sheikh Jarrah and the Samaritan village Kiryat Luza also have Hebrew OSM names. The list is a snapshot, so new or renamed places need a rerun of the script, followed by a review of its output. Because POIs and minor streets inside a settlement cannot be identified, those label layers are hidden across the whole map.
 
 **How coordinates are stored.** `villages.latitude` and `villages.longitude` (with their range checks) have existed since V1. Migration `V7__village_location_sources.sql` adds `village_location_sources`, which records the source, retrieval date and a note, and fills in the five seed villages.
 
@@ -191,14 +188,14 @@ Create `.env` from `.env.example`, then:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-local.ps1
 ```
 
-Open <http://localhost:8081/>. The local runner checks `.env` for a loopback development database. Flyway installs pending schema migrations through V19 (including typed agriculture/facility proposals and trigram search indexes) on application startup; it does not import the starter JSON. Review the separate importer preview/apply instructions before adding data. If port 8081 already has your running application, the test runner preserves it and uses a disposable application on another port.
+Open <http://localhost:8081/>. The local runner checks `.env` for a loopback development database. Flyway installs pending schema migrations through V20 (typed proposals, trigram search indexes, extended locality metadata, cultural heritage, and region key indexes) on application startup; it does not import the starter JSON. Review the separate importer preview/apply instructions before adding data. If port 8081 already has your running application, the test runner preserves it and uses a disposable application on another port.
 
 Active administrators can use `/admin.html` for database statistics, user and
 contribution management, quality signals and audit history. See
 [the administration guide](docs/ADMINISTRATION.md) for V14, API contracts,
 concurrency protection and isolated verification. The legacy account/review
 page remains available. Normal application startup applies any pending Flyway
-migrations through V19; tests use only their own disposable database.
+migrations through V20; tests use only their own disposable database.
 
 For an existing local Admin, use the [secure email/password reset procedure](docs/LOCAL_ADMIN_RESET_AR.md).
 Bootstrap settings only create the initial Admin and never reset an existing

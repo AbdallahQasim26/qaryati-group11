@@ -2,6 +2,7 @@ package com.group11.qaryati.review;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import com.group11.qaryati.common.validation.NoControlChars;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -14,14 +15,14 @@ public final class EditDtos {
 
     /** Village draft containing core geographical identity and optional historical locality classification. */
     public record VillageDraft(
-            @NotBlank @Size(max = 150) String nameAr,
-            @Size(max = 150) String nameEn,
-            @Size(max = 100) String governorate,
+            @NotBlank @NoControlChars @Size(max = 150) String nameAr,
+            @NoControlChars @Size(max = 150) String nameEn,
+            @NoControlChars @Size(max = 100) String governorate,
             @DecimalMin("-90") @DecimalMax("90") BigDecimal latitude,
             @DecimalMin("-180") @DecimalMax("180") BigDecimal longitude,
-            @Size(max = 10000) String locationDescription,
-            @Size(max = 10000) String nameOrigin,
-            @Size(max = 100) String historicalDistrict,
+            @NoControlChars @Size(max = 10000) String locationDescription,
+            @NoControlChars @Size(max = 10000) String nameOrigin,
+            @NoControlChars @Size(max = 100) String historicalDistrict,
             @jakarta.validation.constraints.Pattern(regexp = "CURRENT|HISTORICAL|DEPOPULATED|DESTROYED|UNKNOWN") String historicalStatus,
             @jakarta.validation.constraints.Pattern(regexp = "CITY|TOWN|VILLAGE|HAMLET|OTHER") String localityType) {
 
@@ -44,11 +45,11 @@ public final class EditDtos {
     /** A source identifier or a traceable inline citation, plus claim-specific evidence. */
     public record Evidence(
             @jakarta.validation.constraints.Positive Long sourceId,
-            @Size(max = 250) String title,
-            @Size(max = 180) String publisher,
-            @Size(max = 2000) String url,
+            @NoControlChars @Size(max = 250) String title,
+            @NoControlChars @Size(max = 180) String publisher,
+            @NoControlChars @Size(max = 2000) String url,
             @jakarta.validation.constraints.Min(1800) @jakarta.validation.constraints.Max(2200) Integer publishedYear,
-            @NotBlank @Size(max = 4000) String note) { }
+            @NotBlank @NoControlChars @Size(max = 4000) String note) { }
 
     @com.fasterxml.jackson.annotation.JsonTypeInfo(use = com.fasterxml.jackson.annotation.JsonTypeInfo.Id.NAME,
             property = "category")
@@ -66,37 +67,37 @@ public final class EditDtos {
             @NotNull @jakarta.validation.constraints.Min(0) Long populationCount,
             @NotNull @jakarta.validation.constraints.Min(1800) @jakarta.validation.constraints.Max(2200) Integer referenceYear,
             @NotBlank @jakarta.validation.constraints.Pattern(regexp = "CENSUS|ESTIMATE|PROJECTION|UNKNOWN") String observationType,
-            @Size(max = 10000) String notes) implements FactDraft { }
+            @NoControlChars @Size(max = 10000) String notes) implements FactDraft { }
 
     public record HistoryDraft(
             @jakarta.validation.constraints.Min(-10000) @jakarta.validation.constraints.Max(2200) Integer eventYear,
-            @NotBlank @Size(max = 220) String title,
-            @NotBlank @Size(max = 10000) String description) implements FactDraft { }
+            @NotBlank @NoControlChars @Size(max = 220) String title,
+            @NotBlank @NoControlChars @Size(max = 10000) String description) implements FactDraft { }
 
     public record LandmarkDraft(
-            @NotBlank @Size(max = 200) String name,
-            @NotBlank @Size(max = 80) String landmarkCategory,
-            @NotBlank @Size(max = 10000) String description) implements FactDraft { }
+            @NotBlank @NoControlChars @Size(max = 200) String name,
+            @NotBlank @NoControlChars @Size(max = 80) String landmarkCategory,
+            @NotBlank @NoControlChars @Size(max = 10000) String description) implements FactDraft { }
 
     public record NameDraft(
-            @NotBlank @Size(max = 180) String name,
+            @NotBlank @NoControlChars @Size(max = 180) String name,
             @NotBlank @jakarta.validation.constraints.Pattern(regexp = "ar|en") String languageCode,
             @NotBlank @jakarta.validation.constraints.Pattern(regexp = "FORMER|ALTERNATIVE|TRANSLITERATION") String nameKind) implements FactDraft { }
 
     /** Sourced village agriculture, crops, crafts, or industries proposal. */
     public record AgricultureDraft(
-            @NotBlank @Size(max = 150) String itemName,
-            @Size(max = 10000) String description) implements FactDraft { }
+            @NotBlank @NoControlChars @Size(max = 150) String itemName,
+            @NoControlChars @Size(max = 10000) String description) implements FactDraft { }
 
     /** Sourced village public facilities proposal. */
     public record FacilityDraft(
-            @NotBlank @Size(max = 180) String facilityName,
-            @NotBlank @Size(max = 90) String facilityType,
-            @Size(max = 10000) String description) implements FactDraft { }
+            @NotBlank @NoControlChars @Size(max = 180) String facilityName,
+            @NotBlank @NoControlChars @Size(max = 90) String facilityType,
+            @NoControlChars @Size(max = 10000) String description) implements FactDraft { }
 
     public record ReviewRequest(
             @NotBlank String decision,
-            @Size(max = 2000) String comment,
+            @NoControlChars @Size(max = 2000) String comment,
             @Valid Evidence evidence) { }
 
     public record RequestItem(
