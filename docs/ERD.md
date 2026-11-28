@@ -14,7 +14,7 @@ V12 changes search/filter functions and rebuilds those existing indexes; it adds
 no table, column, relationship or new index. V13 adds local sharing identity/history
 tables; V14 adds account activation/version fields, optional legacy role-change reasons,
 and account-state audit history. V15 adds private local Admin credential-change
-audit without storing password hashes or secrets. V16 adds source classification with its history, and conflict flags for human review. V17 adds admin activity time indexes. V18 adds typed agriculture and facility proposals. V19 adds pg_trgm GIN indexes for substring search. V20 extends locality_metadata, adds village_cultural_heritage, and adds region key indexes. V21 adds a nullable constrained geographic region on locality_metadata and extends the locality-type constraint. The 34-table diagram below represents V1 through V21.
+audit without storing password hashes or secrets. V16 adds source classification with its history, and conflict flags for human review. V17 adds admin activity time indexes. V18 adds typed agriculture and facility proposals. V19 adds pg_trgm GIN indexes for substring search. V20 extends locality_metadata, adds village_cultural_heritage, and adds region key indexes. V21 adds a constrained geographic region and extends the locality-type constraint. V22 adds reviewed photographs. The diagram represents V1 through V22.
 This is the application schema produced in the disposable test database, not a
 claim that migrations were applied to the developer database. The diagram lists
 all application tables and every column; Flyway's bookkeeping table and V8
@@ -84,6 +84,23 @@ erDiagram
         bigint source_id FK
         text notes
         varchar observation_type
+    }
+    village_photos {
+        bigint id PK
+        bigint village_id FK
+        bigint source_id FK
+        varchar asset_key UK
+        varchar title
+        varchar author
+        varchar original_url UK
+        varchar license_url
+        varchar license
+        varchar alt_text
+        varchar caption
+        varchar taken_when
+        varchar photo_kind
+        int display_order
+        date verified_on
     }
     village_history_events {
         bigint id PK
@@ -322,6 +339,7 @@ erDiagram
 
     villages ||--o{ village_names : names
     villages ||--o{ village_population : observations
+    villages ||--o{ village_photos : ordered_photographs
     villages ||--o{ village_history_events : events
     villages ||--o{ village_landmarks : landmarks
     villages ||--o{ village_sources : source_links
@@ -334,6 +352,7 @@ erDiagram
     villages ||--o{ contribution_publications : published_changes
     sources |o--o{ village_names : optional_citation
     sources ||--o{ village_population : citation
+    sources ||--o{ village_photos : original_file_page
     sources ||--o{ village_history_events : citation
     sources |o--o{ village_landmarks : optional_legacy_citation
     sources ||--o{ village_sources : source_links
@@ -386,6 +405,7 @@ erDiagram
 | `villages` | Identity PK is independent of names; no global name uniqueness. Arabic name required; English name and governorate nullable. Coordinates are nullable and range-checked. |
 | `village_names` | Unique `(village_id, name, language_code, name_kind)`. CURRENT/FORMER/ALTERNATIVE/TRANSLITERATION; source nullable for existing legacy names. New alias proposals cannot publish CURRENT names. |
 | `village_population` | Required nonnegative value, year 1800–2200 and source. Unique `(village_id, reference_year, source_id)` distinguishes source/year observations; observation type is CENSUS/ESTIMATE/PROJECTION/UNKNOWN. |
+| `village_photos` | Required source and verification date. Unique content digest, original URL, and `(village_id, display_order)`. Order zero is the reviewed cover. |
 | `village_history_events` | Required locality, title and source; year/description nullable in the legacy schema. New proposal service/typed table impose stronger description requirements without rewriting old rows. |
 | `village_landmarks`, `village_agriculture`, `village_facilities` | Typed descriptive fields and locality FKs; source nullable for legacy compatibility. New landmark contributions require evidence. No agriculture/facility contribution category is claimed. |
 | `sources`, `village_sources` | A source URL is unique when nonnull. A source may support many localities and facts; locality/source association is unique `(village_id, source_id)`. This explicit join table is the many-to-many relationship. |

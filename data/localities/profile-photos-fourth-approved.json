@@ -1,0 +1,372 @@
+{
+  "schemaVersion": 1,
+  "title": "Locality photographs — independent review",
+  "sources": [
+    {
+      "key": "commons-53288982",
+      "title": "Tubas - panoramio (1).jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Tubas_-_panoramio_(1).jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "key": "commons-150891864",
+      "title": "Awarta, Nablus from the west.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Awarta,_Nablus_from_the_west.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "commons-18378303",
+      "title": "Devotional souvenirs in Cana of Galilee.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Devotional_souvenirs_in_Cana_of_Galilee.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "key": "commons-190896230",
+      "title": "Baram-62.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Baram-62.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "commons-147365259",
+      "title": "Church ruins at the site.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Church_ruins_at_the_site.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "commons-75390305",
+      "title": "Dheisheh 002.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Dheisheh_002.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "commons-104197628",
+      "title": "Rafah from VelvetArt (2826821634).jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Rafah_from_VelvetArt_(2826821634).jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "key": "Q275919",
+      "title": "Wikidata Q275919, revision 2575374658",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q275919&oldid=2575374658"
+    },
+    {
+      "key": "Q2905293",
+      "title": "Wikidata Q2905293, revision 2570071410",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2905293&oldid=2570071410"
+    },
+    {
+      "key": "Q172343",
+      "title": "Wikidata Q172343, revision 2575816557",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q172343&oldid=2575816557"
+    },
+    {
+      "key": "Q2633158",
+      "title": "Wikidata Q2633158, revision 2550066592",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2633158&oldid=2550066592"
+    },
+    {
+      "key": "Q2904390",
+      "title": "Wikidata Q2904390, revision 2569756676",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2904390&oldid=2569756676"
+    },
+    {
+      "key": "Q2081307",
+      "title": "Wikidata Q2081307, revision 2550125392",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2081307&oldid=2550125392"
+    },
+    {
+      "key": "Q2777621",
+      "title": "Wikidata Q2777621, revision 2569903046",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2777621&oldid=2569903046"
+    }
+  ],
+  "localities": [
+    {
+      "key": "Q275919",
+      "nameAr": "طوباس",
+      "nameEn": "Tubas",
+      "governorate": "Tubas",
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q275919",
+      "classificationSource": "Q275919",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q275919",
+          "source": "Q275919"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "e042c9a0d579f63821f6431b4c44732f6cb173fbf66da289f038ad5a52e0b2c5",
+          "title": "Tubas - panoramio (1).jpg",
+          "author": "Mujaddara",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Tubas_-_panoramio_%281%29.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "altText": "منظر من طوباس في أبريل 2011",
+          "caption": "منظر من طوباس في أبريل 2011",
+          "takenWhen": "2011-04-07",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-53288982"
+        }
+      ]
+    },
+    {
+      "key": "Q2905293",
+      "nameAr": "عورتا",
+      "nameEn": "Awarta",
+      "governorate": "Nablus",
+      "geographicRegion": null,
+      "localityType": "TOWN",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2905293",
+      "classificationSource": "Q2905293",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2905293",
+          "source": "Q2905293"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "59040f0915ad63251f1619a447a7b0f36b1e6153c1fda7716c9fa97d16efe6fa",
+          "title": "Awarta, Nablus from the west.jpg",
+          "author": "Bolter21",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/48/Awarta%2C_Nablus_from_the_west.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "altText": "منظر قرية عورتا بمحافظة نابلس من سهل مخنة",
+          "caption": "منظر قرية عورتا بمحافظة نابلس من سهل مخنة",
+          "takenWhen": "2024-03-13",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-150891864"
+        }
+      ]
+    },
+    {
+      "key": "Q172343",
+      "nameAr": "رفح",
+      "nameEn": "Rafah",
+      "governorate": "Rafah",
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CITY",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q172343",
+      "classificationSource": "Q172343",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q172343",
+          "source": "Q172343"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "d0eb7fa770a64ed4b88afc93b6a1c8367962e453ef80ff550750f80f777246cb",
+          "title": "Rafah from VelvetArt (2826821634).jpg",
+          "author": "RafahKid Kid from Rafah, Palestine",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Rafah_from_VelvetArt_%282826821634%29.jpg",
+          "license": "CC BY-SA 2.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+          "altText": "صورة تاريخية مؤرخة في يوليو 2005 من ملف مصوّر عن رفح",
+          "caption": "صورة تاريخية مؤرخة في يوليو 2005 من ملف مصوّر عن رفح",
+          "takenWhen": "2005-07-24",
+          "photoKind": "ARCHIVAL",
+          "displayOrder": 0,
+          "source": "commons-104197628"
+        }
+      ]
+    },
+    {
+      "key": "Q2633158",
+      "nameAr": "كفر كنا",
+      "nameEn": "Kafr Kanna",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2633158",
+      "classificationSource": "Q2633158",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2633158",
+          "source": "Q2633158"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "07057462aca291fa099a45049d1aa1ecee77d4ecf23da4aa17403ef8e14666da",
+          "title": "Devotional souvenirs in Cana of Galilee.jpg",
+          "author": "Zorro2212 with Barbara Z.",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/79/Devotional_souvenirs_in_Cana_of_Galilee.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "altText": "تذكارات دينية في كفر كنا في الجليل",
+          "caption": "تذكارات دينية في كفر كنا في الجليل",
+          "takenWhen": "2012-02-14",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-18378303"
+        }
+      ]
+    },
+    {
+      "key": "Q2904390",
+      "nameAr": "كفر برعم",
+      "nameEn": "Kafr Bir'im",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalDistrict": "Safad",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2904390",
+      "classificationSource": "Q2904390",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2904390",
+          "source": "Q2904390"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "aa428f6db24198dee0d049645400fa6bf797c6e9932cf6d526e7c656f28361e6",
+          "title": "Baram-62.jpg",
+          "author": "Bukvoed",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b3/Baram-62.jpg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "altText": "معلم في الموقع الأثري بكفر برعم",
+          "caption": "معلم في الموقع الأثري بكفر برعم",
+          "takenWhen": "2011-08-20",
+          "photoKind": "HERITAGE",
+          "displayOrder": 0,
+          "source": "commons-190896230"
+        }
+      ]
+    },
+    {
+      "key": "Q2081307",
+      "nameAr": "مخيم الدهيشة",
+      "nameEn": "Dheisheh",
+      "governorate": "Bethlehem",
+      "geographicRegion": "WEST_BANK",
+      "localityType": "CAMP",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2081307",
+      "classificationSource": "Q2081307",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2081307",
+          "source": "Q2081307"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "87389bf408eab60b34b3ae829c96cea696607320dd29bfbff486582e853d3daa",
+          "title": "Dheisheh 002.jpg",
+          "author": "أمين",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/45/Dheisheh_002.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "altText": "منظر شارع القدس–الخليل من مخيم الدهيشة",
+          "caption": "منظر شارع القدس–الخليل من مخيم الدهيشة",
+          "takenWhen": "2018-10-17",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-75390305"
+        }
+      ]
+    },
+    {
+      "key": "Q2777621",
+      "nameAr": "سحماتا",
+      "nameEn": "Suhmata",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalDistrict": "Acre",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2777621",
+      "classificationSource": "Q2777621",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2777621",
+          "source": "Q2777621"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "4e6f745b1e8117dde32f252f505d490779677afd04be1f374a69ddbf4eaccc0e",
+          "title": "Church ruins at the site.jpg",
+          "author": "Owenglyndur",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/33/Church_ruins_at_the_site.jpg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "altText": "بقايا الكنيسة في موقع قرية سحماتا المهجّرة",
+          "caption": "بقايا الكنيسة في موقع قرية سحماتا المهجّرة",
+          "takenWhen": "2021-12-11",
+          "photoKind": "HERITAGE",
+          "displayOrder": 0,
+          "source": "commons-147365259"
+        }
+      ]
+    }
+  ]
+}

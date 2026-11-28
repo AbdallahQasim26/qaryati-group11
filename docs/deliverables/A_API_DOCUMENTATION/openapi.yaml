@@ -85,6 +85,23 @@ components:
         type: string
         enum: [WEST_BANK, GAZA_STRIP, PALESTINE_1948, '']
   schemas:
+    ReviewedLocalityPhoto:
+      type: object
+      required: ["src","thumbnail","alt","caption","attribution","license","licenseUrl","creditUrl","photoKind","verifiedOn","villageId","displayOrder"]
+      properties:
+        src: {"type":"string"}
+        thumbnail: {"type":"string"}
+        alt: {"type":"string"}
+        caption: {"type":"string"}
+        attribution: {"type":"string"}
+        license: {"type":"string"}
+        licenseUrl: {"type":"string"}
+        creditUrl: {"type":"string"}
+        takenWhen: {"type":"string","nullable":true,"description":"Documented year or ISO date; null when unavailable."}
+        photoKind: {"type":"string","enum":["DOCUMENTARY","ARCHIVAL","HERITAGE","LANDSCAPE"]}
+        verifiedOn: {"type":"string","format":"date"}
+        villageId: {"type":"integer","format":"int64"}
+        displayOrder: {"type":"integer","minimum":0,"maximum":49}
     GeographicCoverage:
       type: object
       required: [total, located, governorates, historicalDistricts]
@@ -2939,6 +2956,24 @@ components:
       - populationBySource
   responses: {}
 paths:
+  /api/v1/villages/{villageId}/photos:
+    get:
+      summary: List reviewed photographs in gallery order
+      security: []
+      parameters:
+      - {"name":"villageId","in":"path","required":true,"schema":{"type":"integer","format":"int64","minimum":1}}
+      responses:
+        '200': {"description":"Reviewed photographs, with local image paths and mandatory credits","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/ReviewedLocalityPhoto"}}}}}
+        '400': {"description":"Invalid locality ID or cover batch"}
+  /api/v1/villages/photo-covers:
+    get:
+      summary: List reviewed primary photographs for up to 30 localities
+      security: []
+      parameters:
+      - {"name":"ids","in":"query","required":true,"style":"form","explode":false,"schema":{"type":"array","minItems":1,"maxItems":30,"items":{"type":"integer","format":"int64","minimum":1}}}
+      responses:
+        '200': {"description":"Reviewed photographs, with local image paths and mandatory credits","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/ReviewedLocalityPhoto"}}}}}
+        '400': {"description":"Invalid locality ID or cover batch"}
   /villages:
     get:
       tags:

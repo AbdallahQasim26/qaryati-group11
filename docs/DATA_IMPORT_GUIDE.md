@@ -87,7 +87,7 @@ For a newly approved batch, point `$batch` at that file instead of the starter. 
 
 ## Share an approved catalog with the team
 
-Export uses V3 and preserves explicit geographic-region declarations, portable identities, source references, historical status and location verification flags. The importer still accepts V2. A V2 record without a region field preserves any newer explicit region on the receiving side. Team members need the V3-capable code and V21 before exchanging new snapshots.
+Export uses V3 and preserves explicit geographic-region declarations, portable identities, source references, historical status and location verification flags. The importer still accepts V2. A V2 record without a region field preserves any newer explicit region on the receiving side. Team members need V21 for region metadata and V22 for snapshots containing approved photographs.
 
 ```powershell
 git pull --ff-only
@@ -138,7 +138,7 @@ Share the approved V1 release with the team after review. Use the V3 export/impo
 
 ### Current approved V3 snapshot for the team
 
-Abdallah Qasim approved the [initial V1 release](../data/localities/initial-seed-approved.json) and the [major-city and Haris supplement](../data/localities/major-cities-haris-approved.json) on 2026-11-28. The [current V3 public snapshot](../data/shared/public.json) contains 156 localities and 148 sourced points. Run the app once with the bootstrap disabled to apply the normal Flyway migrations on your own local database before importing. Close or stop your own old app first if it is still on port 8081.
+Abdallah Qasim approved the [initial V1 release](../data/localities/initial-seed-approved.json) and the [major-city and Haris supplement](../data/localities/major-cities-haris-approved.json) on 2026-11-28. The [current V3 public snapshot](../data/shared/public.json) contains 156 localities, 150 sourced points, 269 population observations, 106 facility records and 103 approved photo records. Use the matching repository revision with the photo assets and take a private backup of the target local database. Run the app once through V22 with the bootstrap disabled to apply the normal Flyway migrations on your own local database before importing. Close or stop your own old app first if it is still on port 8081.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-local.ps1 -DisableBootstrap
@@ -148,7 +148,7 @@ In a separate PowerShell window in the repository after receiving the reviewed f
 
 ```powershell
 $snapshot = 'data/shared/public.json'
-$expected = 'e89d9d18c850393761f34c3b7b702953811bb25dd7fa802813fe5447e3e01f23'
+$expected = '85ff54b3c372a37f9326ecee0d153d38609b67bbaa5d4dfcf40032511e76cc3f'
 if ((Get-FileHash -Algorithm SHA256 -LiteralPath $snapshot).Hash.ToLowerInvariant() -cne $expected) {
     throw 'Unexpected V3 snapshot'
 }
@@ -221,3 +221,18 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\import-localit
 if ($LASTEXITCODE -ne 0) { throw 'Inspect V1 conflicts before applying' }
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\import-localities.ps1 -File $release -Apply -ApproveSha256 $releaseSha -Report target/team-major-cities-applied.json
 ```
+
+## Resuming profile enrichment
+
+1. Create a read-only inventory with `node scripts/audit-locality-profiles.mjs target/profile-completeness.json --photos` against the running local app. Omit `--photos` for the legacy V21 API. The report distinguishes stored observations from photo URLs that returned real JPEG bytes.
+2. Run `python scripts/discover-locality-enrichment.py target/profile-completeness.json target/profile-evidence-checkpoint.json`. Resume with the same checkpoint. A curator can pass --selected-files with a JSON mapping of locality IDs to exact Commons file names to check additional candidates. It contains candidate file links and provider evidence, so keep it outside the public snapshot. Inspect the locality scope, license, attribution, source dates and file contents before curating any match.
+3. Stage selected V1 batches using `prepare-census-enrichment.py`, `prepare-historical-enrichment.py`, or `prepare-photo-enrichment.py`. Their `--help` lists the inputs. For PCBS, export PDF Table 29 pages 116–130 as individual layout-preserving UTF-8 text files named `enrichment-census-<page>.txt`; the assembler checks column sums, code uniqueness, matched governorate and original locality scope. For alternate spellings, `--selected-codes` accepts a candidate Wikidata-to-PCBS code mapping and still enforces locality scope and conflict checks. Curated photo rows use `localId[@order]|Commons filename|year or ISO date|kind|Arabic caption`.
+4. Preview the candidate as shown below. Obtain explicit independent approval for the exact review SHA-256 and date, then generate the approved V1 file through `prepare-initial-locality-seed.py release`. Preview, rehearse on an isolated PostgreSQL database, and verify backup and local target before applying a release.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\import-localities.ps1 -CandidatePreview -File data/localities/profile-census-2026-11-28.review.json -Report target/profile-review.json
+```
+
+For the infrastructure pipeline, download the 16 English PCBS 2015 infrastructure tables, named `LOC E1A 2015.htm` through `LOC E16A 2015.htm`, into a private working folder as `pcbs-2015-01.html` through `pcbs-2015-16.html`. Pass the folder, locality registry and exact sources to `prepare-pcbs-infrastructure.py`. It checks the original column order, joins by governorate and locality code, and dates all observations to the 2015 survey. Do not conflate the old and new Askar camps or substitute a wider Jerusalem geography.
+
+The public V3 workflow validates and transfers approved metadata and photo references. Install the same repository revision including `src/main/resources/static/images/localities/` to deliver matching bytes. Use V22 for photo snapshots. Git stores only approved 960- and 330-pixel derivatives from the attributed Commons files, plus other previously approved assets. Verify the digest of each full display asset before publication. Discovery files and held images stay in `target/`.

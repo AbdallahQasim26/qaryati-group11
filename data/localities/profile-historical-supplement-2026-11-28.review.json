@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 1,
+  "title": "Historical observations and sourced public profile facts — independent review",
+  "sources": [
+    {
+      "key": "Q180294",
+      "title": "Wikidata Q180294, revision 2566652815",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q180294&oldid=2566652815"
+    },
+    {
+      "key": "Q2829277",
+      "title": "Wikidata Q2829277, revision 2527966528",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2829277&oldid=2527966528"
+    },
+    {
+      "key": "Q33510326",
+      "title": "Wikidata Q33510326, revision 2571869475",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q33510326&oldid=2571869475"
+    },
+    {
+      "key": "Q4703091",
+      "title": "Wikidata Q4703091, revision 2570365171",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q4703091&oldid=2570365171"
+    },
+    {
+      "key": "census-1931-original",
+      "title": "Census of Palestine 1931: Population of Villages, Towns and Administrative Areas",
+      "publisher": "Government of Palestine, digitized by PCBS",
+      "url": "https://www.pcbs.gov.ps/media/3nfpm5c2/palestinecensus1931-%D9%85%D9%84%D8%AE%D8%B5-%D8%AD%D8%B3%D8%A8-%D9%86%D9%88%D8%B9-%D8%A7%D9%84%D8%AA%D8%AC%D9%85%D8%B9.pdf",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "palquest-qubayba-ramle",
+      "title": "PalQuest locality profile: al-Qubayba, Ramla",
+      "publisher": "Institute for Palestine Studies",
+      "url": "https://www.palquest.org/node/17059",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "pcbs-census-2007",
+      "title": "PCBS 2007 Census: Localities by Selected Indicators, Table 26",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://www.pcbs.gov.ps/Portals/_PCBS/Downloads/book1822.pdf",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "ramle-crops-1945",
+      "title": "Village Statistics 1945: Ramle Sub-District, Table II, p. 116",
+      "publisher": "Government of Palestine, digitized by Sabīl Library",
+      "url": "https://maktabatsabil.com/s/en/item/176711",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "ramle-table-1945",
+      "title": "Village Statistics 1945: Ramle Sub-District, Table I, p. 68",
+      "publisher": "Government of Palestine, digitized by Sabīl Library",
+      "url": "https://maktabatsabil.com/s/ar/item/176615",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    }
+  ],
+  "localities": [
+    {
+      "key": "Q4703091",
+      "nameAr": "القبيبة، الرملة",
+      "nameEn": "Al-Qubayba, Ramla",
+      "governorate": null,
+      "historicalDistrict": "Ramle",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": null,
+      "identitySource": "Q4703091",
+      "classificationSource": "Q4703091",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q4703091",
+          "source": "Q4703091"
+        }
+      ],
+      "population": [
+        {
+          "count": 799,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "census-1931-original",
+          "notes": "إجمالي سكان القبيبة كما يظهر في جدول قضاء الرملة في تعداد 1931."
+        },
+        {
+          "count": 1720,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "ramle-table-1945",
+          "notes": "تقدير سكان القبيبة في قضاء الرملة كما ورد في إحصاءات القرى، أبريل 1945."
+        }
+      ],
+      "history": [
+        {
+          "year": 1929,
+          "title": "افتتاح مدرسة القبيبة",
+          "description": "افتتحت المدرسة في القبيبة، وخصصت لاحقاً أرضاً لتعليم مبادئ الزراعة.",
+          "source": "palquest-qubayba-ramle"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "AGRICULTURE",
+          "name": "زراعة الحمضيات والموز",
+          "description": "يُظهر جدول استخدامات الأرض لعام 1945 أن 5,831 دونماً في القبيبة كانت مصنفة ضمن فئة الحمضيات والموز.",
+          "source": "ramle-crops-1945"
+        },
+        {
+          "kind": "FACILITY",
+          "name": "مدرسة القبيبة قبل 1948",
+          "category": "تعليم",
+          "description": "تذكر الموسوعة أن قرابة 344 طالباً كانوا مسجلين خلال العام الدراسي 1945–1946، وأن المدرسة خصصت أرضاً للتدريب الزراعي.",
+          "source": "palquest-qubayba-ramle"
+        }
+      ]
+    },
+    {
+      "key": "Q33510326",
+      "nameAr": "أم النصر",
+      "nameEn": "Umm an Naşr",
+      "governorate": "North Gaza",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q33510326",
+      "classificationSource": "Q33510326",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q33510326",
+          "source": "Q33510326"
+        }
+      ],
+      "population": [
+        {
+          "count": 2813,
+          "year": 2007,
+          "type": "CENSUS",
+          "source": "pcbs-census-2007",
+          "notes": "تعداد 2007، الجدول 26، رمز 552681 لأم النصر (القرية البدوية)، جميع السكان."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q2829277",
+      "nameAr": "مخيم الشاطئ",
+      "nameEn": "Al-Shati refugee camp",
+      "governorate": "Gaza",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2829277",
+      "classificationSource": "Q2829277",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2829277",
+          "source": "Q2829277"
+        }
+      ],
+      "population": [
+        {
+          "count": 34664,
+          "year": 2007,
+          "type": "CENSUS",
+          "source": "pcbs-census-2007",
+          "notes": "تعداد 2007، الجدول 26، رمز 602775، السكان المقيمون في مخيم الشاطئ."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q180294",
+      "nameAr": "يافا",
+      "nameEn": "Jaffa",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "OTHER",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q180294",
+      "classificationSource": "Q180294",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q180294",
+          "source": "Q180294"
+        }
+      ],
+      "population": [
+        {
+          "count": 51866,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "census-1931-original",
+          "notes": "صف مدينة يافا في تعداد 1931 وفق حدود ذلك التعداد؛ يظهر قضاء يافا وتل أبيب في جداول أو صفوف مستقلة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    }
+  ]
+}

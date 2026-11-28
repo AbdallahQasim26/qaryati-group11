@@ -11,3 +11,9 @@ They are never presented as images of a different locality.
 
 Wikimedia resized the Battir and olive harvest photos to 1280 pixels wide and the Haris photo
 to 960 pixels wide. The resized copies retain their respective licences.
+
+The content-addressed assets in `localities/` are individually attributed in the reviewed
+[public V3 catalog](../../../../../data/shared/public.json). Look up an asset's digest in
+`village_photos.asset_key` and follow `source_id` to the Wikimedia Commons file page.
+Each entry records a direct license link, author and caption. Both the main and 330-pixel
+copies are Wikimedia-resized versions of the referenced original.

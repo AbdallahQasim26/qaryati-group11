@@ -564,7 +564,8 @@ async function runBrowserSuite() {
         const profile = await api('/api/v1/villages/1/profile');
         await sitePage.route('**/api/v1/villages/1/profile', route => route.fulfill({json:{...profile,history:[]}}));
         await sitePage.goto(base + '/village.html?id=1'); await sitePage.locator('#profile').waitFor({state:'visible'});
-        assert.equal((await sitePage.locator('#timeline').textContent()).trim(), 'لا تتوفر أحداث تاريخية موثقة لهذا التجمع حاليًا');
+        assert.equal((await sitePage.locator('#timeline .empty p').textContent()).trim(), 'لا تتوفر أحداث تاريخية موثقة لهذا التجمع حاليًا');
+        assert.match(await sitePage.locator('#timeline .empty a').getAttribute('href'), /[?&]category=HISTORY/);
         assert.equal(await sitePage.locator('#timelineOrder').isVisible(), false);
         await sitePage.unroute('**/api/v1/villages/1/profile');
         const long = 'وصف اختباري طويل '.repeat(40);

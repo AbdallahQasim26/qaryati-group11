@@ -18,11 +18,13 @@ public final class SharedDataService {
 
     public byte[] exportData(SharedDataset previous) {
         return transaction(false,()->{
-            requireSchema();locks(false);
-            Map<String,List<Local>> tables=load();
+            requireSchema();
+            List<SharedTables.Table> available = availableTables();
+            locks(false, available);
+            Map<String,List<Local>> tables=load(available);
             Map<String,String> portable=new HashMap<>();List<SharedDataset.Row> rows=new ArrayList<>();
             Map<String,Local> owners=new HashMap<>();
-            for(var table:SharedTables.ALL)for(var local:tables.get(table.name())){
+            for(var table:available)for(var local:tables.get(table.name())){
                 var values=project(local,portable);
                 String key=local.known().isEmpty()?initialKey(local,values,tables):local.key();
                 if(owners.putIfAbsent(key,local)!=null)throw SharedDataCodec.bad("Ambiguous identical public rows; resolve their identity before export");
@@ -51,8 +53,13 @@ public final class SharedDataService {
         SharedDataset dataset=codec.parse(bytes);String checksum=LocalityImporter.sha256(bytes);
         if(apply&&!checksum.equals(approval))throw SharedDataCodec.bad("Apply requires the reviewed dataset SHA-256");
         return transaction(!apply,()->{
-            requireSchema();if(apply)locks(true);
-            Map<String,List<Local>> tables=load();Map<String,Local> byKey=new HashMap<>(),byNative=new HashMap<>();Map<String,String> nativeKeys=new HashMap<>();
+            requireSchema();
+            List<SharedTables.Table> available = availableTables();
+            if (dataset.records().stream().anyMatch(row -> row.entity().equals("village_photos"))
+                    && available.stream().noneMatch(table -> table.name().equals("village_photos")))
+                throw new IllegalStateException("Flyway V22 is required for photographs");
+            if(apply)locks(true, available);
+            Map<String,List<Local>> tables=load(available);Map<String,Local> byKey=new HashMap<>(),byNative=new HashMap<>();Map<String,String> nativeKeys=new HashMap<>();
             tables.forEach((kind,rows)->rows.forEach(local->{byNative.put(kind+"|"+local.localKey(),local);if(Set.of("sources","villages").contains(kind))nativeKeys.put(kind+"|"+local.localKey(),local.key());}));
             // Keep deletion tombstones: an old file must not silently restore a local deletion.
             jdbc.query("SELECT entity_type,local_key,share_id::text,known_hashes,deleted FROM shared_data_keys",rs->{
@@ -112,18 +119,22 @@ public final class SharedDataService {
         tx.setReadOnly(readOnly);tx.setIsolationLevel(TransactionDefinition.ISOLATION_SERIALIZABLE);
         return tx.execute(_->work.get());
     }
-    private void locks(boolean importing){
+    private List<SharedTables.Table> availableTables() {
+        boolean photos = Boolean.TRUE.equals(jdbc.queryForObject("SELECT to_regclass('village_photos') IS NOT NULL", Boolean.class));
+        return photos ? SharedTables.ALL : SharedTables.ALL.stream().filter(table -> !table.name().equals("village_photos")).toList();
+    }
+    private void locks(boolean importing, List<SharedTables.Table> available){
         jdbc.execute("SET LOCAL lock_timeout='5s'");jdbc.execute("SET LOCAL statement_timeout='60s'");
         jdbc.execute("SELECT pg_advisory_xact_lock(71511009)"); // Cooperate with the existing locality importer.
-        jdbc.execute("LOCK TABLE "+SharedTables.names()+" IN "+(importing?"SHARE ROW EXCLUSIVE":"SHARE")+" MODE");
+        jdbc.execute("LOCK TABLE "+String.join(",", available.stream().map(SharedTables.Table::name).toList())+" IN "+(importing?"SHARE ROW EXCLUSIVE":"SHARE")+" MODE");
         jdbc.execute("LOCK TABLE shared_data_keys IN SHARE ROW EXCLUSIVE MODE");
         if(importing)jdbc.execute("LOCK TABLE edit_requests IN SHARE ROW EXCLUSIVE MODE");
     }
-    private Map<String,List<Local>> load(){
+    private Map<String,List<Local>> load(List<SharedTables.Table> available){
         Map<String,List<Local>> result=new LinkedHashMap<>();
-        String publicSources=String.join(" UNION ",SharedTables.ALL.stream().filter(t->!t.name().equals("source_metadata"))
+        String publicSources=String.join(" UNION ",available.stream().filter(t->!t.name().equals("source_metadata"))
             .flatMap(t->t.references().entrySet().stream().filter(e->e.getValue().equals("sources")).map(e->"SELECT "+e.getKey()+" FROM "+t.name()+" WHERE "+e.getKey()+" IS NOT NULL")).toList());
-        for(var table:SharedTables.ALL){
+        for(var table:available){
             var columns=new LinkedHashSet<>(table.columns());columns.addAll(table.keys());
             String key=keySql(table,"t.");String where=table.name().equals("sources")?" WHERE t.id IN ("+publicSources+")":table.name().equals("source_metadata")?" WHERE t.source_id IN ("+publicSources+")":"";
             var rows=jdbc.query("SELECT "+String.join(",",columns.stream().map(c->"t."+c).toList())+","+key+" AS local_key,k.share_id::text,k.known_hashes FROM "+table.name()+" t JOIN shared_data_keys k ON k.entity_type=? AND k.local_key="+key+" AND NOT k.deleted"+where+" ORDER BY "+key,

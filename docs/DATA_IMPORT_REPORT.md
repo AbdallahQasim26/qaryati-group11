@@ -385,3 +385,59 @@ The approved V1 release applied in one transaction to `localhost:5432/qaryati_te
 The exact [V3 snapshot](../data/shared/public.json) has SHA-256 `e89d9d18c850393761f34c3b7b702953811bb25dd7fa802813fe5447e3e01f23`. The same bytes passed offline validation and isolated tests for a fresh schema, an existing recipient of the previous V3 release, and a starter schema upgraded with both approved V1 files. Reimport reported all 2,238 portable rows unchanged in each case. See the [team commands](DATA_IMPORT_GUIDE.md#current-approved-v3-snapshot-for-the-team).
 
 Verification completed with 334 Java tests, 9 Python tests, and 130 Playwright checks passing. The local V1 repeat preview reported 63 skips and zero additions, updates, conflicts or validation errors. The live map showed 52 West Bank points, 27 Gaza points and 69 points in the 1948 region. The Arabic layer rendered Arabic labels and the live Haris boundary remained visible above the mobile details sheet.
+
+## Sourced locality profiles and photograph releases, 2026-11-28
+
+The baseline and release each contained 156 public localities: 53 West Bank, 31 Gaza Strip and 72 in the 1948 region. The research inventory checked all 156 profiles and all their Wikidata identifiers. Published batches updated all 156 existing localities. They added no identities and preserved the existing numeric IDs. Images were staged from attributable original file pages, checked for scope and reuse rights, and decoded before independent review. The API serves same-origin 960- and 330-pixel JPEG derivatives and retains the original URL, author, licence, caption, date when supported, and archival classification.
+
+### Release and independent review
+
+Abdullah Qasim, project lead and authorized data reviewer, approved the following exact V1 review packages on 2026-11-28 without exclusions. Every published batch passed a read-only preview and an isolated apply-and-repeat check. The local application used Flyway V22 on localhost `qaryati_test_db` and the protected fingerprint check matched across 16 tables, including accounts, sessions, favorites, contributions and review history.
+
+| Package | Reviewed SHA-256 | Published change |
+| --- | --- | --- |
+| [PCBS census](../data/localities/profile-census-2026-11-28.review.json) | `794d2d05cfcae0139536004b86b065bec1044252565be2584bbc86468d83a0de` | 69 census observations from the official 2017 table 29 |
+| [Photographs 1](../data/localities/profile-photos-2026-11-28.review.json) | `f35a28a3931018f3bfc9c2aa3eab54cfa8181d94beaa6daae3f3561b2efc7679` | 36 photographs for 34 localities |
+| [History and facilities](../data/localities/profile-history-2026-11-28.review.json) | `99cb6042f3bdfc5dc10deecd8d1d23b3576e93535dfc54f31a9786a6fda68748` | 93 historical population observations, 37 events and 10 land use, landmark and facility records for 40 localities |
+| [Photographs 2](../data/localities/profile-photos-second-2026-11-28.review.json) | `9bd6341a74f4705ff16f7ee855e7fb71fca4093423063c134b40358a0d71a5d8` | 36 photographs for 35 localities |
+| [CBS and UNESCO](../data/localities/profile-cbs-2026-11-28.review.json) | `17237344f789a4af426b5c689be28faaae8fc297a428e8127026440075afb480` | 70 dated 2021–2022 estimates, two events and two landmarks for 35 localities |
+| [Photographs 3 and GeoNames](../data/localities/profile-photos-third-2026-11-28.review.json) | `8d7a05c64c3e6a062166f1efce670a9a11e9bdc16fbf1f8fdd032473a185c0b9` | 24 photographs and two verified points for 25 localities |
+| [UNRWA camp profiles](../data/localities/profile-camps-2026-11-28.review.json) | `79651374dd4b1cead2bf583e34b528e0b6d6392551dd293790120707e71c5e32` | 12 founding events, 19 facilities and one livestock livelihood fact for 12 camps |
+| [Photographs 4](../data/localities/profile-photos-fourth-2026-11-28.review.json) | `03375ccb601ca85010b30ff613cdbe7ae01fdba10a423c77f6646af1b638c642` | Seven covers for Rafah, Tubas, Awarta, Dheisheh, Kafr Kanna, Kafr Bir'im and Suhmata |
+| [PCBS census supplement](../data/localities/profile-census-supplement-2026-11-28.review.json) | `17dc8282f18567e6c25ba72876dc396b2de5a580a77b12d267cd8265d419e1f7` | Six locality-level 2017 census observations after reconciling spellings and PCBS codes |
+| [Historical and PCBS supplement](../data/localities/profile-historical-supplement-2026-11-28.review.json) | `7c57b69698b30eb674bd95fcfed62d09d5d8e62c25f93a8dbad6d6970da99e9b` | Five observations for al-Qubayba (Ramla), Jaffa, Umm an Nasr and Beach Camp, plus the al-Qubayba school event and two sourced facts |
+| [PCBS 2015 infrastructure](../data/localities/profile-infrastructure-2026-11-28.review.json) | `6b53d8eb09eb31b7cbc82e80f0dc55f9f917188512e07dc398aaa237e78af3d8` | 82 dated infrastructure facts, the Al-Bayuk 2017 census row, and the documented use of its name in the 2007 official register |
+
+The camp approval reply mentioned 99 facilities. The reviewed and generated packages contain exactly 19 (seven education and 12 health), with no additional records or population observations. Counts describe the source dates. Registered refugees are a different measure from the resident population. CBS population records preserve the publisher’s precision and the precise municipality or locality scope. Jaffa and East Jerusalem cannot inherit figures for wider municipal areas.
+
+### Completeness from the local public API
+
+A row counts localities with at least one published entry. The additions column counts newly approved individual records. Sources were already present for all localities. The per-locality audits are reproducible with `node scripts/audit-locality-profiles.mjs target/profile-completeness.json --photos`.
+
+| Category | Before | After | Approved additions | Without coverage |
+| --- | ---: | ---: | ---: | ---: |
+| Locality descriptions | 40 | 40 | 0 | 116 |
+| Name origins | 0 | 0 | 0 | 156 |
+| Historical timeline | 7 | 60 | 53 | 96 |
+| Population | 6 | 151 | 244 | 5 |
+| Heritage landmarks | 4 | 9 | 6 | 147 |
+| Agricultural and livestock activities | 4 | 7 | 4 | 149 |
+| General economy in a dedicated field | 0 | 0 | 0 | 156 |
+| Public facilities | 0 | 84 | 106 | 72 |
+| Verified geographic points | 148 | 150 | 2 | 6 |
+| Authentic cover photographs | 2 | 101 | 99 new covers | 55 |
+| Localities with a multi-photo gallery | 0 | 4 | 4 additional images | 152 |
+| Localities with archival photographs | 0 | 11 | 12 photos | 145 |
+| Localities with sources | 156 | 156 | 208 additional portable source records | 0 |
+
+The 2015 infrastructure records describe the availability of water, electricity, wastewater and waste collection in the source year. They describe neither current operating conditions nor the quality of any individual service. Five localities still lack published population series: Jish, Tira, East Jerusalem, Mashhad and Askar.
+
+The live PCBS check matched a named polygon to a verified point for 70 of 79 eligible localities. Coverage before this release was not measured for that provider. The import adds no fabricated polygons. Historical localities, scope mismatches, and provider failures retain the map fallback and attribution. The directory and map offer all 156 localities; verified pins number 52, 27 and 71 respectively in the three regions.
+
+The 103 released photo records add to two pre-existing authentic assets. Edge decoded all 206 new full and thumbnail URLs at the running site with zero failures. Of the 55 localities without covers, the research checkpoint contained no identified file for seven and no candidate with a licence URL for 16. The remaining 32 had file leads that still need a conclusive subject, scope or rights check. One explicitly checked fourth-batch file used a licence variant outside the current importer allowlist. Another three downloaded candidates were held after manual review for locality, attribution or date ambiguity. The photo pipeline reports rejected records per run. A catalog-wide count of unique licence rejections across research reruns was not retained.
+
+### Verification and team synchronization
+
+PostgreSQL tests reported 336 passing, with zero failures, errors or skips. The full isolated Edge/Playwright run passed 133 checks, including the live tile, Arabic label and PCBS boundary checks. The Python pipeline suite passed eleven. Separate live checks covered the two new map points, all 12 camp profiles, the CBS estimates on Haifa, all seven supplemental covers in the profile, directory and map, and all six supplemental census charts. They also verified the 82 dated PCBS service records, al-Qubayba’s school and crops, and Haris’s population, school, olive groves and gallery. The live browser covered directory, favorites, comparison and 390/768/1440-pixel layouts. It loaded OpenStreetMap tiles, displayed the Haris PCBS boundary on mobile, and returned 60 rendered place-label results from its Arabic layer without a Hebrew label in that check. The isolated browser suite also exercises controlled provider failures.
+
+The exact V3 export SHA-256 is `85ff54b3c372a37f9326ecee0d153d38609b67bbaa5d4dfcf40032511e76cc3f`. It passed offline validation and was applied against the prior V3 team release and a fresh V22 schema. Applying it again left all 3,558 portable rows unchanged in both. Use the [PowerShell team import commands](DATA_IMPORT_GUIDE.md#current-approved-v3-snapshot-for-the-team) with the matching static assets. The shared snapshot contains public records only.

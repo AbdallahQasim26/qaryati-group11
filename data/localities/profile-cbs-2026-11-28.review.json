@@ -1,0 +1,1672 @@
+{
+  "schemaVersion": 1,
+  "title": "Historical observations and sourced public profile facts — independent review",
+  "sources": [
+    {
+      "key": "Q1011538",
+      "title": "Wikidata Q1011538, revision 2564086305",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1011538&oldid=2564086305"
+    },
+    {
+      "key": "Q1022481",
+      "title": "Wikidata Q1022481, revision 2575270397",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1022481&oldid=2575270397"
+    },
+    {
+      "key": "Q126084",
+      "title": "Wikidata Q126084, revision 2575295189",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q126084&oldid=2575295189"
+    },
+    {
+      "key": "Q151920",
+      "title": "Wikidata Q151920, revision 2538035288",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q151920&oldid=2538035288"
+    },
+    {
+      "key": "Q152659",
+      "title": "Wikidata Q152659, revision 2571989308",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q152659&oldid=2571989308"
+    },
+    {
+      "key": "Q167617",
+      "title": "Wikidata Q167617, revision 2569078169",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q167617&oldid=2569078169"
+    },
+    {
+      "key": "Q168152",
+      "title": "Wikidata Q168152, revision 2575325016",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q168152&oldid=2575325016"
+    },
+    {
+      "key": "Q168245",
+      "title": "Wikidata Q168245, revision 2572121789",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q168245&oldid=2572121789"
+    },
+    {
+      "key": "Q168330",
+      "title": "Wikidata Q168330, revision 2569340610",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q168330&oldid=2569340610"
+    },
+    {
+      "key": "Q1721086",
+      "title": "Wikidata Q1721086, revision 2570816806",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1721086&oldid=2570816806"
+    },
+    {
+      "key": "Q188336",
+      "title": "Wikidata Q188336, revision 2522972795",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q188336&oldid=2522972795"
+    },
+    {
+      "key": "Q207540",
+      "title": "Wikidata Q207540, revision 2575316298",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q207540&oldid=2575316298"
+    },
+    {
+      "key": "Q221447",
+      "title": "Wikidata Q221447, revision 2571625876",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q221447&oldid=2571625876"
+    },
+    {
+      "key": "Q2390257",
+      "title": "Wikidata Q2390257, revision 2554977186",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2390257&oldid=2554977186"
+    },
+    {
+      "key": "Q2468131",
+      "title": "Wikidata Q2468131, revision 2569314708",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2468131&oldid=2569314708"
+    },
+    {
+      "key": "Q2568887",
+      "title": "Wikidata Q2568887, revision 2575372111",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2568887&oldid=2575372111"
+    },
+    {
+      "key": "Q2632879",
+      "title": "Wikidata Q2632879, revision 2571363885",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2632879&oldid=2571363885"
+    },
+    {
+      "key": "Q2633158",
+      "title": "Wikidata Q2633158, revision 2550066592",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2633158&oldid=2550066592"
+    },
+    {
+      "key": "Q2655669",
+      "title": "Wikidata Q2655669, revision 2545501935",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2655669&oldid=2545501935"
+    },
+    {
+      "key": "Q2655682",
+      "title": "Wikidata Q2655682, revision 2569824186",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2655682&oldid=2569824186"
+    },
+    {
+      "key": "Q2777868",
+      "title": "Wikidata Q2777868, revision 2570038740",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2777868&oldid=2570038740"
+    },
+    {
+      "key": "Q2890909",
+      "title": "Wikidata Q2890909, revision 2530477331",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2890909&oldid=2530477331"
+    },
+    {
+      "key": "Q2911762",
+      "title": "Wikidata Q2911762, revision 2569891721",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2911762&oldid=2569891721"
+    },
+    {
+      "key": "Q2915534",
+      "title": "Wikidata Q2915534, revision 2568747922",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2915534&oldid=2568747922"
+    },
+    {
+      "key": "Q2915647",
+      "title": "Wikidata Q2915647, revision 2560896027",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2915647&oldid=2560896027"
+    },
+    {
+      "key": "Q2915655",
+      "title": "Wikidata Q2915655, revision 2570113729",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2915655&oldid=2570113729"
+    },
+    {
+      "key": "Q2915661",
+      "title": "Wikidata Q2915661, revision 2570113741",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2915661&oldid=2570113741"
+    },
+    {
+      "key": "Q2916599",
+      "title": "Wikidata Q2916599, revision 2568111007",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2916599&oldid=2568111007"
+    },
+    {
+      "key": "Q377111",
+      "title": "Wikidata Q377111, revision 2568738603",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q377111&oldid=2568738603"
+    },
+    {
+      "key": "Q41621",
+      "title": "Wikidata Q41621, revision 2573320287",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q41621&oldid=2573320287"
+    },
+    {
+      "key": "Q41843",
+      "title": "Wikidata Q41843, revision 2567720813",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q41843&oldid=2567720813"
+    },
+    {
+      "key": "Q430776",
+      "title": "Wikidata Q430776, revision 2573590215",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q430776&oldid=2573590215"
+    },
+    {
+      "key": "Q612483",
+      "title": "Wikidata Q612483, revision 2549093055",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q612483&oldid=2549093055"
+    },
+    {
+      "key": "Q730195",
+      "title": "Wikidata Q730195, revision 2569294657",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q730195&oldid=2569294657"
+    },
+    {
+      "key": "Q990657",
+      "title": "Wikidata Q990657, revision 2569238282",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q990657&oldid=2569238282"
+    },
+    {
+      "key": "cbs-annual-2-24",
+      "title": "CBS Statistical Abstract, 2023, Table 2.24, locality populations",
+      "publisher": "Central Bureau of Statistics",
+      "url": "https://www.cbs.gov.il/he/publications/doclib/2023/2.shnatonpopulation/st02_24.pdf",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "unesco-acre",
+      "title": "UNESCO World Heritage Centre: Old City of Acre",
+      "publisher": "UNESCO",
+      "url": "https://whc.unesco.org/en/list/1042/",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "unesco-haifa",
+      "title": "UNESCO World Heritage Centre: Bahá’i Holy Places",
+      "publisher": "UNESCO",
+      "url": "https://whc.unesco.org/en/list/1220",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    }
+  ],
+  "localities": [
+    {
+      "key": "Q2915647",
+      "nameAr": "إعبلين",
+      "nameEn": "I'billin",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2915647",
+      "classificationSource": "Q2915647",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2915647",
+          "source": "Q2915647"
+        }
+      ],
+      "population": [
+        {
+          "count": 13700,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع I'billin في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 13800,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع I'billin في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q2890909",
+      "nameAr": "البعنة",
+      "nameEn": "Bi'ina",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2890909",
+      "classificationSource": "Q2890909",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2890909",
+          "source": "Q2890909"
+        }
+      ],
+      "population": [
+        {
+          "count": 8500,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Bi'ne(4) في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 8600,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Bi'ne(4) في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q2915661",
+      "nameAr": "الرامَة، عكا",
+      "nameEn": "Rameh",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2915661",
+      "classificationSource": "Q2915661",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2915661",
+          "source": "Q2915661"
+        }
+      ],
+      "population": [
+        {
+          "count": 7800,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Rame في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 7800,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Rame في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q221447",
+      "nameAr": "الرملة",
+      "nameEn": "Ramla",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q221447",
+      "classificationSource": "Q221447",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q221447",
+          "source": "Q221447"
+        }
+      ],
+      "population": [
+        {
+          "count": 77800,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Ramla في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 79100,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Ramla في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q2655682",
+      "nameAr": "الرينة",
+      "nameEn": "Reineh",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2655682",
+      "classificationSource": "Q2655682",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2655682",
+          "source": "Q2655682"
+        }
+      ],
+      "population": [
+        {
+          "count": 19300,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Reine في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 19400,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Reine في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q1022481",
+      "nameAr": "الطيبة، المثلث",
+      "nameEn": "Taibe",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q1022481",
+      "classificationSource": "Q1022481",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1022481",
+          "source": "Q1022481"
+        }
+      ],
+      "population": [
+        {
+          "count": 45400,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Tayibe في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 46000,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Tayibe في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q1011538",
+      "nameAr": "الفريديس",
+      "nameEn": "Fureidis",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q1011538",
+      "classificationSource": "Q1011538",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1011538",
+          "source": "Q1011538"
+        }
+      ],
+      "population": [
+        {
+          "count": 13600,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Fureidis في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 13700,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Fureidis في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q207540",
+      "nameAr": "اللد",
+      "nameEn": "Lod",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q207540",
+      "classificationSource": "Q207540",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q207540",
+          "source": "Q207540"
+        }
+      ],
+      "population": [
+        {
+          "count": 82600,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Lod في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 85400,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Lod في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q430776",
+      "nameAr": "الناصرة",
+      "nameEn": "Nazareth",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q430776",
+      "classificationSource": "Q430776",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q430776",
+          "source": "Q430776"
+        }
+      ],
+      "population": [
+        {
+          "count": 77900,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Nazareth في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 78000,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Nazareth في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q168245",
+      "nameAr": "أم الفحم",
+      "nameEn": "Umm al-Fahm",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q168245",
+      "classificationSource": "Q168245",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q168245",
+          "source": "Q168245"
+        }
+      ],
+      "population": [
+        {
+          "count": 57700,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Umm Al-Fahm في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 58700,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Umm Al-Fahm في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q2916599",
+      "nameAr": "باقة الغربية",
+      "nameEn": "Baqa al-Gharbiyye",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2916599",
+      "classificationSource": "Q2916599",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2916599",
+          "source": "Q2916599"
+        }
+      ],
+      "population": [
+        {
+          "count": 31000,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Baqa Al-Gharbiyye(3) في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 31400,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Baqa Al-Gharbiyye(3) في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q41843",
+      "nameAr": "بئر السبع",
+      "nameEn": "Beersheba",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q41843",
+      "classificationSource": "Q41843",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q41843",
+          "source": "Q41843"
+        }
+      ],
+      "population": [
+        {
+          "count": 211300,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Be'er Sheva في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 214200,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Be'er Sheva في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q2911762",
+      "nameAr": "جت",
+      "nameEn": "Jatt",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2911762",
+      "classificationSource": "Q2911762",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2911762",
+          "source": "Q2911762"
+        }
+      ],
+      "population": [
+        {
+          "count": 12500,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Jatt(3) في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 12600,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Jatt(3) في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q2915655",
+      "nameAr": "جَلجولية",
+      "nameEn": "Jaljulia",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2915655",
+      "classificationSource": "Q2915655",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2915655",
+          "source": "Q2915655"
+        }
+      ],
+      "population": [
+        {
+          "count": 10500,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Jaljulye في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 10600,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Jaljulye في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q41621",
+      "nameAr": "حيفا",
+      "nameEn": "Haifa",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q41621",
+      "classificationSource": "Q41621",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q41621",
+          "source": "Q41621"
+        }
+      ],
+      "population": [
+        {
+          "count": 282800,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Haifa في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 290300,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Haifa في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [
+        {
+          "year": 2008,
+          "title": "إدراج المواقع البهائية في حيفا والجليل",
+          "description": "أُدرجت المواقع البهائية في حيفا والجليل الغربي على قائمة اليونسكو عام 2008.",
+          "source": "unesco-haifa"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "LANDMARK",
+          "name": "مقام الباب وحدائقه",
+          "category": "تراث ديني",
+          "description": "يقع مقام الباب في حيفا وتحيط به حدائق مدرّجة. وهو جزء من الموقع المتسلسل المدرج على قائمة التراث العالمي.",
+          "source": "unesco-haifa"
+        }
+      ]
+    },
+    {
+      "key": "Q612483",
+      "nameAr": "دير حنا",
+      "nameEn": "Deir Hanna",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q612483",
+      "classificationSource": "Q612483",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q612483",
+          "source": "Q612483"
+        }
+      ],
+      "population": [
+        {
+          "count": 10600,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Deir Hanna في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 10700,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Deir Hanna في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q167617",
+      "nameAr": "رهط",
+      "nameEn": "Rahat",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q167617",
+      "classificationSource": "Q167617",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q167617",
+          "source": "Q167617"
+        }
+      ],
+      "population": [
+        {
+          "count": 76200,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Rahat في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 79100,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Rahat في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q168330",
+      "nameAr": "سخنين",
+      "nameEn": "Sakhnin",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q168330",
+      "classificationSource": "Q168330",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q168330",
+          "source": "Q168330"
+        }
+      ],
+      "population": [
+        {
+          "count": 32700,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Sakhnin في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 33200,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Sakhnin في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q2655669",
+      "nameAr": "شعب",
+      "nameEn": "Sha'ab",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2655669",
+      "classificationSource": "Q2655669",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2655669",
+          "source": "Q2655669"
+        }
+      ],
+      "population": [
+        {
+          "count": 7400,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Sha'ab في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 7500,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Sha'ab في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q990657",
+      "nameAr": "شفا عمرو",
+      "nameEn": "Shefa-Amr",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q990657",
+      "classificationSource": "Q990657",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q990657",
+          "source": "Q990657"
+        }
+      ],
+      "population": [
+        {
+          "count": 43000,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Shefar'am في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 43500,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Shefar'am في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q188336",
+      "nameAr": "صفد",
+      "nameEn": "Safed",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q188336",
+      "classificationSource": "Q188336",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q188336",
+          "source": "Q188336"
+        }
+      ],
+      "population": [
+        {
+          "count": 37500,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Zefat في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 38000,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Zefat في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q151920",
+      "nameAr": "طبريا",
+      "nameEn": "Tiberias",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q151920",
+      "classificationSource": "Q151920",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q151920",
+          "source": "Q151920"
+        }
+      ],
+      "population": [
+        {
+          "count": 46700,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Tiberias في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 48500,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Tiberias في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q2568887",
+      "nameAr": "عرابة البطوف",
+      "nameEn": "Arraba",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2568887",
+      "classificationSource": "Q2568887",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2568887",
+          "source": "Q2568887"
+        }
+      ],
+      "population": [
+        {
+          "count": 26600,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Arrabe في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 27100,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Arrabe في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q126084",
+      "nameAr": "عكا",
+      "nameEn": "Acre",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q126084",
+      "classificationSource": "Q126084",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q126084",
+          "source": "Q126084"
+        }
+      ],
+      "population": [
+        {
+          "count": 49600,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Akko في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 51400,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Akko في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [
+        {
+          "year": 2001,
+          "title": "إدراج عكا القديمة على قائمة التراث العالمي",
+          "description": "أدرجت اليونسكو المدينة القديمة عام 2001. وتصف وثائقها دور الميناء في التجارة ودوره في تشكّل المدينة العثمانية.",
+          "source": "unesco-acre"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "LANDMARK",
+          "name": "ميناء عكا التاريخي",
+          "category": "تراث بحري وتجاري",
+          "description": "نشأت المدينة التاريخية على خليج طبيعي. دعمت حركة التجارة البحرية نموّها، ويظهر أثر الميناء في نسيج المدينة المحصّنة.",
+          "source": "unesco-acre"
+        }
+      ]
+    },
+    {
+      "key": "Q377111",
+      "nameAr": "عيلبون",
+      "nameEn": "Eilabun",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q377111",
+      "classificationSource": "Q377111",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q377111",
+          "source": "Q377111"
+        }
+      ],
+      "population": [
+        {
+          "count": 5800,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Eilabun في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 5800,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Eilabun في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q730195",
+      "nameAr": "عين ماهل",
+      "nameEn": "Ein Mahil",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q730195",
+      "classificationSource": "Q730195",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q730195",
+          "source": "Q730195"
+        }
+      ],
+      "population": [
+        {
+          "count": 13700,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Ein Mahel في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 13900,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Ein Mahel في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q168152",
+      "nameAr": "قلنسوة",
+      "nameEn": "Qalansawe",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q168152",
+      "classificationSource": "Q168152",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q168152",
+          "source": "Q168152"
+        }
+      ],
+      "population": [
+        {
+          "count": 23900,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Qalansawе في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 24200,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Qalansawе في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q152659",
+      "nameAr": "كفر قاسم",
+      "nameEn": "Kafr Qasim",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q152659",
+      "classificationSource": "Q152659",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q152659",
+          "source": "Q152659"
+        }
+      ],
+      "population": [
+        {
+          "count": 24800,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Kafar Qasem في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 25300,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Kafar Qasem في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q1721086",
+      "nameAr": "كفر قرع",
+      "nameEn": "Kafr Qara",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q1721086",
+      "classificationSource": "Q1721086",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1721086",
+          "source": "Q1721086"
+        }
+      ],
+      "population": [
+        {
+          "count": 19700,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Kafar Qara في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 20000,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Kafar Qara في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q2633158",
+      "nameAr": "كفر كنا",
+      "nameEn": "Kafr Kanna",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2633158",
+      "classificationSource": "Q2633158",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2633158",
+          "source": "Q2633158"
+        }
+      ],
+      "population": [
+        {
+          "count": 23700,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Kafar Kanna في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 24100,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Kafar Kanna في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q2915534",
+      "nameAr": "كفر مندا",
+      "nameEn": "Kafr Manda",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2915534",
+      "classificationSource": "Q2915534",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2915534",
+          "source": "Q2915534"
+        }
+      ],
+      "population": [
+        {
+          "count": 21100,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Kafar Manda في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 21500,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Kafar Manda في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q2632879",
+      "nameAr": "كفرياسيف",
+      "nameEn": "Kafr Yasif",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2632879",
+      "classificationSource": "Q2632879",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2632879",
+          "source": "Q2632879"
+        }
+      ],
+      "population": [
+        {
+          "count": 10300,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Kafar Yasif في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 10400,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Kafar Yasif في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q2777868",
+      "nameAr": "مجد الكروم",
+      "nameEn": "Majd al-Krum",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2777868",
+      "classificationSource": "Q2777868",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2777868",
+          "source": "Q2777868"
+        }
+      ],
+      "population": [
+        {
+          "count": 15600,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Majd Al-Kurum (4) في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 15800,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Majd Al-Kurum (4) في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q2390257",
+      "nameAr": "نحف",
+      "nameEn": "Nahef",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2390257",
+      "classificationSource": "Q2390257",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2390257",
+          "source": "Q2390257"
+        }
+      ],
+      "population": [
+        {
+          "count": 13600,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Nahef في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 13700,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Nahef في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q2468131",
+      "nameAr": "يافة الناصرة",
+      "nameEn": "Yafa an-Naseriyye",
+      "governorate": null,
+      "historicalDistrict": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2468131",
+      "classificationSource": "Q2468131",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2468131",
+          "source": "Q2468131"
+        }
+      ],
+      "population": [
+        {
+          "count": 19500,
+          "year": 2021,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Yafi في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        },
+        {
+          "count": 19700,
+          "year": 2022,
+          "type": "ESTIMATE",
+          "source": "cbs-annual-2-24",
+          "notes": "الجدول 2.24، إجمالي سكان التجمع Yafi في 31 ديسمبر. نشر المصدر العدد بالألف مع منزلة عشرية واحدة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    }
+  ]
+}

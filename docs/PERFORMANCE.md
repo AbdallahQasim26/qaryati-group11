@@ -549,3 +549,9 @@ In the optimized run, `EXPLAIN (ANALYZE, BUFFERS)` measured the same region coun
 $env:QARYATI_BENCHMARK_K6 = (Get-Command k6).Source
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\benchmark-local.ps1 -Label geography-optimized
 ```
+
+## Locality photographs and profiles
+
+Photograph derivatives are served as static same-origin JPEGs. Browse surfaces batch cover metadata (up to 30 IDs) and load the small thumbnail instead of the display image. Profile galleries fetch only their own locality metadata and defer additional images. In the 103-record reviewed release, 330-pixel variants totaled 3,204,084 bytes versus 21,209,392 bytes for the display variants (85% smaller in aggregate).
+
+On the local development application, ten sequential requests per endpoint after two warm-ups measured p50/p95 at 3.81/6.23 ms for the Haris profile, 2.27/3.05 ms for its photo metadata, and 3.03/3.73 ms for a six-ID cover metadata call. Responses were 8,242, 632 and 3,786 bytes. These are local observations with the application cache enabled, without simulated public traffic or a comparable pre-change timing.

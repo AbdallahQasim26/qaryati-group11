@@ -15,24 +15,33 @@ function optionalText(parent, text) {
     if (text) parent.append(element('p', text));
 }
 /** An honest gap: says what is missing and how it can be filled, instead of inventing content. */
-function emptyState(title, text) {
-    const box = element('div', '', 'empty-state');
-    const mark = element('span', '؟', 'empty-mark');
-    mark.setAttribute('aria-hidden', 'true');
-    const body = element('div');
-    body.append(element('strong', title), element('p', text));
-    // Kept for existing pages and checks that look for an empty section.
-    box.classList.add('empty');
-    box.append(mark, body);
+const contributionLabels = {
+    HISTORY: 'أضف معلومة تاريخية', POPULATION: 'ساهم ببيانات السكان',
+    LANDMARK: 'أضف معلومة عن معلم تراثي', AGRICULTURE: 'أضف معلومة زراعية',
+    FACILITY: 'أضف مرفقًا أو خدمة'
+};
+const profileId = new URLSearchParams(location.search).get('id');
+
+function contributionUrl(category) {
+    const params = new URLSearchParams({village: profileId});
+    if (category) params.set('category', category);
+    return '/review.html?' + params + '#editorSection';
+}
+
+function emptyState(title, category) {
+    const box = element('div', '', 'profile-gap empty');
+    box.append(element('p', title));
+    if (contributionLabels[category]) {
+        box.append(Qaryati.link(contributionLabels[category], contributionUrl(category)));
+    }
     return box;
 }
 const NOT_DOCUMENTED = 'لا تتوفر معلومات موثقة في هذا القسم حاليًا.';
-const INVITE = 'إن كان لديك مصدر يوثّق ذلك، فيمكنك إرساله للمراجعة من زر المساهمة في آخر الصفحة.';
 
 /** Fills one of the page's fixed sections with records, or with an empty state. */
-function fill(id, items, render, {cards = false} = {}) {
+function fill(id, items, render, {cards = false, category} = {}) {
     const node = $(id);
-    if (!items?.length) { node.append(emptyState(NOT_DOCUMENTED, INVITE)); return false; }
+    if (!items?.length) { node.append(emptyState(NOT_DOCUMENTED, category)); return false; }
     const holder = cards ? element('div', '', 'heritage-grid') : node;
     for (const item of items) {
         const article = element('article', '', cards ? 'heritage-card' : '');
@@ -54,12 +63,61 @@ function renderBadges(data) {
     else pill(located ? 'موقع بانتظار التحقق' : 'الموقع غير موثّق');
     if (data.verifiedOn) pill('هوية متحقق منها في ' + data.verifiedOn);
 }
-function renderCover(data) {
-    const asset = Qaryati.localityPhoto(data);
-    if (!asset) return;
+async function renderCover(data) {
+    const images = await Qaryati.loadLocalityPhotos(data);
+    const asset = images[0];
+    const fallback = $('photoFallback');
+    if (!asset) { fallback.hidden = false; return; }
     const photo = $('villagePhoto');
+    photo.querySelector('img').addEventListener('error', () => {
+        photo.hidden = true;
+        fallback.hidden = false;
+    }, {once: true});
     Qaryati.renderLocalityPhoto(photo, asset);
-    photo.previousElementSibling.hidden = true;
+    renderGallery(images);
+}
+
+function renderGallery(images) {
+    const dialog = $('localityPhotoDialog');
+    const image = dialog.querySelector('img');
+    const large = dialog.querySelector('figure');
+    let active = 0;
+    function render(index) {
+        active = (index + images.length) % images.length;
+        $('photoDialogState').textContent = `${formatNumber(active + 1)} من ${formatNumber(images.length)}`;
+        image.hidden = false;
+        image.onerror = () => { image.hidden = true; $('photoDialogState').textContent = 'تعذر تحميل الصورة.'; };
+        Qaryati.renderLocalityPhoto(large, images[active]);
+    }
+    function open(index) {
+        render(index);
+        dialog.showModal();
+    }
+    $('openCoverPhoto').addEventListener('click', () => open(0));
+    $('photoPrevious').hidden = $('photoNext').hidden = images.length < 2;
+    $('photoPrevious').addEventListener('click', () => render(active - 1));
+    $('photoNext').addEventListener('click', () => render(active + 1));
+    dialog.addEventListener('keydown', event => {
+        if (images.length < 2 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+        event.preventDefault();
+        render(active + (event.key === 'ArrowLeft' ? 1 : -1));
+    });
+    if (images.length < 2) return;
+    for (const [index, photo] of images.entries()) {
+        const item = element('li');
+        const button = element('button', '', 'gallery-thumbnail');
+        button.type = 'button';
+        const thumbnail = element('img');
+        Object.assign(thumbnail, {alt: photo.alt, loading: 'lazy', decoding: 'async'});
+        thumbnail.addEventListener('error', () => { thumbnail.hidden = true; }, {once: true});
+        thumbnail.src = photo.thumbnail || photo.src;
+        button.append(thumbnail, element('span', [photo.photoKind === 'ARCHIVAL' ? 'أرشيفية' : null,
+            photo.caption ?? photo.alt, photo.takenWhen].filter(Boolean).join(' · ')));
+        button.addEventListener('click', () => open(index));
+        item.append(button);
+        $('galleryItems').append(item);
+    }
+    $('localityGallery').hidden = false;
 }
 function renderFacts(data) {
     const latest = [...(data.population ?? [])].sort((a, b) => b.referenceYear - a.referenceYear)[0];
@@ -104,6 +162,7 @@ function renderActions(data) {
     document.addEventListener('qaryati:auth', showPropose);
     actions.append(propose);
     $('contributeLink').href = `/review.html?village=${id}#editorSection`;
+    $('photoFallbackContribution').href = contributionUrl();
     $('ctaName').textContent = data.nameAr;
 }
 
@@ -116,11 +175,41 @@ function renderIdentity(data) {
         group.append(element('dt', label), element('dd', value ?? 'غير متوفر'));
         summary.append(group);
     }
-    const kinds = {CURRENT: 'حالي', FORMER: 'سابق', ALTERNATIVE: 'بديل', TRANSLITERATION: 'كتابة صوتية'};
-    return fill('names', data.names, (node, item) => {
-        node.append(element('p', `${item.name} — ${kinds[item.nameKind] || item.nameKind}`));
-        sourceLink(node, item.sourceTitle, item.sourceUrl);
-    });
+    const nameKey = name => (name ?? '').normalize('NFKD').toLowerCase().replace(/[\p{M}\u0640]/gu, '').trim().replace(/\s+/g, ' ');
+    const seen = new Set([nameKey(data.nameAr), nameKey(data.nameEn)]);
+    const aliases = (data.names ?? []).filter(item => item.sourceTitle && (item.nameKind === 'FORMER'
+        || (item.nameKind === 'ALTERNATIVE' && item.languageCode === 'ar' && /\p{Script=Arabic}/u.test(item.name))));
+    const names = $('names');
+    function addNames(parent, items) {
+        const list = element('ul', '', 'documented-names');
+        for (const item of items) {
+            const row = element('li');
+            row.append(element('bdi', item.name));
+            sourceLink(row, item.sourceTitle, item.sourceUrl);
+            list.append(row);
+        }
+        parent.append(list);
+    }
+    const unique = [...aliases.filter(item => item.nameKind === 'FORMER'), ...aliases.filter(item => item.nameKind !== 'FORMER')]
+        .filter(item => {
+            const key = nameKey(item.name);
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+        });
+    if (unique.length) {
+        const disclosure = element('details', '', 'profile-names');
+        disclosure.append(element('summary', 'الأسماء البديلة والتاريخية'));
+        addNames(disclosure, unique.slice(0, 4));
+        if (unique.length > 4) {
+            const more = element('details');
+            more.append(element('summary', 'عرض المزيد'));
+            addNames(more, unique.slice(4));
+            disclosure.append(more);
+        }
+        names.append(disclosure);
+    } else names.hidden = true;
+    return true;
 }
 
 /* ---------- History ---------- */
@@ -162,7 +251,7 @@ function renderTimeline(events) {
     const container = $('timeline');
     const order = $('timelineOrder');
     if (!events?.length) {
-        container.replaceChildren(element('p', NO_HISTORY, 'empty'));
+        container.replaceChildren(emptyState(NO_HISTORY, 'HISTORY'));
         return false;
     }
     const dated = events.filter(event => event.eventYear != null).sort((a, b) => a.eventYear - b.eventYear || a.id - b.id);
@@ -191,7 +280,7 @@ function renderTimeline(events) {
 /* ---------- Population ---------- */
 function renderPopulation(records) {
     const container = $('populationRecords');
-    if (!records?.length) { container.replaceChildren(emptyState(NOT_DOCUMENTED, INVITE)); return false; }
+    if (!records?.length) { container.replaceChildren(emptyState(NOT_DOCUMENTED, 'POPULATION')); return false; }
     const list = element('ul', '', 'population-list');
     for (const item of records) {
         const row = element('li', '', 'population-row');
@@ -267,15 +356,15 @@ function renderHeritage(data) {
         node.append(element('h3', item.name), element('span', item.category, 'category'));
         optionalText(node, item.description);
         sourceLink(node, item.sourceTitle, item.sourceUrl);
-    }, {cards: true});
+    }, {cards: true, category: 'LANDMARK'});
 }
 function renderEconomy(data) {
     const farming = fill('agriculture', data.agriculture, (node, item) => {
         node.append(element('h3', item.itemName)); optionalText(node, item.description); sourceLink(node, item.sourceTitle, item.sourceUrl);
-    });
+    }, {category: 'AGRICULTURE'});
     const services = fill('facilities', data.facilities, (node, item) => {
         node.append(element('h3', item.facilityName), element('span', item.facilityType, 'category')); optionalText(node, item.description); sourceLink(node, item.sourceTitle, item.sourceUrl);
-    });
+    }, {category: 'FACILITY'});
     return farming || services;
 }
 
@@ -469,7 +558,7 @@ async function loadProfile() {
         $('villageGovernorate').textContent = Qaryati.regionLabel(data);
         if (data.nameEn) { const english = $('villageEnglish'); english.firstElementChild.textContent = data.nameEn; english.hidden = false; }
         Qaryati.recent.add(data);
-        renderCover(data);
+        void renderCover(data);
         renderBadges(data);
         renderFacts(data);
         renderActions(data);

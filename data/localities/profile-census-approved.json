@@ -1,0 +1,2569 @@
+{
+  "schemaVersion": 1,
+  "title": "PCBS 2017 census observations — independent review",
+  "sources": [
+    {
+      "key": "Q1015472",
+      "title": "Wikidata Q1015472, revision 2549816769",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1015472&oldid=2549816769"
+    },
+    {
+      "key": "Q12241548",
+      "title": "Wikidata Q12241548, revision 2531738904",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q12241548&oldid=2531738904"
+    },
+    {
+      "key": "Q126389723",
+      "title": "Wikidata Q126389723, revision 2530451150",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q126389723&oldid=2530451150"
+    },
+    {
+      "key": "Q126389804",
+      "title": "Wikidata Q126389804, revision 2572912818",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q126389804&oldid=2572912818"
+    },
+    {
+      "key": "Q158119",
+      "title": "Wikidata Q158119, revision 2573194810",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q158119&oldid=2573194810"
+    },
+    {
+      "key": "Q168225",
+      "title": "Wikidata Q168225, revision 2567468067",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q168225&oldid=2567468067"
+    },
+    {
+      "key": "Q172343",
+      "title": "Wikidata Q172343, revision 2575816557",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q172343&oldid=2575816557"
+    },
+    {
+      "key": "Q1814845",
+      "title": "Wikidata Q1814845, revision 2569420395",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1814845&oldid=2569420395"
+    },
+    {
+      "key": "Q1814855",
+      "title": "Wikidata Q1814855, revision 2569420398",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1814855&oldid=2569420398"
+    },
+    {
+      "key": "Q1814882",
+      "title": "Wikidata Q1814882, revision 2569380597",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1814882&oldid=2569380597"
+    },
+    {
+      "key": "Q1828708",
+      "title": "Wikidata Q1828708, revision 2569530566",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1828708&oldid=2569530566"
+    },
+    {
+      "key": "Q1899332",
+      "title": "Wikidata Q1899332, revision 2569307756",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1899332&oldid=2569307756"
+    },
+    {
+      "key": "Q1972013",
+      "title": "Wikidata Q1972013, revision 2530464086",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1972013&oldid=2530464086"
+    },
+    {
+      "key": "Q1983186",
+      "title": "Wikidata Q1983186, revision 2569389181",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1983186&oldid=2569389181"
+    },
+    {
+      "key": "Q2037471",
+      "title": "Wikidata Q2037471, revision 2525173475",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2037471&oldid=2525173475"
+    },
+    {
+      "key": "Q2061100",
+      "title": "Wikidata Q2061100, revision 2569892919",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2061100&oldid=2569892919"
+    },
+    {
+      "key": "Q2081307",
+      "title": "Wikidata Q2081307, revision 2550125392",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2081307&oldid=2550125392"
+    },
+    {
+      "key": "Q212381",
+      "title": "Wikidata Q212381, revision 2569124029",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q212381&oldid=2569124029"
+    },
+    {
+      "key": "Q214178",
+      "title": "Wikidata Q214178, revision 2575456940",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q214178&oldid=2575456940"
+    },
+    {
+      "key": "Q2181579",
+      "title": "Wikidata Q2181579, revision 2569642682",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2181579&oldid=2569642682"
+    },
+    {
+      "key": "Q2282208",
+      "title": "Wikidata Q2282208, revision 2575344289",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2282208&oldid=2575344289"
+    },
+    {
+      "key": "Q2378485",
+      "title": "Wikidata Q2378485, revision 2507874793",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2378485&oldid=2507874793"
+    },
+    {
+      "key": "Q2435966",
+      "title": "Wikidata Q2435966, revision 2569851783",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2435966&oldid=2569851783"
+    },
+    {
+      "key": "Q2463999",
+      "title": "Wikidata Q2463999, revision 2570048182",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2463999&oldid=2570048182"
+    },
+    {
+      "key": "Q246590",
+      "title": "Wikidata Q246590, revision 2568921309",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q246590&oldid=2568921309"
+    },
+    {
+      "key": "Q2574933",
+      "title": "Wikidata Q2574933, revision 2569818538",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2574933&oldid=2569818538"
+    },
+    {
+      "key": "Q2701952",
+      "title": "Wikidata Q2701952, revision 2569883855",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2701952&oldid=2569883855"
+    },
+    {
+      "key": "Q275915",
+      "title": "Wikidata Q275915, revision 2569214983",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q275915&oldid=2569214983"
+    },
+    {
+      "key": "Q275919",
+      "title": "Wikidata Q275919, revision 2575374658",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q275919&oldid=2575374658"
+    },
+    {
+      "key": "Q2821768",
+      "title": "Wikidata Q2821768, revision 2569708642",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2821768&oldid=2569708642"
+    },
+    {
+      "key": "Q2880573",
+      "title": "Wikidata Q2880573, revision 2534833755",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2880573&oldid=2534833755"
+    },
+    {
+      "key": "Q2893117",
+      "title": "Wikidata Q2893117, revision 2514774669",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2893117&oldid=2514774669"
+    },
+    {
+      "key": "Q2896916",
+      "title": "Wikidata Q2896916, revision 2569825355",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2896916&oldid=2569825355"
+    },
+    {
+      "key": "Q2896954",
+      "title": "Wikidata Q2896954, revision 2569825403",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2896954&oldid=2569825403"
+    },
+    {
+      "key": "Q2898916",
+      "title": "Wikidata Q2898916, revision 2569764459",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2898916&oldid=2569764459"
+    },
+    {
+      "key": "Q2905293",
+      "title": "Wikidata Q2905293, revision 2570071410",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2905293&oldid=2570071410"
+    },
+    {
+      "key": "Q2914814",
+      "title": "Wikidata Q2914814, revision 2509816393",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2914814&oldid=2509816393"
+    },
+    {
+      "key": "Q2918829",
+      "title": "Wikidata Q2918829, revision 2522825404",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2918829&oldid=2522825404"
+    },
+    {
+      "key": "Q2918963",
+      "title": "Wikidata Q2918963, revision 2569713325",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2918963&oldid=2569713325"
+    },
+    {
+      "key": "Q2919628",
+      "title": "Wikidata Q2919628, revision 2501749950",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2919628&oldid=2501749950"
+    },
+    {
+      "key": "Q2928440",
+      "title": "Wikidata Q2928440, revision 2554961771",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2928440&oldid=2554961771"
+    },
+    {
+      "key": "Q3021326",
+      "title": "Wikidata Q3021326, revision 2559251649",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q3021326&oldid=2559251649"
+    },
+    {
+      "key": "Q3079750",
+      "title": "Wikidata Q3079750, revision 2510750580",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q3079750&oldid=2510750580"
+    },
+    {
+      "key": "Q309348",
+      "title": "Wikidata Q309348, revision 2531131565",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q309348&oldid=2531131565"
+    },
+    {
+      "key": "Q311326",
+      "title": "Wikidata Q311326, revision 2569072540",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q311326&oldid=2569072540"
+    },
+    {
+      "key": "Q3303148",
+      "title": "Wikidata Q3303148, revision 2514774807",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q3303148&oldid=2514774807"
+    },
+    {
+      "key": "Q374748",
+      "title": "Wikidata Q374748, revision 2574209689",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q374748&oldid=2574209689"
+    },
+    {
+      "key": "Q4696624",
+      "title": "Wikidata Q4696624, revision 2503072215",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q4696624&oldid=2503072215"
+    },
+    {
+      "key": "Q4702406",
+      "title": "Wikidata Q4702406, revision 2570500373",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q4702406&oldid=2570500373"
+    },
+    {
+      "key": "Q4702965",
+      "title": "Wikidata Q4702965, revision 2570168499",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q4702965&oldid=2570168499"
+    },
+    {
+      "key": "Q4703304",
+      "title": "Wikidata Q4703304, revision 2570328968",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q4703304&oldid=2570328968"
+    },
+    {
+      "key": "Q47492",
+      "title": "Wikidata Q47492, revision 2575405515",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q47492&oldid=2575405515"
+    },
+    {
+      "key": "Q5252533",
+      "title": "Wikidata Q5252533, revision 2570512523",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q5252533&oldid=2570512523"
+    },
+    {
+      "key": "Q528941",
+      "title": "Wikidata Q528941, revision 2569139497",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q528941&oldid=2569139497"
+    },
+    {
+      "key": "Q5349589",
+      "title": "Wikidata Q5349589, revision 2502147445",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q5349589&oldid=2502147445"
+    },
+    {
+      "key": "Q557383",
+      "title": "Wikidata Q557383, revision 2559255041",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q557383&oldid=2559255041"
+    },
+    {
+      "key": "Q5687",
+      "title": "Wikidata Q5687, revision 2574528752",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q5687&oldid=2574528752"
+    },
+    {
+      "key": "Q5776",
+      "title": "Wikidata Q5776, revision 2575125788",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q5776&oldid=2575125788"
+    },
+    {
+      "key": "Q59623",
+      "title": "Wikidata Q59623, revision 2559254095",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q59623&oldid=2559254095"
+    },
+    {
+      "key": "Q623159",
+      "title": "Wikidata Q623159, revision 2555332586",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q623159&oldid=2555332586"
+    },
+    {
+      "key": "Q6305155",
+      "title": "Wikidata Q6305155, revision 2510215688",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q6305155&oldid=2510215688"
+    },
+    {
+      "key": "Q6400104",
+      "title": "Wikidata Q6400104, revision 2510752856",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q6400104&oldid=2510752856"
+    },
+    {
+      "key": "Q7266899",
+      "title": "Wikidata Q7266899, revision 2500619507",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q7266899&oldid=2500619507"
+    },
+    {
+      "key": "Q74176",
+      "title": "Wikidata Q74176, revision 2549992220",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q74176&oldid=2549992220"
+    },
+    {
+      "key": "Q7959265",
+      "title": "Wikidata Q7959265, revision 2570708574",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q7959265&oldid=2570708574"
+    },
+    {
+      "key": "Q803984",
+      "title": "Wikidata Q803984, revision 2514774722",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q803984&oldid=2514774722"
+    },
+    {
+      "key": "Q803986",
+      "title": "Wikidata Q803986, revision 2522976799",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q803986&oldid=2522976799"
+    },
+    {
+      "key": "Q803990",
+      "title": "Wikidata Q803990, revision 2565841487",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q803990&oldid=2565841487"
+    },
+    {
+      "key": "Q985531",
+      "title": "Wikidata Q985531, revision 2573263651",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q985531&oldid=2573263651"
+    },
+    {
+      "key": "pcbs-census-2017",
+      "title": "PCBS Population, Housing and Establishments Census 2017, Table 29",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "url": "https://www.pcbs.gov.ps/Downloads/book2383.pdf"
+    }
+  ],
+  "localities": [
+    {
+      "key": "Q1015472",
+      "nameAr": "جباليا",
+      "nameEn": "Jabalia",
+      "governorate": "North Gaza",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q1015472",
+      "classificationSource": "Q1015472",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1015472",
+          "source": "Q1015472"
+        }
+      ],
+      "population": [
+        {
+          "count": 172704,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 552790 (Jabalya)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q12241548",
+      "nameAr": "مخيم جنين",
+      "nameEn": "Jenin Refugee Camp",
+      "governorate": "Jenin",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q12241548",
+      "classificationSource": "Q12241548",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q12241548",
+          "source": "Q12241548"
+        }
+      ],
+      "population": [
+        {
+          "count": 10417,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 10185 (Jenin Camp)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q126389723",
+      "nameAr": "النصيرات",
+      "nameEn": "Nuseirat",
+      "governorate": "Deir al-Balah",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q126389723",
+      "classificationSource": "Q126389723",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q126389723",
+          "source": "Q126389723"
+        }
+      ],
+      "population": [
+        {
+          "count": 54851,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 653070 (An Nuseirat)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q126389804",
+      "nameAr": "المغازي",
+      "nameEn": "Maghazi",
+      "governorate": "Deir al-Balah",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q126389804",
+      "classificationSource": "Q126389804",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q126389804",
+          "source": "Q126389804"
+        }
+      ],
+      "population": [
+        {
+          "count": 9670,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 653215 (Al Maghazi)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q158119",
+      "nameAr": "رام الله",
+      "nameEn": "Ramallah",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q158119",
+      "classificationSource": "Q158119",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q158119",
+          "source": "Q158119"
+        }
+      ],
+      "population": [
+        {
+          "count": 38998,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 301810 (Ramallah)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q168225",
+      "nameAr": "الخليل",
+      "nameEn": "Hebron",
+      "governorate": "Hebron",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q168225",
+      "classificationSource": "Q168225",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q168225",
+          "source": "Q168225"
+        }
+      ],
+      "population": [
+        {
+          "count": 201063,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 502780 (Hebron (Al Khalil))؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q172343",
+      "nameAr": "رفح",
+      "nameEn": "Rafah",
+      "governorate": "Rafah",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q172343",
+      "classificationSource": "Q172343",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q172343",
+          "source": "Q172343"
+        }
+      ],
+      "population": [
+        {
+          "count": 171899,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 753490 (Rafah)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q1814845",
+      "nameAr": "القرارة",
+      "nameEn": "Al-Qarara",
+      "governorate": "Khan Yunis",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q1814845",
+      "classificationSource": "Q1814845",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1814845",
+          "source": "Q1814845"
+        }
+      ],
+      "population": [
+        {
+          "count": 29004,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 703370 (Al Qarara)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q1814855",
+      "nameAr": "عبسان الجديدة",
+      "nameEn": "Abasan al-Saghira",
+      "governorate": "Khan Yunis",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q1814855",
+      "classificationSource": "Q1814855",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1814855",
+          "source": "Q1814855"
+        }
+      ],
+      "population": [
+        {
+          "count": 9290,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 703430 (A’basan al Jadida)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q1814882",
+      "nameAr": "خُزاعة",
+      "nameEn": "Khuza'a, Khan Yunis",
+      "governorate": "Khan Yunis",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q1814882",
+      "classificationSource": "Q1814882",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1814882",
+          "source": "Q1814882"
+        }
+      ],
+      "population": [
+        {
+          "count": 11388,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 703470 (Khuza'a)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q1828708",
+      "nameAr": "يعبد",
+      "nameEn": "Ya'bad",
+      "governorate": "Jenin",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q1828708",
+      "classificationSource": "Q1828708",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1828708",
+          "source": "Q1828708"
+        }
+      ],
+      "population": [
+        {
+          "count": 16012,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 10265 (Ya'bad)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q1899332",
+      "nameAr": "قباطية",
+      "nameEn": "Qabatiya",
+      "governorate": "Jenin",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q1899332",
+      "classificationSource": "Q1899332",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1899332",
+          "source": "Q1899332"
+        }
+      ],
+      "population": [
+        {
+          "count": 24439,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 10340 (Qabatiya)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q1972013",
+      "nameAr": "سلفيت",
+      "nameEn": "Salfit",
+      "governorate": "Salfit",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q1972013",
+      "classificationSource": "Q1972013",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1972013",
+          "source": "Q1972013"
+        }
+      ],
+      "population": [
+        {
+          "count": 10911,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 251370 (Salfit)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q1983186",
+      "nameAr": "بني سهيلا",
+      "nameEn": "Bani Suheila",
+      "governorate": "Khan Yunis",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q1983186",
+      "classificationSource": "Q1983186",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1983186",
+          "source": "Q1983186"
+        }
+      ],
+      "population": [
+        {
+          "count": 41439,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 703425 (Bani Suheila)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2037471",
+      "nameAr": "مخيم رفح",
+      "nameEn": "Rafah Camp",
+      "governorate": "Rafah",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2037471",
+      "classificationSource": "Q2037471",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2037471",
+          "source": "Q2037471"
+        }
+      ],
+      "population": [
+        {
+          "count": 36550,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 753495 (Rafah Camp)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2061100",
+      "nameAr": "عناتا",
+      "nameEn": "'Anata",
+      "governorate": "Jerusalem",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2061100",
+      "classificationSource": "Q2061100",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2061100",
+          "source": "Q2061100"
+        }
+      ],
+      "population": [
+        {
+          "count": 16919,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 402040 (A’nata)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2081307",
+      "nameAr": "مخيم الدهيشة",
+      "nameEn": "Dheisheh",
+      "governorate": "Bethlehem",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2081307",
+      "classificationSource": "Q2081307",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2081307",
+          "source": "Q2081307"
+        }
+      ],
+      "population": [
+        {
+          "count": 8805,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 452275 (Ad Duheisha Camp)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q212381",
+      "nameAr": "بيرزيت",
+      "nameEn": "Birzeit",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q212381",
+      "classificationSource": "Q212381",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q212381",
+          "source": "Q212381"
+        }
+      ],
+      "population": [
+        {
+          "count": 5878,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 301635 (Birzeit)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q214178",
+      "nameAr": "نابلس",
+      "nameEn": "Nablus",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q214178",
+      "classificationSource": "Q214178",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q214178",
+          "source": "Q214178"
+        }
+      ],
+      "population": [
+        {
+          "count": 156906,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 150920 (Nablus)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2181579",
+      "nameAr": "العيزرية",
+      "nameEn": "al-Eizariya",
+      "governorate": "Jerusalem",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2181579",
+      "classificationSource": "Q2181579",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2181579",
+          "source": "Q2181579"
+        }
+      ],
+      "population": [
+        {
+          "count": 21175,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 402100 (Al 'Eizariya)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2282208",
+      "nameAr": "يطا",
+      "nameEn": "Yatta",
+      "governorate": "Hebron",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2282208",
+      "classificationSource": "Q2282208",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2282208",
+          "source": "Q2282208"
+        }
+      ],
+      "population": [
+        {
+          "count": 63511,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 503120 (Yatta)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2378485",
+      "nameAr": "مخيم عقبة جبر",
+      "nameEn": "Aqabat Jaber",
+      "governorate": "Jericho",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2378485",
+      "classificationSource": "Q2378485",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2378485",
+          "source": "Q2378485"
+        }
+      ],
+      "population": [
+        {
+          "count": 8960,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 351975 (Aqbat Jaber Camp)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2435966",
+      "nameAr": "دورا",
+      "nameEn": "Dura, Hebron",
+      "governorate": "Hebron",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2435966",
+      "classificationSource": "Q2435966",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2435966",
+          "source": "Q2435966"
+        }
+      ],
+      "population": [
+        {
+          "count": 39336,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 502840 (Dura)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2463999",
+      "nameAr": "عَرّابة",
+      "nameEn": "Arraba",
+      "governorate": "Jenin",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2463999",
+      "classificationSource": "Q2463999",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2463999",
+          "source": "Q2463999"
+        }
+      ],
+      "population": [
+        {
+          "count": 11479,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 10370 (Arraba)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q246590",
+      "nameAr": "أبو ديس",
+      "nameEn": "Abu Dis",
+      "governorate": "Jerusalem",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q246590",
+      "classificationSource": "Q246590",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q246590",
+          "source": "Q246590"
+        }
+      ],
+      "population": [
+        {
+          "count": 12251,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 402120 (Abu Dis)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2574933",
+      "nameAr": "حلحول",
+      "nameEn": "Halhul",
+      "governorate": "Hebron",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2574933",
+      "classificationSource": "Q2574933",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2574933",
+          "source": "Q2574933"
+        }
+      ],
+      "population": [
+        {
+          "count": 27031,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 502630 (Halhul)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2701952",
+      "nameAr": "عنبتا",
+      "nameEn": "Anabta",
+      "governorate": "Tulkarm",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2701952",
+      "classificationSource": "Q2701952",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2701952",
+          "source": "Q2701952"
+        }
+      ],
+      "population": [
+        {
+          "count": 8077,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 100665 (Anabta)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q275915",
+      "nameAr": "بيتا",
+      "nameEn": "Beita",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q275915",
+      "classificationSource": "Q275915",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q275915",
+          "source": "Q275915"
+        }
+      ],
+      "population": [
+        {
+          "count": 11682,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 151215 (Beita)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q275919",
+      "nameAr": "طوباس",
+      "nameEn": "Tubas",
+      "governorate": "Tubas",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q275919",
+      "classificationSource": "Q275919",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q275919",
+          "source": "Q275919"
+        }
+      ],
+      "population": [
+        {
+          "count": 21431,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 50610 (Tubas)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2821768",
+      "nameAr": "عابود",
+      "nameEn": "Aboud",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2821768",
+      "classificationSource": "Q2821768",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2821768",
+          "source": "Q2821768"
+        }
+      ],
+      "population": [
+        {
+          "count": 2153,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 301535 (A’bud)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2880573",
+      "nameAr": "مخيم بلاطة",
+      "nameEn": "Balata",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2880573",
+      "classificationSource": "Q2880573",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2880573",
+          "source": "Q2880573"
+        }
+      ],
+      "population": [
+        {
+          "count": 14635,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 150960 (Balata Camp)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2893117",
+      "nameAr": "بيت أمر",
+      "nameEn": "Beit Ummar",
+      "governorate": "Hebron",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2893117",
+      "classificationSource": "Q2893117",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2893117",
+          "source": "Q2893117"
+        }
+      ],
+      "population": [
+        {
+          "count": 16977,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 502540 (Beit Ummar)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2896916",
+      "nameAr": "بورين",
+      "nameEn": "Burin",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2896916",
+      "classificationSource": "Q2896916",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2896916",
+          "source": "Q2896916"
+        }
+      ],
+      "population": [
+        {
+          "count": 2844,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 151080 (Burin)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2896954",
+      "nameAr": "وادي فوكين",
+      "nameEn": "Wadi Fukin",
+      "governorate": "Bethlehem",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2896954",
+      "classificationSource": "Q2896954",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2896954",
+          "source": "Q2896954"
+        }
+      ],
+      "population": [
+        {
+          "count": 1342,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 452235 (Wadi Fukin)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2898916",
+      "nameAr": "بيتين",
+      "nameEn": "Beitin",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2898916",
+      "classificationSource": "Q2898916",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2898916",
+          "source": "Q2898916"
+        }
+      ],
+      "population": [
+        {
+          "count": 2242,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 301765 (Beitin)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2905293",
+      "nameAr": "عورتا",
+      "nameEn": "Awarta",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2905293",
+      "classificationSource": "Q2905293",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2905293",
+          "source": "Q2905293"
+        }
+      ],
+      "population": [
+        {
+          "count": 7054,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 151135 (A’warta)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2914814",
+      "nameAr": "مخيم جباليا",
+      "nameEn": "Jabalia Refugee Camp",
+      "governorate": "North Gaza",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2914814",
+      "classificationSource": "Q2914814",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2914814",
+          "source": "Q2914814"
+        }
+      ],
+      "population": [
+        {
+          "count": 49462,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 552755 (Jabalya Camp)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2918829",
+      "nameAr": "مخيم النصيرات",
+      "nameEn": "Nuseirat Camp",
+      "governorate": "Deir al-Balah",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2918829",
+      "classificationSource": "Q2918829",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2918829",
+          "source": "Q2918829"
+        }
+      ],
+      "population": [
+        {
+          "count": 31747,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 653065 (An Nuseirat Camp)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2918963",
+      "nameAr": "عزون",
+      "nameEn": "Azzoun",
+      "governorate": "Qalqilya",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2918963",
+      "classificationSource": "Q2918963",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2918963",
+          "source": "Q2918963"
+        }
+      ],
+      "population": [
+        {
+          "count": 9269,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 201100 (A’zzun)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2919628",
+      "nameAr": "مخيم الجلزون",
+      "nameEn": "Al Jalazun Camp",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2919628",
+      "classificationSource": "Q2919628",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2919628",
+          "source": "Q2919628"
+        }
+      ],
+      "population": [
+        {
+          "count": 8201,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 301700 (Al Jalazun Camp)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2928440",
+      "nameAr": "مخيم البريج",
+      "nameEn": "Bureij camp",
+      "governorate": "Deir al-Balah",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2928440",
+      "classificationSource": "Q2928440",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2928440",
+          "source": "Q2928440"
+        }
+      ],
+      "population": [
+        {
+          "count": 28024,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 653140 (Al Bureij Camp)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q3021326",
+      "nameAr": "مخيم دير البلح",
+      "nameEn": "Deir al-Balah Camp",
+      "governorate": "Deir al-Balah",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q3021326",
+      "classificationSource": "Q3021326",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q3021326",
+          "source": "Q3021326"
+        }
+      ],
+      "population": [
+        {
+          "count": 6985,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 653200 (Deir al Balah Camp)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q3079750",
+      "nameAr": "مخيم المغازي",
+      "nameEn": "Maghazi Camp",
+      "governorate": "Deir al-Balah",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q3079750",
+      "classificationSource": "Q3079750",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q3079750",
+          "source": "Q3079750"
+        }
+      ],
+      "population": [
+        {
+          "count": 18157,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 653210 (Al Maghazi Camp)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q309348",
+      "nameAr": "خان يونس",
+      "nameEn": "Khan Yunis",
+      "governorate": "Khan Yunis",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q309348",
+      "classificationSource": "Q309348",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q309348",
+          "source": "Q309348"
+        }
+      ],
+      "population": [
+        {
+          "count": 205125,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 703420 (Khan Yunis)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q311326",
+      "nameAr": "البيرة",
+      "nameEn": "Al-Bireh",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q311326",
+      "classificationSource": "Q311326",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q311326",
+          "source": "Q311326"
+        }
+      ],
+      "population": [
+        {
+          "count": 45975,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 301790 (Al Bireh)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q3303148",
+      "nameAr": "عبسان الكبيرة",
+      "nameEn": "Abasan al-Kabira",
+      "governorate": "Khan Yunis",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q3303148",
+      "classificationSource": "Q3303148",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q3303148",
+          "source": "Q3303148"
+        }
+      ],
+      "population": [
+        {
+          "count": 26767,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 703445 (A’basan al Kabira)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q374748",
+      "nameAr": "جنين",
+      "nameEn": "Jenin",
+      "governorate": "Jenin",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q374748",
+      "classificationSource": "Q374748",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q374748",
+          "source": "Q374748"
+        }
+      ],
+      "population": [
+        {
+          "count": 49908,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 10180 (Jenin)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q4696624",
+      "nameAr": "مخيم عايدة",
+      "nameEn": "Aida",
+      "governorate": "Bethlehem",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q4696624",
+      "classificationSource": "Q4696624",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q4696624",
+          "source": "Q4696624"
+        }
+      ],
+      "population": [
+        {
+          "count": 2824,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 452185 (A’yda Camp)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q4702406",
+      "nameAr": "الفخاري",
+      "nameEn": "Al-Fukhari",
+      "governorate": "Khan Yunis",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q4702406",
+      "classificationSource": "Q4702406",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q4702406",
+          "source": "Q4702406"
+        }
+      ],
+      "population": [
+        {
+          "count": 6443,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 703485 (Al Fukhkhari)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q4702965",
+      "nameAr": "المصدر",
+      "nameEn": "Al-Musaddar",
+      "governorate": "Deir al-Balah",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q4702965",
+      "classificationSource": "Q4702965",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q4702965",
+          "source": "Q4702965"
+        }
+      ],
+      "population": [
+        {
+          "count": 2587,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 653250 (Al Musaddar)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q4703304",
+      "nameAr": "العبيدية",
+      "nameEn": "al-Ubeidiya",
+      "governorate": "Bethlehem",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q4703304",
+      "classificationSource": "Q4703304",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q4703304",
+          "source": "Q4703304"
+        }
+      ],
+      "population": [
+        {
+          "count": 14460,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 452180 (Al 'Ubeidiya)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q47492",
+      "nameAr": "غزة",
+      "nameEn": "Gaza City",
+      "governorate": "Gaza",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q47492",
+      "classificationSource": "Q47492",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q47492",
+          "source": "Q47492"
+        }
+      ],
+      "population": [
+        {
+          "count": 590481,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 602825 (Gaza)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q5252533",
+      "nameAr": "دير الحطب",
+      "nameEn": "Deir al-Hatab",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q5252533",
+      "classificationSource": "Q5252533",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q5252533",
+          "source": "Q5252533"
+        }
+      ],
+      "population": [
+        {
+          "count": 2838,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 150935 (Deir al Hatab)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q528941",
+      "nameAr": "بيتونيا",
+      "nameEn": "Beitunia",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q528941",
+      "classificationSource": "Q528941",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q528941",
+          "source": "Q528941"
+        }
+      ],
+      "population": [
+        {
+          "count": 26604,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 301825 (Beituniya)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q5349589",
+      "nameAr": "عين قينيا",
+      "nameEn": "Ein Qiniya",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q5349589",
+      "classificationSource": "Q5349589",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q5349589",
+          "source": "Q5349589"
+        }
+      ],
+      "population": [
+        {
+          "count": 721,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 301770 ('Ein Qiniya)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q557383",
+      "nameAr": "دير البلح",
+      "nameEn": "Deir al-Balah",
+      "governorate": "Deir al-Balah",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q557383",
+      "classificationSource": "Q557383",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q557383",
+          "source": "Q557383"
+        }
+      ],
+      "population": [
+        {
+          "count": 75132,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 653240 (Deir al Balah)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q5687",
+      "nameAr": "أريحا",
+      "nameEn": "Jericho",
+      "governorate": "Jericho",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q5687",
+      "classificationSource": "Q5687",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q5687",
+          "source": "Q5687"
+        }
+      ],
+      "population": [
+        {
+          "count": 20907,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 351920 (Jericho (Ariha))؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q5776",
+      "nameAr": "بيت لحم",
+      "nameEn": "Bethlehem",
+      "governorate": "Bethlehem",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q5776",
+      "classificationSource": "Q5776",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q5776",
+          "source": "Q5776"
+        }
+      ],
+      "population": [
+        {
+          "count": 28591,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 452240 (Bethlehem (Beit Lahm))؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q59623",
+      "nameAr": "الزوايدة",
+      "nameEn": "Az-Zawayda",
+      "governorate": "Deir al-Balah",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q59623",
+      "classificationSource": "Q59623",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q59623",
+          "source": "Q59623"
+        }
+      ],
+      "population": [
+        {
+          "count": 23841,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 653180 (Az Zawayda)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q623159",
+      "nameAr": "قلقيلية",
+      "nameEn": "Qalqilya",
+      "governorate": "Qalqilya",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q623159",
+      "classificationSource": "Q623159",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q623159",
+          "source": "Q623159"
+        }
+      ],
+      "population": [
+        {
+          "count": 51683,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 201040 (Qalqiliya)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q6305155",
+      "nameAr": "جحر الديك",
+      "nameEn": "Juhor ad-Dik",
+      "governorate": "Gaza",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q6305155",
+      "classificationSource": "Q6305155",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q6305155",
+          "source": "Q6305155"
+        }
+      ],
+      "population": [
+        {
+          "count": 4586,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 603045 (Juhor ad Dik)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q6400104",
+      "nameAr": "مخيم خان يونس",
+      "nameEn": "Khan Yunis Camp",
+      "governorate": "Khan Yunis",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q6400104",
+      "classificationSource": "Q6400104",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q6400104",
+          "source": "Q6400104"
+        }
+      ],
+      "population": [
+        {
+          "count": 41182,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 703410 (Khan Yunis Camp)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q7266899",
+      "nameAr": "قريوت",
+      "nameEn": "Qaryut",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q7266899",
+      "classificationSource": "Q7266899",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q7266899",
+          "source": "Q7266899"
+        }
+      ],
+      "population": [
+        {
+          "count": 2560,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 151410 (Qaryut)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q74176",
+      "nameAr": "بيت حانون",
+      "nameEn": "Beit Hanoun",
+      "governorate": "North Gaza",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q74176",
+      "classificationSource": "Q74176",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q74176",
+          "source": "Q74176"
+        }
+      ],
+      "population": [
+        {
+          "count": 52237,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 552740 (Beit Hanun)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q7959265",
+      "nameAr": "وادي السلقا",
+      "nameEn": "Wadi as-Salqa",
+      "governorate": "Deir al-Balah",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q7959265",
+      "classificationSource": "Q7959265",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q7959265",
+          "source": "Q7959265"
+        }
+      ],
+      "population": [
+        {
+          "count": 6715,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 653275 (Wadi as Salqa)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q803984",
+      "nameAr": "بيت جالا",
+      "nameEn": "Beit Yala",
+      "governorate": "Bethlehem",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q803984",
+      "classificationSource": "Q803984",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q803984",
+          "source": "Q803984"
+        }
+      ],
+      "population": [
+        {
+          "count": 13484,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 452210 (Beit Jala)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q803986",
+      "nameAr": "بيت لاهيا",
+      "nameEn": "Beit Lahia",
+      "governorate": "North Gaza",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q803986",
+      "classificationSource": "Q803986",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q803986",
+          "source": "Q803986"
+        }
+      ],
+      "population": [
+        {
+          "count": 89838,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 552695 (Beit Lahiya)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q803990",
+      "nameAr": "بيت ساحور",
+      "nameEn": "Beit Sahour",
+      "governorate": "Bethlehem",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q803990",
+      "classificationSource": "Q803990",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q803990",
+          "source": "Q803990"
+        }
+      ],
+      "population": [
+        {
+          "count": 13281,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 452255 (Beit Sahur)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q985531",
+      "nameAr": "طولكرم",
+      "nameEn": "Tulkarm",
+      "governorate": "Tulkarm",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q985531",
+      "classificationSource": "Q985531",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q985531",
+          "source": "Q985531"
+        }
+      ],
+      "population": [
+        {
+          "count": 64532,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 100645 (Tulkarm)؛ كلا الجنسين."
+        }
+      ]
+    }
+  ]
+}

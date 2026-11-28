@@ -17,6 +17,7 @@ const REVIEWERS = ['VERIFIER','ADMIN'];
 const EDITORS = ['VISITOR','EDITOR','VERIFIER','ADMIN'];
 const {definitions,evidenceFields} = QaryatiContributions;
 const requestedVillage = /^[1-9]\d*$/.test(new URLSearchParams(location.search).get('village') ?? '') ? new URLSearchParams(location.search).get('village') : null;
+const requestedCategory = new URLSearchParams(location.search).get('category');
 const sectionRoles = {'edit-request':EDITORS,'review-queue':REVIEWERS,permissions:['ADMIN']};
 const sectionTabs = new QaryatiSectionTabs($('main'), {
     defaultTab:'account',
@@ -107,7 +108,7 @@ async function enterSession() {
     showSections();
     await loadRequests('mine');
     if (REVIEWERS.includes(current?.role)) await loadRequests('pending');
-    if (EDITORS.includes(current?.role)) await wizard.preselect(requestedVillage);
+    if (EDITORS.includes(current?.role)) await wizard.preselect(requestedVillage, requestedCategory);
 }
 /** Follows the server's view of the session, including a logout from the header or another tab. */
 async function syncSession(user) {

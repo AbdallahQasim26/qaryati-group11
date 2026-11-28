@@ -471,3 +471,9 @@ The API-to-contribution test uses a mocked provider plus real isolated PostgreSQ
 the adapter tests use a local HTTP fixture server. Normal verification never
 depends on public network availability. Fetch → choose candidate → submit evidence
 → independent review → public source attribution is tested end to end.
+## Reviewed locality photographs
+
+- `GET /api/v1/villages/{villageId}/photos` returns reviewed photographs in display order. A positive ID without photos returns an empty array.
+- `GET /api/v1/villages/photo-covers?ids=7,8` returns order-zero covers for up to 30 requested locality IDs. Both routes are public reads. An invalid ID or cover batch yields `400`.
+- Each item includes `villageId`, `src`, `thumbnail`, `alt`, `caption`, `attribution`, `creditUrl`, `license`, `licenseUrl`, `takenWhen`, `photoKind`, `displayOrder`, and `verifiedOn`. The display paths are local optimized JPEGs. `takenWhen` is a documented year, date, or null. `ARCHIVAL` marks imagery that depicts a documented past condition.
+- Existing profile responses remain compatible. The frontend fetches just the selected gallery or a batch of thumbnails. Images with process or file failures have a fallback. The public endpoints do not accept uploads.

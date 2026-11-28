@@ -338,10 +338,17 @@ function renderDetails(village) {
     byId('detailDescription').hidden = true;
     byId('detailProfile').href = '/village.html?id=' + encodeURIComponent(village.id);
 
-    const photo = Qaryati.localityPhoto(village);
-    byId('detailCover').hidden = !photo;
-    if (photo) Qaryati.renderLocalityPhoto(byId('detailCover'), photo);
-    else byId('detailImage').removeAttribute('src');
+    const cover = byId('detailCover');
+    const picture = byId('detailImage');
+    cover.hidden = true;
+    picture.removeAttribute('src');
+    const show = photo => {
+        if (!photo || state.selectedId !== village.id) return;
+        picture.onerror = () => { cover.hidden = true; };
+        Qaryati.renderLocalityPhoto(cover, photo);
+    };
+    show(Qaryati.localityPhoto(village));
+    void Qaryati.loadLocalityCover(village).then(show);
 
     byId('nearbySection').hidden = !verified;
     details.hidden = false;

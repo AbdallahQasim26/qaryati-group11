@@ -209,6 +209,7 @@ window.Qaryati = (() => {
 
     function villageCard(village) {
         const card = element('article', '', 'card village-card');
+        appendLocalityCover(card, village);
         card.append(element('h3', village.nameAr));
         if (village.nameEn) {
             const english = element('p', '', 'english');
@@ -710,13 +711,93 @@ window.Qaryati = (() => {
         if (photo.width && photo.height) Object.assign(image, {width: photo.width, height: photo.height});
         else Object.assign(image, {width: 1280, height: 850});
         const author = figure.querySelector('[data-photo-credit]');
-        author.textContent = photo.attribution;
+        author.textContent = photo.takenWhen || photo.displayOrder != null ? photo.attribution + ' · نسخة مصغّرة' : photo.attribution;
         author.href = photo.creditUrl;
+        author.rel = 'noopener noreferrer';
         const license = figure.querySelector('[data-photo-license]');
         license.textContent = photo.license;
         license.href = photo.licenseUrl;
+        license.rel = 'noopener noreferrer';
+        const description = figure.querySelector('[data-photo-description]');
+        if (description) {
+            description.textContent = [photo.photoKind === 'ARCHIVAL' ? 'صورة أرشيفية' : null,
+                photo.takenWhen, photo.caption].filter(Boolean).join(' · ');
+            description.hidden = !description.textContent;
+        }
         figure.hidden = false;
     }
+    const coverRequests = new Map();
+    const coverCache = new Map();
+    let coverTimer;
+
+    function approvedPhoto(photo) {
+        return photo && /^\/images\/localities\/[a-f0-9]{64}\.jpg$/.test(photo.src)
+            && photo.thumbnail === photo.src.replace(/\.jpg$/, '-330.jpg')
+            && safeHttpUrl(photo.creditUrl) && safeHttpUrl(photo.licenseUrl);
+    }
+
+    async function batchCovers() {
+        const ids = [...coverRequests.keys()].slice(0, 30);
+        if (!ids.length) return;
+        const pending = ids.map(id => [id, coverRequests.get(id)]);
+        ids.forEach(id => coverRequests.delete(id));
+        if (coverRequests.size) coverTimer = setTimeout(batchCovers, 0);
+        let approved = new Map();
+        try {
+            const photos = await fetchJson('/api/v1/villages/photo-covers?' + new URLSearchParams({ids: ids.join(',')}));
+            approved = new Map(photos.filter(approvedPhoto).map(photo => [photo.villageId, photo]));
+            pending.forEach(([id]) => coverCache.set(id, approved.get(id) ?? null));
+        } catch { /* Legacy covers remain available on installations without the extension. */ }
+        for (const [id, waiters] of pending) waiters.forEach(resolve => resolve(approved.get(id) ?? null));
+    }
+
+    async function loadLocalityCover(village) {
+        const id = Number(village.id);
+        if (!Number.isSafeInteger(id) || id <= 0) return localityPhoto(village);
+        if (!coverCache.has(id)) {
+            const approved = await new Promise(resolve => {
+                if (!coverRequests.has(id)) coverRequests.set(id, []);
+                coverRequests.get(id).push(resolve);
+                clearTimeout(coverTimer);
+                coverTimer = setTimeout(batchCovers, 0);
+            });
+            if (approved) return {...approved, src: approved.thumbnail};
+        }
+        const approved = coverCache.get(id);
+        return approved ? {...approved, src: approved.thumbnail} : localityPhoto(village);
+    }
+
+    async function loadLocalityPhotos(village) {
+        const legacy = localityPhoto(village);
+        try {
+            const data = await fetchJson('/api/v1/villages/' + encodeURIComponent(village.id) + '/photos');
+            const photos = data.filter(approvedPhoto);
+            if (photos.length) return photos[0].displayOrder === 0 || !legacy ? photos : [legacy, ...photos];
+        } catch { /* Render the already-supported locally sourced cover. */ }
+        return legacy ? [legacy] : [];
+    }
+
+    function appendLocalityCover(target, village) {
+        loadLocalityCover(village).then(photo => {
+            if (!photo || !target.isConnected) return;
+            const figure = element('figure', '', 'locality-card-photo');
+            const img = element('img');
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.addEventListener('error', () => figure.remove(), {once: true});
+            const caption = element('figcaption');
+            const description = element('span');
+            description.dataset.photoDescription = '';
+            const credit = element('a');
+            const license = element('a');
+            credit.dataset.photoCredit = license.dataset.photoLicense = '';
+            caption.append(description, ' ', credit, ' · ', license);
+            figure.append(img, caption);
+            renderLocalityPhoto(figure, photo);
+            target.prepend(figure);
+        });
+    }
     return {element, el:element, MISSING, missing:MISSING, governorateLabel, localityTypeLabel, historicalStatusLabel, regionLabel, populationTypeLabel, locationVerified, formatNumber, safeHttpUrl, sourceNode, sourceLink, link, applyCoverageOptions,
-        fetchJson, json:fetchJson, showState, toast, favorites, favoriteButton, villageCard, localityPhoto, renderLocalityPhoto, confirmAction, arabicValidation, auth, recent, renderRecent, attachSuggestions};
+        fetchJson, json:fetchJson, showState, toast, favorites, favoriteButton, villageCard, localityPhoto,
+        renderLocalityPhoto, loadLocalityCover, loadLocalityPhotos, appendLocalityCover, confirmAction, arabicValidation, auth, recent, renderRecent, attachSuggestions};
 })();

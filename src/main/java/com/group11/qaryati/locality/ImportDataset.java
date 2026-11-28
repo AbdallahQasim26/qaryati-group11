@@ -19,5 +19,5 @@ public record ImportDataset(int schemaVersion, String title, List<SourceInput> s
             String verifiedOn, String identitySource, String classificationSource,
             List<ExternalId> externalIds, List<Alias> aliases, Coordinates coordinates,
             List<Population> population, List<History> history, String geographicRegion,
-            String locationDescription) { }
+            String locationDescription, List<ReviewedPhoto> photos, List<ReviewedProfileFact> facts) { }
 }

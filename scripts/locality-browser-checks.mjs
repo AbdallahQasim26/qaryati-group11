@@ -262,6 +262,36 @@ export async function localityChecks({base,api,newPage,check,until,audit,workspa
         await page.locator('#comparison table').waitFor();
         await page.setViewportSize({width: 1280, height: 800});
     });
+    await check('approved photograph assets and the accessible locality gallery', async () => {
+        const photoFile = join(workspace, 'data/localities/profile-photos-approved.json');
+        const preview = cli('profile-photos-preview', false, photoFile);
+        assert.equal(preview.updatedRecords, 34);
+        assert.equal(preview.ambiguousMatches, 0);
+        assert.equal(cli('profile-photos-applied', true, photoFile).updatedRecords, 34);
+        assert.equal(cli('profile-photos-repeat', true, photoFile).skippedRecords, 34);
+        const nablus = (await api('/api/v1/villages/search?geographicRegion=WEST_BANK&name=Nablus')).villages
+            .find(village => village.nameEn === 'Nablus');
+        assert.ok(nablus);
+        const photos = await api('/api/v1/villages/' + nablus.id + '/photos');
+        assert.deepEqual(photos.map(photo => photo.displayOrder), [0, 1]);
+        const url = base + '/village.html?id=' + nablus.id;
+        await page.goto(url);
+        const cover = page.locator('#villagePhoto img');
+        await until(async () => await cover.evaluate(img => img.naturalWidth > 0), 'The approved profile photograph decodes');
+        await page.locator('#openCoverPhoto').click();
+        await page.locator('#localityPhotoDialog').waitFor({state: 'visible'});
+        await page.locator('#photoNext').click();
+        assert.equal(await page.locator('#localityPhotoDialog img').getAttribute('src'), photos[1].src);
+        await page.keyboard.press('Escape');
+        await page.locator('#localityPhotoDialog').waitFor({state: 'hidden'});
+        await page.locator('#localityGallery img').first().waitFor();
+        await page.route('**' + photos[0].src, route => route.abort());
+        await page.goto(url);
+        await page.locator('#photoFallback').waitFor({state: 'visible'});
+        await page.unroute('**' + photos[0].src);
+        assert.equal(await page.locator('#timeline .profile-gap a').count(), 1);
+        assert.match(await page.locator('#timeline .profile-gap a').getAttribute('href'), /[?&]category=HISTORY/);
+    });
     if(process.env.QARYATI_BROWSER_PORT==='8081') await check('localhost 8081 existing application read-only smoke',async()=>{
         const response=await fetch('http://localhost:8081/api/v1/statistics/overview');assert.equal(response.status,200);
         const smoke=spawnSync('node',[join(workspace,'scripts/verify-local.mjs')],{cwd:workspace,env:childEnv,windowsHide:true,encoding:'utf8',timeout:120000});

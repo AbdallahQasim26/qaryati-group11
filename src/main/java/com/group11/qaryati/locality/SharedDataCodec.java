@@ -71,6 +71,17 @@ public final class SharedDataCodec {
             if(table.name().equals("locality_external_ids") && values.get("provider").equals("WIKIDATA") && !values.get("external_id").toString().matches("Q[1-9][0-9]{0,18}"))throw bad("Invalid Wikidata identity");
             if(table.name().equals("village_names")&&"CURRENT".equals(values.get("name_kind"))&&"ar".equals(values.get("language_code"))
                 && !Objects.equals(values.get("name"),keys.get(values.get("village_id")).values().get("name_ar")))throw bad("Canonical name disagrees with locality identity");
+            if (table.name().equals("village_photos")) {
+                String sourceUrl = (String)keys.get(values.get("source_id")).values().get("url");
+                var photo = new ReviewedPhoto((String)values.get("asset_key"), (String)values.get("title"),
+                        (String)values.get("author"), (String)values.get("original_url"), (String)values.get("license_url"),
+                        (String)values.get("license"), (String)values.get("alt_text"), (String)values.get("caption"),
+                        (String)values.get("taken_when"), (String)values.get("photo_kind"),
+                        Math.toIntExact((Long)values.get("display_order")), null);
+                if (!photo.valid(sourceUrl, LocalDate.now(java.time.ZoneId.of("Asia/Hebron")))
+                        || !naturalKeys.add("photo-position|" + values.get("village_id") + "|" + photo.displayOrder())
+                        || !naturalKeys.add("photo-original|" + photo.originalUrl())) throw bad("Invalid or duplicate photograph");
+            }
         }
     }
     Map<String,Object> values(SharedTables.Table table,Map<String,Object> input) {
@@ -91,11 +102,11 @@ public final class SharedDataCodec {
                 var decimal=new BigDecimal(value.toString());int bound=column.equals("latitude")?90:180;
                 if(decimal.stripTrailingZeros().scale()>6 || decimal.abs().compareTo(BigDecimal.valueOf(bound))>0)throw bad("Invalid coordinate precision/range");
                 value=decimal.setScale(6);
-            } else if(Set.of("population_count","published_year","reference_year","event_year").contains(column)){
+            } else if(Set.of("population_count","published_year","reference_year","event_year","display_order").contains(column)){
                 if(!(value instanceof Number))throw bad("Expected integer public value");
                 try{value=new BigDecimal(value.toString()).longValueExact();}catch(ArithmeticException ex){throw bad("Invalid integer public value");}
                 long n=(Long)value;
-                if(column.equals("population_count")?n<0:column.equals("event_year")?(n<Integer.MIN_VALUE||n>LocalDate.now().getYear()):(n<1800||n>2200))throw bad("Invalid public count/year");
+                if(column.equals("display_order") ? n<0||n>49 : column.equals("population_count")?n<0:column.equals("event_year")?(n<Integer.MIN_VALUE||n>LocalDate.now().getYear()):(n<1800||n>2200))throw bad("Invalid public count/year/order");
             } else {
                 if(!(value instanceof String))throw bad("Expected public text value");
                 String text=(String)value;
