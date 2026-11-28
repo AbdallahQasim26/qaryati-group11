@@ -19,13 +19,17 @@
    <form id="filters" class="map-filters" role="search" aria-label="البحث في الخريطة">
     <label class="visually-hidden" for="search">اسم التجمع</label>
     <input id="search" type="search" placeholder="ابحث عن تجمع..." autocomplete="off" maxlength="180">
-    <label class="visually-hidden" for="governorate">المحافظة</label>
+    <label class="visually-hidden" for="geographicRegion">المنطقة الجغرافية</label>
+    <select id="geographicRegion"><option value="">جميع المناطق</option><option value="WEST_BANK">الضفة الغربية</option><option value="GAZA_STRIP">قطاع غزة</option><option value="PALESTINE_1948">أراضي 1948</option></select>
+    <label class="visually-hidden" for="governorate">المحافظة الحالية</label>
     <select id="governorate"><option value="">كل المحافظات</option></select>
     <details class="map-filter-menu" id="mapAdvancedFilters">
      <summary>تصفية</summary>
      <div class="map-filter-options">
       <label for="localityType">نوع التجمع</label>
-      <select id="localityType"><option value="">كل الأنواع</option><option value="CITY">مدينة</option><option value="TOWN">بلدة</option><option value="VILLAGE">قرية</option><option value="HAMLET">تجمع صغير</option><option value="OTHER">نوع آخر</option></select>
+      <select id="localityType"><option value="">كل الأنواع</option><option value="CITY">مدينة</option><option value="TOWN">بلدة</option><option value="VILLAGE">قرية</option><option value="HAMLET">تجمع صغير</option><option value="CAMP">مخيم</option><option value="OTHER">نوع آخر</option></select>
+      <label for="historicalDistrict">القضاء التاريخي</label>
+      <select id="historicalDistrict"><option value="">كل الأقضية</option></select>
       <label for="historicalStatus">الحالة التاريخية</label>
       <select id="historicalStatus"><option value="">كل الحالات</option><option value="CURRENT">معاصر</option><option value="HISTORICAL">تاريخي</option><option value="DEPOPULATED">مهجّر</option><option value="DESTROYED">مدمّر</option><option value="UNKNOWN">غير موثقة</option></select>
       <button id="resetFilters" type="button" class="outline">مسح عوامل التصفية</button>

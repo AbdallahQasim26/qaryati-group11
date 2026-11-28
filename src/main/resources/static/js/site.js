@@ -8,9 +8,18 @@ window.Qaryati = (() => {
         return node;
     };
     const MISSING = 'لا تتوفر معلومات موثقة';
-    const GOVERNORATES = {Nablus:'نابلس',Jenin:'جنين',Bethlehem:'بيت لحم',Salfit:'سلفيت',Hebron:'الخليل',Jerusalem:'القدس',Ramallah:'رام الله والبيرة','Ramallah and Al-Bireh':'رام الله والبيرة',Tulkarm:'طولكرم',Qalqilya:'قلقيلية',Tubas:'طوباس',Jericho:'أريحا',Gaza:'غزة',Acre:'عكا'};
+    const GOVERNORATES = {Nablus:'نابلس',Jenin:'جنين',Bethlehem:'بيت لحم',Salfit:'سلفيت',Hebron:'الخليل',Jerusalem:'القدس',Ramallah:'رام الله والبيرة','Ramallah and Al-Bireh':'رام الله والبيرة',Tulkarm:'طولكرم',Qalqilya:'قلقيلية',Tubas:'طوباس',Jericho:'أريحا',Gaza:'غزة','North Gaza':'شمال غزة','Deir al-Balah':'دير البلح','Khan Yunis':'خان يونس',Rafah:'رفح',Acre:'عكا',Haifa:'حيفا',Safad:'صفد',Tiberias:'طبريا',Nazareth:'الناصرة',Beisan:'بيسان',Jaffa:'يافا',Ramle:'الرملة',Beersheba:'بئر السبع'};
     const governorateLabel = name => GOVERNORATES[name] || name || 'غير محددة';
-    const localityTypeLabel = type => ({CITY:'مدينة',TOWN:'بلدة',VILLAGE:'قرية',HAMLET:'تجمع صغير',OTHER:'نوع آخر'}[type] || 'النوع غير موثق');
+    const localityTypeLabel = type => ({CITY:'مدينة',TOWN:'بلدة',VILLAGE:'قرية',HAMLET:'تجمع صغير',CAMP:'مخيم',OTHER:'نوع آخر'}[type] || 'النوع غير موثق');
+    async function applyCoverageOptions(region, governorate, district, signal) {
+        const data = await fetchJson('/api/v1/villages/coverage?' + new URLSearchParams({geographicRegion:region}), {signal});
+        if (signal.aborted) return;
+        for (const [select, entries] of [[governorate,data.governorates], [district,data.historicalDistricts]]) {
+            const selected = select.value;
+            select.replaceChildren(select.options[0], ...entries.map(name => new Option(governorateLabel(name),name)));
+            select.value = entries.includes(selected) ? selected : '';
+        }
+    }
     const historicalStatusLabel = status => ({CURRENT:'تجمع معاصر',HISTORICAL:'تاريخي',DEPOPULATED:'مهجّر',DESTROYED:'مدمّر',UNKNOWN:'الحالة غير موثقة'}[status] || 'الحالة غير موثقة');
     const regionLabel = locality => locality.governorate ? 'محافظة ' + governorateLabel(locality.governorate)
         : locality.historicalDistrict ? 'قضاء تاريخي: ' + governorateLabel(locality.historicalDistrict) : 'المنطقة غير موثقة';
@@ -624,22 +633,34 @@ window.Qaryati = (() => {
     function buildFooter() {
         const footer = element('footer', '', 'site-footer');
         const inner = element('div', '', 'site-footer-inner');
-        const about = element('div');
-        about.append(element('strong', 'قريتي'), element('p', 'درب القرية: منصة معرفية عن التجمعات الفلسطينية، كل معلومة فيها تُراجع قبل نشرها وتُعرض مع مصدرها.'));
+        const intro = element('div', '', 'site-footer-intro');
+        const brand = element('a', '', 'brand site-footer-brand');
+        brand.href = '/';
+        const mark = element('span', '', 'brand-mark');
+        mark.setAttribute('aria-hidden', 'true');
+        const wordmark = element('span', 'قريتي', 'brand-wordmark');
+        wordmark.append(element('small', 'أطلس التجمعات الفلسطينية'));
+        brand.append(mark, wordmark);
+        intro.append(brand, element('p', 'تعرّف إلى تاريخ التجمعات الفلسطينية وتراثها، وتتبّع مصادر المعلومات عن كل مكان.'));
+
         const column = (title, links) => {
-            const block = element('nav');
+            const block = element('nav', '', 'site-footer-nav');
             block.setAttribute('aria-label', title);
             const list = element('ul');
-            for (const [text, href] of links) { const row = element('li'); const anchor = element('a', text); anchor.href = href; row.append(anchor); list.append(row); }
+            for (const [text, href] of links) {
+                const item = element('li');
+                const anchor = element('a', text);
+                anchor.href = href;
+                item.append(anchor);
+                list.append(item);
+            }
             block.append(element('h2', title), list);
             return block;
         };
-        const note = element('div', '', 'footer-note');
-        note.append(element('p', 'مشروع جامعي - Group 11 · بيانات الخريطة: OpenStreetMap وOpenFreeMap وOpenMapTiles · الصور من Wikimedia Commons بتراخيصها المذكورة معها.'));
-        inner.append(about,
-            column('استكشف', [['دليل التجمعات', '/villages.html'], ['الخريطة', '/map.html'], ['مقارنة التجمعات', '/compare.html']]),
-            column('المنصة', [['عن قريتي', '/about.html'], ['كيف تعمل المراجعة', '/about.html#how'], ['ساهم بمعلومة', '/review.html#editorSection'], ['حسابي', '/review.html#accountSection']]),
-            note);
+        inner.append(intro,
+            column('استكشف', [['دليل التجمعات', '/villages.html'], ['الخريطة', '/map.html'], ['المقارنة', '/compare.html']]),
+            column('المساهمة', [['ساهم بمعلومة', '/review.html#editorSection'], ['حسابي', '/review.html#accountSection']]),
+            column('المنصة', [['عن قريتي', '/about.html'], ['آلية المراجعة', '/about.html#how']]));
         footer.append(inner);
         document.body.append(footer);
     }
@@ -669,6 +690,6 @@ window.Qaryati = (() => {
             creditUrl: 'https://commons.wikimedia.org/wiki/File:Village_of_Battir.jpg'
         };
     }
-    return {element, el:element, MISSING, missing:MISSING, governorateLabel, localityTypeLabel, historicalStatusLabel, regionLabel, populationTypeLabel, locationVerified, formatNumber, safeHttpUrl, sourceNode, sourceLink, link,
+    return {element, el:element, MISSING, missing:MISSING, governorateLabel, localityTypeLabel, historicalStatusLabel, regionLabel, populationTypeLabel, locationVerified, formatNumber, safeHttpUrl, sourceNode, sourceLink, link, applyCoverageOptions,
         fetchJson, json:fetchJson, showState, toast, favorites, favoriteButton, villageCard, localityPhoto, confirmAction, arabicValidation, auth, recent, renderRecent, attachSuggestions};
 })();

@@ -42,7 +42,7 @@ final class SharedTables {
     };}
     static final Map<String,Integer> LENGTHS=Map.ofEntries(Map.entry("name_ar",150),Map.entry("name_en",150),Map.entry("governorate",100),Map.entry("title",250),Map.entry("publisher",180),Map.entry("name",200),Map.entry("language_code",10),Map.entry("historical_district",100),Map.entry("license",100),Map.entry("item_name",150),Map.entry("facility_name",180),Map.entry("facility_type",90),Map.entry("category",80));
     static final Map<String,Set<String>> ENUMS=Map.of(
-        "locality_type",Set.of("CITY","TOWN","VILLAGE","HAMLET","OTHER"),
+        "locality_type",Set.of("CITY","TOWN","VILLAGE","HAMLET","CAMP","OTHER"),
         "historical_status",Set.of("CURRENT","HISTORICAL","DEPOPULATED","DESTROYED","UNKNOWN"),
         "name_kind",Set.of("CURRENT","FORMER","ALTERNATIVE","TRANSLITERATION"),
         "observation_type",Set.of("CENSUS","ESTIMATE","PROJECTION","UNKNOWN"),

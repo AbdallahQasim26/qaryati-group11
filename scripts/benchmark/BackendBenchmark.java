@@ -172,6 +172,35 @@ class BackendBenchmark {
                 if (load.isAlive()) load.destroyForcibly();
             }
         }
+        if (Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT to_regprocedure('qaryati_geographic_region(text,text,bigint)') IS NOT NULL", Boolean.class))) {
+            measureGeographicCoverage(size, broad);
+        }
+    }
+
+    private void measureGeographicCoverage(int size, String broad) throws Exception {
+        jdbc.update("""
+                UPDATE locality_metadata m SET geographic_region = CASE mod(v.id, 3)
+                    WHEN 0 THEN 'GAZA_STRIP' WHEN 1 THEN 'WEST_BANK' ELSE 'PALESTINE_1948' END
+                FROM villages v WHERE v.id=m.village_id AND v.name_en LIKE 'Synthetic benchmark fixture-%'
+                  AND m.geographic_region IS NULL
+                """);
+        jdbc.execute("ANALYZE locality_metadata");
+        String region = "geographicRegion=GAZA_STRIP";
+        String filtered = broad + "&" + region;
+        measure(size, "coverage-unfiltered-search-control", broad, false);
+        measure(size, "coverage-filtered-search", filtered, false);
+        measure(size, "coverage-filtered-map", "/api/v1/villages/map?limit=200&" + region, false);
+        measure(size, "coverage-aggregate", "/api/v1/villages/coverage?" + region, false);
+        capturePlan(size, "actual-api-coverage-search", filtered);
+        explain(size, "coverage-region-count-original-expression", """
+                SELECT count(*) FROM villages v LEFT JOIN locality_metadata m ON m.village_id=v.id
+                WHERE qaryati_geographic_region(v.governorate,m.geographic_region,v.id)='GAZA_STRIP'
+                """);
+        explain(size, "coverage-region-count-explicit-first", """
+                SELECT count(*) FROM villages v LEFT JOIN locality_metadata m ON m.village_id=v.id
+                WHERE COALESCE(m.geographic_region,qaryati_geographic_region(v.governorate,NULL,v.id))='GAZA_STRIP'
+                """);
     }
 
     private static boolean anchoredSearchAvailable() {

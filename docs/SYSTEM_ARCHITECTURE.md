@@ -149,17 +149,12 @@ flowchart TB
 
 `villages.id` is the internal identity. Arabic canonical name, optional English
 name and aliases are attributes; homonyms are allowed. `locality_metadata`
-separates current governorate from historical district and preserves CITY/TOWN/
-VILLAGE/HAMLET/OTHER. External identifiers have database uniqueness per provider
+separates the geographic region, current governorate and historical district. Supported types are CITY, TOWN,
+VILLAGE, HAMLET, CAMP and OTHER. External identifiers have database uniqueness per provider
 and per locality/provider. Fact proposals require exact locality IDs; adding an
 alias does not create or rename a locality. See [ADR-003](architecture/ADR-003-village-identity.md).
 
-The legacy CREATE identity contract still requires a current governorate. It
-therefore cannot yet create a newly proposed historical locality whose only
-documented administrative reference is a historical district. Existing sourced
-historical identities can retain their null governorate during UPDATE. Supporting
-that new-identity case through public contributions remains an explicit API/domain
-extension; callers must not invent a governorate to bypass the limitation.
+The identity workflow accepts a historical locality without a current governorate when a supported historical status and a documented district are provided. A reviewed version 1 import can supply an explicit geographic region and stable provider IDs. The discovery CLI has no database connection or publication authority. Its optional draft goes to the same contribution API and independent review queue as the browser wizard.
 
 Published facts have typed relational columns and source foreign keys. Typed fact
 proposal tables extend `edit_requests`; legacy identity drafts retain their

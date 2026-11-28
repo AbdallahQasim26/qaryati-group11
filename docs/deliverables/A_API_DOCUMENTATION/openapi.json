@@ -155,6 +155,7 @@
               "TOWN",
               "VILLAGE",
               "HAMLET",
+              "CAMP",
               "OTHER"
             ],
             "example": "CITY"
@@ -1081,7 +1082,7 @@
           "radiusKm": {
             "type": "number",
             "format": "double",
-            "example": 20.0
+            "example": 20
           },
           "locationAvailable": {
             "type": "boolean",
@@ -1793,6 +1794,7 @@
               "TOWN",
               "VILLAGE",
               "HAMLET",
+              "CAMP",
               "OTHER"
             ],
             "example": "VILLAGE"
@@ -3783,9 +3785,57 @@
           "historicalDistricts",
           "populationBySource"
         ]
+      },
+      "GeographicCoverage": {
+        "type": "object",
+        "required": [
+          "total",
+          "located",
+          "governorates",
+          "historicalDistricts"
+        ],
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "located": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Published records with a coordinate pair. This does not assert coordinate verification."
+          },
+          "governorates": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "historicalDistricts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       }
     },
-    "responses": {}
+    "responses": {},
+    "parameters": {
+      "GeographicRegion": {
+        "name": "geographicRegion",
+        "in": "query",
+        "description": "Geographic region. Omit to include all published localities.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "WEST_BANK",
+            "GAZA_STRIP",
+            "PALESTINE_1948",
+            ""
+          ]
+        }
+      }
+    }
   },
   "paths": {
     "/villages": {
@@ -3895,6 +3945,7 @@
                 "TOWN",
                 "VILLAGE",
                 "HAMLET",
+                "CAMP",
                 "OTHER",
                 ""
               ],
@@ -3927,6 +3978,9 @@
               "maxLength": 100,
               "example": "قضاء القدس"
             }
+          },
+          {
+            "$ref": "#/components/parameters/GeographicRegion"
           },
           {
             "name": "match",
@@ -4645,6 +4699,9 @@
         "description": "Returns lightweight locality objects for interactive map display. Includes coordinate availability flag, total and located counts, and unique governorate list.",
         "parameters": [
           {
+            "$ref": "#/components/parameters/GeographicRegion"
+          },
+          {
             "name": "name",
             "in": "query",
             "schema": {
@@ -4777,6 +4834,60 @@
         }
       }
     },
+    "/villages/coverage": {
+      "get": {
+        "tags": [
+          "Map"
+        ],
+        "summary": "Published geographic coverage",
+        "description": "Counts published localities and lists their present governorates and historical districts separately.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/GeographicRegion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published coverage derived from the database",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeographicCoverage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Unsupported geographic region",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded when rate limiting is active",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/villages/{id}/nearby": {
       "get": {
         "tags": [
@@ -4801,9 +4912,9 @@
             "schema": {
               "type": "number",
               "format": "double",
-              "default": 20.0,
+              "default": 20,
               "minimum": 0.1,
-              "maximum": 200.0
+              "maximum": 200
             }
           }
         ],

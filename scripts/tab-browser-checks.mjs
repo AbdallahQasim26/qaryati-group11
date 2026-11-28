@@ -33,6 +33,8 @@ export async function tabChecks({base,api,newPage,check,until,audit,password,adm
         await check('tabs: account shortcuts preserve drafts and history without reload',async()=>{
             await page.evaluate(()=>globalThis.tabPageMarker='account-stays-loaded');
             await openSection(page,'edit-request');await only('edit-request');
+            await page.locator('#wizardModes input[value=CREATE]').check();
+            await page.locator('#wizardNext').click();
             await page.locator('#editForm [name=nameAr]').fill('مسودة محفوظة أثناء التنقل');
             await openSection(page,'my-requests');await only('my-requests');assert.equal(new URL(page.url()).hash,'#my-requests');
             await page.goBack();await only('edit-request');assert.equal(await page.locator('#editForm [name=nameAr]').inputValue(),'مسودة محفوظة أثناء التنقل');

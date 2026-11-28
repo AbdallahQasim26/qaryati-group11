@@ -26,6 +26,16 @@ public final class VillageSpecifications {
     private VillageSpecifications() {
     }
 
+    public static Specification<Village> withGeographicRegion(String region) {
+        return (root, query, cb) -> {
+            if (region.isEmpty()) return cb.conjunction();
+            var locality = getOrCreateLocalityJoin(root);
+            var inferred = cb.function("qaryati_geographic_region", String.class,
+                    root.get("governorate"), cb.nullLiteral(String.class), root.get("id"));
+            return cb.equal(cb.coalesce(locality.<String>get("geographicRegion"), inferred), region);
+        };
+    }
+
     /** Restricts results to a pre-resolved collection of locality IDs. */
     public static Specification<Village> withIds(Collection<Long> ids) {
         return (root, query, cb) -> (ids == null || ids.isEmpty())

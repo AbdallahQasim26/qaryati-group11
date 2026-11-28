@@ -528,3 +528,24 @@ Run conditions: local Spring Boot backend connected to an isolated PostgreSQL 17
    * Endpoint latencies: `login_duration` avg `62.64 ms`, p95 `69.84 ms` (dominated by BCrypt password hashing as expected); `proposal_duration` avg `2.44 ms`, median `2.24 ms`, p95 `3.64 ms` (threshold `< 600 ms`).
 
 
+## Geographic filtering benchmark, 2026-11-28
+
+Two disposable PostgreSQL 18.1 runs used the same synthetic fixture and loopback HTTP workload, five warmups and 20 timed requests per operation. One third of the fixture was assigned to each supported geographic region. Figures are p50/p95 in milliseconds. CPU contention varied between runs, so the same-run SQL comparison is the stronger evidence for the change.
+
+| Rows | Endpoint | Initial geographic implementation | Explicit region first |
+| ---: | --- | ---: | ---: |
+| 1,000 | Broad search with region | 25.80 / 28.65 | 20.24 / 30.29 |
+| 1,000 | Filtered map, 200 results | 16.67 / 19.66 | 7.23 / 9.44 |
+| 1,000 | Coverage aggregate | 7.95 / 11.98 | 3.75 / 4.32 |
+| 10,000 | Broad search with region | 240.59 / 261.15 | 84.34 / 92.08 |
+| 10,000 | Filtered map, 200 results | 159.31 / 179.80 | 14.43 / 17.16 |
+| 10,000 | Coverage aggregate | 72.06 / 79.54 | 5.73 / 8.21 |
+
+In the optimized run, `EXPLAIN (ANALYZE, BUFFERS)` measured the same region count at 4.247 vs 0.728 ms for 1,000 rows, and 32.387 vs 4.561 ms for 10,000. Resolving the explicit column in SQL `COALESCE` before calling the legacy resolver avoids executing the fallback for every classified row. The 10,000-row unfiltered broad-search control was 56.07 / 64.45 ms in that run. No new index was needed for the measured workload. These figures describe fixtures with explicit regions; legacy rows still use the fallback. The map remains bounded and clustered. Peak process memory and bulk import throughput were not measured in this run.
+
+`k6/academic-search.js` exercised the existing concurrent search mix. The optimized run reported p50/p95 of 5.97/25.92 ms (4,435 requests) at 1,000 rows and 5.20/196.38 ms (3,834 requests) at 10,000 rows, with zero request failures. The earlier run measured 2.52/12.54 and 5.35/196.63 ms. Those scenarios do not include the new region filter and do not demonstrate an improvement for the existing search mix. Full evidence is generated locally as `target/performance-geography-optimized.json` and `target/k6-geography-optimized-*.json`.
+
+```powershell
+$env:QARYATI_BENCHMARK_K6 = (Get-Command k6).Source
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\benchmark-local.ps1 -Label geography-optimized
+```

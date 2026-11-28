@@ -70,6 +70,28 @@ class LocalityImportTests {
         assertThat(again.newLocalities()).isZero();assertThat(again.updatedRecords()).isZero();assertThat(again.skippedRecords()).isEqualTo(1);
         assertThat(List.of(count("villages"),count("sources"),count("village_names"),count("village_sources"),count("locality_external_ids"))).isEqualTo(before);
     }
+    @Test void reviewedCoverageBatchPreservesRegionsAndRejectsConflictingEvidence() {
+        var gaza = row("Q999900011", "مخيم اختبار", "Synthetic camp", "CAMP", "CURRENT", "North Gaza");
+        gaza.put("geographicRegion", "GAZA_STRIP");
+        gaza.put("externalIds", List.of(Map.of("provider", "PCBS", "value", "24559999", "source", "fixture")));
+        var historical = row("Q999900012", "تجمع تاريخي تجريبي", "Synthetic historical site", "VILLAGE", "DEPOPULATED", null);
+        historical.put("geographicRegion", "PALESTINE_1948");
+        historical.put("historicalDistrict", "Haifa");
+        byte[] batch = dataset(gaza, historical);
+
+        assertThat(importer().run(batch, false, null).newLocalities()).isEqualTo(2);
+        assertThat(apply(batch).newLocalities()).isEqualTo(2);
+        assertThat(apply(batch).skippedRecords()).isEqualTo(2);
+        assertThat(jdbc.queryForList("""
+                SELECT m.geographic_region FROM locality_metadata m JOIN villages v ON v.id=m.village_id
+                WHERE v.name_en IN ('Synthetic camp','Synthetic historical site') ORDER BY v.name_en
+                """, String.class)).containsExactly("GAZA_STRIP", "PALESTINE_1948");
+
+        gaza.put("geographicRegion", "WEST_BANK");
+        assertThat(importer().run(dataset(gaza), false, null).validationErrors()).isEqualTo(1);
+        historical.put("geographicRegion", "WEST_BANK");
+        assertThat(importer().run(dataset(historical), false, null).ambiguousMatches()).isEqualTo(1);
+    }
     @Test void rejectsDuplicateExternalIdsEvenWithDifferentNames() {
         byte[] input=dataset(row(),row("Q999900001","اختبار مختلف","Different synthetic","CITY","CURRENT","Elsewhere"));
         assertThat(importer().run(input,false,null).validationErrors()).isEqualTo(2);

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>قريتي | حسابي والمساهمات</title>
 <link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/darb.css">
+<link rel="stylesheet" href="/css/vendor/leaflet/leaflet.css"><link rel="stylesheet" href="/css/contribution-wizard.css">
 </head>
 <body class="auth-page">
 <script src="/js/site.js"></script>
@@ -12,7 +13,7 @@
  <header class="account-page-heading"><p class="eyebrow">قريتي · مساهمات المجتمع</p><h1>حسابي والمساهمات</h1></header>
  <div class="sticky-message" id="message" role="status" aria-live="polite" hidden></div>
  <p id="accessNotice" class="notice" role="alert" hidden></p>
- <nav id="accountTabs" class="account-tabs section-tabs" data-tab-list aria-label="أقسام الحساب"><a href="#account" data-tab-target="account">حسابي</a><a href="#edit-request" data-tab-target="edit-request" hidden>اقتراح تعديل</a><a href="#my-requests" data-tab-target="my-requests" hidden>طلباتي وقراراتي</a><a href="#review-queue" data-tab-target="review-queue" hidden>مراجعة الطلبات</a><a href="#permissions" data-tab-target="permissions" hidden>الصلاحيات</a></nav>
+ <nav id="accountTabs" class="account-tabs section-tabs" data-tab-list aria-label="أقسام الحساب"><a href="#account" data-tab-target="account">حسابي</a><a href="#edit-request" data-tab-target="edit-request" hidden>مساهمة جديدة</a><a href="#my-requests" data-tab-target="my-requests" hidden>مساهماتي</a><a href="#review-queue" data-tab-target="review-queue" hidden>مراجعة الطلبات</a><a href="#permissions" data-tab-target="permissions" hidden>الصلاحيات</a></nav>
  <noscript><p class="notice">فعّل JavaScript لاستخدام تسجيل الدخول وإنشاء الحساب وإدارة مساهماتك.</p></noscript>
  <div class="auth-split">
  <section class="auth-aside" aria-labelledby="authAsideTitle">
@@ -106,7 +107,7 @@
      <p id="roleDescription" class="auth-role-description"></p>
      <nav class="auth-account-links" aria-label="روابط حسابك">
       <a href="#mineSection" id="accountMineLink">طلباتي وقرارات المراجعة <span aria-hidden="true">←</span></a>
-      <a href="#editorSection" id="accountContributionLink" hidden>اقتراح تعديل <span aria-hidden="true">←</span></a>
+      <a href="#editorSection" id="accountContributionLink" hidden>مساهمة جديدة <span aria-hidden="true">←</span></a>
       <a href="#reviewSection" id="accountReviewLink" hidden>مراجعة المساهمات <span aria-hidden="true">←</span></a>
       <a href="#adminSection" id="accountAdminLink" hidden>إدارة الصلاحيات <span aria-hidden="true">←</span></a>
      </nav>
@@ -118,32 +119,67 @@
   <a class="auth-back-link" href="/villages.html">العودة إلى استكشاف القرى <span aria-hidden="true">←</span></a>
  </section>
  </div>
- <section id="editorSection" class="card" data-tab-panel="edit-request" tabindex="-1" hidden>
-  <h2>اقتراح تعديل</h2>
-  <p class="notice">لا يُنشر اقتراحك فورًا: يبقى قيد المراجعة حتى يوافق عليه مدقق. أضف فقط ما له مصدر موثوق.</p>
-  <form id="editForm">
-    <label for="contributionCategory">المعلومة المقترحة</label><select id="contributionCategory" name="category"><option value="VILLAGE">هوية التجمع وبياناته الأساسية</option><option value="POPULATION">السكان</option><option value="HISTORY">حدث تاريخي</option><option value="LANDMARK">معلم</option><option value="ALTERNATIVE_NAME">اسم بديل</option></select>
-    <label for="localityQuery">ابحث عن تجمع بالاسم أو الاسم البديل</label><input id="localityQuery" maxlength="180"><button type="button" id="findVillage" class="text-button">البحث عن تجمع</button>
-    <div class="grid"><div><label>نوع الطلب</label><select name="changeType"><option value="CREATE">إضافة تجمع جديدة</option><option value="UPDATE">تعديل تجمع موجودة</option></select></div>
-    <div><label>التجمع المراد تعديلها <span class="required">(مطلوب للتعديل)</span></label><select name="villageId" disabled><option value="">اختر تجمع…</option></select><button type="button" id="loadVillage" class="text-button" hidden>إعادة تحميل بيانات التجمع</button></div></div>
-    <fieldset id="identityFields"><legend>البيانات الأساسية</legend>
-    <button type="button" id="checkIdentity" class="text-button">التحقق من التجمعات المتشابهة قبل الإضافة</button><div id="identityCandidates" aria-live="polite"></div>
-    <div class="grid"><div><label>الاسم العربي <span class="required">(مطلوب)</span></label><input name="nameAr" required maxlength="150"></div>
-    <div><label>الاسم الإنجليزي</label><input name="nameEn" maxlength="150" dir="ltr"></div>
-    <div><label>المحافظة (بالإنجليزية) <span class="required">(مطلوب)</span></label><input name="governorate" required maxlength="100" dir="ltr" list="governorateOptions"><datalist id="governorateOptions"></datalist></div></div>
-    <label>وصف الموقع</label><textarea name="locationDescription"></textarea>
-    <label>أصل التسمية (إذا توفر مصدر موثوق)</label><textarea name="nameOrigin"></textarea>
-    <div class="grid"><div><label>خط العرض (اختياري)</label><input name="latitude" type="number" step="0.000001" min="-90" max="90" dir="ltr"></div>
-    <div><label>خط الطول (اختياري)</label><input name="longitude" type="number" step="0.000001" min="-180" max="180" dir="ltr"></div></div>
-    <p class="field-hint">تظهر التجمع على الخريطة فقط عند إدخال خطي العرض والطول معًا.</p>
-    </fieldset>
-    <fieldset id="factFields" hidden disabled><legend>تفاصيل المعلومة</legend></fieldset>
-    <div id="targetRecord" hidden><label for="targetRecordId">السجل المنشور المراد تصحيحه</label><select id="targetRecordId" name="targetRecordId" disabled><option value="">اختر سجلًا…</option></select></div>
-    <fieldset id="submissionEvidence"><legend>الدليل والمصدر (مطلوب)</legend><p class="field-hint">اذكر الرابط أو بيانات المصدر المطبوع أو رقم مصدر مسجل، واشرح علاقته بالمعلومة. المصدر الخارجي يحتاج مراجعة بشرية.</p></fieldset>
-    <button type="submit">إرسال للمراجعة</button>
+ <section id="editorSection" class="contribution-wizard" data-tab-panel="edit-request" tabindex="-1" hidden>
+  <form id="editForm" novalidate>
+   <ol class="contribution-progress" aria-label="خطوات المساهمة">
+    <li aria-current="step"><span aria-hidden="true">١</span> التجمع</li><li><span aria-hidden="true">٢</span> المعلومة</li>
+    <li><span aria-hidden="true">٣</span> المصدر</li><li><span aria-hidden="true">٤</span> المراجعة</li>
+   </ol>
+   <section class="contribution-step" data-wizard-step="1" aria-labelledby="wizardTitle1">
+    <h2 id="wizardTitle1" tabindex="-1">أي تجمع تريد المساهمة في معلوماته؟</h2>
+    <fieldset><legend>نوع المساهمة</legend><div id="wizardModes" class="contribution-choices"></div></fieldset>
+    <div id="wizardLocality">
+     <label for="localityQuery">ابحث عن تجمع</label>
+     <input id="localityQuery" maxlength="180" role="combobox" aria-autocomplete="list" aria-controls="wizardResults" aria-expanded="false" autocomplete="off" placeholder="الاسم العربي أو الإنجليزي أو الاسم البديل">
+     <ul id="wizardResults" class="contribution-results" role="listbox" aria-label="التجمعات المطابقة" hidden></ul>
+     <p id="wizardSearchStatus" class="field-hint" role="status"></p>
+     <div id="wizardSelected" class="contribution-selection" hidden></div>
+    </div>
+   </section>
+   <section class="contribution-step" data-wizard-step="2" aria-labelledby="wizardTitle2" hidden>
+    <h2 id="wizardTitle2" tabindex="-1">ما المعلومة التي تريد تعديلها؟</h2>
+    <fieldset id="wizardCategoryGroup"><legend>فئة المعلومة</legend><div id="wizardCategories" class="contribution-choices"></div></fieldset>
+    <div id="targetRecord" hidden><label for="targetRecordId">المعلومة المنشورة التي تريد تصحيحها</label><select id="targetRecordId"></select></div>
+    <div id="checkIdentityBlock" hidden>
+     <button type="button" id="checkIdentity" class="outline">تحقق من التجمعات المتشابهة</button><div id="identityCandidates" aria-live="polite"></div>
+    </div>
+    <p id="wizardRecordStatus" class="field-hint" role="status"></p>
+    <fieldset id="wizardFieldPicker" class="contribution-field-picker" hidden><legend>الحقول التي تريد تعديلها</legend><div></div></fieldset>
+    <datalist id="wizardGovernorates"></datalist>
+    <div id="wizardFields" class="contribution-fields"></div>
+    <div id="wizardMapControls" hidden>
+     <p class="field-hint">اختر نقطة على الخريطة أو أدخل الإحداثيين معًا.</p>
+     <button type="button" class="outline" id="wizardMapToggle" aria-expanded="false" aria-controls="wizardMap">اختيار الموقع على الخريطة</button>
+     <div id="wizardMap" role="region" aria-label="خريطة اختيار الموقع" hidden></div>
+     <p id="wizardMapStatus" class="field-hint" role="status" hidden></p>
+     <button type="button" class="text-button" id="wizardMapCenter" hidden>اعتماد مركز الخريطة</button>
+    </div>
+   </section>
+   <section class="contribution-step" data-wizard-step="3" aria-labelledby="wizardTitle3" hidden>
+    <h2 id="wizardTitle3" tabindex="-1">ما مصدر هذه المعلومة؟</h2>
+    <p class="contribution-intro">المصدر يساعد المراجع على التأكد من المعلومة والعثور عليها. حدّد الصفحة أو القسم الذي يدعم اقتراحك.</p>
+    <fieldset id="submissionEvidence"><legend>نوع المصدر</legend></fieldset>
+   </section>
+   <section class="contribution-step" data-wizard-step="4" aria-labelledby="wizardTitle4" hidden>
+    <h2 id="wizardTitle4" tabindex="-1">راجع مساهمتك قبل الإرسال</h2>
+    <div id="wizardSummary" class="contribution-summary"></div>
+    <p class="contribution-intro">ستبقى المساهمة قيد المراجعة حتى يراجعها مدقق مستقل. يمكنك متابعة القرار من «مساهماتي».</p>
+   </section>
+   <p id="wizardError" class="contribution-error" role="alert" tabindex="-1" hidden></p>
+   <div class="contribution-actions">
+    <button type="button" class="outline" id="wizardPrevious" hidden>السابق</button>
+    <button type="button" id="wizardNext">التالي</button>
+    <button type="submit" id="wizardSubmit" hidden>إرسال للمراجعة</button>
+   </div>
   </form>
+  <section id="wizardConfirmation" class="contribution-confirmation" aria-labelledby="wizardSuccessTitle" hidden>
+   <span aria-hidden="true" class="contribution-success-mark">✓</span>
+   <h2 id="wizardSuccessTitle" tabindex="-1">أُرسلت مساهمتك للمراجعة</h2>
+   <p id="wizardRequestReference"></p>
+   <div class="contribution-confirmation-actions"><a class="btn" href="#my-requests">عرض مساهماتي</a><button type="button" class="outline" id="wizardRestart">مساهمة أخرى</button></div>
+  </section>
  </section>
- <section id="mineSection" class="card" data-tab-panel="my-requests" tabindex="-1" hidden><h2>طلباتي وقرارات المراجعة</h2><button id="reloadMine" class="outline">تحديث طلباتي</button><div id="mineList"></div><div class="pager"><button id="minePrevious" class="secondary" disabled>السابق</button> <span id="minePage"></span> <button id="mineNext" class="secondary" disabled>التالي</button></div></section>
+ <section id="mineSection" class="card" data-tab-panel="my-requests" tabindex="-1" hidden><h2>مساهماتي</h2><button id="reloadMine" class="outline">تحديث المساهمات</button><div id="mineList"></div><div class="pager"><button id="minePrevious" class="secondary" disabled>السابق</button> <span id="minePage"></span> <button id="mineNext" class="secondary" disabled>التالي</button></div></section>
  <section id="reviewSection" class="card" data-tab-panel="review-queue" tabindex="-1" hidden><h2>مراجعة الطلبات المعلقة</h2><button id="reloadPending" class="outline">تحديث القائمة</button><div id="pendingList"></div><div class="pager"><button id="pendingPrevious" class="secondary" disabled>السابق</button> <span id="pendingPage"></span> <button id="pendingNext" class="secondary" disabled>التالي</button></div></section>
  <section id="adminSection" class="card" data-tab-panel="permissions" tabindex="-1" hidden><h2>إدارة الصلاحيات</h2>
    <p><a class="btn" href="/admin.html">فتح لوحة الإدارة الكاملة</a></p>
@@ -154,6 +190,9 @@
 <script src="/js/section-tabs.js" defer></script>
 <script src="/js/auth.js" defer></script>
 <script src="/js/contributions.js" defer></script>
+<script src="/js/vendor/leaflet/leaflet.js" defer></script>
+<script src="/js/basemap.js" defer></script>
+<script src="/js/contribution-wizard.js" defer></script>
 <script src="/js/review.js" defer></script>
 </body>
 </html>

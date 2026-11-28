@@ -1,26 +1,21 @@
 'use strict';
 // The login is an HttpOnly cookie, so this page never holds a token. `current` is what the server last confirmed.
 let current = null;
-let loadedVillageId = null;
-let loadedRevision = null;
-let loadedFactId = null;
-let loadedFactRevision = null;
-let loadedProfile = null;
 const pages = {mine: 0, pending: 0, users: 0};
 const pageSize = 10;
 const $ = id => document.getElementById(id);
 const msg = (text, kind = '') => { $('message').hidden = !text; $('message').textContent = text; $('message').className = 'sticky-message' + (kind ? ' is-' + kind : ''); };
 const roles = {VISITOR:'زائر',EDITOR:'محرر',VERIFIER:'مدقق',ADMIN:'مسؤول'};
-const statuses = {PENDING:'قيد المراجعة',APPROVED:'مقبول',REJECTED:'مرفوض'};
+const statuses = {PENDING:'قيد المراجعة',APPROVED:'معتمد',REJECTED:'مرفوض'};
 const types = {CREATE:'إضافة',UPDATE:'تعديل',ADD_FACT:'إضافة معلومة',CORRECT_FACT:'تصحيح معلومة'};
-const categories = {VILLAGE:'بيانات التجمع',POPULATION:'السكان',HISTORY:'حدث تاريخي',LANDMARK:'معلم',ALTERNATIVE_NAME:'اسم بديل'};
-const fields = {nameAr:'الاسم العربي',nameEn:'الاسم الإنجليزي',governorate:'المحافظة',latitude:'خط العرض',longitude:'خط الطول',locationDescription:'وصف الموقع',nameOrigin:'أصل التسمية'};
+const categories = {VILLAGE:'بيانات التجمع',POPULATION:'السكان',HISTORY:'حدث تاريخي',LANDMARK:'معلم',ALTERNATIVE_NAME:'اسم بديل',AGRICULTURE:'الزراعة والأنشطة',FACILITY:'المرافق والخدمات'};
+const fields = {nameAr:'الاسم العربي',nameEn:'الاسم الإنجليزي',governorate:'المحافظة',latitude:'خط العرض',longitude:'خط الطول',locationDescription:'وصف الموقع',nameOrigin:'أصل التسمية',localityType:'نوع التجمع',historicalStatus:'الحالة التاريخية',historicalDistrict:'القضاء التاريخي'};
 const node = (tag, text) => { const item = document.createElement(tag); item.textContent = text ?? ''; return item; };
 const values = form => Object.fromEntries(new FormData(form).entries());
 const date = value => value ? new Date(value).toLocaleString('ar') : '';
 const REVIEWERS = ['VERIFIER','ADMIN'];
 const EDITORS = ['VISITOR','EDITOR','VERIFIER','ADMIN'];
-const {definitions,field,evidenceFields} = QaryatiContributions;
+const {definitions,evidenceFields} = QaryatiContributions;
 const requestedVillage = /^[1-9]\d*$/.test(new URLSearchParams(location.search).get('village') ?? '') ? new URLSearchParams(location.search).get('village') : null;
 const sectionRoles = {'edit-request':EDITORS,'review-queue':REVIEWERS,permissions:['ADMIN']};
 const sectionTabs = new QaryatiSectionTabs($('main'), {
@@ -33,8 +28,10 @@ const sectionTabs = new QaryatiSectionTabs($('main'), {
     onUnavailable: revealRequestedSection
 });
 
+const wizard = QaryatiContributionWizard({api, onSubmitted() { pages.mine = 0; void loadRequests('mine'); }});
+
 for (const form of document.forms) {
-    if (['loginForm', 'registerForm'].includes(form.id)) continue;
+    if (['loginForm', 'registerForm', 'editForm'].includes(form.id)) continue;
     Qaryati.arabicValidation(form);
     for (const label of form.querySelectorAll('label')) {
         const input = label.nextElementSibling;
@@ -44,7 +41,6 @@ for (const form of document.forms) {
     }
     form.addEventListener('submit', () => { msg('جارٍ تنفيذ الطلب…'); });
 }
-for (const input of document.querySelectorAll('textarea')) input.maxLength = 10000;
 for (const option of $('roleForm').elements.role.options) option.textContent = roles[option.value];
 
 function resetSession() {
@@ -54,7 +50,7 @@ function resetSession() {
     showSections(false);
 }
 function clearAccountData() {
-    $('editForm').reset(); $('roleForm').reset(); changeCategory();
+    wizard.reset(); $('roleForm').reset();
     for (const key of Object.keys(pages)) pages[key] = 0;
     for (const id of ['mineList','pendingList','userList']) $(id).replaceChildren();
 }
@@ -80,9 +76,13 @@ async function api(path, method = 'GET', body = null) {
             'Village no longer exists':'لم تعد هذا التجمع موجودة.','Village not found':'التجمع غير موجودة.','Request not found':'الطلب غير موجود.',
             'Village changed after the request was submitted':'تغيرت بيانات التجمع بعد إرسال الطلب. ارفض الطلب مع توضيح السبب واطلب اقتراحًا محدثًا.',
             'Village changed before the proposal was submitted':'تغيرت بيانات التجمع أثناء التحرير. حمّل البيانات الحالية ثم أعد التعديل.',
-            'Cannot remove your own admin role':'لا يمكنك إزالة صلاحية المسؤول عن حسابك.'};
+            'Cannot remove your own admin role':'لا يمكنك إزالة صلاحية المسؤول عن حسابك.',
+            'An identical contribution is already pending':'هناك مساهمة مطابقة قيد المراجعة بالفعل.',
+            'Proposal does not change the village':'لم تغيّر المساهمة أيًّا من البيانات المنشورة.',
+            'Correction does not change the published fact':'لم يتغير السجل المنشور.',
+            'An identical village is already published; use its villageId':'التجمع منشور بالفعل. ابحث عنه واقترح تعديلًا على ملفه.'};
 
-        throw Error(errors[data.message] || (response.status === 400 ? 'تحقق من الحقول المطلوبة وحدود القيم المدخلة.' : response.status === 404 ? 'السجل غير موجود.' : 'تعذر تنفيذ الطلب. حاول مجددًا.'));
+        throw Error(errors[data.message] || (response.status === 400 ? 'تحقق من الحقول المطلوبة وحدود القيم المدخلة.' : response.status === 404 ? 'السجل غير موجود.' : response.status === 409 ? 'تعارض الاقتراح مع البيانات المنشورة أو مع طلب سابق. راجع المعلومة قبل إعادة الإرسال.' : 'تعذر تنفيذ الطلب. حاول مجددًا.'));
     }
     return data;
 }
@@ -100,44 +100,6 @@ function revealRequestedSection(key) {
     notice.hidden = !needs;
     if (needs) notice.textContent = Qaryati.auth.snapshot().user ? needs.denied : needs.login;
 }
-async function loadVillageChoices() {
-    const select = edit.elements.villageId;
-    const villages = await api('/api/v1/villages');
-    const chosen = select.value;
-    select.replaceChildren(select.options[0]);
-    villages.sort((a, b) => a.nameAr.localeCompare(b.nameAr, 'ar'));
-    for (const village of villages) {
-        const option = node('option', `#${village.id} — ${village.nameAr} — ${Qaryati.regionLabel(village)}`);
-        option.value = village.id; select.append(option);
-    }
-    select.value = chosen;
-    const known = [...new Set(villages.map(village => village.governorate).filter(Boolean))].sort();
-    $('governorateOptions').replaceChildren(...known.map(name => { const option = node('option'); option.value = name; return option; }));
-}
-async function loadSelectedVillage() {
-    const id = Number(edit.elements.villageId.value);
-    if (!Number.isSafeInteger(id) || id < 1) throw Error('اختر التجمع أولًا.');
-    const profile = await api(`/api/v1/villages/${id}/profile`);
-    loadedProfile=profile;
-    if (edit.elements.category.value === 'VILLAGE') for (const field of Object.keys(fields)) edit.elements[field].value = profile[field] ?? '';
-    const historical=profile.governorate==null && ['HISTORICAL','DEPOPULATED','DESTROYED'].includes(profile.historicalStatus);
-    edit.elements.governorate.required=!historical;
-    edit.elements.governorate.placeholder=historical?'لا تُنسب لهذا التجمع محافظة حالية؛ يُعرض قضاؤه التاريخي في الملف.':'';
-    loadedVillageId = id; loadedRevision = profile.revision;
-    fillTargetChoices();
-    msg(`تم تحميل بيانات ${profile.nameAr}. عدّل الحقول ثم أرسل الطلب.`);
-}
-/** A village's "suggest an edit" link opens the form on that village once the account can edit. */
-async function openRequestedVillage() {
-    if (!requestedVillage || !EDITORS.includes(current?.role)) return;
-    edit.elements.changeType.value = 'UPDATE'; changeType();
-    if (/^[1-9]\d*$/.test(requestedVillage) && ![...edit.elements.villageId.options].some(o=>o.value===requestedVillage)) {
-        const locality=await api('/api/v1/villages/'+encodeURIComponent(requestedVillage));
-        const option=node('option',locality.nameAr);option.value=requestedVillage;edit.elements.villageId.append(option);
-    }
-    edit.elements.villageId.value = requestedVillage;
-    if (edit.elements.villageId.value === requestedVillage) await loadSelectedVillage();
-}
 function showSections(navigate = true) {
     sectionTabs.refresh({focus:navigate});
 }
@@ -145,7 +107,7 @@ async function enterSession() {
     showSections();
     await loadRequests('mine');
     if (REVIEWERS.includes(current?.role)) await loadRequests('pending');
-    if (EDITORS.includes(current?.role)) { await loadVillageChoices(); await openRequestedVillage(); }
+    if (EDITORS.includes(current?.role)) await wizard.preselect(requestedVillage);
 }
 /** Follows the server's view of the session, including a logout from the header or another tab. */
 async function syncSession(user) {
@@ -170,101 +132,21 @@ async function restoreSession() {
     if (known) await syncSession(user);
     else showSections();
 }
-const edit = $('editForm');
-const submissionEvidence=evidenceFields($('submissionEvidence'),'submission');
-function fillTargetChoices() {
-    loadedFactId=null;loadedFactRevision=null;
-    const select=edit.elements.targetRecordId;select.replaceChildren(node('option','اختر سجلًا…'));select.options[0].value='';
-    const definition=definitions[edit.elements.category.value];
-    for(const record of loadedProfile?.[definition?.section] || []) {
-        if(record.nameKind==='CURRENT') continue;
-        const option=node('option',`#${record.id} — ${record.name || record.title || record.referenceYear} — ${record.populationCount ?? record.description ?? record.nameKind ?? ''}`);
-        option.value=record.id;select.append(option);
+async function showIdentityCandidates(name, container) {
+    const result = await api('/api/v1/villages/identity-candidates?' + new URLSearchParams({name}));
+    container.replaceChildren(node('p', result.candidates.length
+        ? 'تجمعات منشورة متشابهة. راجع المنطقة والمصدر قبل اعتماد تجمع جديد.'
+        : 'لم يظهر تطابق بالاسم. هذا لا يثبت أن التجمع جديد.'));
+    for (const candidate of result.candidates) {
+        const line = node('p');
+        const link = node('a', candidate.nameAr);
+        link.href = '/village.html?id=' + candidate.id;
+        line.append(link, ' — ' + Qaryati.regionLabel(candidate), ' ',
+            (candidate.externalIds || []).map(id => id.provider + ': ' + id.value).join('، '));
+        container.append(line);
     }
+    if (result.hasMore) container.append(node('p', 'توجد نتائج إضافية في دليل التجمعات.'));
 }
-function changeCategory() {
-    const category=edit.elements.category.value;const identity=category==='VILLAGE';
-    $('identityFields').hidden=!identity;$('identityFields').disabled=!identity;
-    $('factFields').hidden=identity;$('factFields').disabled=identity;
-    $('factFields').replaceChildren(node('legend','تفاصيل المعلومة'));
-    if(!identity) for(const [key,spec] of Object.entries(definitions[category].fields)) field($('factFields'),'fact',key,spec);
-    if(!identity)Qaryati.arabicValidation($('factFields'));
-    edit.elements.changeType.replaceChildren(...(identity?[['CREATE','إضافة تجمع جديد'],['UPDATE','تعديل تجمع موجود']]:[['ADD_FACT','إضافة معلومة'],['CORRECT_FACT','تصحيح سجل منشور']]).map(([value,label])=>{const option=node('option',label);option.value=value;return option;}));
-    changeType();
-}
-edit.elements.category.addEventListener('change',changeCategory);
-function changeType() {
-    loadedVillageId = null; loadedRevision = null;
-    loadedFactId=null;loadedFactRevision=null;loadedProfile=null;
-    $('identityCandidates').replaceChildren();
-    submissionEvidence.refresh();
-    edit.elements.governorate.required=true; edit.elements.governorate.placeholder='';
-    const selected = edit.elements.changeType.value !== 'CREATE';
-    edit.elements.villageId.disabled = !selected; edit.elements.villageId.required = selected;
-    const correction=edit.elements.changeType.value==='CORRECT_FACT';
-    $('targetRecord').hidden=!correction;edit.elements.targetRecordId.disabled=!correction;edit.elements.targetRecordId.required=correction;
-    $('loadVillage').hidden = !selected;
-    if(selected && edit.elements.villageId.value) busy($('loadVillage'),loadSelectedVillage);
-}
-edit.elements.changeType.addEventListener('change', () => {
-    changeType();
-    // Picks up villages published since the list was last fetched.
-    if (edit.elements.changeType.value !== 'CREATE') loadVillageChoices().catch(error => msg(error.message, 'error'));
-});
-edit.elements.villageId.addEventListener('change', () => {
-    loadedVillageId = null; loadedRevision = null;
-    if (edit.elements.villageId.value) busy($('loadVillage'), loadSelectedVillage);
-});
-$('loadVillage').addEventListener('click', event => busy(event.target, loadSelectedVillage));
-$('findVillage').addEventListener('click',event=>busy(event.target,async()=>{
-    const query=$('localityQuery').value.trim();if(!query)throw Error('أدخل اسم التجمع للبحث.');
-    const result=await api('/api/v1/villages/search?'+new URLSearchParams({name:query,size:'50',match:'CONTAINS'}));
-    const select=edit.elements.villageId;select.replaceChildren(node('option','اختر تجمع…'));select.options[0].value='';
-    for(const village of result.villages){const option=node('option',`#${village.id} — ${village.nameAr} — ${Qaryati.regionLabel(village)}`);option.value=village.id;select.append(option);}
-    loadedVillageId=null;loadedRevision=null;loadedFactId=null;loadedFactRevision=null;
-    msg(`عُثر على ${result.totalElements} تجمع. اختر المعرّف والمنطقة الصحيحين؛ يعرض الاختيار أول 50 نتيجة.`);
-}));
-edit.elements.targetRecordId.addEventListener('change',()=>busy($('loadVillage'),async()=>{
-    loadedFactId=null;loadedFactRevision=null;
-    const id=Number(edit.elements.targetRecordId.value);if(!id)return;
-    const category=edit.elements.category.value;
-    const record=await api(`/api/v1/villages/${edit.elements.villageId.value}/facts/${category}/${id}`);
-    for(const key of Object.keys(definitions[category].fields)) edit.elements[key].value=record.fact[key] ?? '';
-    loadedFactId=id;loadedFactRevision=record.baseline;
-}));
-async function showIdentityCandidates(name,container) {
-    const result=await api('/api/v1/villages/identity-candidates?'+new URLSearchParams({name}));
-    container.replaceChildren(node('p',result.candidates.length?'تجمعات منشورة متشابهة؛ راجع المعرّف والمنطقة والمصدر قبل إنشاء هوية جديدة:':'لم يظهر تطابق بالاسم. هذا لا يثبت أن التجمع جديد.'));
-    for(const candidate of result.candidates){const line=node('p',`#${candidate.id} — ${candidate.nameAr} — ${Qaryati.regionLabel(candidate)} — ${candidate.externalIds.map(id=>id.provider+': '+id.value).join('، ')} `);const link=node('a','عرض الملف');link.href='/village.html?id='+candidate.id;line.append(link);container.append(line);}
-    if(result.hasMore)container.append(node('p','توجد نتائج إضافية؛ ضيّق البحث في صفحة التجمعات.'));
-}
-$('checkIdentity').addEventListener('click',event=>busy(event.target,async()=>{
-    const name=edit.elements.nameAr.value.trim();if(!name)throw Error('أدخل الاسم العربي أولًا.');
-    await showIdentityCandidates(name,$('identityCandidates'));
-}));
-edit.addEventListener('submit', event => {
-    event.preventDefault(); busy(event.submitter, async () => {
-        const data = values(edit); const update = data.changeType === 'UPDATE';
-        const identity=data.category==='VILLAGE';
-        if (data.changeType!=='CREATE' && loadedVillageId !== Number(data.villageId)) throw Error('اختر التجمع وانتظر تحميل بياناته الحالية قبل الإرسال.');
-        const draft = Object.fromEntries(Object.keys(fields).map(key => [key, data[key]?.trim() || null]));
-        if ((draft.latitude === null) !== (draft.longitude === null)) throw Error('أدخل خطي العرض والطول معًا، أو اترك الاثنين فارغين.');
-        for (const key of ['latitude','longitude']) draft[key] = draft[key] === null ? null : Number(draft[key]);
-        const proposal={changeType:data.changeType,villageId:data.changeType==='CREATE'?null:Number(data.villageId),evidence:submissionEvidence.read()};
-        if(identity){proposal.draft=draft;proposal.baseHash=update?loadedRevision:null;}
-        else {
-            proposal.fact={category:data.category};
-            for(const [key,spec] of Object.entries(definitions[data.category].fields)){const value=data[key]?.trim();proposal.fact[key]=!value?null:spec[1]==='number'?Number(value):value;}
-            if(data.changeType==='CORRECT_FACT') {
-                if(loadedFactId!==Number(data.targetRecordId))throw Error('اختر السجل وانتظر تحميل نسخته الحالية.');
-                proposal.targetRecordId=loadedFactId;proposal.baseHash=loadedFactRevision;
-            }
-        }
-        const result = await api('/api/v1/edit-requests', 'POST', proposal);
-        edit.reset(); changeCategory(); pages.mine = 0; await loadRequests('mine');
-        msg(`تم إرسال الطلب رقم ${result.id} للمراجعة. لن ينشر قبل الموافقة، ويمكنك متابعة حالته في «طلباتي».`, 'success');
-    });
-});
 function requestSummary(request) {
     const item = node('article'); item.className = 'item';
     const badge = node('span', statuses[request.status] || request.status); badge.className = 'badge status-' + request.status;
@@ -384,5 +266,5 @@ async function loadUsers() {
 $('reloadUsers').addEventListener('click', () => { pages.users = 0; loadUsers(); });
 $('usersPrevious').addEventListener('click', () => { if (pages.users > 0) { pages.users--; loadUsers(); } });
 $('usersNext').addEventListener('click', () => { pages.users++; loadUsers(); });
-showSections(); changeType();
+showSections();
 restoreSession();

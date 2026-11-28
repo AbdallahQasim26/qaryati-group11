@@ -5,7 +5,7 @@ const INITIAL_VIEW = {center: [31.9, 35.2], zoom: 8};
 const FOCUS_ZOOM = 13;
 const PIN_SIZE = [32, 42];
 const PAGE_SIZE = 1000;
-const FILTERS = ['governorate', 'localityType', 'historicalStatus'];
+const FILTERS = ['governorate', 'localityType', 'historicalStatus', 'historicalDistrict', 'geographicRegion'];
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const mobile = matchMedia('(max-width: 760px)');
 const layout = byId('layout');
@@ -245,6 +245,19 @@ function setStatus(text = '', isError = false) {
 function resetFilters() {
     byId('search').value = '';
     for (const id of FILTERS) byId(id).value = '';
+    void mapCoverageOptions();
+}
+
+let mapCoverageRequest;
+async function mapCoverageOptions() {
+    mapCoverageRequest?.abort();
+    const request = mapCoverageRequest = new AbortController();
+    try {
+        await Qaryati.applyCoverageOptions(byId('geographicRegion').value, byId('governorate'), byId('historicalDistrict'), request.signal);
+        if (!request.signal.aborted) state.governoratesLoaded = true;
+    } catch {
+        if (!request.signal.aborted) byId('geographicRegion').title = 'تعذر تحميل خيارات المنطقة';
+    }
 }
 
 async function loadVillages() {
@@ -434,7 +447,18 @@ byId('search').addEventListener('input', () => {
     searchTimer = setTimeout(restartSearch, 250);
 });
 byId('filters').addEventListener('submit', event => { event.preventDefault(); restartSearch(); });
-for (const id of FILTERS) byId(id).addEventListener('change', restartSearch);
+for (const id of FILTERS.filter(key => key !== 'geographicRegion')) byId(id).addEventListener('change', restartSearch);
+byId('geographicRegion').addEventListener('change', () => {
+    for (const key of ['governorate','historicalDistrict']) {
+        const select = byId(key);
+        select.replaceChildren(select.options[0]);
+    }
+    void mapCoverageOptions();
+    restartSearch();
+});
+const requestedRegion = new URLSearchParams(location.search).get('geographicRegion');
+if ([...byId('geographicRegion').options].some(option => option.value === requestedRegion)) byId('geographicRegion').value = requestedRegion;
+void mapCoverageOptions();
 byId('resetFilters').addEventListener('click', () => { resetFilters(); restartSearch(); });
 byId('mapPrevious').addEventListener('click', () => { state.offset = Math.max(0, state.offset - PAGE_SIZE); void loadVillages(); });
 byId('mapNext').addEventListener('click', () => { state.offset += PAGE_SIZE; void loadVillages(); });

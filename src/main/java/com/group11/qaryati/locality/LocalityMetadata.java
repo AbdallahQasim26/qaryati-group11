@@ -14,6 +14,7 @@ public class LocalityMetadata {
     @Column(name = "locality_type") private String localityType;
     @Column(name = "historical_status") private String historicalStatus;
     @Column(name = "historical_district") private String historicalDistrict;
+    @Column(name = "geographic_region") private String geographicRegion;
     @Column(name = "verified_on") private LocalDate verifiedOn;
     @Column(name = "historical_overview") private String historicalOverview;
     @Column(name = "municipal_affiliation") private String municipalAffiliation;
@@ -25,6 +26,7 @@ public class LocalityMetadata {
     public String getLocalityType() { return localityType; }
     public String getHistoricalStatus() { return historicalStatus; }
     public String getHistoricalDistrict() { return historicalDistrict; }
+    public String getGeographicRegion() { return geographicRegion; }
     public LocalDate getVerifiedOn() { return verifiedOn; }
     public String getHistoricalOverview() { return historicalOverview; }
     public String getMunicipalAffiliation() { return municipalAffiliation; }
