@@ -16,6 +16,7 @@ import {communityChecks} from './community-browser-checks.mjs';
 import {adminChecks} from './admin-browser-checks.mjs';
 import {openSection,tabChecks} from './tab-browser-checks.mjs';
 import {academicApiChecks} from './academic-api-checks.mjs';
+import {wizardMode,wizardCategory,wizardVillage,wizardNext,wizardSubmit,wizardRestart} from './contribution-wizard-controls.mjs';
 
 const workspace = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const demoOnly = process.argv.includes('--academic-demo');
@@ -97,6 +98,7 @@ async function newPage({allowTiles = false} = {}) {
             || (phase === 'map API and network failures' && path === '/api/v1/villages/map' && response.status() === 500)
             || (['role revocation and draft clearing', 'session expiry on the server returns the page to logged out'].includes(phase) && path === '/api/v1/edit-requests/mine' && response.status() === 401)
             || (phase === 'invalid login feedback' && path === '/api/v1/auth/login' && response.status() === 401)
+            || (phase === 'wizard handles lost connection and duplicate contribution' && path === '/api/v1/edit-requests' && response.status() === 409)
             || (phase === 'page failure states and retry' && response.status() === 500)
             || (phase === 'navigation follows the role, which never grants access' && path === '/api/v1/admin/users' && response.status() === 401);
         if (!expected && !expectedAuthResponse(phase,path,response.status())) unexpectedResponses.push({phase,path,status:response.status()});
@@ -178,18 +180,20 @@ async function audit(page, path, name, ready) {
 }
 async function submit(page, name) {
     await openSection(page,'edit-request');
+    await wizardRestart(page);
+    await wizardMode(page,'CREATE');
+    await wizardNext(page,2);
     await page.locator('#editForm [name=nameAr]').fill(name);
     await page.locator('#editForm [name=nameEn]').fill('Synthetic browser fixture');
     await page.locator('#editForm [name=governorate]').fill('Test');
     await page.locator('#editForm [name=latitude]').fill('31.5');
     await page.locator('#editForm [name=longitude]').fill('35.25');
+    await wizardNext(page,3);
     await page.locator('#submission-evidence-title').fill('Synthetic browser workflow evidence');
     await page.locator('#submission-evidence-url').fill('https://example.invalid/browser-'+runId);
     await page.locator('#submission-evidence-note').fill('Synthetic isolated browser fixture; no factual claim');
-    const created = page.waitForResponse(r => r.url().endsWith('/api/v1/edit-requests') && r.request().method() === 'POST');
-    await page.locator('#editForm button[type=submit]').click();
-    const response = await created; assert.equal(response.status(), 201);
-    return (await response.json()).id;
+    await wizardNext(page,4);
+    return wizardSubmit(page);
 }
 async function review(page, id, decision) {
     await openSection(page,'review-queue');
@@ -324,6 +328,57 @@ async function runBrowserSuite() {
         assert.ok(await sitePage.locator('#how').isVisible());
         assert.equal((await sitePage.request.get(base + '/statistics.html')).status(), 401);
         assert.equal((await sitePage.request.get(base + '/js/statistics.js')).status(), 404);
+    });
+    await check('shared Arabic footer is responsive and links to existing pages and actions', async () => {
+        const page = await newPage();
+        try {
+            await page.goto(base);
+            const footer = page.getByRole('contentinfo');
+            assert.deepEqual(await footer.getByRole('heading').allTextContents(), ['استكشف', 'المساهمة', 'المنصة']);
+            assert.deepEqual(await footer.getByRole('link').evaluateAll(links =>
+                links.map(link => link.getAttribute('href'))), [
+                '/', '/villages.html', '/map.html', '/compare.html',
+                '/review.html#editorSection', '/review.html#accountSection', '/about.html', '/about.html#how'
+            ]);
+            assert.doesNotMatch(await footer.textContent(), /مشروع جامعي|University Project|Group 11|OpenStreetMap|OpenFreeMap|OpenMapTiles/i);
+
+            for (const [width, height] of [[1440, 900], [390, 844], [320, 750]]) {
+                await page.setViewportSize({width, height});
+                assert.ok(await footer.getByText('أطلس التجمعات الفلسطينية', {exact:true}).isVisible());
+                const layout = await footer.evaluate(node => {
+                    const groups = [...node.querySelectorAll('nav')].map(group => group.getBoundingClientRect().right);
+                    return {
+                        direction: getComputedStyle(node).direction,
+                        fits: node.scrollWidth <= node.clientWidth,
+                        rtlOrder: groups.every((right, index) => index === 0 || right < groups[index - 1]),
+                        touchTargets: [...node.querySelectorAll('a')].every(link => link.getBoundingClientRect().height >= 44)
+                    };
+                });
+                assert.deepEqual(layout, {direction:'rtl', fits:true, rtlOrder:true, touchTargets:true}, 'Footer at ' + width);
+                await footer.screenshot({path:join(results, 'footer-' + width + '.png')});
+            }
+            await footer.locator('.site-footer-brand').focus();
+            await page.keyboard.press('Tab');
+            assert.ok(await footer.getByRole('link', {name:'دليل التجمعات'}).evaluate(link => link.matches(':focus-visible')));
+
+            await footer.getByRole('link', {name:'آلية المراجعة'}).click();
+            await page.waitForURL('**/about.html#how');
+            assert.ok(await page.locator('#how').isVisible());
+            await footer.getByRole('link', {name:'ساهم بمعلومة'}).click();
+            await page.waitForURL('**/review.html#editorSection');
+            await until(async () => (await page.locator('#accessNotice').textContent()).includes('سجل الدخول'), 'Footer contribution sign-in');
+            await footer.getByRole('link', {name:'حسابي'}).click();
+            await page.waitForURL('**/review.html#accountSection');
+            assert.ok(await page.locator('#accountSection').isVisible());
+            await footer.getByRole('link', {name:'الخريطة', exact:true}).click();
+            await page.waitForURL('**/map.html');
+            assert.ok(await page.locator('#map .leaflet-control-attribution a', {hasText:'OpenStreetMap contributors'}).isVisible());
+            assert.doesNotMatch(await footer.textContent(), /OpenStreetMap|OpenFreeMap|OpenMapTiles/i);
+            await footer.locator('.site-footer-brand').click();
+            await page.waitForURL(base + '/');
+        } finally {
+            await page.context().close();
+        }
     });
     await check('village journey deep links and directory location verification', async () => {
         const page = await newPage();
@@ -1105,7 +1160,7 @@ async function runBrowserSuite() {
         await review(verifierPage, approved, 'APPROVED');
         assert.equal((await api('/api/v1/villages')).length, 6);
         await openSection(editorPage,'my-requests');await editorPage.locator('#reloadMine').click();
-        await until(async () => (await editorPage.locator('#mineList').textContent()).includes('مقبول'), 'Editor approval history');
+        await until(async () => (await editorPage.locator('#mineList').textContent()).includes('معتمد'), 'Editor approval history');
     });
     await check('required rejection reason and unchanged publication', async () => {
         const id = await submit(editorPage, 'تجمع اختبار مرفوضة'); await review(verifierPage, id, 'REJECTED');
@@ -1119,36 +1174,58 @@ async function runBrowserSuite() {
     });
     await check('update prefill preserves coordinates and revision', async () => {
         const villages = await api('/api/v1/villages'); const fixture = villages.find(v => v.nameAr === 'تجمع اختبار آلي أولى');
-        await editorPage.locator('#editForm [name=changeType]').selectOption('UPDATE');
-        await editorPage.locator('#editForm [name=villageId]').selectOption(String(fixture.id));
+        await wizardRestart(editorPage);
+        await wizardMode(editorPage,'CORRECT');
+        await wizardVillage(editorPage,fixture);
+        await wizardNext(editorPage,2);
         await until(async () => await editorPage.locator('#editForm [name=nameAr]').inputValue() === fixture.nameAr, 'Village prefill');
+        await wizardCategory(editorPage,'LOCATION');
         assert.equal(await editorPage.locator('#editForm [name=latitude]').inputValue(), '31.5');
         assert.equal(await editorPage.locator('#editForm [name=longitude]').inputValue(), '35.25');
+        const tiles = editorPage.waitForRequest(request => request.url().startsWith('https://tile.openstreetmap.org/'));
+        await editorPage.locator('#wizardMapToggle').click();
+        await tiles;
+        await editorPage.locator('#wizardMap .leaflet-control-attribution').waitFor();
+        await editorPage.locator('#wizardMap').click({position:{x:130,y:100}});
+        assert.notEqual(await editorPage.locator('[name=latitude]').inputValue(), '31.5');
+        assert.ok(await editorPage.locator('#wizardMap .leaflet-marker-draggable').isVisible());
+        await editorPage.setViewportSize({width:390,height:844});
+        assert.ok(await noOverflow(editorPage));
+        assert.equal(await editorPage.locator('.contribution-actions').evaluate(actions => getComputedStyle(actions).position),'static');
+        await until(() => editorPage.locator('#wizardMap').evaluate(canvas => {
+            const pin = canvas.querySelector('.leaflet-marker-draggable');
+            if (!pin?.naturalWidth) return false;
+            const area = canvas.getBoundingClientRect(), point = pin.getBoundingClientRect();
+            return point.left >= area.left && point.right <= area.right &&
+                point.top >= area.top && point.bottom <= area.bottom;
+        }), 'Selected map pin stays inside the mobile map');
+        await editorPage.locator('#wizardMap').screenshot({path:join(results,'contribution-location-mobile.png')});
+        await editorPage.setViewportSize({width:1280,height:900});
+        await editorPage.locator('[name=longitude]').fill('');
+        await editorPage.locator('#wizardNext').click();
+        assert.match(await editorPage.locator('#wizardError').textContent(), /معًا/);
+        await wizardCategory(editorPage,'BASIC');
     });
     await check('editing feedback: validation, statuses, changed fields and duplicate protection', async () => {
-        await editorPage.locator('#submission-evidence-title').fill('Synthetic correction source');
-        await editorPage.locator('#submission-evidence-url').fill('https://example.invalid/browser-'+runId);
-        await editorPage.locator('#submission-evidence-note').fill('Synthetic independent correction evidence');
         const name = editorPage.locator('#editForm [name=nameAr]');
         await name.fill('');
-        await editorPage.locator('#editForm button[type=submit]').click();
+        await editorPage.locator('#wizardNext').click();
         assert.equal(await name.evaluate(input => input.validationMessage), 'هذا الحقل مطلوب.');
         assert.equal(await editorPage.locator('#editForm [data-for=nameAr]').textContent(), 'هذا الحقل مطلوب.');
         assert.equal(await name.getAttribute('aria-invalid'), 'true');
         assert.equal(await editorPage.evaluate(() => document.activeElement.name), 'nameAr');
         await name.fill('تجمع اختبار معدلة');
-        await editorPage.locator('#editForm [name=longitude]').fill('');
-        await editorPage.locator('#editForm button[type=submit]').click();
-        await until(async () => (await editorPage.locator('#message').textContent()).includes('معًا'), 'Half a coordinate refused');
-        assert.ok((await editorPage.locator('#message').getAttribute('class')).includes('is-error'));
-        await editorPage.locator('#editForm [name=longitude]').fill('35.25');
+        await wizardNext(editorPage,3);
+        await editorPage.locator('#wizardNext').click();
+        assert.equal(await editorPage.locator('#submission-evidence-title').getAttribute('aria-invalid'),'true');
         await editorPage.locator('#submission-evidence-title').fill('Synthetic correction source');
         await editorPage.locator('#submission-evidence-url').fill('https://example.invalid/browser-'+runId);
         await editorPage.locator('#submission-evidence-note').fill('Synthetic independent correction evidence');
-        const created = editorPage.waitForResponse(r => r.url().endsWith('/api/v1/edit-requests') && r.request().method() === 'POST');
-        await editorPage.locator('#editForm button[type=submit]').click();
-        const id = (await (await created).json()).id;
-        await until(async () => (await editorPage.locator('#message').textContent()).includes('تم إرسال الطلب'), 'Submission confirmed');
+        await wizardNext(editorPage,4);
+        assert.equal(await editorPage.locator('#wizardSummary .contribution-summary-row').count(),1);
+        const id = await wizardSubmit(editorPage);
+        await editorPage.getByRole('link',{name:'عرض مساهماتي'}).click();
+        await editorPage.locator('#mineSection').waitFor();
         await until(async () => await editorPage.locator('#mineList .badge.status-PENDING').count() > 0, 'Pending badge');
         assert.ok(await editorPage.locator('#mineList .badge.status-APPROVED').count() > 0);
         assert.ok(await editorPage.locator('#mineList .badge.status-REJECTED').count() > 0);
@@ -1175,14 +1252,15 @@ async function runBrowserSuite() {
         await editorPage.goto(base + '/village.html?id=1');
         await editorPage.getByRole('link', {name:'اقترح تعديلًا'}).click();
         const requested = await api('/api/v1/villages/1');
+        await editorPage.locator('#wizardSelected strong').filter({hasText:requested.nameAr}).waitFor();
+        await wizardNext(editorPage,2);
         await until(async () => await editorPage.locator('#editForm [name=nameAr]').inputValue() === requested.nameAr, 'Requested village loaded');
-        assert.equal(await editorPage.locator('#editForm [name=villageId]').inputValue(), '1');
         assert.equal(await editorPage.locator('#accessNotice').isVisible(), false);
     });
     await check('role revocation and draft clearing', async () => {
         await openSection(editorPage,'my-requests');await setRole(adminPage, editor.id, 'VISITOR'); await editorPage.locator('#reloadMine').click();
         await editorPage.locator('#loginForm').waitFor({state:'visible'});
-        assert.equal(await editorPage.locator('#editForm [name=nameAr]').inputValue(), '');
+        assert.equal(await editorPage.locator('#editForm [name=nameAr]').count(), 0);
         assert.equal(await editorPage.locator('#editorSection').isVisible(), false);
     });
     await check('a failed logout says so, and a real one ends the session everywhere', async () => {
@@ -1239,6 +1317,7 @@ async function runBrowserSuite() {
         const reviewer = await newPage();
         await login(reviewer, adminEmail);
         await audit(reviewer, '/review.html#reviewSection', 'review-admin', () => reviewer.locator('#reviewSection').waitFor({state:'visible'}));
+        await audit(reviewer, '/review.html#edit-request', 'contribution', () => reviewer.locator('#wizardTitle1').waitFor());
         await reviewer.context().close();
         assert.deepEqual(accessibilityProblems, []);
     });

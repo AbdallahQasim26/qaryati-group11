@@ -624,22 +624,34 @@ window.Qaryati = (() => {
     function buildFooter() {
         const footer = element('footer', '', 'site-footer');
         const inner = element('div', '', 'site-footer-inner');
-        const about = element('div');
-        about.append(element('strong', 'قريتي'), element('p', 'درب القرية: منصة معرفية عن التجمعات الفلسطينية، كل معلومة فيها تُراجع قبل نشرها وتُعرض مع مصدرها.'));
+        const intro = element('div', '', 'site-footer-intro');
+        const brand = element('a', '', 'brand site-footer-brand');
+        brand.href = '/';
+        const mark = element('span', '', 'brand-mark');
+        mark.setAttribute('aria-hidden', 'true');
+        const wordmark = element('span', 'قريتي', 'brand-wordmark');
+        wordmark.append(element('small', 'أطلس التجمعات الفلسطينية'));
+        brand.append(mark, wordmark);
+        intro.append(brand, element('p', 'تعرّف إلى تاريخ التجمعات الفلسطينية وتراثها، وتتبّع مصادر المعلومات عن كل مكان.'));
+
         const column = (title, links) => {
-            const block = element('nav');
+            const block = element('nav', '', 'site-footer-nav');
             block.setAttribute('aria-label', title);
             const list = element('ul');
-            for (const [text, href] of links) { const row = element('li'); const anchor = element('a', text); anchor.href = href; row.append(anchor); list.append(row); }
+            for (const [text, href] of links) {
+                const item = element('li');
+                const anchor = element('a', text);
+                anchor.href = href;
+                item.append(anchor);
+                list.append(item);
+            }
             block.append(element('h2', title), list);
             return block;
         };
-        const note = element('div', '', 'footer-note');
-        note.append(element('p', 'مشروع جامعي - Group 11 · بيانات الخريطة: OpenStreetMap وOpenFreeMap وOpenMapTiles · الصور من Wikimedia Commons بتراخيصها المذكورة معها.'));
-        inner.append(about,
-            column('استكشف', [['دليل التجمعات', '/villages.html'], ['الخريطة', '/map.html'], ['مقارنة التجمعات', '/compare.html']]),
-            column('المنصة', [['عن قريتي', '/about.html'], ['كيف تعمل المراجعة', '/about.html#how'], ['ساهم بمعلومة', '/review.html#editorSection'], ['حسابي', '/review.html#accountSection']]),
-            note);
+        inner.append(intro,
+            column('استكشف', [['دليل التجمعات', '/villages.html'], ['الخريطة', '/map.html'], ['المقارنة', '/compare.html']]),
+            column('المساهمة', [['ساهم بمعلومة', '/review.html#editorSection'], ['حسابي', '/review.html#accountSection']]),
+            column('المنصة', [['عن قريتي', '/about.html'], ['آلية المراجعة', '/about.html#how']]));
         footer.append(inner);
         document.body.append(footer);
     }
