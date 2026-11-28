@@ -635,7 +635,7 @@ window.Qaryati = (() => {
     }
     function buildFooter() {
         const footer = element('footer', '', 'site-footer');
-        const inner = element('div', '', 'site-footer-inner');
+        const inner = element('div', '', 'site-footer-inner container');
         const intro = element('div', '', 'site-footer-intro');
         const brand = element('a', '', 'brand site-footer-brand');
         brand.href = '/';
@@ -644,7 +644,7 @@ window.Qaryati = (() => {
         const wordmark = element('span', 'قريتي', 'brand-wordmark');
         wordmark.append(element('small', 'أطلس التجمعات الفلسطينية'));
         brand.append(mark, wordmark);
-        intro.append(brand, element('p', 'تعرّف إلى تاريخ التجمعات الفلسطينية وتراثها، وتتبّع مصادر المعلومات عن كل مكان.'));
+        intro.append(brand, element('p', 'نوثّق التجمعات الفلسطينية وتاريخها وتراثها، بمعلومات مسندة ومساهمات المجتمع.'));
 
         const column = (title, links) => {
             const block = element('nav', '', 'site-footer-nav');
