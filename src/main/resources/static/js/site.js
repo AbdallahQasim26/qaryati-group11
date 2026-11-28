@@ -23,6 +23,8 @@ window.Qaryati = (() => {
     const historicalStatusLabel = status => ({CURRENT:'تجمع معاصر',HISTORICAL:'تاريخي',DEPOPULATED:'مهجّر',DESTROYED:'مدمّر',UNKNOWN:'الحالة غير موثقة'}[status] || 'الحالة غير موثقة');
     const regionLabel = locality => locality.governorate ? 'محافظة ' + governorateLabel(locality.governorate)
         : locality.historicalDistrict ? 'قضاء تاريخي: ' + governorateLabel(locality.historicalDistrict) : 'المنطقة غير موثقة';
+    const geographicRegionLabel = region => ({WEST_BANK:'الضفة الغربية', GAZA_STRIP:'قطاع غزة',
+        PALESTINE_1948:'أراضي 1948'}[region] || '');
     const populationTypeLabel = type => ({CENSUS:'تعداد',ESTIMATE:'تقدير',PROJECTION:'إسقاط سكاني'}[type] || 'طريقة العد غير مصنفة');
     // V8 APIs had no verified flag. Only V7's five documented OSM citations get this
     // compatibility treatment; an explicit false from V9 always remains unverified.
@@ -797,7 +799,7 @@ window.Qaryati = (() => {
             target.prepend(figure);
         });
     }
-    return {element, el:element, MISSING, missing:MISSING, governorateLabel, localityTypeLabel, historicalStatusLabel, regionLabel, populationTypeLabel, locationVerified, formatNumber, safeHttpUrl, sourceNode, sourceLink, link, applyCoverageOptions,
+    return {element, el:element, MISSING, missing:MISSING, governorateLabel, geographicRegionLabel, localityTypeLabel, historicalStatusLabel, regionLabel, populationTypeLabel, locationVerified, formatNumber, safeHttpUrl, sourceNode, sourceLink, link, applyCoverageOptions,
         fetchJson, json:fetchJson, showState, toast, favorites, favoriteButton, villageCard, localityPhoto,
         renderLocalityPhoto, loadLocalityCover, loadLocalityPhotos, appendLocalityCover, confirmAction, arabicValidation, auth, recent, renderRecent, attachSuggestions};
 })();

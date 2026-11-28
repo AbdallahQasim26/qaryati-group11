@@ -72,7 +72,7 @@ export async function localityChecks({base,api,newPage,check,until,audit,workspa
         assert.equal(await page.locator('#boundarySource').isVisible(),false);
         await page.setViewportSize({width: 360, height: 780});
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth));
-        for (const id of ['search', 'geographicRegion', 'governorate', 'mapLayer']) {
+        for (const id of ['search', 'geographicRegion', 'governorate', 'mapLegend']) {
             const box = await page.locator('#' + id).boundingBox();
             assert.ok(box && box.x >= 0 && box.x + box.width <= 360, id + ' fits at phone width');
         }
@@ -195,6 +195,27 @@ export async function localityChecks({base,api,newPage,check,until,audit,workspa
         await page.locator('#favorites a[href="/village.html?id='+gaza.id+'"]').first().waitFor();
         await page.goto(base+'/compare.html?a='+gaza.id+'&b='+haifa.id);
         await page.locator('#comparison table').waitFor();
+        await page.locator('#resetCompare').click();
+        const first = page.locator('#firstVillage');
+        await first.press('ArrowDown');
+        await page.locator('#firstOptions [role=option]').first().waitFor();
+        for (let pageNumber = 1; pageNumber <= 5; pageNumber++) {
+            await page.locator('[data-picker="first"] [data-more]').click();
+            await until(async () => await page.locator('#firstOptions [role=option]').count() === (pageNumber + 1) * 12,
+                'Server page ' + pageNumber + ' appended');
+        }
+        const late = (await api('/api/v1/villages/search?size=12&page=5')).villages[0];
+        await page.locator('#firstOptions-' + late.id).click();
+        assert.ok((await page.locator('[data-picker="first"] [data-selected]').textContent()).includes(late.nameAr));
+        const second = page.locator('#secondVillage');
+        await second.fill('النصيرات');
+        const similarlyNamed = page.locator('#secondOptions [role=option]', {hasText:'النصيرات'});
+        await until(async () => await similarlyNamed.count() >= 2, 'Similarly named camp and locality');
+        const labels = await similarlyNamed.allTextContents();
+        assert.ok(labels.some(label => label.includes('مخيم') && label.includes('قطاع غزة')));
+        assert.ok(labels.some(label => !label.includes('مخيم') && label.includes('قطاع غزة')));
+        await second.fill('Gaza City');
+        await page.locator('#secondOptions-' + gaza.id).waitFor();
         await page.goto(base+'/villages.html?geographicRegion=PALESTINE_1948&historicalDistrict=Tiberias&historicalStatus=DEPOPULATED');
         await until(async () => await page.locator('.village-card').count()===2, 'Tiberias historical district results');
     });

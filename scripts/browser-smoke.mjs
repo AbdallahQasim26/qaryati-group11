@@ -99,7 +99,7 @@ async function newPage({allowTiles = false} = {}) {
             || (['role revocation and draft clearing', 'session expiry on the server returns the page to logged out'].includes(phase) && path === '/api/v1/edit-requests/mine' && response.status() === 401)
             || (phase === 'invalid login feedback' && path === '/api/v1/auth/login' && response.status() === 401)
             || (phase === 'wizard handles lost connection and duplicate contribution' && path === '/api/v1/edit-requests' && response.status() === 409)
-            || (phase === 'page failure states and retry' && response.status() === 500)
+            || (['page failure states and retry', 'comparison retries failed searches and discards delayed responses'].includes(phase) && response.status() === 500)
             || (phase === 'navigation follows the role, which never grants access' && path === '/api/v1/admin/users' && response.status() === 401);
         if (!expected && !expectedAuthResponse(phase,path,response.status())) unexpectedResponses.push({phase,path,status:response.status()});
     });
@@ -372,7 +372,7 @@ async function runBrowserSuite() {
             assert.ok(await page.locator('#accountSection').isVisible());
             await footer.getByRole('link', {name:'الخريطة', exact:true}).click();
             await page.waitForURL('**/map.html');
-            assert.ok(await page.locator('#map .leaflet-control-attribution a', {hasText:'OpenStreetMap contributors'}).isVisible());
+            await page.locator('#map .leaflet-control-attribution a', {hasText:'OpenStreetMap'}).waitFor();
             assert.doesNotMatch(await footer.textContent(), /OpenStreetMap|OpenFreeMap|OpenMapTiles/i);
             await footer.locator('.site-footer-brand').click();
             await page.waitForURL(base + '/');
@@ -418,7 +418,7 @@ async function runBrowserSuite() {
         await until(async () => (await sitePage.locator('#detailName').textContent()) === 'بتير', 'Card opens map');
         await sitePage.locator('#detailProfile').click();
         await sitePage.getByRole('link', {name:'قارن مع تجمع آخر'}).click();
-        await until(async () => (await sitePage.locator('#firstVillage option:checked').textContent()).includes('بتير'), 'Profile opens comparison');
+        await sitePage.locator('[data-picker="first"] [data-selected]', {hasText:'بتير'}).waitFor();
     });
     await check('page failure states and retry', async () => {
         const failing = '**/api/v1/villages/search*';
@@ -440,15 +440,28 @@ async function runBrowserSuite() {
         const villages = await api('/api/v1/villages');
         const id = name => String(villages.find(village => village.nameEn === name).id);
         await sitePage.goto(base + '/compare.html');
-        await sitePage.locator('#firstVillage option').nth(5).waitFor({state:'attached'});
-        await sitePage.locator('#compareNow').click();
-        assert.ok((await sitePage.locator('#message').textContent()).includes('اختر تجمعين'));
-        await sitePage.locator('#firstVillage').selectOption(id('Battir'));
-        assert.equal(await sitePage.locator(`#secondVillage option[value="${id('Battir')}"]`).isDisabled(), true);
+        assert.ok(await sitePage.locator('#compareNow').isDisabled());
+        await sitePage.locator('#firstVillage').fill('Battir');
+        await sitePage.locator('#firstOptions-' + id('Battir')).waitFor();
+        await sitePage.locator('#firstVillage').press('ArrowDown');
+        assert.equal(await sitePage.locator('#firstVillage').getAttribute('aria-activedescendant'), 'firstOptions-' + id('Battir'));
+        await sitePage.locator('#firstVillage').press('Enter');
+        await sitePage.locator('#secondVillage').fill('بتير');
+        const duplicate = sitePage.locator('#secondOptions-' + id('Battir'));
+        await duplicate.waitFor();
+        assert.equal(await duplicate.getAttribute('aria-disabled'), 'true');
+        await sitePage.locator('#secondVillage').press('ArrowDown');
+        await sitePage.locator('#secondVillage').press('Enter');
+        await sitePage.getByText('هذا التجمع مختار في البطاقة الأخرى.', {exact:false}).waitFor();
+        assert.ok(await sitePage.locator('#compareNow').isDisabled());
+        await sitePage.locator('#secondVillage').press('Escape');
+        assert.equal(await sitePage.locator('#secondVillage').getAttribute('aria-expanded'), 'false');
         await sitePage.goto(base + `/compare.html?a=${id('Battir')}&b=${id('Battir')}`);
         await until(async () => (await sitePage.locator('#message').textContent()).includes('لا يمكن مقارنة التجمع بنفسه'), 'Self comparison refused');
         assert.equal(await sitePage.locator('#comparison').isVisible(), false, 'Comparison results should be hidden');
-        await sitePage.locator('#secondVillage').selectOption(id('Burqin')); await sitePage.locator('#compareNow').click();
+        await sitePage.locator('#secondVillage').fill('برقين');
+        await sitePage.locator('#secondOptions-' + id('Burqin')).click();
+        await sitePage.locator('#compareNow').click();
         await sitePage.locator('.compare-table').waitFor();
         const text = await sitePage.locator('.compare-table').textContent();
         for (const expected of ['بتير','Battir','برقين','Burqin','بيت لحم','جنين','31.725431','OpenStreetMap','لا تتوفر معلومات موثقة']) assert.ok(text.includes(expected), 'Missing from comparison: ' + expected);
@@ -456,11 +469,19 @@ async function runBrowserSuite() {
         assert.equal(await sitePage.locator('.compare-table thead a[href^="/village.html?id="]').count(), 2);
         assert.ok(sitePage.url().includes('second=' + id('Burqin')));
         assert.ok(text.includes('4,696') && text.includes('7,126') && text.includes('2017'), 'Documented population missing');
-        assert.equal(await sitePage.locator('#yearNote').isVisible(), false, 'Both latest records are from 2017');
+        assert.match(await sitePage.locator('#yearNote').textContent(), /نطاق السكان/);
+        assert.doesNotMatch(await sitePage.locator('#yearNote').textContent(), /لا تصح مقارنتهما مباشرة/);
         await sitePage.setViewportSize({width:375,height:812}); assert.ok(await noOverflow(sitePage));
         await sitePage.screenshot({path:join(results,'compare-mobile.png'),fullPage:true});
         await sitePage.setViewportSize({width:1280,height:900});
         await sitePage.screenshot({path:join(results,'compare-desktop.png'),fullPage:true});
+        await sitePage.locator('#swapCompare').click();
+        await until(() => Promise.resolve(new URL(sitePage.url()).searchParams.get('first') === id('Burqin')), 'Swap order updated');
+        await sitePage.locator('[data-picker="first"] [data-selected]', {hasText:'برقين'}).waitFor();
+        await sitePage.locator('[data-picker="second"] [data-selected]').getByRole('button', {name:'تغيير التجمع'}).click();
+        await sitePage.locator('#secondVillage').fill('Sebastia');
+        await sitePage.locator('#secondOptions-' + id('Sebastia')).click();
+        await sitePage.locator('[data-picker="first"] [data-selected]', {hasText:'برقين'}).waitFor();
         await sitePage.locator('#resetCompare').click();
         assert.equal(await sitePage.locator('#comparison').isVisible(), false, 'Comparison results should be hidden');
         assert.equal(await sitePage.locator('#firstVillage').inputValue(), '');
@@ -468,17 +489,52 @@ async function runBrowserSuite() {
     });
     await check('comparison warns when population years differ', async () => {
         const first = await api('/api/v1/villages/1/profile'), second = await api('/api/v1/villages/2/profile');
-        const record = (year, count) => ({id:year,populationCount:count,referenceYear:year,sourceTitle:'مصدر اختباري',sourceUrl:'javascript:alert(1)',notes:null});
-        first.population = [record(2017, 1000), record(1997, 800)]; second.population = [record(2007, 900)];
+        const record = (year, count, observationType) => ({id:year,populationCount:count,referenceYear:year,sourceTitle:'مصدر اختباري',sourceUrl:'javascript:alert(1)',notes:null,observationType});
+        first.population = [record(2017, 1000, 'CENSUS'), record(1997, 800, 'CENSUS')]; second.population = [record(2007, 900, 'ESTIMATE')];
         await sitePage.route('**/api/v1/villages/1/profile', route => route.fulfill({json:first}));
         await sitePage.route('**/api/v1/villages/2/profile', route => route.fulfill({json:second}));
         await sitePage.goto(base + '/compare.html?a=1&b=2');
         await sitePage.locator('.compare-table').waitFor();
         const note = await sitePage.locator('#yearNote').textContent();
         assert.ok(note.includes('2017') && note.includes('2007') && !note.includes('1997'));
+        assert.match(note, /طريقة العد مختلفة/);
+        assert.match(note, /نطاق السكان/);
         assert.ok((await sitePage.locator('.compare-table').textContent()).includes('1,000'));
         assert.equal(await sitePage.locator('a[href^="javascript:"]').count(), 0);
         await sitePage.unroute('**/api/v1/villages/1/profile'); await sitePage.unroute('**/api/v1/villages/2/profile');
+    });
+    await check('comparison retries failed searches and discards delayed responses', async () => {
+        const pattern = '**/api/v1/villages/search?*';
+        const seen = [];
+        let fail = true;
+        await sitePage.route(pattern, async route => {
+            const name = new URL(route.request().url()).searchParams.get('name');
+            seen.push(name);
+            if (name === 'Battir' && fail) return route.fulfill({status:500,json:{}});
+            if (name === 'Battir') await pause(600);
+            try { await route.continue(); } catch { /* The delayed search can be aborted. */ }
+        });
+        try {
+            await sitePage.goto(base + '/compare.html');
+            const input = sitePage.locator('#firstVillage');
+            await input.fill('Battir');
+            const retry = sitePage.locator('[data-picker="first"] [data-retry]');
+            await retry.waitFor();
+            fail = false;
+            await retry.click();
+            await until(() => Promise.resolve(seen.filter(name => name === 'Battir').length === 2), 'Retry request');
+            await input.fill('Sebastia');
+            await sitePage.locator('#firstOptions [role=option]', {hasText:'سبسطية'}).waitFor();
+            await pause(650);
+            assert.doesNotMatch(await sitePage.locator('#firstOptions').textContent(), /بتير/);
+            await sitePage.locator('#resetCompare').click();
+            assert.equal(await input.inputValue(), '');
+            assert.ok(await sitePage.locator('#comparison').isHidden());
+            await sitePage.locator('#quickPairs button').first().click();
+            assert.ok(await sitePage.locator('#compareNow').isEnabled());
+            await sitePage.locator('#compareNow').click();
+            await sitePage.locator('#comparison table').waitFor();
+        } finally { await sitePage.unroute(pattern); }
     });
     await check('favorites persist, stay validated and survive bad storage', async () => {
         const page = await newPage();
@@ -740,14 +796,46 @@ async function runBrowserSuite() {
         assert.deepEqual(await mapPage.locator('#map').boundingBox(), frame);
     });
     await check('map stays usable when tiles are blocked', async () => {
-        await until(() => mapPage.locator('#tileNotice').isVisible(), 'Missing tile failure notice');
+        await mapPage.locator('#retryTiles').waitFor();
         assert.equal(await count(), 5);
+        assert.equal(await mapPage.locator('#mapLayer').count(), 0);
+        const retry = mapPage.waitForRequest(request => request.url().startsWith('https://tiles.openfreemap.org/styles/liberty'));
         await mapPage.locator('#retryTiles').click();
-        await until(() => mapPage.locator('#tileNotice').isVisible(), 'Failure remains explicit after retry');
-        await mapPage.locator('#mapLayer').selectOption('arabic');
-        await until(() => mapPage.locator('#tileNotice').isVisible(), 'Unavailable vector style reports failure');
-        await mapPage.locator('#mapLayer').selectOption('streets');
-        await until(() => mapPage.locator('#tileNotice').isVisible(), 'Street tiles can be selected again');
+        await retry;
+        await mapPage.locator('#retryTiles').waitFor();
+        assert.match(await mapPage.locator('#tileMessage').textContent(), /تعذّر.*الخريطة العربية/);
+        assert.equal(await mapPage.locator('img.leaflet-tile').count(), 0);
+        assert.equal(await count(), 5);
+    });
+    await check('map legend matches public statuses and a mixed cluster', async () => {
+        const body = await api('/api/v1/villages/map');
+        const [a, b, c] = body.villages;
+        const point = {latitude:a.latitude, longitude:a.longitude};
+        const villages = [
+            {...a, ...point, verifiedOn:'2026-11-28', historicalStatus:'CURRENT'},
+            {...b, ...point, verifiedOn:'2026-11-28', historicalStatus:'DEPOPULATED'},
+            {...c, ...point, verifiedOn:null, historicalStatus:'CURRENT'}
+        ];
+        const pattern = '**/api/v1/villages/map?*';
+        await mapPage.route(pattern, route => route.fulfill({json:{...body, villages, total:3, locatedCount:3}}));
+        try {
+            await mapPage.goto(base + '/map.html');
+            const mixed = mapPage.locator('.mixed-cluster');
+            await mixed.waitFor();
+            assert.equal(await mixed.textContent(), '3');
+            for (const key of ['verified','historic','location']) {
+                assert.match(await mixed.getAttribute('style'), new RegExp('--pin-' + key));
+                assert.ok(await mapPage.locator('#mapLegend .map-tone-' + key).isVisible());
+                assert.equal(await mapPage.locator('#villageList .map-tone-' + key).count(), 1);
+            }
+            assert.doesNotMatch(await mapPage.locator('#mapLegend').textContent(), /قيد المراجعة/);
+            await mapPage.locator('#villageList [data-id="' + b.id + '"]').click();
+            assert.ok(await mapPage.locator('.is-selected.map-tone-historic').isVisible());
+            assert.match(await mapPage.locator('#detailIdentity').textContent(), /هوية موثّقة/);
+            assert.match(await mapPage.locator('#detailHistorical').textContent(), /مهجّر/);
+            assert.match(await mapPage.locator('#detailVerified').textContent(), /موقع موثّق/);
+        } finally { await mapPage.unroute(pattern); await mapPage.goto(base + '/map.html'); }
+        await until(async () => await count() === 5, 'Original markers restored');
     });
     await check('pins open a floating record and fit the sourced boundary', async () => {
         const oldZoom = await mapPage.evaluate(() => map.getZoom());
@@ -928,61 +1016,57 @@ async function runBrowserSuite() {
         await assertSelectionVisible(mapPage, true);
     });
     // Keep live provider checks occasional. The default suite exercises the offline fallback.
-    if (process.env.QARYATI_BROWSER_REAL_TILES === '1') await check('real tiles and PCBS boundaries render on desktop and mobile; village mini-map keeps OpenStreetMap', async () => {
+    if (process.env.QARYATI_BROWSER_REAL_TILES === '1') await check('Arabic vector tiles and PCBS boundaries render on desktop and mobile', async () => {
         const page = await newPage({allowTiles:true});
         try {
             await page.setViewportSize({width:1440,height:900});
-            const osmRequest = page.waitForRequest(request => request.url().startsWith('https://tile.openstreetmap.org/'));
+            const requested = page.waitForRequest(request => request.url() === 'https://tiles.openfreemap.org/styles/liberty');
             await page.goto(base + '/map.html');
-            const requested = await osmRequest;
-            assert.ok((await requested.headerValue('referer'))?.startsWith(base));
-            const rasterReady = async (root, hostname) => {
-                await until(() => page.locator(root + ' img.leaflet-tile-loaded').evaluateAll((tiles, host) =>
-                    tiles.some(tile => new URL(tile.src).hostname === host && tile.complete && tile.naturalWidth >= 256), hostname), 'Decoded tiles from ' + hostname);
-            };
-            await rasterReady('#map', 'tile.openstreetmap.org');
+            assert.ok((await (await requested).headerValue('referer'))?.startsWith(base));
+            const mapReady = () => until(() => page.evaluate(() => {
+                const style = arabicBase.layer?.getMaplibreMap();
+                return style?.isStyleLoaded() && style.areTilesLoaded();
+            }), 'Arabic vector tiles did not load');
+            await mapReady();
             const credit = page.locator('#map .leaflet-control-attribution');
-            assert.match(await credit.textContent(), /OpenStreetMap contributors/);
+            for (const name of ['OpenFreeMap', 'OpenMapTiles', 'OpenStreetMap']) assert.match(await credit.textContent(), new RegExp(name));
             assert.ok(await credit.isVisible());
-            await pause(300);
-            await page.screenshot({path:join(results,'map-streets-desktop.png')});
-            await page.locator('#mapLayer').selectOption('terrain');
-            await rasterReady('#map', 'tile.openmaps.fr');
-            assert.match(await credit.textContent(), /OpenTopoMap/);
-            await page.locator('#mapLayer').selectOption('satellite');
-            await rasterReady('#map', 'gibs.earthdata.nasa.gov');
-            assert.match(await credit.textContent(), /NASA/);
-            await page.locator('#mapLayer').selectOption('streets');
+            assert.equal(await page.locator('#mapLayer, img.leaflet-tile').count(), 0);
             await page.locator('#villageList .village-item', {hasText:'بتير'}).click();
             await page.locator('#boundarySource').waitFor();
             await assertSelectionVisible(page, true);
-            await rasterReady('#map', 'tile.openstreetmap.org');
-            await pause(300);
+            await mapReady();
             await page.screenshot({path:join(results,'map-boundary-desktop.png')});
             await page.setViewportSize({width:390,height:844});
-            await rasterReady('#map', 'tile.openstreetmap.org');
+            await mapReady();
             await assertSelectionVisible(page, true);
             assert.ok(await noOverflow(page));
             const mobileCredit = await credit.boundingBox();
             const mobileCard = await page.locator('#details').boundingBox();
             assert.ok(mobileCredit.y + mobileCredit.height <= mobileCard.y, 'Attribution stays clear of the bottom sheet');
             await page.screenshot({path:join(results,'map-boundary-mobile.png'),fullPage:true});
+            const miniStyle = page.waitForResponse(response => response.url() === 'https://tiles.openfreemap.org/styles/liberty');
             await page.goto(base + '/village.html?id=' + battir.id + '#chapter-geography');
-            await rasterReady('#miniMap', 'tile.openstreetmap.org');
-            assert.match(await page.locator('#miniMap .leaflet-control-attribution').textContent(), /OpenStreetMap contributors/);
+            await page.locator('#miniMap').scrollIntoViewIfNeeded();
+            assert.equal((await miniStyle).status(), 200);
+            await page.locator('#miniMap canvas.maplibregl-canvas').waitFor();
+            await until(async () => (await page.locator('#miniMapNote').textContent()).includes('النقطة مركز التجمع'), 'Mini-map vector load');
+            assert.match(await page.locator('#miniMap .leaflet-control-attribution').textContent(), /OpenFreeMap.*OpenMapTiles.*OpenStreetMap/);
             await page.locator('#miniMap .leaflet-control-zoom-in').click();
-            await rasterReady('#miniMap', 'tile.openstreetmap.org');
+            assert.equal(await page.locator('#miniMap img.leaflet-tile').count(), 0);
             await page.locator('#chapter-geography').screenshot({path:join(results,'village-location-mobile.png')});
         } finally { await page.context().close(); }
     });
+
+
     if (process.env.QARYATI_BROWSER_REAL_TILES === '1') await check('real base map shows Arabic labels and no Hebrew', async () => {
         const tilePage = await newPage({allowTiles:true});
         const baseMapReady = () => until(() => tilePage.evaluate(() => {
-            const baseMap = typeof baseLayer !== 'undefined' && baseLayer?.getMaplibreMap();
+            const baseMap = arabicBase.layer?.getMaplibreMap();
             return Boolean(baseMap) && baseMap.isStyleLoaded() && baseMap.areTilesLoaded();
         }), 'Base map did not finish loading');
         const labels = () => tilePage.evaluate(() => {
-            const baseMap = baseLayer.getMaplibreMap();
+            const baseMap = arabicBase.layer.getMaplibreMap();
             const textLayers = baseMap.getStyle().layers.filter(layer => layer.layout?.['text-field']);
             const nameLayers = textLayers.filter(layer => JSON.stringify(layer.layout['text-field']).includes('name:ar')).map(layer => layer.id);
             const shown = baseMap.queryRenderedFeatures({layers:nameLayers});
@@ -998,7 +1082,6 @@ async function runBrowserSuite() {
             assert.equal(state, 'none');
         };
         await tilePage.goto(base + '/map.html');
-        await tilePage.locator('#mapLayer').selectOption('arabic');
         await until(async () => await localityCount(tilePage) === 5, 'Markers with real tiles');
         await baseMapReady(); await pause(1500);
         await tilePage.screenshot({path:join(results,'map-desktop.png')});
@@ -1037,7 +1120,7 @@ async function runBrowserSuite() {
         const placesAt = async (latitude, longitude, zoom) => {
             await tilePage.evaluate(([lat, lon, level]) => map.setView([lat, lon], level, {animate:false}), [latitude, longitude, zoom]);
             await pause(500); await baseMapReady(); await pause(1000);
-            return tilePage.evaluate(() => baseLayer.getMaplibreMap().queryRenderedFeatures({layers:baseLayer.getMaplibreMap().getStyle().layers
+            return tilePage.evaluate(() => arabicBase.layer.getMaplibreMap().queryRenderedFeatures({layers:arabicBase.layer.getMaplibreMap().getStyle().layers
                 .filter(layer => layer['source-layer'] === 'place').map(layer => layer.id)}).map(feature => feature.properties.name));
         };
         const listed = await tilePage.evaluate(() => HIDDEN_PLACE_NAMES);
@@ -1183,7 +1266,7 @@ async function runBrowserSuite() {
         await wizardCategory(editorPage,'LOCATION');
         assert.equal(await editorPage.locator('#editForm [name=latitude]').inputValue(), '31.5');
         assert.equal(await editorPage.locator('#editForm [name=longitude]').inputValue(), '35.25');
-        const tiles = editorPage.waitForRequest(request => request.url().startsWith('https://tile.openstreetmap.org/'));
+        const tiles = editorPage.waitForRequest(request => request.url().startsWith('https://tiles.openfreemap.org/styles/liberty'));
         await editorPage.locator('#wizardMapToggle').click();
         await tiles;
         await editorPage.locator('#wizardMap .leaflet-control-attribution').waitFor();

@@ -151,7 +151,10 @@
      <p class="field-hint">اختر نقطة على الخريطة أو أدخل الإحداثيين معًا.</p>
      <button type="button" class="outline" id="wizardMapToggle" aria-expanded="false" aria-controls="wizardMap">اختيار الموقع على الخريطة</button>
      <div id="wizardMap" role="region" aria-label="خريطة اختيار الموقع" hidden></div>
-     <p id="wizardMapStatus" class="field-hint" role="status" hidden></p>
+     <div id="wizardMapNotice" class="wizard-map-notice" hidden>
+      <p id="wizardMapStatus" class="field-hint" role="status"></p>
+      <button type="button" class="outline" id="wizardMapRetry" hidden>إعادة تحميل الخريطة</button>
+     </div>
      <button type="button" class="text-button" id="wizardMapCenter" hidden>اعتماد مركز الخريطة</button>
     </div>
    </section>

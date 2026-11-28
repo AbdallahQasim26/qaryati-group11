@@ -160,6 +160,8 @@ public class VillageService {
                 village.getGovernorate(),
                 village.getLocalityType(),
                 village.getHistoricalStatus(),
-                village.getHistoricalDistrict());
+                village.getHistoricalDistrict(),
+                village.getGeographicRegion(),
+                village.getVerifiedOn());
     }
 }

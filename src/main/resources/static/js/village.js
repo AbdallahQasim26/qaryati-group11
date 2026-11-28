@@ -394,6 +394,13 @@ function prepareMiniMap(data) {
     frame.hidden = false;
     const start = () => loadMiniMap(data).catch(() => {
         $('miniMapNote').textContent = 'تعذر تشغيل الخريطة هنا. يمكنك فتح الموقع في صفحة الخريطة.';
+        $('miniMapRetry').hidden = false;
+        $('miniMapRetry').onclick = () => {
+            $('miniMapRetry').onclick = null;
+            $('miniMapRetry').hidden = true;
+            miniMapLoading = undefined;
+            start();
+        };
     });
     if (!('IntersectionObserver' in window)) { start(); return; }
     const watcher = new IntersectionObserver(entries => {
@@ -422,16 +429,15 @@ async function loadMiniMap(data) {
         ]);
     })();
     await miniMapLoading;
-    const note = $('miniMapNote');
     const position = [Number(data.latitude), Number(data.longitude)];
     const map = L.map('miniMap', {scrollWheelZoom: false, zoomControl: true}).setView(position, 12);
     const marker = L.circleMarker(position, {radius: 9, color: '#fffdf7', weight: 3, fillColor: '#9c482c', fillOpacity: 1}).addTo(map);
     marker.bindTooltip(data.nameAr, {permanent: true, direction: 'top', offset: [0, -10]});
     const locationCaption = 'النقطة مركز التجمع كما سجّله المصدر. لاستكشاف ما حولها افتح صفحة الخريطة.';
-    note.textContent = locationCaption;
-    QaryatiBasemap.addRaster(map, 'streets', {onResult: result => {
-        note.textContent = result === 'loaded' ? locationCaption : 'تعذّر تحميل بعض بلاطات الخريطة، وما زال موقع التجمع ظاهرًا.';
-    }});
+    QaryatiBasemap.attach(map, {
+        notice: $('miniMapNotice'), message: $('miniMapNote'), retry: $('miniMapRetry'),
+        loadedMessage: locationCaption
+    });
 }
 
 /* ---------- Sources and verification ---------- */

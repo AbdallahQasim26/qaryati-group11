@@ -42,16 +42,17 @@ try {
             await until(async () => await page.locator('#statTotal').textContent() === mapData.total.toLocaleString('en'), 'Live map results');
             let loaded = false;
             try {
-                await until(() => page.locator('#map img.leaflet-tile-loaded').evaluateAll(tiles =>
-                    tiles.some(tile => new URL(tile.src).hostname === 'tile.openstreetmap.org' && tile.naturalWidth >= 256)),
-                    'External tiles unavailable'); loaded = true;
+                await until(() => page.evaluate(() => {
+                    const layers = arabicBase?.layer?.getMaplibreMap();
+                    return layers?.isStyleLoaded() && layers.areTilesLoaded();
+                }), 'External tiles unavailable'); loaded = true;
             } catch { /* Network is a separate dependency; report its actual status below. */ }
             if (loaded) {
                 const credits = await page.locator('.leaflet-control-attribution').textContent();
-                assert.ok(credits.includes('OpenStreetMap contributors'));
+                for (const credit of ['OpenFreeMap', 'OpenMapTiles', 'OpenStreetMap']) assert.ok(credits.includes(credit));
                 const bounds = await page.locator('.leaflet-control-attribution').boundingBox();
                 assert.ok(bounds.y + bounds.height <= 960, 'Attribution should be visible in the desktop viewport');
-                console.log('LIVE MAP: OpenStreetMap raster tiles and attribution verified.');
+                console.log('LIVE MAP: Arabic OpenFreeMap vector tiles and attribution verified.');
             } else console.log('LIVE MAP: external tiles unavailable; marker/list fallback verified.');
             await page.screenshot({path:join(results,'map-desktop.png'),fullPage:true});
         }

@@ -14,7 +14,8 @@ public final class VillageMapDtos {
     public record MapVillage(Long id, String nameAr, String nameEn, String governorate,
             boolean locationAvailable, BigDecimal latitude, BigDecimal longitude,
             String profileUrl, LocationSource locationSource,
-            String localityType, String historicalStatus, String historicalDistrict) { }
+            String localityType, String historicalStatus, String historicalDistrict,
+            String geographicRegion, LocalDate verifiedOn) { }
 
     public record MapResponse(List<MapVillage> villages, int total, int locatedCount,
             List<String> governorates, boolean truncated, int offset, int limit) { }

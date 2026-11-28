@@ -14,6 +14,8 @@ const toolbar = byId('mapToolbar');
 const details = byId('details');
 const results = byId('mapSide');
 const panelToggle = byId('panelToggle');
+const legend = byId('mapLegend');
+const statusLabels = {verified:'تجمع موثّق', location:'موقع موثّق فقط', historic:'تجمع مهجّر أو مدمّر'};
 
 const map = window.L ? L.map(mapCanvas, {keyboard: true, zoomControl: false, maxZoom: 18})
     .setView(INITIAL_VIEW.center, INITIAL_VIEW.zoom) : null;
@@ -29,7 +31,24 @@ const markerLayer = map ? L.markerClusterGroup({
         const count = String(cluster.getChildCount());
         const badge = element('span', count, 'locality-cluster');
         badge.dataset.localityCount = count;
-        cluster.options.title = count + ' تجمعات متقاربة';
+        const totals = {verified:0, location:0, historic:0};
+        for (const marker of cluster.getAllChildMarkers()) totals[marker.options.localityStatus]++;
+        const statuses = Object.entries(totals)
+            .filter(([, total]) => total);
+        const breakdown = statuses.map(([key, total]) => statusLabels[key] + ' ' + formatNumber(total)).join('، ');
+        cluster.options.title = count + ' تجمعات متقاربة، ' + breakdown;
+        if (statuses.length === 1) badge.classList.add('map-tone-' + statuses[0][0]);
+        else {
+            let start = 0;
+            const segments = statuses.map(([key, total]) => {
+                const end = start + total / Number(count) * 100;
+                const segment = `var(--pin-${key}) ${start}% ${end}%`;
+                start = end;
+                return segment;
+            });
+            badge.classList.add('mixed-cluster');
+            badge.style.setProperty('--cluster-ring', 'conic-gradient(' + segments.join(', ') + ')');
+        }
         return L.divIcon({html: badge, className: 'locality-cluster-icon', iconSize: [38, 38], iconAnchor: [19, 19]});
     }
 }).addTo(map) : null;
@@ -39,49 +58,6 @@ const state = {
     listRequest: null, selectionRequest: null, nearbyRequest: null, offset: 0,
     governoratesLoaded: false, mapTruncated: false
 };
-
-let baseLayer = null;
-let baseRequest;
-
-async function addBaseMap() {
-    baseRequest?.abort();
-    const request = new AbortController();
-    baseRequest = request;
-    baseLayer?.remove();
-    baseLayer = null;
-    const layer = byId('mapLayer').value;
-
-    const paint = result => {
-        if (baseRequest !== request) return;
-
-        byId('tileNotice').hidden = result === 'loading' || result === 'loaded';
-        if (result === 'failed' || result === 'partial') {
-            byId('tileMessage').textContent = result === 'failed'
-                ? 'تعذّر تحميل طبقة الخريطة.'
-                : 'بعض بلاطات الخريطة غير متاحة.';
-        }
-    };
-    paint('loading');
-    if (layer !== 'arabic') {
-        if (layer === 'satellite' && map.getZoom() > 9) map.setZoom(9);
-        baseLayer = QaryatiBasemap.addRaster(map, layer, {onResult: paint});
-        return;
-    }
-    const deadline = setTimeout(() => { request.abort(); paint('failed'); }, 12000);
-    request.signal.addEventListener('abort', () => clearTimeout(deadline), {once: true});
-    try {
-        await QaryatiBasemap.loadVectorAssets();
-        request.signal.throwIfAborted();
-        const vectorLayer = await QaryatiBasemap.addVector(map, {signal: request.signal,
-            onTileError: () => paint('failed'), onIdle: failed => { clearTimeout(deadline); paint(failed ? 'partial' : 'loaded'); }});
-        if (baseRequest === request) baseLayer = vectorLayer;
-        else vectorLayer.remove();
-    } catch {
-        clearTimeout(deadline);
-        paint('failed');
-    }
-}
-
 
 function visibleBounds(node) {
     const rect = node.getBoundingClientRect();
@@ -164,7 +140,17 @@ function verifiedLocation(village) {
     return Boolean(village?.locationAvailable && Qaryati.locationVerified(village));
 }
 
-function markerIcon() {
+// Historical status takes precedence, while the card separately states identity and coordinate verification.
+function markerStatus(village) {
+    if (['DEPOPULATED', 'DESTROYED'].includes(village.historicalStatus)) return 'historic';
+    return village.verifiedOn ? 'verified' : 'location';
+}
+
+function contextLabel(village) {
+    return [Qaryati.geographicRegionLabel(village.geographicRegion), Qaryati.regionLabel(village)].filter(Boolean).join(' · ');
+}
+
+function markerIcon(status) {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('viewBox', '0 0 32 42');
     svg.setAttribute('aria-hidden', 'true');
@@ -173,14 +159,15 @@ function markerIcon() {
     pin.setAttribute('fill', 'currentColor');
     pin.setAttribute('stroke', '#fffdf7');
     pin.setAttribute('stroke-width', '2.5');
-    const centre = document.createElementNS(svg.namespaceURI, 'circle');
-    centre.setAttribute('cx', '16');
-    centre.setAttribute('cy', '15.5');
-    centre.setAttribute('r', '4.2');
-    centre.setAttribute('fill', '#fffdf7');
+    const centre = document.createElementNS(svg.namespaceURI, 'path');
+    centre.setAttribute('d', {
+        verified:'M11 15l3.4 3.6 6.5-7.1', historic:'M16 10l5.5 5.5-5.5 5.5-5.5-5.5Z',
+        location:'M20 15.5a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z'
+    }[status]);
+    centre.setAttribute('class', 'map-pin-symbol');
     svg.append(pin, centre);
     svg.dataset.localityCount = '1';
-    return L.divIcon({html: svg, className: 'locality-marker-icon', iconSize: PIN_SIZE, iconAnchor: [16, 41]});
+    return L.divIcon({html: svg, className: 'locality-marker-icon map-tone-' + status, iconSize: PIN_SIZE, iconAnchor: [16, 41]});
 }
 
 function markSelection() {
@@ -211,9 +198,11 @@ function renderMarkers(villages) {
     markerLayer.clearLayers();
     for (const village of villages) {
         if (!verifiedLocation(village)) continue;
+        const status = markerStatus(village);
         const marker = L.marker([village.latitude, village.longitude], {
-            icon: markerIcon(), title: village.nameAr, alt: 'موقع ' + village.nameAr
+            icon: markerIcon(status), title: village.nameAr, localityStatus:status
         });
+        marker.on('add', () => marker.getElement()?.setAttribute('aria-label', village.nameAr + '، ' + statusLabels[status]));
         marker.on('click', () => selectVillage(village.id));
         marker.on('keydown', ({originalEvent: event}) => {
             if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -229,7 +218,16 @@ function resultButton(village, hint, select) {
     const button = element('button', '', 'village-item');
     button.type = 'button';
     button.dataset.id = village.id;
-    button.append(element('span', village.nameAr), element('small', hint));
+    const located = verifiedLocation(village);
+    const status = located ? markerStatus(village) : null;
+    const label = element('span', village.nameAr, 'map-list-name');
+    if (status) {
+        const symbol = element('i', '', 'map-tone-' + status);
+        symbol.setAttribute('aria-hidden', 'true');
+        label.prepend(symbol);
+    }
+    button.append(label, element('small', hint ?? [contextLabel(village), Qaryati.localityTypeLabel(village.localityType)].join(' · ')),
+        ...(hint ? [] : [element('small', status ? statusLabels[status] : 'لا يوجد موقع موثّق على الخريطة', 'map-list-status')]));
     button.addEventListener('click', event => select(village.id, {keyboard: event.detail === 0}));
     const row = element('li');
     row.append(button);
@@ -287,10 +285,11 @@ async function loadVillages() {
         byId('mapNext').disabled = !data.truncated;
         byId('mapPageInfo').textContent = 'صفحة ' + (Math.floor(state.offset / PAGE_SIZE) + 1) + ' من ' + Math.ceil(data.total / PAGE_SIZE);
         byId('statTotal').textContent = formatNumber(data.total);
+        byId('mapMatchSummary').textContent = formatNumber(data.total) + ' تجمع مطابق · '
+            + formatNumber(data.locatedCount) + ' بموقع موثّق';
         state.villages = new Map(data.villages.map(village => [village.id, village]));
         renderMarkers(data.villages);
-        list.replaceChildren(...data.villages.map(village => resultButton(village,
-            verifiedLocation(village) ? Qaryati.regionLabel(village) : 'الموقع غير موثّق', selectVillage)));
+        list.replaceChildren(...data.villages.map(village => resultButton(village, null, selectVillage)));
         if (state.selectedId !== null && !state.villages.has(state.selectedId)) clearSelection();
         markSelection();
         if (state.selectedId === null) fitResults();
@@ -331,10 +330,14 @@ function renderDetails(village) {
     byId('detailName').textContent = village.nameAr;
     byId('detailEnglish').firstElementChild.textContent = village.nameEn || '';
     byId('detailEnglish').hidden = !village.nameEn;
-    byId('detailRegion').textContent = Qaryati.regionLabel(village);
+    byId('detailRegion').textContent = contextLabel(village);
+    byId('detailType').textContent = Qaryati.localityTypeLabel(village.localityType);
+    byId('detailHistorical').textContent = Qaryati.historicalStatusLabel(village.historicalStatus);
+    byId('detailIdentity').textContent = village.verifiedOn ? 'هوية موثّقة' : 'الهوية غير موثّقة';
     const verified = verifiedLocation(village);
     byId('detailVerified').textContent = verified ? 'موقع موثّق' : 'الموقع غير موثّق';
-    byId('detailVerified').classList.toggle('is-verified', verified);
+    byId('detailVerified').className = 'map-verification' + (verified ? ' map-tone-' + markerStatus(village) : '');
+    details.dataset.located = String(verified);
     byId('detailDescription').hidden = true;
     byId('detailProfile').href = '/village.html?id=' + encodeURIComponent(village.id);
 
@@ -469,7 +472,7 @@ byId('mapNext').addEventListener('click', () => { state.offset += PAGE_SIZE; voi
 byId('closeDetails').addEventListener('click', clearSelection);
 byId('closeResults').addEventListener('click', () => { setResults(false); fitSelection(false); panelToggle.focus(); });
 panelToggle.addEventListener('click', () => { setResults(results.hidden); fitSelection(false); });
-mobile.addEventListener('change', () => { setResults(!mobile.matches); });
+mobile.addEventListener('change', () => { setResults(!mobile.matches); legend.open = !mobile.matches; });
 byId('mapAdvancedFilters').addEventListener('keydown', event => {
     if (event.key === 'Escape') {
         event.currentTarget.open = false;
@@ -485,11 +488,10 @@ byId('resetView').addEventListener('click', () => {
     overlaySignature = updateOverlayOffsets();
     map?.setView(INITIAL_VIEW.center, INITIAL_VIEW.zoom, {animate: false});
 });
-if (map) {
-    byId('mapLayer').addEventListener('change', addBaseMap);
-    byId('retryTiles').addEventListener('click', addBaseMap);
-    void addBaseMap();
-}
+legend.open = !mobile.matches;
+const arabicBase = map ? QaryatiBasemap.attach(map, {
+    notice: byId('tileNotice'), message: byId('tileMessage'), retry: byId('retryTiles')
+}) : null;
 
 async function start() {
     setResults(!mobile.matches || !map);

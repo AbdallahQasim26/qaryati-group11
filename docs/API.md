@@ -83,7 +83,7 @@ See [the backend audit](QAIS_BACKEND_MILESTONE_AR.md) for verification and limit
 
 ### Locality extensions (V9)
 
-All village route names and existing JSON fields remain. A basic/search/map locality adds `localityType` (CITY/TOWN/VILLAGE/HAMLET/OTHER or null), `historicalStatus` (CURRENT/HISTORICAL/DEPOPULATED/DESTROYED/UNKNOWN), and nullable `historicalDistrict`. An absent metadata record returns null type and UNKNOWN status. `governorate` may be null for a historical locality and must not be replaced by its historical district.
+All village route names and existing JSON fields remain. Basic, search, and map locality responses include `localityType`, `historicalStatus`, nullable `historicalDistrict`, nullable `geographicRegion`, and nullable `verifiedOn`. A date in `verifiedOn` identifies published identity verification and says nothing about pending contributions or location verification. The basic and search responses report the declared region when present; map uses the same effective region as its filter. A historical locality can have a historical district and no current governorate.
 
 `/villages/search` additionally accepts exact `localityType`, `historicalStatus`, and case-insensitive `historicalDistrict`. Unknown enum filter values return 400. Canonical and alternate Arabic/English names are searched with normalized Arabic diacritics/spelling; pagination/sort fields retain their previous contract.
 
@@ -168,7 +168,7 @@ The per-village trend fetches `/villages/{id}/population`; the record-count char
 
 `locationAvailable` is true only when both coordinates exist. Otherwise `latitude` and `longitude` are both null, even if one is stored. `locationSource` is null when no citation matches the published coordinates, for example after a location is changed through the review workflow.
 
-`/villages/{id}/nearby` excludes the locality itself and any locality without a coordinate pair. `radiusKm` defaults to 20. Candidates are bounded/filtered in PostgreSQL, with at most 200 returned. Distances are straight-line Haversine values, sorted before being rounded to two decimals. A locality without a location returns 200 with `locationAvailable:false` and an empty `villages`, never an estimate. Coordinate completeness in this legacy API is not an assertion of source verification; the map UI draws only verified points.
+Map responses list all matching public identities, and `locatedCount` counts only centres backed by a matching verified source. For other centres the map returns `locationAvailable:false` with null coordinates and source. Bounding boxes operate only on eligible centres. `/villages/{id}/nearby` excludes the origin and any centre without matching verified coordinates. `radiusKm` defaults to 20. Candidates are bounded and filtered in PostgreSQL, with at most 200 returned. Distances are straight-line Haversine values, sorted before rounding to two decimals. An origin without a verified centre returns 200 with `locationAvailable:false` and an empty `villages`.
 
 ```json
 {

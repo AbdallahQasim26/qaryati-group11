@@ -8,6 +8,8 @@ public record VillageResponse(
         String governorate,
         String localityType,
         String historicalStatus,
-        String historicalDistrict
+        String historicalDistrict,
+        String geographicRegion,
+        java.time.LocalDate verifiedOn
 ) {
 }
