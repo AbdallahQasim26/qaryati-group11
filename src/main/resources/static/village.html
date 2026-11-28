@@ -25,10 +25,13 @@
     <ul id="villageBadges" class="pill-row" aria-label="حالة التجمع والتحقق"></ul>
     <a id="startJourney" class="btn gold" href="#chapter-identity" hidden>ابدأ درب القرية</a>
    </div>
-   <div class="village-cover-art" aria-hidden="true"><span></span></div>
+   <div id="photoFallback" class="village-photo-fallback" hidden>
+    <p>لا تتوفر صورة موثّقة لهذا التجمع حاليًا.</p>
+    <a id="photoFallbackContribution" href="/review.html#editorSection">ساهم في توثيق التجمع</a>
+   </div>
    <figure id="villagePhoto" class="village-cover-photo" hidden>
     <img alt="" width="1280" height="850">
-    <figcaption><a data-photo-credit rel="noopener noreferrer" target="_blank"></a> · <a data-photo-license rel="noopener noreferrer" target="_blank" lang="en" dir="ltr"></a></figcaption>
+    <figcaption><span data-photo-description hidden></span> <a data-photo-credit rel="noopener noreferrer" target="_blank"></a> · <a data-photo-license rel="noopener noreferrer" target="_blank" lang="en" dir="ltr"></a> <button id="openCoverPhoto" type="button" class="secondary">تكبير الصورة</button></figcaption>
    </figure>
   </div>
  </section>
@@ -113,6 +116,23 @@
   </div>
   </div>
 
+  <section id="localityGallery" class="container section-block" aria-labelledby="localityGalleryHeading" hidden>
+   <h2 id="localityGalleryHeading">صور من التجمع</h2>
+   <ul id="galleryItems" class="locality-gallery-grid"></ul>
+  </section>
+  <dialog id="localityPhotoDialog" class="locality-photo-dialog" aria-labelledby="photoDialogTitle">
+   <h2 id="photoDialogTitle">صورة من التجمع</h2>
+   <figure>
+    <img alt="">
+    <figcaption><span data-photo-description hidden></span> <a data-photo-credit target="_blank" rel="noopener noreferrer"></a> · <a data-photo-license target="_blank" rel="noopener noreferrer"></a></figcaption>
+   </figure>
+   <p id="photoDialogState" role="status"></p>
+   <div class="actions">
+    <button id="photoPrevious" type="button" class="secondary">الصورة السابقة</button>
+    <button id="photoNext" type="button" class="secondary">الصورة التالية</button>
+    <form method="dialog"><button type="submit" autofocus>إغلاق</button></form>
+   </div>
+  </dialog>
   <section id="related" class="section-block tinted" aria-labelledby="relatedHeading" hidden>
    <div class="container"><div class="section-intro"><p class="kicker">تابع الدرب</p><h2 id="relatedHeading">تجمعات ذات صلة</h2><p id="relatedNote"></p></div><ul id="relatedList" class="related-grid"></ul></div>
   </section>

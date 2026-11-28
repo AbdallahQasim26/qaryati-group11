@@ -77,6 +77,7 @@
         const head = el('thead'), row = el('tr'), field = el('th', 'المعلومات'); field.scope = 'col'; row.append(field);
         for (const village of profiles) {
             const th = el('th'); th.scope = 'col'; const actions = el('div', '', 'actions');
+            Qaryati.appendLocalityCover(th, village);
             actions.append(link('الملف الكامل', '/village.html?id=' + encodeURIComponent(village.id), 'button'));
             if (village.latitude != null && village.longitude != null) actions.append(link('على الخريطة', '/map.html?village=' + encodeURIComponent(village.id), 'button secondary'));
             else actions.append(el('span', 'لا يوجد موقع موثق', 'muted'));

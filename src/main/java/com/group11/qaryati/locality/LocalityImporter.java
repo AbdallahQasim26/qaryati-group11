@@ -73,9 +73,13 @@ public final class LocalityImporter {
             if (apply && !schemaReady) throw new IllegalStateException("Apply V9 explicitly before import");
             boolean coverageReady = Boolean.TRUE.equals(jdbc.queryForObject(
                     "SELECT to_regprocedure('qaryati_geographic_region(text,text,bigint)') IS NOT NULL", Boolean.class));
+            boolean photosReady = Boolean.TRUE.equals(jdbc.queryForObject(
+                    "SELECT to_regclass('village_photos') IS NOT NULL", Boolean.class));
             if (apply) {
                 jdbc.execute("SELECT pg_advisory_xact_lock(71511009)");
                 jdbc.execute("LOCK TABLE villages, locality_metadata, locality_external_ids, sources, source_metadata, village_names, village_population, village_history_events, village_sources, village_location_sources IN SHARE ROW EXCLUSIVE MODE");
+                if (photosReady) jdbc.execute("LOCK TABLE village_photos IN SHARE ROW EXCLUSIVE MODE");
+                jdbc.execute("LOCK TABLE village_landmarks, village_agriculture, village_facilities IN SHARE ROW EXCLUSIVE MODE");
             }
             Map<String, SourceInput> sources = new LinkedHashMap<>();
             List<String> sourceErrors = new ArrayList<>();
@@ -97,10 +101,29 @@ public final class LocalityImporter {
                     .collect(Collectors.groupingBy(r -> Objects.toString(r.key(),""), Collectors.counting()));
             var plans = new ArrayList<Plan>();
             var targetIds = new HashSet<Long>();
+            var assets = new HashSet<String>();
+            var originals = new HashSet<String>();
             for (LocalityInput row : data.localities()) {
                 var errors = validate(row,sources,candidates);
                 errors.addAll(sourceErrors);
                 if (row!=null) {
+                    if (!list(row.photos()).isEmpty() && !photosReady)
+                        errors.add("Photo records require Flyway V22");
+                    Set<Integer> positions = new HashSet<>();
+                    for (var photo : list(row.photos())) {
+                        if (photo == null) { errors.add("Null photograph"); continue; }
+                        ref(photo.source(), sources, errors);
+                        var source = sources.get(photo.source());
+                        if (!photo.valid(source == null ? null : source.url(), today)) errors.add("Invalid photograph metadata");
+                        if (!assets.add(photo.assetKey()) || !originals.add(photo.originalUrl()) || !positions.add(photo.displayOrder()))
+                            errors.add("Repeated photograph or display order");
+                    }
+                    Set<String> facts = new HashSet<>();
+                    for (var fact : list(row.facts())) {
+                        if (fact == null || !fact.valid()) { errors.add("Invalid sourced profile fact"); continue; }
+                        ref(fact.source(), sources, errors);
+                        if (!facts.add(fact.key())) errors.add("Repeated sourced profile fact");
+                    }
                     if (apply && !coverageReady && (row.geographicRegion()!=null || "CAMP".equals(row.localityType())))
                         errors.add("This record requires Flyway V21");
                     if (coverageReady && row.geographicRegion()!=null && row.governorate()!=null) {
@@ -272,6 +295,14 @@ public final class LocalityImporter {
                 else if (((Number)rows.getFirst().get("population_count")).longValue()!=p.count() || (schema && !Objects.equals(rows.getFirst().get("observation_type"),p.type()))) issues.add("Conflicting population source/year");
             }
             for (var h:list(r.history())) if (jdbc.queryForObject("SELECT count(*) FROM village_history_events h JOIN sources s ON s.id=h.source_id WHERE village_id=? AND event_year IS NOT DISTINCT FROM ? AND h.title=? AND h.description=? AND s.url=?",Integer.class,id,h.year(),h.title(),h.description(),sourceUrl(h.source()))==0) changes.add("history:"+h.title());
+            for (var photo : list(r.photos())) planPhoto(id, photo, changes, issues);
+            for (var fact : list(r.facts())) {
+                switch (fact.plan(jdbc, id, sourceUrl(fact.source()))) {
+                    case ADD -> changes.add("fact:" + fact.key());
+                    case CONFLICT -> issues.add("Existing sourced fact requires separate review: " + fact.name());
+                    case MATCH -> { }
+                }
+            }
             for (var a:allNames(r)) if (jdbc.queryForObject("SELECT count(*) FROM village_names WHERE village_id=? AND name=? AND language_code=?",Integer.class,id,a.name(),a.language())==0) changes.add("name:"+a.name());
             for (String key:usedSources(r)) if (jdbc.queryForObject("SELECT count(*) FROM village_sources vs JOIN sources s ON s.id=vs.source_id WHERE vs.village_id=? AND s.url=?",Integer.class,id,sourceUrl(key))==0) changes.add("reference:"+key);
         } else if (issues.isEmpty()) {
@@ -282,12 +313,31 @@ public final class LocalityImporter {
             if(r.coordinates()!=null) changes.add("coordinates");
             for(var p:list(r.population())) changes.add("population:"+p.year()+":"+p.source());
             for(var h:list(r.history())) changes.add("history:"+h.title());
+            for (var photo : list(r.photos())) planPhoto(null, photo, changes, issues);
+            for (var fact : list(r.facts())) changes.add("fact:" + fact.key());
             for(String key:usedSources(r)) changes.add("reference:"+key);
         }
         return new Plan(r,id,!issues.isEmpty()?"REVIEW":id==null?"NEW":changes.isEmpty()?"SKIP":"UPDATE",changes,issues);
     }
     // Input is scoped to one run; the source map is assigned during planning by validate/ref.
     private final Map<String,SourceInput> runSources = new HashMap<>();
+    private void planPhoto(Long id, ReviewedPhoto photo, List<String> changes, List<String> issues) {
+        var existing = jdbc.queryForList("""
+                SELECT p.*, s.url AS source_url FROM village_photos p JOIN sources s ON s.id=p.source_id
+                WHERE p.asset_key=? OR p.original_url=? OR (p.village_id=? AND p.display_order=?)
+                """, photo.assetKey(), photo.originalUrl(), id, photo.displayOrder());
+        if (existing.isEmpty()) changes.add("photo:" + photo.assetKey());
+        else if (existing.size() != 1 || !Objects.equals(id, existing.getFirst().get("village_id"))
+                || !Objects.equals(sourceUrl(photo.source()), existing.getFirst().get("source_url"))
+                || !photo.equals(readPhoto(existing.getFirst(), photo.source()))) issues.add("Photograph or position conflicts with an existing entry");
+    }
+
+    private static ReviewedPhoto readPhoto(Map<String, Object> row, String source) {
+        return new ReviewedPhoto((String)row.get("asset_key"), (String)row.get("title"), (String)row.get("author"),
+                (String)row.get("original_url"), (String)row.get("license_url"), (String)row.get("license"),
+                (String)row.get("alt_text"), (String)row.get("caption"), (String)row.get("taken_when"),
+                (String)row.get("photo_kind"), (Integer)row.get("display_order"), source);
+    }
     private String sourceUrl(String key) { return runSources.get(key).url(); }
     private void ref(String key,Map<String,SourceInput> sources,List<String> errors) {
         if (key==null || !sources.containsKey(key)) errors.add("Unknown source reference: "+key);
@@ -317,6 +367,17 @@ public final class LocalityImporter {
         }
         for(var p:list(r.population())) jdbc.update("INSERT INTO village_population(village_id,population_count,reference_year,source_id,notes,observation_type) VALUES (?,?,?,?,?,?) ON CONFLICT DO NOTHING",id,p.count(),p.year(),sourceIds.get(p.source()),p.notes(),p.type());
         for(var h:list(r.history())) jdbc.update("INSERT INTO village_history_events(village_id,event_year,title,description,source_id) SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM village_history_events WHERE village_id=? AND event_year IS NOT DISTINCT FROM ? AND title=? AND description=? AND source_id=?)",id,h.year(),h.title(),h.description(),sourceIds.get(h.source()),id,h.year(),h.title(),h.description(),sourceIds.get(h.source()));
+        for (var photo : list(r.photos())) if (plan.changes.contains("photo:" + photo.assetKey())) {
+            jdbc.update("""
+                    INSERT INTO village_photos(village_id,source_id,asset_key,title,author,original_url,license_url,
+                    license,alt_text,caption,taken_when,photo_kind,display_order,verified_on)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?::date)
+                    """, id,sourceIds.get(photo.source()),photo.assetKey(),photo.title(),photo.author(),photo.originalUrl(),
+                    photo.licenseUrl(),photo.license(),photo.altText(),photo.caption(),photo.takenWhen(),
+                    photo.photoKind(),photo.displayOrder(),r.verifiedOn());
+        }
+        for (var fact : list(r.facts())) if (plan.changes.contains("fact:" + fact.key()))
+            fact.insert(jdbc, id, sourceIds.get(fact.source()));
         for(String key:usedSources(r)) {
             String context = r.geographicRegion()!=null && key.equals(r.classificationSource())
                     ? "Geographic region "+r.geographicRegion()+". " : "";
@@ -348,7 +409,10 @@ public final class LocalityImporter {
     private static Set<String> usedSources(LocalityInput r) {
         var keys=new LinkedHashSet<String>(); keys.add(r.identitySource()); if(r.classificationSource()!=null) keys.add(r.classificationSource());
         for(var e:list(r.externalIds())) keys.add(e.source()); for(var a:list(r.aliases())) keys.add(a.source());
-        if(r.coordinates()!=null) keys.add(r.coordinates().source()); for(var p:list(r.population())) keys.add(p.source()); for(var h:list(r.history())) keys.add(h.source()); return keys;
+        if(r.coordinates()!=null) keys.add(r.coordinates().source()); for(var p:list(r.population())) keys.add(p.source()); for(var h:list(r.history())) keys.add(h.source());
+        for (var photo : list(r.photos())) keys.add(photo.source());
+        for (var fact : list(r.facts())) keys.add(fact.source());
+        return keys;
     }
     private static class Plan {
         final LocalityInput row; final Long id; String action; final List<String> changes,issues;

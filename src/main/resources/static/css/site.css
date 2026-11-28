@@ -464,3 +464,6 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
     .timeline li::before { forced-color-adjust: none; }
 }
 .locality-classification { color: var(--ink, #193d31); font-size: .9rem; }
+.locality-card-photo { margin: 0 0 .65rem; min-width: 0; }
+.locality-card-photo img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; border-radius: .45rem; }
+.locality-card-photo figcaption { margin-top: .25rem; font-size: .75rem; overflow-wrap: anywhere; }

@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "title": "PCBS 2017 census observations — independent review",
+  "sources": [
+    {
+      "key": "Q2760852",
+      "title": "Wikidata Q2760852, revision 2569967005",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2760852&oldid=2569967005"
+    },
+    {
+      "key": "Q2829277",
+      "title": "Wikidata Q2829277, revision 2527966528",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2829277&oldid=2527966528"
+    },
+    {
+      "key": "Q310110",
+      "title": "Wikidata Q310110, revision 2568995547",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q310110&oldid=2568995547"
+    },
+    {
+      "key": "Q33510326",
+      "title": "Wikidata Q33510326, revision 2571869475",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q33510326&oldid=2571869475"
+    },
+    {
+      "key": "Q59769",
+      "title": "Wikidata Q59769, revision 2569087958",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q59769&oldid=2569087958"
+    },
+    {
+      "key": "Q931667",
+      "title": "Wikidata Q931667, revision 2572015581",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q931667&oldid=2572015581"
+    },
+    {
+      "key": "pcbs-census-2017",
+      "title": "PCBS Population, Housing and Establishments Census 2017, Table 29",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "url": "https://www.pcbs.gov.ps/Downloads/book2383.pdf"
+    }
+  ],
+  "localities": [
+    {
+      "key": "Q2760852",
+      "nameAr": "دوما (فلسطين)",
+      "nameEn": "Duma, Nablus",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2760852",
+      "classificationSource": "Q2760852",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2760852",
+          "source": "Q2760852"
+        }
+      ],
+      "population": [
+        {
+          "count": 2674,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 151445 (Duma)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q2829277",
+      "nameAr": "مخيم الشاطئ",
+      "nameEn": "Al-Shati refugee camp",
+      "governorate": "Gaza",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2829277",
+      "classificationSource": "Q2829277",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2829277",
+          "source": "Q2829277"
+        }
+      ],
+      "population": [
+        {
+          "count": 40734,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 602775 (Ash Shati' Camp)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q310110",
+      "nameAr": "الزهراء",
+      "nameEn": "Al-Zahra",
+      "governorate": "Gaza",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q310110",
+      "classificationSource": "Q310110",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q310110",
+          "source": "Q310110"
+        }
+      ],
+      "population": [
+        {
+          "count": 5338,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 602900 (Madinat Ezahra)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q33510326",
+      "nameAr": "أم النصر",
+      "nameEn": "Umm an Naşr",
+      "governorate": "North Gaza",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q33510326",
+      "classificationSource": "Q33510326",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q33510326",
+          "source": "Q33510326"
+        }
+      ],
+      "population": [
+        {
+          "count": 4737,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 552681 (Um Al-Nnaser (Al Qaraya al Badawiya))؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q59769",
+      "nameAr": "شوكة الصوفي",
+      "nameEn": "Shokat as-Sufi",
+      "governorate": "Rafah",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q59769",
+      "classificationSource": "Q59769",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q59769",
+          "source": "Q59769"
+        }
+      ],
+      "population": [
+        {
+          "count": 16445,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 753505 (Al Shokat)؛ كلا الجنسين."
+        }
+      ]
+    },
+    {
+      "key": "Q931667",
+      "nameAr": "الطيبة، رام الله",
+      "nameEn": "Taybeh, Ramallah",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q931667",
+      "classificationSource": "Q931667",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q931667",
+          "source": "Q931667"
+        }
+      ],
+      "population": [
+        {
+          "count": 1340,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29، رمز التجمع 301685 (At Tayba)؛ كلا الجنسين."
+        }
+      ]
+    }
+  ]
+}

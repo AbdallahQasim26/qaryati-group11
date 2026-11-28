@@ -19,7 +19,10 @@ final class SharedTables {
         table("village_landmarks","id","village_id name category description source_id","village_id:villages source_id:sources","village_id name category"),
         table("village_sources","id","village_id source_id reference_note","village_id:villages source_id:sources","village_id source_id"),
         table("village_agriculture","id","village_id item_name description source_id","village_id:villages source_id:sources","village_id item_name"),
-        table("village_facilities","id","village_id facility_name facility_type description source_id","village_id:villages source_id:sources","village_id facility_name")
+        table("village_facilities","id","village_id facility_name facility_type description source_id","village_id:villages source_id:sources","village_id facility_name"),
+        table("village_photos", "id", "village_id source_id asset_key title author original_url license_url license alt_text caption taken_when photo_kind display_order verified_on",
+            "village_id:villages source_id:sources",
+            "village_id source_id asset_key title author original_url license_url license alt_text caption photo_kind display_order verified_on")
     );
     private static List<String> words(String s){return s.isEmpty()?List.of():List.of(s.split(" "));}
     private static Table table(String name,String keys,String columns,String refs,String required){
@@ -37,6 +40,7 @@ final class SharedTables {
         case "village_sources"->List.of("village_id","source_id");
         case "village_agriculture"->List.of("village_id","source_id","item_name");
         case "village_facilities"->List.of("village_id","source_id","facility_name");
+        case "village_photos"->List.of("asset_key");
         case "locality_external_ids"->List.of("provider","external_id");
         default->table.keys();
     };}

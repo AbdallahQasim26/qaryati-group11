@@ -301,3 +301,7 @@ imported/seeded facts are not retroactively declared reviewed by a human. The
 offline reviewed import is a separate administrative ingestion path with its own
 audit and safeguards. Factual truth and conflicting interpretations require
 qualified human judgment.
+
+### Reviewed locality photographs
+
+Flyway V22 adds sourced locality photographs and integrates their stable synchronization keys with V3 shared data. Approved photograph metadata links to the existing village and source records. The photo endpoints expose public references and same-origin derivative paths; the browser reuses them for the cover and gallery without contacting the original host. Photo files are distributed with the repository. Private account and workflow records are outside the public snapshot. The independent review and V3 team workflows are documented in the [data import guide](DATA_IMPORT_GUIDE.md).

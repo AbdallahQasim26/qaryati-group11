@@ -1,0 +1,711 @@
+{
+  "schemaVersion": 1,
+  "title": "Historical observations and sourced public profile facts — independent review",
+  "sources": [
+    {
+      "key": "Q12241548",
+      "title": "Wikidata Q12241548, revision 2531738904",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q12241548&oldid=2531738904"
+    },
+    {
+      "key": "Q2037471",
+      "title": "Wikidata Q2037471, revision 2525173475",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2037471&oldid=2525173475"
+    },
+    {
+      "key": "Q2378485",
+      "title": "Wikidata Q2378485, revision 2507874793",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2378485&oldid=2507874793"
+    },
+    {
+      "key": "Q2829277",
+      "title": "Wikidata Q2829277, revision 2527966528",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2829277&oldid=2527966528"
+    },
+    {
+      "key": "Q2880573",
+      "title": "Wikidata Q2880573, revision 2534833755",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2880573&oldid=2534833755"
+    },
+    {
+      "key": "Q2914814",
+      "title": "Wikidata Q2914814, revision 2509816393",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2914814&oldid=2509816393"
+    },
+    {
+      "key": "Q2918829",
+      "title": "Wikidata Q2918829, revision 2522825404",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2918829&oldid=2522825404"
+    },
+    {
+      "key": "Q2928440",
+      "title": "Wikidata Q2928440, revision 2554961771",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2928440&oldid=2554961771"
+    },
+    {
+      "key": "Q3021326",
+      "title": "Wikidata Q3021326, revision 2559251649",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q3021326&oldid=2559251649"
+    },
+    {
+      "key": "Q3079750",
+      "title": "Wikidata Q3079750, revision 2510750580",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q3079750&oldid=2510750580"
+    },
+    {
+      "key": "Q4302319",
+      "title": "Wikidata Q4302319, revision 2500051380",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q4302319&oldid=2500051380"
+    },
+    {
+      "key": "Q6400104",
+      "title": "Wikidata Q6400104, revision 2510752856",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q6400104&oldid=2510752856"
+    },
+    {
+      "key": "unrwa-aqbat-jabr-camp",
+      "title": "UNRWA: aqbat jabr camp",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/west-bank/aqbat-jabr-camp",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "unrwa-askar-camp",
+      "title": "UNRWA: askar camp",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/our-locations/occupied-west-bank-including-east-jerusalem/askar-camp",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "unrwa-balata-camp",
+      "title": "UNRWA: balata camp",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/west-bank/balata-camp",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "unrwa-beach-camp",
+      "title": "UNRWA: beach camp",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/gaza-strip/beach-camp",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "unrwa-bureij-camp",
+      "title": "UNRWA: bureij camp",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/gaza-strip/bureij-camp",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "unrwa-deir-el-balah-camp",
+      "title": "UNRWA: deir el balah camp",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/gaza-strip/deir-el-balah-camp",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "unrwa-jabalia-camp",
+      "title": "UNRWA: jabalia camp",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/gaza-strip/jabalia-camp",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "unrwa-jenin-camp",
+      "title": "UNRWA: jenin camp",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/west-bank/jenin-camp",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "unrwa-khan-younis-camp",
+      "title": "UNRWA: khan younis camp",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/gaza-strip/khan-younis-camp",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "unrwa-maghazi-camp",
+      "title": "UNRWA: maghazi camp",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/gaza-strip/maghazi-camp",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "unrwa-nuseirat-camp",
+      "title": "UNRWA: nuseirat camp",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/gaza-strip/nuseirat-camp",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "unrwa-rafah-camp",
+      "title": "UNRWA: rafah camp",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/gaza-strip/rafah-camp",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    }
+  ],
+  "localities": [
+    {
+      "key": "Q2928440",
+      "nameAr": "مخيم البريج",
+      "nameEn": "Bureij camp",
+      "governorate": "Deir al-Balah",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2928440",
+      "classificationSource": "Q2928440",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2928440",
+          "source": "Q2928440"
+        }
+      ],
+      "population": [],
+      "history": [
+        {
+          "year": null,
+          "title": "نشأة مخيم البريج",
+          "description": "أُنشئ المخيم في خمسينيات القرن العشرين لإيواء لاجئين أقاموا قبل ذلك في ثكنات وخيام.",
+          "source": "unrwa-bureij-camp"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "FACILITY",
+          "name": "مباني مدارس الأونروا في مخيم البريج",
+          "category": "تعليم",
+          "description": "سجّل ملف الأونروا 8 مبنى مدرسياً كان يعمل قبل أكتوبر 2023، و8 في جدول ديسمبر 2025.",
+          "source": "unrwa-bureij-camp"
+        },
+        {
+          "kind": "FACILITY",
+          "name": "مراكز الأونروا الصحية في مخيم البريج",
+          "category": "صحة",
+          "description": "يوثق الملف مركز رعاية أولية قبل أكتوبر 2023 ويذكر إعادة افتتاحه في فبراير 2026.",
+          "source": "unrwa-bureij-camp"
+        }
+      ]
+    },
+    {
+      "key": "Q2829277",
+      "nameAr": "مخيم الشاطئ",
+      "nameEn": "Al-Shati refugee camp",
+      "governorate": "Gaza",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2829277",
+      "classificationSource": "Q2829277",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2829277",
+          "source": "Q2829277"
+        }
+      ],
+      "population": [],
+      "history": [
+        {
+          "year": null,
+          "title": "نشأة مخيم الشاطئ",
+          "description": "نشأ المخيم على ساحل مدينة غزة لاستيعاب لاجئين في أعقاب حرب 1948.",
+          "source": "unrwa-beach-camp"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "FACILITY",
+          "name": "مباني مدارس الأونروا في مخيم الشاطئ",
+          "category": "تعليم",
+          "description": "سجّل ملف الأونروا 11 مبنى مدرسياً كان يعمل قبل أكتوبر 2023، و11 في جدول ديسمبر 2025.",
+          "source": "unrwa-beach-camp"
+        },
+        {
+          "kind": "FACILITY",
+          "name": "مراكز الأونروا الصحية في مخيم الشاطئ",
+          "category": "صحة",
+          "description": "بلغ عدد المراكز العاملة قبل أكتوبر 2023 في جدول الأونروا 1، وكان العدد في ديسمبر 2025 هو 0.",
+          "source": "unrwa-beach-camp"
+        }
+      ]
+    },
+    {
+      "key": "Q3079750",
+      "nameAr": "مخيم المغازي",
+      "nameEn": "Maghazi Camp",
+      "governorate": "Deir al-Balah",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q3079750",
+      "classificationSource": "Q3079750",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q3079750",
+          "source": "Q3079750"
+        }
+      ],
+      "population": [],
+      "history": [
+        {
+          "year": 1949,
+          "title": "نشأة مخيم المغازي",
+          "description": "أُنشئ مخيم المغازي بوسط قطاع غزة عام 1949.",
+          "source": "unrwa-maghazi-camp"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "FACILITY",
+          "name": "مباني مدارس الأونروا في مخيم المغازي",
+          "category": "تعليم",
+          "description": "سجّل ملف الأونروا 5 مبنى مدرسياً كان يعمل قبل أكتوبر 2023، و5 في جدول ديسمبر 2025.",
+          "source": "unrwa-maghazi-camp"
+        },
+        {
+          "kind": "FACILITY",
+          "name": "مراكز الأونروا الصحية في مخيم المغازي",
+          "category": "صحة",
+          "description": "بلغ عدد المراكز العاملة قبل أكتوبر 2023 في جدول الأونروا 1، وكان العدد في ديسمبر 2025 هو 0.",
+          "source": "unrwa-maghazi-camp"
+        }
+      ]
+    },
+    {
+      "key": "Q2918829",
+      "nameAr": "مخيم النصيرات",
+      "nameEn": "Nuseirat Camp",
+      "governorate": "Deir al-Balah",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2918829",
+      "classificationSource": "Q2918829",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2918829",
+          "source": "Q2918829"
+        }
+      ],
+      "population": [],
+      "history": [
+        {
+          "year": null,
+          "title": "نشأة مخيم النصيرات",
+          "description": "تصف الأونروا إنشاء المخيم في أعقاب حرب 1948؛ ويتمايز ملفه عن البلدة المحيطة.",
+          "source": "unrwa-nuseirat-camp"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "FACILITY",
+          "name": "مباني مدارس الأونروا في مخيم النصيرات",
+          "category": "تعليم",
+          "description": "سجّل ملف الأونروا 14 مبنى مدرسياً كان يعمل قبل أكتوبر 2023، و14 في جدول ديسمبر 2025.",
+          "source": "unrwa-nuseirat-camp"
+        },
+        {
+          "kind": "FACILITY",
+          "name": "مراكز الأونروا الصحية في مخيم النصيرات",
+          "category": "صحة",
+          "description": "بلغ عدد المراكز العاملة قبل أكتوبر 2023 في جدول الأونروا 2، وكان العدد في ديسمبر 2025 هو 2.",
+          "source": "unrwa-nuseirat-camp"
+        }
+      ]
+    },
+    {
+      "key": "Q2880573",
+      "nameAr": "مخيم بلاطة",
+      "nameEn": "Balata",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2880573",
+      "classificationSource": "Q2880573",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2880573",
+          "source": "Q2880573"
+        }
+      ],
+      "population": [],
+      "history": [
+        {
+          "year": 1950,
+          "title": "نشأة مخيم بلاطة",
+          "description": "أُنشئ مخيم بلاطة عام 1950 قرب نابلس.",
+          "source": "unrwa-balata-camp"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "FACILITY",
+          "name": "مركز الرعاية الأولية في مخيم بلاطة",
+          "category": "صحة",
+          "description": "يذكر ملف الأونروا لعام 2025 مركزاً صحياً للرعاية الأولية في المخيم.",
+          "source": "unrwa-balata-camp"
+        }
+      ]
+    },
+    {
+      "key": "Q2914814",
+      "nameAr": "مخيم جباليا",
+      "nameEn": "Jabalia Refugee Camp",
+      "governorate": "North Gaza",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2914814",
+      "classificationSource": "Q2914814",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2914814",
+          "source": "Q2914814"
+        }
+      ],
+      "population": [],
+      "history": [
+        {
+          "year": 1948,
+          "title": "نشأة مخيم جباليا",
+          "description": "استوعب المخيم لاجئين من قرى جنوب فلسطين بعد حرب عام 1948.",
+          "source": "unrwa-jabalia-camp"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "FACILITY",
+          "name": "مباني مدارس الأونروا في مخيم جباليا",
+          "category": "تعليم",
+          "description": "سجّل ملف الأونروا 16 مبنى مدرسياً كان يعمل قبل أكتوبر 2023، و0 في جدول ديسمبر 2025.",
+          "source": "unrwa-jabalia-camp"
+        },
+        {
+          "kind": "FACILITY",
+          "name": "مراكز الأونروا الصحية في مخيم جباليا",
+          "category": "صحة",
+          "description": "بلغ عدد المراكز العاملة قبل أكتوبر 2023 في جدول الأونروا 2، وكان العدد في ديسمبر 2025 هو 0.",
+          "source": "unrwa-jabalia-camp"
+        }
+      ]
+    },
+    {
+      "key": "Q12241548",
+      "nameAr": "مخيم جنين",
+      "nameEn": "Jenin Refugee Camp",
+      "governorate": "Jenin",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q12241548",
+      "classificationSource": "Q12241548",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q12241548",
+          "source": "Q12241548"
+        }
+      ],
+      "population": [],
+      "history": [
+        {
+          "year": 1953,
+          "title": "نشأة مخيم جنين",
+          "description": "أُقيم مخيم جنين عام 1953 بعد أن دمرت عاصفة ثلجية المخيم الأول.",
+          "source": "unrwa-jenin-camp"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "FACILITY",
+          "name": "مركز الأونروا الصحي في مخيم جنين",
+          "category": "صحة",
+          "description": "يورد ملف الأونروا مركزاً صحياً في المخيم، ويوضح أن الوصول إليه كان متعذراً عند إعداد الملف وأن الخدمات قُدّمت في مواقع بديلة.",
+          "source": "unrwa-jenin-camp"
+        }
+      ]
+    },
+    {
+      "key": "Q6400104",
+      "nameAr": "مخيم خان يونس",
+      "nameEn": "Khan Yunis Camp",
+      "governorate": "Khan Yunis",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q6400104",
+      "classificationSource": "Q6400104",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q6400104",
+          "source": "Q6400104"
+        }
+      ],
+      "population": [],
+      "history": [
+        {
+          "year": null,
+          "title": "نشأة مخيم خان يونس",
+          "description": "استقر في المخيم لاجئون فرّوا خلال حرب 1948. ويقع شمال رفح وعلى مسافة تقارب كيلومترين من الساحل.",
+          "source": "unrwa-khan-younis-camp"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "FACILITY",
+          "name": "مباني مدارس الأونروا في مخيم خان يونس",
+          "category": "تعليم",
+          "description": "سجّل ملف الأونروا 16 مبنى مدرسياً كان يعمل قبل أكتوبر 2023، و16 في جدول ديسمبر 2025.",
+          "source": "unrwa-khan-younis-camp"
+        },
+        {
+          "kind": "FACILITY",
+          "name": "مراكز الأونروا الصحية في مخيم خان يونس",
+          "category": "صحة",
+          "description": "بلغ عدد المراكز العاملة قبل أكتوبر 2023 في جدول الأونروا 3، وكان العدد في ديسمبر 2025 هو 1.",
+          "source": "unrwa-khan-younis-camp"
+        }
+      ]
+    },
+    {
+      "key": "Q3021326",
+      "nameAr": "مخيم دير البلح",
+      "nameEn": "Deir al-Balah Camp",
+      "governorate": "Deir al-Balah",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q3021326",
+      "classificationSource": "Q3021326",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q3021326",
+          "source": "Q3021326"
+        }
+      ],
+      "population": [],
+      "history": [
+        {
+          "year": null,
+          "title": "نشأة مخيم دير البلح",
+          "description": "أوى المخيم بعد حرب 1948 لاجئين من قرى وسط فلسطين وجنوبها.",
+          "source": "unrwa-deir-el-balah-camp"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "FACILITY",
+          "name": "مباني مدارس الأونروا في مخيم دير البلح",
+          "category": "تعليم",
+          "description": "سجّل ملف الأونروا 8 مبنى مدرسياً كان يعمل قبل أكتوبر 2023، و8 في جدول ديسمبر 2025.",
+          "source": "unrwa-deir-el-balah-camp"
+        },
+        {
+          "kind": "FACILITY",
+          "name": "مراكز الأونروا الصحية في مخيم دير البلح",
+          "category": "صحة",
+          "description": "بلغ عدد المراكز العاملة قبل أكتوبر 2023 في جدول الأونروا 1، وكان العدد في ديسمبر 2025 هو 1.",
+          "source": "unrwa-deir-el-balah-camp"
+        }
+      ]
+    },
+    {
+      "key": "Q2037471",
+      "nameAr": "مخيم رفح",
+      "nameEn": "Rafah Camp",
+      "governorate": "Rafah",
+      "historicalDistrict": null,
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2037471",
+      "classificationSource": "Q2037471",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2037471",
+          "source": "Q2037471"
+        }
+      ],
+      "population": [],
+      "history": [
+        {
+          "year": 1949,
+          "title": "نشأة مخيم رفح",
+          "description": "أُنشئ المخيم عام 1949 في جنوب القطاع قرب الحدود المصرية.",
+          "source": "unrwa-rafah-camp"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "FACILITY",
+          "name": "مراكز الأونروا الصحية في مخيم رفح",
+          "category": "صحة",
+          "description": "بلغ عدد المراكز العاملة قبل أكتوبر 2023 في جدول الأونروا 3، وكان العدد في ديسمبر 2025 هو 0.",
+          "source": "unrwa-rafah-camp"
+        }
+      ]
+    },
+    {
+      "key": "Q4302319",
+      "nameAr": "مخيم عسكر",
+      "nameEn": "Askar",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q4302319",
+      "classificationSource": "Q4302319",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q4302319",
+          "source": "Q4302319"
+        }
+      ],
+      "population": [],
+      "history": [
+        {
+          "year": 1950,
+          "title": "نشأة مخيم عسكر",
+          "description": "أُنشئ المخيم بمحاذاة بلدية نابلس عام 1950. ويصف المصدر أيضاً تجمع عسكر الجديد بصورة منفصلة.",
+          "source": "unrwa-askar-camp"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "FACILITY",
+          "name": "مراكز الرعاية الأولية التابعة للأونروا لعسكر",
+          "category": "صحة",
+          "description": "يذكر ملف المخيم مركزين للرعاية الأولية ضمن خدمات الأونروا لعسكر؛ ويتناول الملف عسكر القديم والجديد.",
+          "source": "unrwa-askar-camp"
+        }
+      ]
+    },
+    {
+      "key": "Q2378485",
+      "nameAr": "مخيم عقبة جبر",
+      "nameEn": "Aqabat Jaber",
+      "governorate": "Jericho",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2378485",
+      "classificationSource": "Q2378485",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2378485",
+          "source": "Q2378485"
+        }
+      ],
+      "population": [],
+      "history": [
+        {
+          "year": 1948,
+          "title": "نشأة مخيم عقبة جبر",
+          "description": "تؤرخ الأونروا إنشاء مخيم عقبة جبر إلى عام 1948.",
+          "source": "unrwa-aqbat-jabr-camp"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "FACILITY",
+          "name": "مركز الأونروا الصحي في عقبة جبر",
+          "category": "صحة",
+          "description": "يدرج ملف الأونروا مركز الرعاية الأولية ضمن مرافق المخيم لعام 2025.",
+          "source": "unrwa-aqbat-jabr-camp"
+        },
+        {
+          "kind": "AGRICULTURE",
+          "name": "تربية الماشية في مخيم عقبة جبر",
+          "description": "تذكر الأونروا أن تربية الحيوانات مورد دخل مهم لعدد من الأسر البدوية المقيمة في المخيم.",
+          "source": "unrwa-aqbat-jabr-camp"
+        }
+      ]
+    }
+  ]
+}

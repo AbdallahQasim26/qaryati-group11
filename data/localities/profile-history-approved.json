@@ -1,0 +1,2603 @@
+{
+  "schemaVersion": 1,
+  "title": "Historical observations and sourced public profile facts — independent review",
+  "sources": [
+    {
+      "key": "Q11714181",
+      "title": "Wikidata Q11714181, revision 2478709591",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q11714181&oldid=2478709591"
+    },
+    {
+      "key": "Q12468030",
+      "title": "Wikidata Q12468030, revision 2478867892",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q12468030&oldid=2478867892"
+    },
+    {
+      "key": "Q1246960",
+      "title": "Wikidata Q1246960, revision 2527557461",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1246960&oldid=2527557461"
+    },
+    {
+      "key": "Q1657002",
+      "title": "Wikidata Q1657002, revision 2418050210",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1657002&oldid=2418050210"
+    },
+    {
+      "key": "Q168225",
+      "title": "Wikidata Q168225, revision 2567468067",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q168225&oldid=2567468067"
+    },
+    {
+      "key": "Q1770995",
+      "title": "Wikidata Q1770995, revision 2532056789",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1770995&oldid=2532056789"
+    },
+    {
+      "key": "Q18192054",
+      "title": "Wikidata Q18192054, revision 2419287622",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q18192054&oldid=2419287622"
+    },
+    {
+      "key": "Q2081307",
+      "title": "Wikidata Q2081307, revision 2550125392",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2081307&oldid=2550125392"
+    },
+    {
+      "key": "Q2100836",
+      "title": "Wikidata Q2100836, revision 2506273857",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2100836&oldid=2506273857"
+    },
+    {
+      "key": "Q2599091",
+      "title": "Wikidata Q2599091, revision 2549826567",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2599091&oldid=2549826567"
+    },
+    {
+      "key": "Q2776471",
+      "title": "Wikidata Q2776471, revision 2570109488",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2776471&oldid=2570109488"
+    },
+    {
+      "key": "Q2777621",
+      "title": "Wikidata Q2777621, revision 2569903046",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2777621&oldid=2569903046"
+    },
+    {
+      "key": "Q2777842",
+      "title": "Wikidata Q2777842, revision 2570038734",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2777842&oldid=2570038734"
+    },
+    {
+      "key": "Q2777849",
+      "title": "Wikidata Q2777849, revision 2424015182",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2777849&oldid=2424015182"
+    },
+    {
+      "key": "Q2898847",
+      "title": "Wikidata Q2898847, revision 2569764448",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2898847&oldid=2569764448"
+    },
+    {
+      "key": "Q2899514",
+      "title": "Wikidata Q2899514, revision 2569678140",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2899514&oldid=2569678140"
+    },
+    {
+      "key": "Q2904390",
+      "title": "Wikidata Q2904390, revision 2569756676",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2904390&oldid=2569756676"
+    },
+    {
+      "key": "Q2914542",
+      "title": "Wikidata Q2914542, revision 2570093593",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2914542&oldid=2570093593"
+    },
+    {
+      "key": "Q2915285",
+      "title": "Wikidata Q2915285, revision 2570113614",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2915285&oldid=2570113614"
+    },
+    {
+      "key": "Q2915678",
+      "title": "Wikidata Q2915678, revision 2569775200",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2915678&oldid=2569775200"
+    },
+    {
+      "key": "Q2915875",
+      "title": "Wikidata Q2915875, revision 2569775433",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2915875&oldid=2569775433"
+    },
+    {
+      "key": "Q2917375",
+      "title": "Wikidata Q2917375, revision 2520560563",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2917375&oldid=2520560563"
+    },
+    {
+      "key": "Q2918334",
+      "title": "Wikidata Q2918334, revision 2570031404",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2918334&oldid=2570031404"
+    },
+    {
+      "key": "Q2918965",
+      "title": "Wikidata Q2918965, revision 2478687041",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2918965&oldid=2478687041"
+    },
+    {
+      "key": "Q2919628",
+      "title": "Wikidata Q2919628, revision 2501749950",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2919628&oldid=2501749950"
+    },
+    {
+      "key": "Q2920974",
+      "title": "Wikidata Q2920974, revision 2425057521",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2920974&oldid=2425057521"
+    },
+    {
+      "key": "Q3545099",
+      "title": "Wikidata Q3545099, revision 2569686625",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q3545099&oldid=2569686625"
+    },
+    {
+      "key": "Q3775368",
+      "title": "Wikidata Q3775368, revision 2478683322",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q3775368&oldid=2478683322"
+    },
+    {
+      "key": "Q4118648",
+      "title": "Wikidata Q4118648, revision 2570449337",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q4118648&oldid=2570449337"
+    },
+    {
+      "key": "Q4119467",
+      "title": "Wikidata Q4119467, revision 2570289957",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q4119467&oldid=2570289957"
+    },
+    {
+      "key": "Q4540421",
+      "title": "Wikidata Q4540421, revision 2570317251",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q4540421&oldid=2570317251"
+    },
+    {
+      "key": "Q4696624",
+      "title": "Wikidata Q4696624, revision 2503072215",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q4696624&oldid=2503072215"
+    },
+    {
+      "key": "Q4702414",
+      "title": "Wikidata Q4702414, revision 2570500378",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q4702414&oldid=2570500378"
+    },
+    {
+      "key": "Q4874905",
+      "title": "Wikidata Q4874905, revision 2570176794",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q4874905&oldid=2570176794"
+    },
+    {
+      "key": "Q556637",
+      "title": "Wikidata Q556637, revision 2521267652",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q556637&oldid=2521267652"
+    },
+    {
+      "key": "Q5644017",
+      "title": "Wikidata Q5644017, revision 2500925343",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q5644017&oldid=2500925343"
+    },
+    {
+      "key": "Q5687",
+      "title": "Wikidata Q5687, revision 2574528752",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q5687&oldid=2574528752"
+    },
+    {
+      "key": "Q5769818",
+      "title": "Wikidata Q5769818, revision 2520561737",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q5769818&oldid=2520561737"
+    },
+    {
+      "key": "Q5776",
+      "title": "Wikidata Q5776, revision 2575125788",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q5776&oldid=2575125788"
+    },
+    {
+      "key": "Q7183947",
+      "title": "Wikidata Q7183947, revision 2478709606",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q7183947&oldid=2478709606"
+    },
+    {
+      "key": "lrc-haris-olives",
+      "title": "Field report on olive cultivation and land clearing near Haris, November 2024",
+      "publisher": "Land Research Center",
+      "url": "https://www.lrcj.org/en/article/4834/index.html",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "mdlf-haris",
+      "title": "MDLF Semi Annual Report 2024, Haris Secondary Boys School",
+      "publisher": "Municipal Development and Lending Fund",
+      "url": "https://www.mdlf.org.ps/Document/MDLF%20Semi%20Annual%20Report%202024.pdf",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "pcbs-haris-estimates",
+      "title": "Salfit localities by type and population estimates 2007–2016",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://www.pcbs.gov.ps/Portals/_Rainbow/Documents/salft.htm",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "pom-ajjur",
+      "title": "Palestine Open Maps: Ajjur",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/ajjur.json"
+    },
+    {
+      "key": "pom-al-bassa",
+      "title": "Palestine Open Maps: al-Bassa",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/al-bassa.json"
+    },
+    {
+      "key": "pom-al-birwa",
+      "title": "Palestine Open Maps: al-Birwa",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/al-birwa.json"
+    },
+    {
+      "key": "pom-al-dawayima",
+      "title": "Palestine Open Maps: al-Dawayima",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/al-dawayima.json"
+    },
+    {
+      "key": "pom-al-faluja",
+      "title": "Palestine Open Maps: al-Faluja",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/al-faluja.json"
+    },
+    {
+      "key": "pom-al-ghabisiyya",
+      "title": "Palestine Open Maps: al-Ghabisiyya",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/al-ghabisiyya.json"
+    },
+    {
+      "key": "pom-al-lajjun",
+      "title": "Palestine Open Maps: al-Lajjun",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/al-lajjun.json"
+    },
+    {
+      "key": "pom-al-tantura",
+      "title": "Palestine Open Maps: al-Tantura",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/al-tantura.json"
+    },
+    {
+      "key": "pom-ayn-ghazal",
+      "title": "Palestine Open Maps: Ayn Ghazal",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/ayn-ghazal.json"
+    },
+    {
+      "key": "pom-balad-al-shaykh",
+      "title": "Palestine Open Maps: Balad al-Shaykh",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/balad-al-shaykh.json"
+    },
+    {
+      "key": "pom-bayt-jibrin",
+      "title": "Palestine Open Maps: Bayt Jibrin",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/bayt-jibrin.json"
+    },
+    {
+      "key": "pom-bayt-mahsir",
+      "title": "Palestine Open Maps: Bayt Mahsir",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/bayt-mahsir.json"
+    },
+    {
+      "key": "pom-bayt-nabala",
+      "title": "Palestine Open Maps: Bayt Nabala",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/bayt-nabala.json"
+    },
+    {
+      "key": "pom-dayr-yasin",
+      "title": "Palestine Open Maps: Deir Yasin",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/dayr-yasin.json"
+    },
+    {
+      "key": "pom-hamama",
+      "title": "Palestine Open Maps: Hamama",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/hamama.json"
+    },
+    {
+      "key": "pom-hiribya",
+      "title": "Palestine Open Maps: Hiribya",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/hiribya.json"
+    },
+    {
+      "key": "pom-hittin",
+      "title": "Palestine Open Maps: Hittin",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/hittin.json"
+    },
+    {
+      "key": "pom-ijzim",
+      "title": "Palestine Open Maps: Ijzim",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/ijzim.json"
+    },
+    {
+      "key": "pom-iqrit",
+      "title": "Palestine Open Maps: Iqrit",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/iqrit.json"
+    },
+    {
+      "key": "pom-iraq-al-manshiyya",
+      "title": "Palestine Open Maps: Iraq al-Manshiyya",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/iraq-al-manshiyya.json"
+    },
+    {
+      "key": "pom-isdud",
+      "title": "Palestine Open Maps: Isdud",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/isdud.json"
+    },
+    {
+      "key": "pom-islin",
+      "title": "Palestine Open Maps: Islin",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/islin.json"
+    },
+    {
+      "key": "pom-jaba-haifa",
+      "title": "Palestine Open Maps: Jaba'",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/jaba-haifa.json"
+    },
+    {
+      "key": "pom-kafr-birim",
+      "title": "Palestine Open Maps: Kafr Bir'im",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/kafr-birim.json"
+    },
+    {
+      "key": "pom-kuwaykat",
+      "title": "Palestine Open Maps: Kuwaykat",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/kuwaykat.json"
+    },
+    {
+      "key": "pom-lifta",
+      "title": "Palestine Open Maps: Lifta",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/lifta.json"
+    },
+    {
+      "key": "pom-lubya",
+      "title": "Palestine Open Maps: Lubya",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/lubya.json"
+    },
+    {
+      "key": "pom-qalunya",
+      "title": "Palestine Open Maps: Qalunya",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/qalunya.json"
+    },
+    {
+      "key": "pom-safsaf",
+      "title": "Palestine Open Maps: Safsaf",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/safsaf.json"
+    },
+    {
+      "key": "pom-safuriyya",
+      "title": "Palestine Open Maps: Saffuriyya",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/safuriyya.json"
+    },
+    {
+      "key": "pom-sasa",
+      "title": "Palestine Open Maps: Sa'sa'",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/sasa.json"
+    },
+    {
+      "key": "pom-suhmata",
+      "title": "Palestine Open Maps: Suhmata",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/suhmata.json"
+    },
+    {
+      "key": "unesco-battir",
+      "title": "UNESCO World Heritage Centre: Battir cultural landscape",
+      "publisher": "UNESCO",
+      "url": "https://whc.unesco.org/en/list/1492",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "unesco-bethlehem",
+      "title": "UNESCO World Heritage Centre: Church of the Nativity and the Pilgrimage Route",
+      "publisher": "UNESCO",
+      "url": "https://whc.unesco.org/en/list/1433",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "unesco-hebron",
+      "title": "UNESCO World Heritage Centre: Hebron/Al-Khalil Old Town",
+      "publisher": "UNESCO",
+      "url": "https://whc.unesco.org/en/list/1565",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "unesco-jericho",
+      "title": "World Heritage Committee Decision 45 COM 8B.24",
+      "publisher": "UNESCO",
+      "url": "https://whc.unesco.org/en/decisions/8417/",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "unrwa-aida",
+      "title": "Aida Camp",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/our-locations/occupied-west-bank-including-east-jerusalem/aida-camp",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "unrwa-dheisheh",
+      "title": "Dheisheh Camp",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/west-bank/dheisheh-camp",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    },
+    {
+      "key": "unrwa-jalazone",
+      "title": "Jalazone Camp",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/west-bank/jalazone-camp",
+      "license": "Citation only",
+      "retrievedOn": "2026-11-28"
+    }
+  ],
+  "localities": [
+    {
+      "key": "Q2918334",
+      "nameAr": "اجْزِم",
+      "nameEn": "Ijzim",
+      "governorate": null,
+      "historicalDistrict": "Haifa",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2918334",
+      "classificationSource": "Q2918334",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2918334",
+          "source": "Q2918334"
+        }
+      ],
+      "population": [
+        {
+          "count": 1610,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-ijzim",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 2160,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-ijzim",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 2970,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-ijzim",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-ijzim",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير اجْزِم في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q5687",
+      "nameAr": "أريحا",
+      "nameEn": "Jericho",
+      "governorate": "Jericho",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q5687",
+      "classificationSource": "Q5687",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q5687",
+          "source": "Q5687"
+        }
+      ],
+      "population": [],
+      "history": [
+        {
+          "year": 2023,
+          "title": "إدراج أريحا القديمة على قائمة التراث العالمي",
+          "description": "اعتمدت لجنة التراث العالمي إدراج تلّ السلطان في أريحا القديمة عام 2023.",
+          "source": "unesco-jericho"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "LANDMARK",
+          "name": "تلّ السلطان",
+          "category": "موقع أثري",
+          "description": "تل أثري قرب عين السلطان شمال غرب أريحا الحالية، يحتفظ بتراكمات أثرية مبكرة للاستيطان البشري.",
+          "source": "unesco-jericho"
+        }
+      ]
+    },
+    {
+      "key": "Q7183947",
+      "nameAr": "إسدود",
+      "nameEn": "Isdud",
+      "governorate": null,
+      "historicalDistrict": "Gaza",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q7183947",
+      "classificationSource": "Q7183947",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q7183947",
+          "source": "Q7183947"
+        }
+      ],
+      "population": [
+        {
+          "count": 2566,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-isdud",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 3140,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-isdud",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 4910,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-isdud",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-isdud",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير إسدود في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q2915678",
+      "nameAr": "إقرث",
+      "nameEn": "Iqrit",
+      "governorate": null,
+      "historicalDistrict": "Acre",
+      "geographicRegion": null,
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2915678",
+      "classificationSource": "Q2915678",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2915678",
+          "source": "Q2915678"
+        }
+      ],
+      "population": [
+        {
+          "count": 339,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-iqrit",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 490,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-iqrit",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-iqrit",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير إقرث في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q2914542",
+      "nameAr": "البروة",
+      "nameEn": "Al-Birwa",
+      "governorate": null,
+      "historicalDistrict": "Acre",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2914542",
+      "classificationSource": "Q2914542",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2914542",
+          "source": "Q2914542"
+        }
+      ],
+      "population": [
+        {
+          "count": 807,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-al-birwa",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 996,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-al-birwa",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 1460,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-al-birwa",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-al-birwa",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير البروة في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q2915875",
+      "nameAr": "البصة",
+      "nameEn": "Al-Bassa",
+      "governorate": null,
+      "historicalDistrict": "Acre",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2915875",
+      "classificationSource": "Q2915875",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2915875",
+          "source": "Q2915875"
+        }
+      ],
+      "population": [
+        {
+          "count": 1948,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-al-bassa",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 3100,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-al-bassa",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-al-bassa",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير البصة في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q168225",
+      "nameAr": "الخليل",
+      "nameEn": "Hebron",
+      "governorate": "Hebron",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q168225",
+      "classificationSource": "Q168225",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q168225",
+          "source": "Q168225"
+        }
+      ],
+      "population": [],
+      "history": [
+        {
+          "year": 2017,
+          "title": "إدراج البلدة القديمة في الخليل",
+          "description": "أدرجت اليونسكو البلدة القديمة في الخليل على قائمة التراث العالمي عام 2017.",
+          "source": "unesco-hebron"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "LANDMARK",
+          "name": "الحرم الإبراهيمي",
+          "category": "مجمع ديني تاريخي",
+          "description": "تشكّل المجمع عبر فترات معمارية متعددة، وتطوّرت حوله أحياء البلدة القديمة وأزقتها.",
+          "source": "unesco-hebron"
+        }
+      ]
+    },
+    {
+      "key": "Q2917375",
+      "nameAr": "الدَوايمَة",
+      "nameEn": "Al-Dawayima",
+      "governorate": null,
+      "historicalDistrict": "Hebron",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2917375",
+      "classificationSource": "Q2917375",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2917375",
+          "source": "Q2917375"
+        }
+      ],
+      "population": [
+        {
+          "count": 2441,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-al-dawayima",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 2688,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-al-dawayima",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 3710,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-al-dawayima",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-al-dawayima",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير الدَوايمَة في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q2100836",
+      "nameAr": "الطنطورة",
+      "nameEn": "Tantura",
+      "governorate": null,
+      "historicalDistrict": "Haifa",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2100836",
+      "classificationSource": "Q2100836",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2100836",
+          "source": "Q2100836"
+        }
+      ],
+      "population": [
+        {
+          "count": 750,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-al-tantura",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 953,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-al-tantura",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 1490,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-al-tantura",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-al-tantura",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير الطنطورة في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q4702414",
+      "nameAr": "الغابسية",
+      "nameEn": "Al-Ghabisiyya",
+      "governorate": null,
+      "historicalDistrict": "Acre",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q4702414",
+      "classificationSource": "Q4702414",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q4702414",
+          "source": "Q4702414"
+        }
+      ],
+      "population": [
+        {
+          "count": 427,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-al-ghabisiyya",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 470,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-al-ghabisiyya",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 1240,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-al-ghabisiyya",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-al-ghabisiyya",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير الغابسية في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q2777849",
+      "nameAr": "الفالوجة",
+      "nameEn": "Al-Faluja",
+      "governorate": null,
+      "historicalDistrict": "Gaza",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2777849",
+      "classificationSource": "Q2777849",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2777849",
+          "source": "Q2777849"
+        }
+      ],
+      "population": [
+        {
+          "count": 2482,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-al-faluja",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 3161,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-al-faluja",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 4670,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-al-faluja",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1949,
+          "title": "تهجير التجمع",
+          "source": "pom-al-faluja",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير الفالوجة في عام 1949."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q3775368",
+      "nameAr": "اللجون",
+      "nameEn": "Lajjun",
+      "governorate": null,
+      "historicalDistrict": "Jenin",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q3775368",
+      "classificationSource": "Q3775368",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q3775368",
+          "source": "Q3775368"
+        }
+      ],
+      "population": [
+        {
+          "count": 1280,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-al-lajjun",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-al-lajjun",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير اللجون في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q2915285",
+      "nameAr": "بتير",
+      "nameEn": "Battir",
+      "governorate": "Bethlehem",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2915285",
+      "classificationSource": "Q2915285",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2915285",
+          "source": "Q2915285"
+        }
+      ],
+      "population": [],
+      "history": [],
+      "facts": [
+        {
+          "kind": "LANDMARK",
+          "name": "شبكة الري التقليدية في بتير",
+          "category": "تراث زراعي",
+          "description": "تنقل القنوات مياه الينابيع إلى المصاطب، وتوزّعها الأسر وفق أدوار زمنية معروفة محلياً.",
+          "source": "unesco-battir"
+        },
+        {
+          "kind": "AGRICULTURE",
+          "name": "الكروم على المصاطب البعلية",
+          "description": "توثّق اليونسكو زراعة العنب والزيتون في جانب من المصاطب التي تعتمد على مياه الأمطار.",
+          "source": "unesco-battir"
+        }
+      ]
+    },
+    {
+      "key": "Q2776471",
+      "nameAr": "بلد الشيخ",
+      "nameEn": "Balad al-Sheikh",
+      "governorate": null,
+      "historicalDistrict": "Haifa",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2776471",
+      "classificationSource": "Q2776471",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2776471",
+          "source": "Q2776471"
+        }
+      ],
+      "population": [
+        {
+          "count": 407,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-balad-al-shaykh",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 747,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-balad-al-shaykh",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 4120,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-balad-al-shaykh",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-balad-al-shaykh",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير بلد الشيخ في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q556637",
+      "nameAr": "بيت جبرين",
+      "nameEn": "Bayt Jibrin",
+      "governorate": null,
+      "historicalDistrict": "Hebron",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q556637",
+      "classificationSource": "Q556637",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q556637",
+          "source": "Q556637"
+        }
+      ],
+      "population": [
+        {
+          "count": 1420,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-bayt-jibrin",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 1804,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-bayt-jibrin",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 2430,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-bayt-jibrin",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-bayt-jibrin",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير بيت جبرين في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q5776",
+      "nameAr": "بيت لحم",
+      "nameEn": "Bethlehem",
+      "governorate": "Bethlehem",
+      "historicalDistrict": null,
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q5776",
+      "classificationSource": "Q5776",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q5776",
+          "source": "Q5776"
+        }
+      ],
+      "population": [],
+      "history": [
+        {
+          "year": 2012,
+          "title": "إدراج كنيسة المهد وطريق الحجاج",
+          "description": "أدرجت لجنة التراث العالمي كنيسة المهد وطريق الحجاج في بيت لحم عام 2012.",
+          "source": "unesco-bethlehem"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "LANDMARK",
+          "name": "كنيسة المهد",
+          "category": "كنيسة تاريخية",
+          "description": "يقوم مجمع الكنيسة فوق المغارة المرتبطة في التقليد المسيحي بميلاد المسيح، ويضم طبقات معمارية من عصور مختلفة.",
+          "source": "unesco-bethlehem"
+        }
+      ]
+    },
+    {
+      "key": "Q2899514",
+      "nameAr": "بيت مَحسير",
+      "nameEn": "Bayt Mahsir",
+      "governorate": null,
+      "historicalDistrict": "Jerusalem",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2899514",
+      "classificationSource": "Q2899514",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2899514",
+          "source": "Q2899514"
+        }
+      ],
+      "population": [
+        {
+          "count": 1367,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-bayt-mahsir",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 1920,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-bayt-mahsir",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 2400,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-bayt-mahsir",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-bayt-mahsir",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير بيت مَحسير في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q4874905",
+      "nameAr": "بيت نبالا",
+      "nameEn": "Bayt Nabala",
+      "governorate": null,
+      "historicalDistrict": "Ramle",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q4874905",
+      "classificationSource": "Q4874905",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q4874905",
+          "source": "Q4874905"
+        }
+      ],
+      "population": [
+        {
+          "count": 1324,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-bayt-nabala",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 1758,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-bayt-nabala",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 2310,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-bayt-nabala",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-bayt-nabala",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير بيت نبالا في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q4118648",
+      "nameAr": "جَبَع( حيفا)",
+      "nameEn": "Jaba'",
+      "governorate": null,
+      "historicalDistrict": "Haifa",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q4118648",
+      "classificationSource": "Q4118648",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q4118648",
+          "source": "Q4118648"
+        }
+      ],
+      "population": [
+        {
+          "count": 523,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-jaba-haifa",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 762,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-jaba-haifa",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 1140,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-jaba-haifa",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-jaba-haifa",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير جَبَع( حيفا) في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q4119467",
+      "nameAr": "حارس",
+      "nameEn": "Haris",
+      "governorate": "Salfit",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q4119467",
+      "classificationSource": "Q4119467",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q4119467",
+          "source": "Q4119467"
+        }
+      ],
+      "population": [
+        {
+          "count": 3079,
+          "year": 2007,
+          "type": "ESTIMATE",
+          "source": "pcbs-haris-estimates",
+          "notes": "سلسلة تقديرات الجهاز المركزي للإحصاء الفلسطيني، رمز حارس 251310."
+        },
+        {
+          "count": 3776,
+          "year": 2016,
+          "type": "ESTIMATE",
+          "source": "pcbs-haris-estimates",
+          "notes": "سلسلة تقديرات الجهاز المركزي للإحصاء الفلسطيني، رمز حارس 251310."
+        }
+      ],
+      "history": [],
+      "facts": [
+        {
+          "kind": "FACILITY",
+          "name": "مدرسة حارس الثانوية للبنين",
+          "category": "تعليم",
+          "description": "وثّق صندوق تطوير وإقراض الهيئات المحلية أعمال استكمال بناء المدرسة في تقريره النصف سنوي لعام 2024.",
+          "source": "mdlf-haris"
+        },
+        {
+          "kind": "AGRICULTURE",
+          "name": "زيتون منطقة الطيارات",
+          "description": "يوثّق مركز أبحاث الأراضي زراعة الزيتون وحصاده في منطقة الطيارات جنوب قرية حارس.",
+          "source": "lrc-haris-olives"
+        }
+      ]
+    },
+    {
+      "key": "Q1246960",
+      "nameAr": "حطين",
+      "nameEn": "Hittin",
+      "governorate": null,
+      "historicalDistrict": "Tiberias",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q1246960",
+      "classificationSource": "Q1246960",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1246960",
+          "source": "Q1246960"
+        }
+      ],
+      "population": [
+        {
+          "count": 889,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-hittin",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 931,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-hittin",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 1190,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-hittin",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-hittin",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير حطين في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q5644017",
+      "nameAr": "حمامة",
+      "nameEn": "Hamama",
+      "governorate": null,
+      "historicalDistrict": "Gaza",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q5644017",
+      "classificationSource": "Q5644017",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q5644017",
+          "source": "Q5644017"
+        }
+      ],
+      "population": [
+        {
+          "count": 2731,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-hamama",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 3405,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-hamama",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 5070,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-hamama",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-hamama",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير حمامة في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q1770995",
+      "nameAr": "دير ياسين",
+      "nameEn": "Deir Yassin",
+      "governorate": null,
+      "historicalDistrict": "Jerusalem",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q1770995",
+      "classificationSource": "Q1770995",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1770995",
+          "source": "Q1770995"
+        }
+      ],
+      "population": [
+        {
+          "count": 254,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-dayr-yasin",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 428,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-dayr-yasin",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 610,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-dayr-yasin",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-dayr-yasin",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير دير ياسين في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q2777621",
+      "nameAr": "سحماتا",
+      "nameEn": "Suhmata",
+      "governorate": null,
+      "historicalDistrict": "Acre",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2777621",
+      "classificationSource": "Q2777621",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2777621",
+          "source": "Q2777621"
+        }
+      ],
+      "population": [
+        {
+          "count": 632,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-suhmata",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 796,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-suhmata",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 1130,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-suhmata",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-suhmata",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير سحماتا في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q12468030",
+      "nameAr": "سعسع، فلسطين",
+      "nameEn": "Sa'sa'",
+      "governorate": null,
+      "historicalDistrict": "Safad",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q12468030",
+      "classificationSource": "Q12468030",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q12468030",
+          "source": "Q12468030"
+        }
+      ],
+      "population": [
+        {
+          "count": 643,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-sasa",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 840,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-sasa",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 1130,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-sasa",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-sasa",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير سعسع، فلسطين في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q1657002",
+      "nameAr": "صفصاف، فلسطين",
+      "nameEn": "Safsaf",
+      "governorate": null,
+      "historicalDistrict": "Safad",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q1657002",
+      "classificationSource": "Q1657002",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1657002",
+          "source": "Q1657002"
+        }
+      ],
+      "population": [
+        {
+          "count": 521,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-safsaf",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 662,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-safsaf",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 910,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-safsaf",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-safsaf",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير صفصاف، فلسطين في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q18192054",
+      "nameAr": "صفورية",
+      "nameEn": "Saffuriya",
+      "governorate": null,
+      "historicalDistrict": "Nazareth",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q18192054",
+      "classificationSource": "Q18192054",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q18192054",
+          "source": "Q18192054"
+        }
+      ],
+      "population": [
+        {
+          "count": 2582,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-safuriyya",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 3147,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-safuriyya",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 4330,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-safuriyya",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-safuriyya",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير صفورية في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q4540421",
+      "nameAr": "عجّور",
+      "nameEn": "'Ajjur",
+      "governorate": null,
+      "historicalDistrict": "Hebron",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q4540421",
+      "classificationSource": "Q4540421",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q4540421",
+          "source": "Q4540421"
+        }
+      ],
+      "population": [
+        {
+          "count": 2072,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-ajjur",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 2917,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-ajjur",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 3730,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-ajjur",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-ajjur",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير عجّور في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q2777842",
+      "nameAr": "عراق المنشية",
+      "nameEn": "Iraq al-Manshiyya",
+      "governorate": null,
+      "historicalDistrict": "Gaza",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2777842",
+      "classificationSource": "Q2777842",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2777842",
+          "source": "Q2777842"
+        }
+      ],
+      "population": [
+        {
+          "count": 1132,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-iraq-al-manshiyya",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 1347,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-iraq-al-manshiyya",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 2220,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-iraq-al-manshiyya",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1949,
+          "title": "تهجير التجمع",
+          "source": "pom-iraq-al-manshiyya",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير عراق المنشية في عام 1949."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q11714181",
+      "nameAr": "عسلين",
+      "nameEn": "Islin",
+      "governorate": null,
+      "historicalDistrict": "Jerusalem",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q11714181",
+      "classificationSource": "Q11714181",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q11714181",
+          "source": "Q11714181"
+        }
+      ],
+      "population": [
+        {
+          "count": 186,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-islin",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 260,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-islin",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-islin",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير عسلين في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q2918965",
+      "nameAr": "عين غزال",
+      "nameEn": "Ayn Ghazal",
+      "governorate": null,
+      "historicalDistrict": "Haifa",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2918965",
+      "classificationSource": "Q2918965",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2918965",
+          "source": "Q2918965"
+        }
+      ],
+      "population": [
+        {
+          "count": 1046,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-ayn-ghazal",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 1439,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-ayn-ghazal",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 2170,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-ayn-ghazal",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-ayn-ghazal",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير عين غزال في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q2898847",
+      "nameAr": "قالونيا",
+      "nameEn": "Qalunya",
+      "governorate": null,
+      "historicalDistrict": "Jerusalem",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2898847",
+      "classificationSource": "Q2898847",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2898847",
+          "source": "Q2898847"
+        }
+      ],
+      "population": [
+        {
+          "count": 549,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-qalunya",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 632,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-qalunya",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 1260,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-qalunya",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-qalunya",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير قالونيا في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q2904390",
+      "nameAr": "كفر برعم",
+      "nameEn": "Kafr Bir'im",
+      "governorate": null,
+      "historicalDistrict": "Safad",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2904390",
+      "classificationSource": "Q2904390",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2904390",
+          "source": "Q2904390"
+        }
+      ],
+      "population": [
+        {
+          "count": 469,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-kafr-birim",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 554,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-kafr-birim",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 710,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-kafr-birim",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-kafr-birim",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير كفر برعم في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q3545099",
+      "nameAr": "كويكات",
+      "nameEn": "Kuwaykat",
+      "governorate": null,
+      "historicalDistrict": "Acre",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q3545099",
+      "classificationSource": "Q3545099",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q3545099",
+          "source": "Q3545099"
+        }
+      ],
+      "population": [
+        {
+          "count": 604,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-kuwaykat",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 789,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-kuwaykat",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 1050,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-kuwaykat",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-kuwaykat",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير كويكات في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q2599091",
+      "nameAr": "لفتا",
+      "nameEn": "Lifta",
+      "governorate": null,
+      "historicalDistrict": "Jerusalem",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2599091",
+      "classificationSource": "Q2599091",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2599091",
+          "source": "Q2599091"
+        }
+      ],
+      "population": [
+        {
+          "count": 1451,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-lifta",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 1893,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-lifta",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 2550,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-lifta",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [],
+      "facts": []
+    },
+    {
+      "key": "Q2920974",
+      "nameAr": "لوبيا",
+      "nameEn": "Lubya",
+      "governorate": null,
+      "historicalDistrict": "Tiberias",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2920974",
+      "classificationSource": "Q2920974",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2920974",
+          "source": "Q2920974"
+        }
+      ],
+      "population": [
+        {
+          "count": 1702,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-lubya",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 1850,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-lubya",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 2350,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-lubya",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-lubya",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير لوبيا في عام 1948."
+        }
+      ],
+      "facts": []
+    },
+    {
+      "key": "Q2919628",
+      "nameAr": "مخيم الجلزون",
+      "nameEn": "Al Jalazun Camp",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2919628",
+      "classificationSource": "Q2919628",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2919628",
+          "source": "Q2919628"
+        }
+      ],
+      "population": [],
+      "history": [
+        {
+          "year": 1949,
+          "title": "إنشاء مخيم الجلزون",
+          "description": "تؤرخ الأونروا تأسيس مخيم الجلزون عام 1949.",
+          "source": "unrwa-jalazone"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "FACILITY",
+          "name": "مركز الرعاية الصحية في مخيم الجلزون",
+          "category": "صحة",
+          "description": "تذكر الأونروا مركزاً للرعاية الأولية في ملف خدمات المخيم.",
+          "source": "unrwa-jalazone"
+        }
+      ]
+    },
+    {
+      "key": "Q2081307",
+      "nameAr": "مخيم الدهيشة",
+      "nameEn": "Dheisheh",
+      "governorate": "Bethlehem",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q2081307",
+      "classificationSource": "Q2081307",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2081307",
+          "source": "Q2081307"
+        }
+      ],
+      "population": [],
+      "history": [
+        {
+          "year": 1949,
+          "title": "إنشاء مخيم الدهيشة",
+          "description": "تؤرخ الأونروا تأسيس المخيم في عام 1949.",
+          "source": "unrwa-dheisheh"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "FACILITY",
+          "name": "مركز صحة الدهيشة",
+          "category": "صحة",
+          "description": "يدرج ملف الأونروا للمخيم مركزاً للرعاية الصحية الأولية.",
+          "source": "unrwa-dheisheh"
+        }
+      ]
+    },
+    {
+      "key": "Q4696624",
+      "nameAr": "مخيم عايدة",
+      "nameEn": "Aida",
+      "governorate": "Bethlehem",
+      "historicalDistrict": null,
+      "geographicRegion": "WEST_BANK",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q4696624",
+      "classificationSource": "Q4696624",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q4696624",
+          "source": "Q4696624"
+        }
+      ],
+      "population": [],
+      "history": [
+        {
+          "year": 1950,
+          "title": "إنشاء مخيم عايدة",
+          "description": "أُقيم المخيم عام 1950 على أرض استأجرتها الأونروا من الحكومة الأردنية.",
+          "source": "unrwa-aida"
+        }
+      ],
+      "facts": [
+        {
+          "kind": "FACILITY",
+          "name": "مركز الرعاية الصحية في مخيم عايدة",
+          "category": "صحة",
+          "description": "تذكر الأونروا مركزاً يقدم الرعاية الصحية الأولية للمخيم.",
+          "source": "unrwa-aida"
+        }
+      ]
+    },
+    {
+      "key": "Q5769818",
+      "nameAr": "هربيا",
+      "nameEn": "Hiribya",
+      "governorate": null,
+      "historicalDistrict": "Gaza",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q5769818",
+      "classificationSource": "Q5769818",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q5769818",
+          "source": "Q5769818"
+        }
+      ],
+      "population": [
+        {
+          "count": 1037,
+          "year": 1922,
+          "type": "CENSUS",
+          "source": "pom-hiribya",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 1520,
+          "year": 1931,
+          "type": "CENSUS",
+          "source": "pom-hiribya",
+          "notes": "تعداد الانتداب البريطاني كما نقله أرشيف خرائط فلسطين المفتوحة."
+        },
+        {
+          "count": 2300,
+          "year": 1945,
+          "type": "ESTIMATE",
+          "source": "pom-hiribya",
+          "notes": "تقدير إحصاءات القرى لعام 1945، كما نقله أرشيف خرائط فلسطين المفتوحة."
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "title": "تهجير التجمع",
+          "source": "pom-hiribya",
+          "description": "يؤرخ أرشيف خرائط فلسطين المفتوحة تهجير هربيا في عام 1948."
+        }
+      ],
+      "facts": []
+    }
+  ]
+}

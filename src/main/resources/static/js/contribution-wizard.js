@@ -672,9 +672,11 @@ window.QaryatiContributionWizard = ({api, onSubmitted}) => {
     });
     $('wizardRestart').addEventListener('click', () => { reset(); $('wizardTitle1').focus(); });
     reset();
-    return {reset, preselect(id) {
+    return {reset, preselect(id, requestedCategory) {
         if (!id || dirty || village) return;
-        chooseMode('CORRECT');
+        const addingFact = categoryNames.has(requestedCategory) && Object.hasOwn(definitions, requestedCategory);
+        chooseMode(addingFact ? 'ADD_FACT' : 'CORRECT');
+        if (addingFact) chooseCategory(requestedCategory);
         return selectVillage(id, {prefill:true});
     }};
 };

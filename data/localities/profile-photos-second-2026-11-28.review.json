@@ -1,0 +1,1850 @@
+{
+  "schemaVersion": 1,
+  "title": "Locality photographs — independent review",
+  "sources": [
+    {
+      "key": "commons-1027282",
+      "title": "Mur abou dis.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Mur_abou_dis.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "key": "commons-9443765",
+      "title": "TiraIsrael.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:TiraIsrael.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 3.0"
+    },
+    {
+      "key": "commons-134018333",
+      "title": "AlEizariyaMay232023.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:AlEizariyaMay232023.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "commons-80961830",
+      "title": "منظر خارجي لمسجد الغابسية 2019.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:%D9%85%D9%86%D8%B8%D8%B1_%D8%AE%D8%A7%D8%B1%D8%AC%D9%8A_%D9%84%D9%85%D8%B3%D8%AC%D8%AF_%D8%A7%D9%84%D8%BA%D8%A7%D8%A8%D8%B3%D9%8A%D8%A9_2019.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "commons-39264255",
+      "title": "Fureidis.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Fureidis.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "commons-40242228",
+      "title": "مبنى قديم اللجون 2.JPG",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%A8%D9%86%D9%89_%D9%82%D8%AF%D9%8A%D9%85_%D8%A7%D9%84%D9%84%D8%AC%D9%88%D9%86_2.JPG",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "key": "commons-32197594",
+      "title": "Mashhad, Israel (5).jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Mashhad,_Israel_(5).jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "key": "commons-1945711",
+      "title": "Baqa el gharbiya 2007 04 14.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Baqa_el_gharbiya_2007_04_14.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "key": "commons-78429549",
+      "title": "BurqinFaqqua4663.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:BurqinFaqqua4663.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "commons-84045610",
+      "title": "Burqin Church-1.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Burqin_Church-1.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "commons-33025801",
+      "title": "Burin2347.JPG",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Burin2347.JPG",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "key": "commons-120910439",
+      "title": "Beit furik entrance.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Beit_furik_entrance.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "commons-34776969",
+      "title": "20140805 beit hanun7.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:20140805_beit_hanun7.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "commons-179080519",
+      "title": "بتونيا 2024.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:%D8%A8%D8%AA%D9%88%D9%86%D9%8A%D8%A7_2024.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "commons-15970516",
+      "title": "Bitin150.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Bitin150.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "key": "commons-153793795",
+      "title": "Juhur A Dik.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Juhur_A_Dik.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "commons-118620579",
+      "title": "JaljuliaMay312022.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:JaljuliaMay312022.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "commons-61932530",
+      "title": "مسجد حطين.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%B3%D8%AC%D8%AF_%D8%AD%D8%B7%D9%8A%D9%86.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "commons-54531839",
+      "title": "Duma3536.JPG",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Duma3536.JPG",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "commons-58400859",
+      "title": "Deir-Istiya-152347.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Deir-Istiya-152347.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "commons-49239135",
+      "title": "Deir al-Hatab3074.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Deir_al-Hatab3074.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "commons-8007666",
+      "title": "Sebastia vill.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Sebastia_vill.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "key": "commons-6871659",
+      "title": "View of Shefa Amr.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:View_of_Shefa_Amr.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "key": "commons-179080522",
+      "title": "عابود.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:%D8%B9%D8%A7%D8%A8%D9%88%D8%AF.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "commons-70202431",
+      "title": "House in Ajjur.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:House_in_Ajjur.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "commons-22872893",
+      "title": "Azzoun ap 005.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Azzoun_ap_005.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 3.0"
+    },
+    {
+      "key": "commons-15404521",
+      "title": "View of Anabta.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:View_of_Anabta.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "key": "commons-54531878",
+      "title": "Qaryut3423.JPG",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Qaryut3423.JPG",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "commons-2946268",
+      "title": "Kafr Qara.JPG",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Kafr_Qara.JPG",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "commons-19440253",
+      "title": "Kafr Manda 1.JPG",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Kafr_Manda_1.JPG",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "key": "commons-177502778",
+      "title": "لفتا ٤٣٢٢.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:%D9%84%D9%81%D8%AA%D8%A7_%D9%A4%D9%A3%D9%A2%D9%A2.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "commons-196963679",
+      "title": "AlBureij top view.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:AlBureij_top_view.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "commons-9938000",
+      "title": "נחף2.JPG",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:%D7%A0%D7%97%D7%A32.JPG",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 3.0"
+    },
+    {
+      "key": "commons-104342149",
+      "title": "Wadi Fukin.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Wadi_Fukin.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "key": "commons-144926988",
+      "title": "مدخل يطا الشمالي (زيف).jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%AF%D8%AE%D9%84_%D9%8A%D8%B7%D8%A7_%D8%A7%D9%84%D8%B4%D9%85%D8%A7%D9%84%D9%8A_(%D8%B2%D9%8A%D9%81).jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "commons-17664478",
+      "title": "Ya'bad.jpg",
+      "publisher": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Ya%27bad.jpg",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "key": "Q286871",
+      "title": "Wikidata Q286871, revision 2569010540",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q286871&oldid=2569010540"
+    },
+    {
+      "key": "Q5252508",
+      "title": "Wikidata Q5252508, revision 2570149877",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q5252508&oldid=2570149877"
+    },
+    {
+      "key": "Q246369",
+      "title": "Wikidata Q246369, revision 2569186642",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q246369&oldid=2569186642"
+    },
+    {
+      "key": "Q2918480",
+      "title": "Wikidata Q2918480, revision 2570031437",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2918480&oldid=2570031437"
+    },
+    {
+      "key": "Q246590",
+      "title": "Wikidata Q246590, revision 2568921309",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q246590&oldid=2568921309"
+    },
+    {
+      "key": "Q2181579",
+      "title": "Wikidata Q2181579, revision 2569642682",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2181579&oldid=2569642682"
+    },
+    {
+      "key": "Q528941",
+      "title": "Wikidata Q528941, revision 2569139497",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q528941&oldid=2569139497"
+    },
+    {
+      "key": "Q2282208",
+      "title": "Wikidata Q2282208, revision 2575344289",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2282208&oldid=2575344289"
+    },
+    {
+      "key": "Q2701952",
+      "title": "Wikidata Q2701952, revision 2569883855",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2701952&oldid=2569883855"
+    },
+    {
+      "key": "Q2896954",
+      "title": "Wikidata Q2896954, revision 2569825403",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2896954&oldid=2569825403"
+    },
+    {
+      "key": "Q2898916",
+      "title": "Wikidata Q2898916, revision 2569764459",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2898916&oldid=2569764459"
+    },
+    {
+      "key": "Q2821768",
+      "title": "Wikidata Q2821768, revision 2569708642",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2821768&oldid=2569708642"
+    },
+    {
+      "key": "Q7266899",
+      "title": "Wikidata Q7266899, revision 2500619507",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q7266899&oldid=2500619507"
+    },
+    {
+      "key": "Q2896916",
+      "title": "Wikidata Q2896916, revision 2569825355",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2896916&oldid=2569825355"
+    },
+    {
+      "key": "Q5252533",
+      "title": "Wikidata Q5252533, revision 2570512523",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q5252533&oldid=2570512523"
+    },
+    {
+      "key": "Q2760852",
+      "title": "Wikidata Q2760852, revision 2569967005",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2760852&oldid=2569967005"
+    },
+    {
+      "key": "Q2599091",
+      "title": "Wikidata Q2599091, revision 2549826567",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2599091&oldid=2549826567"
+    },
+    {
+      "key": "Q74176",
+      "title": "Wikidata Q74176, revision 2549992220",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q74176&oldid=2549992220"
+    },
+    {
+      "key": "Q6305155",
+      "title": "Wikidata Q6305155, revision 2510215688",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q6305155&oldid=2510215688"
+    },
+    {
+      "key": "Q2928440",
+      "title": "Wikidata Q2928440, revision 2554961771",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2928440&oldid=2554961771"
+    },
+    {
+      "key": "Q990657",
+      "title": "Wikidata Q990657, revision 2569238282",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q990657&oldid=2569238282"
+    },
+    {
+      "key": "Q2915655",
+      "title": "Wikidata Q2915655, revision 2570113729",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2915655&oldid=2570113729"
+    },
+    {
+      "key": "Q3775368",
+      "title": "Wikidata Q3775368, revision 2478683322",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q3775368&oldid=2478683322"
+    },
+    {
+      "key": "Q167594",
+      "title": "Wikidata Q167594, revision 2575324634",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q167594&oldid=2575324634"
+    },
+    {
+      "key": "Q2916599",
+      "title": "Wikidata Q2916599, revision 2568111007",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2916599&oldid=2568111007"
+    },
+    {
+      "key": "Q2915534",
+      "title": "Wikidata Q2915534, revision 2568747922",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2915534&oldid=2568747922"
+    },
+    {
+      "key": "Q1721086",
+      "title": "Wikidata Q1721086, revision 2570816806",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1721086&oldid=2570816806"
+    },
+    {
+      "key": "Q2915771",
+      "title": "Wikidata Q2915771, revision 2550891985",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2915771&oldid=2550891985"
+    },
+    {
+      "key": "Q2390257",
+      "title": "Wikidata Q2390257, revision 2554977186",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2390257&oldid=2554977186"
+    },
+    {
+      "key": "Q1011538",
+      "title": "Wikidata Q1011538, revision 2564086305",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1011538&oldid=2564086305"
+    },
+    {
+      "key": "Q2918963",
+      "title": "Wikidata Q2918963, revision 2569713325",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2918963&oldid=2569713325"
+    },
+    {
+      "key": "Q1828708",
+      "title": "Wikidata Q1828708, revision 2569530566",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1828708&oldid=2569530566"
+    },
+    {
+      "key": "Q1246960",
+      "title": "Wikidata Q1246960, revision 2527557461",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1246960&oldid=2527557461"
+    },
+    {
+      "key": "Q4702414",
+      "title": "Wikidata Q4702414, revision 2570500378",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q4702414&oldid=2570500378"
+    },
+    {
+      "key": "Q4540421",
+      "title": "Wikidata Q4540421, revision 2570317251",
+      "publisher": "Wikidata contributors",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/w/index.php?title=Q4540421&oldid=2570317251"
+    }
+  ],
+  "localities": [
+    {
+      "key": "Q286871",
+      "nameAr": "برقين",
+      "nameEn": "Burqin",
+      "governorate": "Jenin",
+      "geographicRegion": null,
+      "localityType": "TOWN",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q286871",
+      "classificationSource": "Q286871",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q286871",
+          "source": "Q286871"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "063c1dcc05e14c2ea49c957e47c7f9c031338eab047d9f52218275331493cfda",
+          "title": "BurqinFaqqua4663.jpg",
+          "author": "יעקב",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/4d/BurqinFaqqua4663.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "altText": "منظر لبرقين من الغرب، وتظهر فقوعة في الخلفية",
+          "caption": "منظر لبرقين من الغرب، وتظهر فقوعة في الخلفية",
+          "takenWhen": "2019-04-22",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-78429549"
+        },
+        {
+          "assetKey": "aa428d4522ab3fe4b438316a1259eaba091c32b9c1da449e54019e727147c543",
+          "title": "Burqin Church-1.jpg",
+          "author": "Sylwia Ufnalska",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Burqin_Church-1.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "altText": "كنيسة مار جرجس في برقين",
+          "caption": "كنيسة مار جرجس في برقين",
+          "takenWhen": "2019-11-10",
+          "photoKind": "HERITAGE",
+          "displayOrder": 1,
+          "source": "commons-84045610"
+        }
+      ]
+    },
+    {
+      "key": "Q5252508",
+      "nameAr": "دير استيا",
+      "nameEn": "Deir Istiya",
+      "governorate": "Salfit",
+      "geographicRegion": null,
+      "localityType": "TOWN",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q5252508",
+      "classificationSource": "Q5252508",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q5252508",
+          "source": "Q5252508"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "433004beadc08ce0a98e6cd19cbd09bd34fb21a849b2c585df4553e65671ff49",
+          "title": "Deir-Istiya-152347.jpg",
+          "author": "Bukvoed",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Deir-Istiya-152347.jpg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "altText": "دير استيا ومحيطها في محافظة سلفيت",
+          "caption": "دير استيا ومحيطها في محافظة سلفيت",
+          "takenWhen": "2017-04-22",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-58400859"
+        }
+      ]
+    },
+    {
+      "key": "Q246369",
+      "nameAr": "بيت فوريك",
+      "nameEn": "Beit Furik",
+      "governorate": "Nablus",
+      "geographicRegion": null,
+      "localityType": "TOWN",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q246369",
+      "classificationSource": "Q246369",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q246369",
+          "source": "Q246369"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "a28ac8450f592bcc6252f7273a5c66ed638da4ba4aa3d1dd6a25e68940c9839b",
+          "title": "Beit furik entrance.jpg",
+          "author": "יורם שורק",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/32/Beit_furik_entrance.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "altText": "مدخل بيت فوريك",
+          "caption": "مدخل بيت فوريك",
+          "takenWhen": "2022-07-22",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-120910439"
+        }
+      ]
+    },
+    {
+      "key": "Q2918480",
+      "nameAr": "سبسطية",
+      "nameEn": "Sebastia",
+      "governorate": "Nablus",
+      "geographicRegion": null,
+      "localityType": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2918480",
+      "classificationSource": "Q2918480",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2918480",
+          "source": "Q2918480"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "c369ba689a47d9fa6d1f4b654684635c8b19739b0d305198a44e7dec4e4dc11f",
+          "title": "Sebastia vill.jpg",
+          "author": "Shuki",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/42/Sebastia_vill.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "altText": "منظر لسبسطية وتظهر إجنسنيا في الخلفية على اليمين",
+          "caption": "منظر لسبسطية وتظهر إجنسنيا في الخلفية على اليمين",
+          "takenWhen": "2009",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-8007666"
+        }
+      ]
+    },
+    {
+      "key": "Q246590",
+      "nameAr": "أبو ديس",
+      "nameEn": "Abu Dis",
+      "governorate": "Jerusalem",
+      "geographicRegion": null,
+      "localityType": "VILLAGE",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q246590",
+      "classificationSource": "Q246590",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q246590",
+          "source": "Q246590"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "34781934f12e181a28f67c3327593f2d5e62665d4330d2a572afcf972ba0c55c",
+          "title": "Mur abou dis.jpg",
+          "author": "Yann",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Mur_abou_dis.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "altText": "الجدار في أبو ديس في يونيو 2004",
+          "caption": "الجدار في أبو ديس في يونيو 2004",
+          "takenWhen": "2004",
+          "photoKind": "ARCHIVAL",
+          "displayOrder": 0,
+          "source": "commons-1027282"
+        }
+      ]
+    },
+    {
+      "key": "Q2181579",
+      "nameAr": "العيزرية",
+      "nameEn": "al-Eizariya",
+      "governorate": "Jerusalem",
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2181579",
+      "classificationSource": "Q2181579",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2181579",
+          "source": "Q2181579"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "f24fb0e6ead79e16f04fef6ba3f08428f1e78d3edabba2d1a1a7b8288e0ccf29",
+          "title": "AlEizariyaMay232023.jpg",
+          "author": "Hagai Agmon-Snir حچاي اچمون-سنير חגי אגמון-שניר",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/4/46/AlEizariyaMay232023.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "altText": "منظر للعيزرية في مايو 2023",
+          "caption": "منظر للعيزرية في مايو 2023",
+          "takenWhen": "2023-05-23",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-134018333"
+        }
+      ]
+    },
+    {
+      "key": "Q528941",
+      "nameAr": "بيتونيا",
+      "nameEn": "Beitunia",
+      "governorate": "Ramallah and Al-Bireh",
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q528941",
+      "classificationSource": "Q528941",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q528941",
+          "source": "Q528941"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "688b958fa73bc63896393460a8b1e5cf7072637cc10b4eea0121830989c06b4a",
+          "title": "بتونيا 2024.jpg",
+          "author": "Mahmood moutan",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1f/%D8%A8%D8%AA%D9%88%D9%86%D9%8A%D8%A7_2024.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "altText": "منظر لبيتونيا في نوفمبر 2024",
+          "caption": "منظر لبيتونيا في نوفمبر 2024",
+          "takenWhen": "2024-11-19",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-179080519"
+        }
+      ]
+    },
+    {
+      "key": "Q2282208",
+      "nameAr": "يطا",
+      "nameEn": "Yatta",
+      "governorate": "Hebron",
+      "geographicRegion": null,
+      "localityType": "CITY",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2282208",
+      "classificationSource": "Q2282208",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2282208",
+          "source": "Q2282208"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "807cc126536730b542ba23395a57dde59cf02229af9bc648b9a34959e385e17f",
+          "title": "مدخل يطا الشمالي (زيف).jpg",
+          "author": "عيسى الدبابسة",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/0/01/%D9%85%D8%AF%D8%AE%D9%84_%D9%8A%D8%B7%D8%A7_%D8%A7%D9%84%D8%B4%D9%85%D8%A7%D9%84%D9%8A_%28%D8%B2%D9%8A%D9%81%29.jpg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "altText": "المدخل الشمالي لمدينة يطا من جهة زيف",
+          "caption": "المدخل الشمالي لمدينة يطا من جهة زيف",
+          "takenWhen": "2023-08-23",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-144926988"
+        }
+      ]
+    },
+    {
+      "key": "Q2701952",
+      "nameAr": "عنبتا",
+      "nameEn": "Anabta",
+      "governorate": "Tulkarm",
+      "geographicRegion": null,
+      "localityType": "TOWN",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2701952",
+      "classificationSource": "Q2701952",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2701952",
+          "source": "Q2701952"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "a9d729b5e176b811859c1c2f005a2351fe7d2e92f6f599eb4b7655729cef88fa",
+          "title": "View of Anabta.jpg",
+          "author": "Asad112",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b5/View_of_Anabta.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "altText": "عنبتا في مقدّمة المشهد، وتظهر رامين في الخلفية",
+          "caption": "عنبتا في مقدّمة المشهد، وتظهر رامين في الخلفية",
+          "takenWhen": "2009-08-07",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-15404521"
+        }
+      ]
+    },
+    {
+      "key": "Q2896954",
+      "nameAr": "وادي فوكين",
+      "nameEn": "Wadi Fukin",
+      "governorate": "Bethlehem",
+      "geographicRegion": null,
+      "localityType": "VILLAGE",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2896954",
+      "classificationSource": "Q2896954",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2896954",
+          "source": "Q2896954"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "2168359a40e798963237e0393cfd4519a27d03048b9d6f0346e6bac7df081039",
+          "title": "Wadi Fukin.jpg",
+          "author": "Davidbena",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Wadi_Fukin.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "altText": "وادي فوكين وأراضيه في قاع الوادي",
+          "caption": "وادي فوكين وأراضيه في قاع الوادي",
+          "takenWhen": "2021-04-04",
+          "photoKind": "LANDSCAPE",
+          "displayOrder": 0,
+          "source": "commons-104342149"
+        }
+      ]
+    },
+    {
+      "key": "Q2898916",
+      "nameAr": "بيتين",
+      "nameEn": "Beitin",
+      "governorate": "Ramallah and Al-Bireh",
+      "geographicRegion": null,
+      "localityType": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2898916",
+      "classificationSource": "Q2898916",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2898916",
+          "source": "Q2898916"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "f45f930300f5278f1e318ef688ba4c1dc43008e00e2d72ad7e0dceba18f2a95a",
+          "title": "Bitin150.jpg",
+          "author": "יעקב",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Bitin150.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "altText": "منظر لبيتين من الطريق",
+          "caption": "منظر لبيتين من الطريق",
+          "takenWhen": "2011-07-31",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-15970516"
+        }
+      ]
+    },
+    {
+      "key": "Q2821768",
+      "nameAr": "عابود",
+      "nameEn": "Aboud",
+      "governorate": "Ramallah and Al-Bireh",
+      "geographicRegion": null,
+      "localityType": "VILLAGE",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2821768",
+      "classificationSource": "Q2821768",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2821768",
+          "source": "Q2821768"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "65901a35cb41e3b9c6b19cead83206ba1768cd6cb9cf36bbb5c5a0f0cd2724d1",
+          "title": "عابود.jpg",
+          "author": "Mahmood moutan",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/2/21/%D8%B9%D8%A7%D8%A8%D9%88%D8%AF.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "altText": "منظر لقرية عابود في ديسمبر 2024",
+          "caption": "منظر لقرية عابود في ديسمبر 2024",
+          "takenWhen": "2024-12-11",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-179080522"
+        }
+      ]
+    },
+    {
+      "key": "Q7266899",
+      "nameAr": "قريوت",
+      "nameEn": "Qaryut",
+      "governorate": "Nablus",
+      "geographicRegion": null,
+      "localityType": "VILLAGE",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q7266899",
+      "classificationSource": "Q7266899",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q7266899",
+          "source": "Q7266899"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "cc400d6b98f28dd56df62b0e9ab2adb668d5097a2c7aa9a543c50bc7c516c045",
+          "title": "Qaryut3423.JPG",
+          "author": "יעקב",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0e/Qaryut3423.JPG",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "altText": "منظر لقرية قريوت",
+          "caption": "منظر لقرية قريوت",
+          "takenWhen": "2014-07-29",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-54531878"
+        }
+      ]
+    },
+    {
+      "key": "Q2896916",
+      "nameAr": "بورين",
+      "nameEn": "Burin",
+      "governorate": "Nablus",
+      "geographicRegion": null,
+      "localityType": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2896916",
+      "classificationSource": "Q2896916",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2896916",
+          "source": "Q2896916"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "a2e555316d4ea3dd997fd9d2b047fbd5db6b75a328e9917be63527cbf0ffa8d9",
+          "title": "Burin2347.JPG",
+          "author": "עדירל",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/79/Burin2347.JPG",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "altText": "منظر لبورين من الجنوب الغربي",
+          "caption": "منظر لبورين من الجنوب الغربي",
+          "takenWhen": "2014-05-23",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-33025801"
+        }
+      ]
+    },
+    {
+      "key": "Q5252533",
+      "nameAr": "دير الحطب",
+      "nameEn": "Deir al-Hatab",
+      "governorate": "Nablus",
+      "geographicRegion": null,
+      "localityType": "VILLAGE",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q5252533",
+      "classificationSource": "Q5252533",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q5252533",
+          "source": "Q5252533"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "8cac9f811d50aecb638520842fce59348b5800ed21dae8ea674231f3f8db740f",
+          "title": "Deir al-Hatab3074.jpg",
+          "author": "עדירל",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/5/59/Deir_al-Hatab3074.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "altText": "منظر لدير الحطب من الجنوب الغربي",
+          "caption": "منظر لدير الحطب من الجنوب الغربي",
+          "takenWhen": "2016-04-24",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-49239135"
+        }
+      ]
+    },
+    {
+      "key": "Q2760852",
+      "nameAr": "دوما (فلسطين)",
+      "nameEn": "Duma, Nablus",
+      "governorate": "Nablus",
+      "geographicRegion": null,
+      "localityType": "VILLAGE",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2760852",
+      "classificationSource": "Q2760852",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2760852",
+          "source": "Q2760852"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "28ab92f9f6da8d61869d58af1e28827f0d6033ae906a8b908d73f02be76d074e",
+          "title": "Duma3536.JPG",
+          "author": "יעקב",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Duma3536.JPG",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "altText": "منظر لقرية دوما في محافظة نابلس",
+          "caption": "منظر لقرية دوما في محافظة نابلس",
+          "takenWhen": "2014-07-29",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-54531839"
+        }
+      ]
+    },
+    {
+      "key": "Q2599091",
+      "nameAr": "لفتا",
+      "nameEn": "Lifta",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalDistrict": "Jerusalem",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": null,
+      "identitySource": "Q2599091",
+      "classificationSource": "Q2599091",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2599091",
+          "source": "Q2599091"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "663aeee496583e9f4084fba3d7d7248d4b73384a629ba82d4aee8fff295b4167",
+          "title": "لفتا ٤٣٢٢.jpg",
+          "author": "Mahmood moutan",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/0/05/%D9%84%D9%81%D8%AA%D8%A7_%D9%A4%D9%A3%D9%A2%D9%A2.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "altText": "مبانٍ حجرية باقية من قرية لفتا المهجّرة",
+          "caption": "مبانٍ حجرية باقية من قرية لفتا المهجّرة",
+          "takenWhen": "2021-03-23",
+          "photoKind": "HERITAGE",
+          "displayOrder": 0,
+          "source": "commons-177502778"
+        }
+      ]
+    },
+    {
+      "key": "Q74176",
+      "nameAr": "بيت حانون",
+      "nameEn": "Beit Hanoun",
+      "governorate": "North Gaza",
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CITY",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q74176",
+      "classificationSource": "Q74176",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q74176",
+          "source": "Q74176"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "9b9655c116af297b5e62c55d24a3183ee7987bb482e81a58f8ec9f13b99f6695",
+          "title": "20140805 beit hanun7.jpg",
+          "author": "btselem",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d6/20140805_beit_hanun7.jpg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "altText": "صورة توثّق آثار الدمار في بيت حانون في أغسطس 2014",
+          "caption": "صورة توثّق آثار الدمار في بيت حانون في أغسطس 2014",
+          "takenWhen": "2014",
+          "photoKind": "ARCHIVAL",
+          "displayOrder": 0,
+          "source": "commons-34776969"
+        }
+      ]
+    },
+    {
+      "key": "Q6305155",
+      "nameAr": "جحر الديك",
+      "nameEn": "Juhor ad-Dik",
+      "governorate": "Gaza",
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q6305155",
+      "classificationSource": "Q6305155",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q6305155",
+          "source": "Q6305155"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "1f52d45d51fa69e2bc78713ddd8bccec4a9d129a94a8142d49445dbce41c263a",
+          "title": "Juhur A Dik.jpg",
+          "author": "Biegel",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Juhur_A_Dik.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "altText": "آثار دمار في جحر الديك في أكتوبر 2024",
+          "caption": "آثار دمار في جحر الديك في أكتوبر 2024",
+          "takenWhen": "2024-10-11",
+          "photoKind": "ARCHIVAL",
+          "displayOrder": 0,
+          "source": "commons-153793795"
+        }
+      ]
+    },
+    {
+      "key": "Q2928440",
+      "nameAr": "مخيم البريج",
+      "nameEn": "Bureij camp",
+      "governorate": "Deir al-Balah",
+      "geographicRegion": "GAZA_STRIP",
+      "localityType": "CAMP",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2928440",
+      "classificationSource": "Q2928440",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2928440",
+          "source": "Q2928440"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "5a7cff773aecf42f93d6804fd3eb2142bdab0bed33927f8d91c4bf0affbb50c1",
+          "title": "AlBureij top view.jpg",
+          "author": "Khalid AlSaidni",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3b/AlBureij_top_view.jpg",
+          "license": "CC BY 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+          "altText": "منظر لمخيم البريج في أغسطس 2018",
+          "caption": "منظر لمخيم البريج في أغسطس 2018",
+          "takenWhen": "2018-08-27",
+          "photoKind": "ARCHIVAL",
+          "displayOrder": 0,
+          "source": "commons-196963679"
+        }
+      ]
+    },
+    {
+      "key": "Q990657",
+      "nameAr": "شفا عمرو",
+      "nameEn": "Shefa-Amr",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q990657",
+      "classificationSource": "Q990657",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q990657",
+          "source": "Q990657"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "843889c2cc916558b085cbeb4c8418d5c34188f0a00a846eb528d1dfe51a5ec2",
+          "title": "View of Shefa Amr.jpg",
+          "author": "The original uploader was קימזון at Hebrew Wikipedia .",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e1/View_of_Shefa_Amr.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "altText": "منظر لشفاعمرو كما يظهر من أحد أحيائها",
+          "caption": "منظر لشفاعمرو كما يظهر من أحد أحيائها",
+          "takenWhen": null,
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-6871659"
+        }
+      ]
+    },
+    {
+      "key": "Q2915655",
+      "nameAr": "جَلجولية",
+      "nameEn": "Jaljulia",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2915655",
+      "classificationSource": "Q2915655",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2915655",
+          "source": "Q2915655"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "3bf8bc483e68d82e521b4cb76d8ce66ef59b5f44d2360df62a6762d3a5515726",
+          "title": "JaljuliaMay312022.jpg",
+          "author": "Hagai Agmon-Snir حچاي اچمون-سنير חגי אגמון-שניר",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2b/JaljuliaMay312022.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "altText": "منظر لجلجولية في مايو 2022",
+          "caption": "منظر لجلجولية في مايو 2022",
+          "takenWhen": "2022-05-31",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-118620579"
+        }
+      ]
+    },
+    {
+      "key": "Q3775368",
+      "nameAr": "اللجون",
+      "nameEn": "Lajjun",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalDistrict": "Jenin",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": null,
+      "identitySource": "Q3775368",
+      "classificationSource": "Q3775368",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q3775368",
+          "source": "Q3775368"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "5ec35aea3bf94e47d52a0fa7792bf422ca8aaa78450f9bff42e4dc21ee86b7d3",
+          "title": "مبنى قديم اللجون 2.JPG",
+          "author": "Moataz1997",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/74/%D9%85%D8%A8%D9%86%D9%89_%D9%82%D8%AF%D9%8A%D9%85_%D8%A7%D9%84%D9%84%D8%AC%D9%88%D9%86_2.JPG",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "altText": "بقايا مبنى قديم في اللجون المهجّرة",
+          "caption": "بقايا مبنى قديم في اللجون المهجّرة",
+          "takenWhen": "2014-01-24",
+          "photoKind": "HERITAGE",
+          "displayOrder": 0,
+          "source": "commons-40242228"
+        }
+      ]
+    },
+    {
+      "key": "Q167594",
+      "nameAr": "الطيرة",
+      "nameEn": "Tira",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q167594",
+      "classificationSource": "Q167594",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q167594",
+          "source": "Q167594"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "78f21d2ac3efd1aa75f3438d60009422c742c3208ef6e6e7140da17eefbde472",
+          "title": "TiraIsrael.jpg",
+          "author": "Etan J. Tal",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/35/TiraIsrael.jpg",
+          "license": "CC BY 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+          "altText": "المدخل الجنوبي لمدينة الطيرة",
+          "caption": "المدخل الجنوبي لمدينة الطيرة",
+          "takenWhen": null,
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-9443765"
+        }
+      ]
+    },
+    {
+      "key": "Q2916599",
+      "nameAr": "باقة الغربية",
+      "nameEn": "Baqa al-Gharbiyye",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2916599",
+      "classificationSource": "Q2916599",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2916599",
+          "source": "Q2916599"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "89b0c711bf853d987c5ccb706ea577f4f46196370ef6db0edde23123d7572ff7",
+          "title": "Baqa el gharbiya 2007 04 14.jpg",
+          "author": "No machine-readable author provided. Tareqhs~commonswiki assumed (based on copyright claims).",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/6/69/Baqa_el_gharbiya_2007_04_14.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "altText": "منظر لباقة الغربية في أبريل 2007",
+          "caption": "منظر لباقة الغربية في أبريل 2007",
+          "takenWhen": "2007-04-14",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-1945711"
+        }
+      ]
+    },
+    {
+      "key": "Q2915534",
+      "nameAr": "كفر مندا",
+      "nameEn": "Kafr Manda",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2915534",
+      "classificationSource": "Q2915534",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2915534",
+          "source": "Q2915534"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "da89a1d62a18433cd34b4dc5e68d28b0bf3e4946d5c852072e31a0dafe2ceb85",
+          "title": "Kafr Manda 1.JPG",
+          "author": "Hanay",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9d/Kafr_Manda_1.JPG",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "altText": "منظر لتجمع كفر مندا في الجليل",
+          "caption": "منظر لتجمع كفر مندا في الجليل",
+          "takenWhen": "2012-01-27",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-19440253"
+        }
+      ]
+    },
+    {
+      "key": "Q1721086",
+      "nameAr": "كفر قرع",
+      "nameEn": "Kafr Qara",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q1721086",
+      "classificationSource": "Q1721086",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1721086",
+          "source": "Q1721086"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "1fc84861f11923b198c02646be84af50cc1c6f7efee9271e585caaf79c4f7a4c",
+          "title": "Kafr Qara.JPG",
+          "author": "user:David Shay",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Kafr_Qara.JPG",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "altText": "منظر لكفر قرع في أكتوبر 2007",
+          "caption": "منظر لكفر قرع في أكتوبر 2007",
+          "takenWhen": "2007-10-19",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-2946268"
+        }
+      ]
+    },
+    {
+      "key": "Q2915771",
+      "nameAr": "المشهد",
+      "nameEn": "Mashhad",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2915771",
+      "classificationSource": "Q2915771",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2915771",
+          "source": "Q2915771"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "15b0fc23307990e328d9b3104963e299e66b86cf8cbacdc1da496200578c00fc",
+          "title": "Mashhad, Israel (5).jpg",
+          "author": "Hanay",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Mashhad%2C_Israel_%285%29.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "altText": "منظر لتجمع المشهد في الجليل",
+          "caption": "منظر لتجمع المشهد في الجليل",
+          "takenWhen": "2014-04-12",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-32197594"
+        }
+      ]
+    },
+    {
+      "key": "Q2390257",
+      "nameAr": "نحف",
+      "nameEn": "Nahef",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2390257",
+      "classificationSource": "Q2390257",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2390257",
+          "source": "Q2390257"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "bda47658da8553ab5f183d76202cd5cc4fefc44bd8ef254a7d2fa6a8234666d0",
+          "title": "נחף2.JPG",
+          "author": "אריאל פלמון Ariel Palmon",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/0/0c/%D7%A0%D7%97%D7%A32.JPG",
+          "license": "CC BY 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+          "altText": "منظر لنحف في الجليل",
+          "caption": "منظر لنحف في الجليل",
+          "takenWhen": "2010-03-26",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-9938000"
+        }
+      ]
+    },
+    {
+      "key": "Q1011538",
+      "nameAr": "الفريديس",
+      "nameEn": "Fureidis",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "TOWN",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q1011538",
+      "classificationSource": "Q1011538",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1011538",
+          "source": "Q1011538"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "d485a41e8aac2eb403c84ab9ce816c73933d1c4190b1bc797f85d0a61ac32e24",
+          "title": "Fureidis.jpg",
+          "author": "معتز توفيق اغبارية",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Fureidis.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "altText": "منظر للفريديس في يونيو 2014",
+          "caption": "منظر للفريديس في يونيو 2014",
+          "takenWhen": "2014-06-13",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-39264255"
+        }
+      ]
+    },
+    {
+      "key": "Q2918963",
+      "nameAr": "عزون",
+      "nameEn": "Azzoun",
+      "governorate": "Qalqilya",
+      "geographicRegion": "WEST_BANK",
+      "localityType": "TOWN",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q2918963",
+      "classificationSource": "Q2918963",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2918963",
+          "source": "Q2918963"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "6bd1ff843155c2f621506dd2a21c94a87da220c2b92c58a674b57b4aa019cfb4",
+          "title": "Azzoun ap 005.jpg",
+          "author": "Ariel Palmon",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/c/c2/Azzoun_ap_005.jpg",
+          "license": "CC BY 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+          "altText": "شارع في بلدة عزون",
+          "caption": "شارع في بلدة عزون",
+          "takenWhen": "2012-11-22",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-22872893"
+        }
+      ]
+    },
+    {
+      "key": "Q1828708",
+      "nameAr": "يعبد",
+      "nameEn": "Ya'bad",
+      "governorate": "Jenin",
+      "geographicRegion": "WEST_BANK",
+      "localityType": "CITY",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "verifiedOn": null,
+      "identitySource": "Q1828708",
+      "classificationSource": "Q1828708",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1828708",
+          "source": "Q1828708"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "f82f7fc50a5b58241e9a0801831af567cd37f3efcdc0f1d80ce65d2ba7f2e0e9",
+          "title": "Ya'bad.jpg",
+          "author": "קרלוס הגדול",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Ya%27bad.jpg",
+          "license": "CC BY-SA 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+          "altText": "منظر لبلدة يعبد في محافظة جنين",
+          "caption": "منظر لبلدة يعبد في محافظة جنين",
+          "takenWhen": "2011-12-09",
+          "photoKind": "DOCUMENTARY",
+          "displayOrder": 0,
+          "source": "commons-17664478"
+        }
+      ]
+    },
+    {
+      "key": "Q1246960",
+      "nameAr": "حطين",
+      "nameEn": "Hittin",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalDistrict": "Tiberias",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": null,
+      "identitySource": "Q1246960",
+      "classificationSource": "Q1246960",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1246960",
+          "source": "Q1246960"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "b3e03fd610da17aae27db169c73a656a8968104c5f4089ed44faa65478a6b5e0",
+          "title": "مسجد حطين.jpg",
+          "author": "Makbula Nassar",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/a/ae/%D9%85%D8%B3%D8%AC%D8%AF_%D8%AD%D8%B7%D9%8A%D9%86.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "altText": "مسجد قرية حطين المهجّرة",
+          "caption": "مسجد قرية حطين المهجّرة",
+          "takenWhen": "2017-07-30",
+          "photoKind": "HERITAGE",
+          "displayOrder": 0,
+          "source": "commons-61932530"
+        }
+      ]
+    },
+    {
+      "key": "Q4702414",
+      "nameAr": "الغابسية",
+      "nameEn": "Al-Ghabisiyya",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalDistrict": "Acre",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": null,
+      "identitySource": "Q4702414",
+      "classificationSource": "Q4702414",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q4702414",
+          "source": "Q4702414"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "cca59d436d2b7568f972379c83a61df7303f8a66580c4d0e2dc85d00a7967e74",
+          "title": "منظر خارجي لمسجد الغابسية 2019.jpg",
+          "author": "Fadi-Nazareth",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/7/77/%D9%85%D9%86%D8%B8%D8%B1_%D8%AE%D8%A7%D8%B1%D8%AC%D9%8A_%D9%84%D9%85%D8%B3%D8%AC%D8%AF_%D8%A7%D9%84%D8%BA%D8%A7%D8%A8%D8%B3%D9%8A%D8%A9_2019.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "altText": "باحة مسجد الغابسية المهجّرة في قضاء عكا",
+          "caption": "باحة مسجد الغابسية المهجّرة في قضاء عكا",
+          "takenWhen": "2019-06-28",
+          "photoKind": "HERITAGE",
+          "displayOrder": 0,
+          "source": "commons-80961830"
+        }
+      ]
+    },
+    {
+      "key": "Q4540421",
+      "nameAr": "عجّور",
+      "nameEn": "'Ajjur",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalDistrict": "Hebron",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": null,
+      "identitySource": "Q4540421",
+      "classificationSource": "Q4540421",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q4540421",
+          "source": "Q4540421"
+        }
+      ],
+      "photos": [
+        {
+          "assetKey": "6cd1ed505da865bdce0f883445356c5ef8b6f2ac1760608b87bf3aebe483689c",
+          "title": "House in Ajjur.jpg",
+          "author": "Davidbena",
+          "originalUrl": "https://upload.wikimedia.org/wikipedia/commons/9/90/House_in_Ajjur.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "altText": "بيت في قرية عجّور المهجّرة",
+          "caption": "بيت في قرية عجّور المهجّرة",
+          "takenWhen": "2018-06-24",
+          "photoKind": "HERITAGE",
+          "displayOrder": 0,
+          "source": "commons-70202431"
+        }
+      ]
+    }
+  ]
+}
