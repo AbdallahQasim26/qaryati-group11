@@ -58,8 +58,7 @@ function renderCover(data) {
     const asset = Qaryati.localityPhoto(data);
     if (!asset) return;
     const photo = $('villagePhoto');
-    Object.assign(photo.querySelector('img'), {src: asset.src, alt: asset.alt});
-    photo.hidden = false;
+    Qaryati.renderLocalityPhoto(photo, asset);
     photo.previousElementSibling.hidden = true;
 }
 function renderFacts(data) {

@@ -136,6 +136,8 @@ public final class LocalityImporter {
         if (r.nameEn()!=null && !bounded(r.nameEn(),150)) errors.add("Invalid English name");
         if (r.governorate()!=null && !bounded(r.governorate(),100)) errors.add("Invalid governorate");
         if (r.historicalDistrict()!=null && !bounded(r.historicalDistrict(),100)) errors.add("Invalid historical district");
+        if (r.locationDescription()!=null && !bounded(r.locationDescription(),1000))
+            errors.add("Invalid foundational locality description");
         if (r.geographicRegion()!=null && !GeographicRegion.supported(r.geographicRegion())) errors.add("Invalid geographic region");
         if (r.localityType()!=null && !TYPES.contains(r.localityType())) errors.add("Invalid locality type");
         if (!STATUSES.contains(Objects.toString(r.historicalStatus(),""))) errors.add("Invalid historical status");
@@ -274,6 +276,7 @@ public final class LocalityImporter {
             for (String key:usedSources(r)) if (jdbc.queryForObject("SELECT count(*) FROM village_sources vs JOIN sources s ON s.id=vs.source_id WHERE vs.village_id=? AND s.url=?",Integer.class,id,sourceUrl(key))==0) changes.add("reference:"+key);
         } else if (issues.isEmpty()) {
             changes.add("locality"); changes.add("metadata");
+            if(r.locationDescription()!=null) changes.add("location-description");
             for(var e:list(r.externalIds())) changes.add("external:"+e.provider());
             for(var a:allNames(r)) changes.add("name:"+a.name());
             if(r.coordinates()!=null) changes.add("coordinates");
@@ -300,7 +303,9 @@ public final class LocalityImporter {
             long sid=jdbc.queryForObject("SELECT id FROM sources WHERE url=?",Long.class,s.url()); sourceIds.put(key,sid);
             jdbc.update("INSERT INTO source_metadata(source_id,retrieved_on,license) VALUES (?,?::date,?) ON CONFLICT DO NOTHING",sid,s.retrievedOn(),s.license());
         }
-        long id=plan.id!=null?plan.id:jdbc.queryForObject("INSERT INTO villages(name_ar,name_en,governorate) VALUES (?,?,?) RETURNING id",Long.class,r.nameAr().trim(),r.nameEn(),r.governorate());
+        long id=plan.id!=null?plan.id:jdbc.queryForObject(
+                "INSERT INTO villages(name_ar,name_en,governorate,location_description) VALUES (?,?,?,?) RETURNING id",
+                Long.class,r.nameAr().trim(),r.nameEn(),r.governorate(),r.locationDescription());
         jdbc.update("INSERT INTO locality_metadata(village_id,locality_type,historical_status,historical_district,verified_on,identity_source_id,classification_source_id) VALUES (?,?,?,?,?::date,?,?) ON CONFLICT DO NOTHING",id,r.localityType(),r.historicalStatus(),r.historicalDistrict(),r.verifiedOn(),sourceIds.get(r.identitySource()),sourceIds.get(r.classificationSource()));
         if (r.geographicRegion()!=null)
             jdbc.update("UPDATE locality_metadata SET geographic_region=? WHERE village_id=? AND geographic_region IS NULL", r.geographicRegion(), id);

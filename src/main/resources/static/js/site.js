@@ -682,14 +682,41 @@ window.Qaryati = (() => {
     const link = (text, href, className) => { const node = element('a', text, className); node.href = href; return node; };
     const sourceLink = (parent, title, url) => { if (title) parent.append(sourceNode(title, url)); };
     function localityPhoto(locality) {
+        if (locality.nameAr === 'حارس' && locality.nameEn === 'Haris' && locality.governorate === 'Salfit') {
+            return {
+                src: '/images/haris-salfit.jpg',
+                alt: 'قرية حارس كما تظهر من الجنوب الغربي',
+                width: 960,
+                height: 640,
+                attribution: 'יעקב · 2016 · تصغير الصورة',
+                creditUrl: 'https://commons.wikimedia.org/wiki/File:Hares9307.JPG',
+                license: 'CC BY-SA 4.0',
+                licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/'
+            };
+        }
         if (locality.nameAr !== 'بتير' || locality.nameEn !== 'Battir' || locality.governorate !== 'Bethlehem') return null;
         return {
             src: '/images/battir-terraces.jpg',
             alt: 'مدرّجات بتير وبيوتها الحجرية',
             attribution: 'Labour Palestine · 2015',
-            creditUrl: 'https://commons.wikimedia.org/wiki/File:Village_of_Battir.jpg'
+            creditUrl: 'https://commons.wikimedia.org/wiki/File:Village_of_Battir.jpg',
+            license: 'CC BY 2.0',
+            licenseUrl: 'https://creativecommons.org/licenses/by/2.0/'
         };
     }
+    function renderLocalityPhoto(figure, photo) {
+        const image = figure.querySelector('img');
+        Object.assign(image, {src: photo.src, alt: photo.alt});
+        if (photo.width && photo.height) Object.assign(image, {width: photo.width, height: photo.height});
+        else Object.assign(image, {width: 1280, height: 850});
+        const author = figure.querySelector('[data-photo-credit]');
+        author.textContent = photo.attribution;
+        author.href = photo.creditUrl;
+        const license = figure.querySelector('[data-photo-license]');
+        license.textContent = photo.license;
+        license.href = photo.licenseUrl;
+        figure.hidden = false;
+    }
     return {element, el:element, MISSING, missing:MISSING, governorateLabel, localityTypeLabel, historicalStatusLabel, regionLabel, populationTypeLabel, locationVerified, formatNumber, safeHttpUrl, sourceNode, sourceLink, link, applyCoverageOptions,
-        fetchJson, json:fetchJson, showState, toast, favorites, favoriteButton, villageCard, localityPhoto, confirmAction, arabicValidation, auth, recent, renderRecent, attachSuggestions};
+        fetchJson, json:fetchJson, showState, toast, favorites, favoriteButton, villageCard, localityPhoto, renderLocalityPhoto, confirmAction, arabicValidation, auth, recent, renderRecent, attachSuggestions};
 })();

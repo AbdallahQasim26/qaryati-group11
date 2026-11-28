@@ -108,6 +108,41 @@ class LocalityImportTests {
         assertThat(jdbc.queryForObject("SELECT geographic_region FROM locality_metadata WHERE village_id=?",String.class,lifta)).isNull();
     }
 
+    @Test void initialSeedRehearsalPreservesExistingCatalogAndIsIdempotent() throws Exception {
+        apply(Files.readAllBytes(Path.of("data/localities/starter-2026-11-02.json")));
+        var seed = Files.readAllBytes(Path.of("data/localities/initial-seed-2026-11-28.review.json"));
+        var rehearsal = new LocalityImporter(jdbc,LocalDate.of(2026,11,28),transactions);
+        var preview = rehearsal.previewCandidates(seed);
+        assertThat(preview.rows().stream().filter(item -> !item.issues().isEmpty()).toList()).isEmpty();
+        assertThat(preview.newLocalities()).isEqualTo(111);
+        assertThat(preview.matchedLocalities()).isEqualTo(1);
+        assertThat(count("villages")).isEqualTo(38);
+        var release = json.readTree(seed);
+        for (var item : release.get("localities")) {
+            var locality = (tools.jackson.databind.node.ObjectNode)item;
+            // The approval is simulated only inside this rolled-back disposable database test.
+            locality.put("verifiedOn","2026-11-28");
+            if (locality.get("coordinates") instanceof tools.jackson.databind.node.ObjectNode coordinates) {
+                coordinates.put("verified",true);
+            }
+        }
+        byte[] bytes = json.writeValueAsBytes(release);
+        var first = rehearsal.run(bytes,true,LocalityImporter.sha256(bytes));
+        assertThat(first.newLocalities()).isEqualTo(111);
+        var planned = rehearsal.run(bytes,false,null);
+        assertThat(planned.rows().stream().filter(item -> !item.issues().isEmpty()).toList()).isEmpty();
+        var repeated = rehearsal.run(bytes,true,LocalityImporter.sha256(bytes));
+        assertThat(repeated.newLocalities()).isZero();
+        assertThat(repeated.skippedRecords()).isEqualTo(112);
+        assertThat(count("villages")).isEqualTo(149);
+        assertThat(jdbc.queryForObject("SELECT location_description FROM villages WHERE name_en='Haifa'",String.class))
+                .contains("البحر المتوسط");
+        mvc.perform(get("/api/v1/villages/search").param("geographicRegion","GAZA_STRIP").param("name","Gaza City"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1));
+        mvc.perform(get("/api/v1/villages/coverage").param("geographicRegion","PALESTINE_1948"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(67));
+    }
+
     @Test void reviewedRegionCanBeAddedToStableExistingIdentityButCannotBeOverwritten() {
         var original=row("Q999900013", "تجمع تاريخي للمراجعة", "Synthetic region evidence", "VILLAGE", "DEPOPULATED", null);
         original.put("historicalDistrict", "Acre");

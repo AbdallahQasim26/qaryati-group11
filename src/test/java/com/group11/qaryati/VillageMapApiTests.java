@@ -72,7 +72,8 @@ class VillageMapApiTests {
                              (?, 'VILLAGE', 'DEPOPULATED', 'PALESTINE_1948', 'Acre')) f
                 """, gaza, historical);
 
-        mvc.perform(get(MAP).param("geographicRegion", "GAZA_STRIP").param("localityType", "CAMP"))
+        mvc.perform(get(MAP).param("geographicRegion", "GAZA_STRIP").param("localityType", "CAMP")
+                        .param("name", "geographic camp"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
                 .andExpect(jsonPath("$.villages[0].id").value(gaza));
         mvc.perform(get("/api/v1/villages/search").param("geographicRegion", "PALESTINE_1948")

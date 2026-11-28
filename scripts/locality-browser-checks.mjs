@@ -162,6 +162,106 @@ export async function localityChecks({base,api,newPage,check,until,audit,workspa
         await audit(page,'/map.html?village='+historic.id,'localities-map',()=>page.locator('#details').waitFor({state:'visible'}));
         assert.equal(await page.locator('html').getAttribute('dir'),'rtl');
     });
+    await check('isolated initial seed appears in Gaza and 1948 search, map, profiles and comparison', async () => {
+        const seedFile=join(workspace,'data/localities/initial-seed-2026-11-28.review.json');
+        const preview=cli('initial-seed-review',false,seedFile,true);
+        assert.equal(preview.newLocalities,111);
+        assert.equal(preview.matchedLocalities,1);
+        const seed=JSON.parse(readFileSync(seedFile,'utf8'));
+        for (const row of seed.localities) {
+            // The owning browser runner has checked the disposable database before any CLI starts.
+            row.verifiedOn='2026-11-28';
+            if (row.coordinates) row.coordinates.verified=true;
+        }
+        const release=join(results,'initial-seed-rehearsal.json');
+        writeFileSync(release,JSON.stringify(seed));
+        assert.equal(cli('initial-seed-apply',true,release).newLocalities,111);
+        assert.equal(cli('initial-seed-repeat',true,release).skippedRecords,112);
+        await until(async () => (await api('/api/v1/statistics/overview')).totalVillages >= 149, 'Initial seed statistics refresh');
+        const gaza=(await api('/api/v1/villages/search?geographicRegion=GAZA_STRIP&name=Gaza%20City')).villages[0];
+        const haifa=(await api('/api/v1/villages/search?geographicRegion=PALESTINE_1948&name=Haifa')).villages[0];
+        assert.equal((await api('/api/v1/villages/coverage?geographicRegion=GAZA_STRIP')).total,31);
+        assert.equal((await api('/api/v1/villages/coverage?geographicRegion=PALESTINE_1948')).total,67);
+        assert.ok(gaza && haifa);
+        await page.goto(base+'/villages.html?geographicRegion=GAZA_STRIP&governorate=Gaza&name='+encodeURIComponent('مدينة غزة'));
+        await page.locator('.village-card a[href="/village.html?id='+gaza.id+'"]').waitFor();
+        await page.goto(base+'/map.html?geographicRegion=GAZA_STRIP&village='+gaza.id);
+        await page.locator('#details').waitFor({state:'visible'});
+        assert.equal(await page.locator('#detailProfile').getAttribute('href'),'/village.html?id='+gaza.id);
+        await page.locator('#detailProfile').click();
+        await page.locator('#profile').waitFor({state:'visible'});
+        await page.locator('#actions .favorite-button').click();
+        await page.goto(base+'/favorites.html');
+        await page.locator('#favorites a[href="/village.html?id='+gaza.id+'"]').first().waitFor();
+        await page.goto(base+'/compare.html?a='+gaza.id+'&b='+haifa.id);
+        await page.locator('#comparison table').waitFor();
+        await page.goto(base+'/villages.html?geographicRegion=PALESTINE_1948&historicalDistrict=Tiberias&historicalStatus=DEPOPULATED');
+        await until(async () => await page.locator('.village-card').count()===2, 'Tiberias historical district results');
+    });
+    await check('major cities and Haris review rehearses safely in the disposable catalog', async () => {
+        const review = join(workspace, 'data/localities/major-cities-haris-2026-11-28.review.json');
+        const previous = await api('/api/v1/statistics/overview');
+        const previous1948 = await api('/api/v1/villages/coverage?geographicRegion=PALESTINE_1948');
+        const draft = JSON.parse(readFileSync(review, 'utf8'));
+        const preview = cli('major-cities-review', false, review, true);
+        assert.deepEqual([preview.newLocalities, preview.updatedRecords, preview.ambiguousMatches, preview.validationErrors],
+            [7, 56, 0, 0]);
+        assert.deepEqual(await api('/api/v1/statistics/overview'), previous);
+        for (const row of draft.localities) {
+            // Test fixture values apply exclusively to the owned disposable database.
+            row.verifiedOn = '2026-11-28';
+            row.coordinates.verified = true;
+        }
+        const rehearsal = join(results, 'major-cities-rehearsal.json');
+        writeFileSync(rehearsal, JSON.stringify(draft));
+        const applied = cli('major-cities-applied', true, rehearsal);
+        assert.deepEqual([applied.newLocalities, applied.geographicRecords, applied.populationRecords], [7, 63, 1]);
+        assert.equal(cli('major-cities-repeat', true, rehearsal).skippedRecords, 63);
+        await until(async () => {
+            const totals = await api('/api/v1/statistics/overview');
+            return totals.totalVillages === previous.totalVillages + 7
+                && totals.verifiedCoordinates === previous.verifiedCoordinates + 63;
+        }, 'Major-cities import refreshes cached totals');
+
+        const filters = {geographicRegion: 'WEST_BANK', governorate: 'Salfit', localityType: 'VILLAGE'};
+        const searches = await Promise.all(['حارس', 'Haris'].map(name =>
+            api('/api/v1/villages/search?' + new URLSearchParams({...filters, name}))));
+        const haris = searches[0].villages.find(row => row.nameAr === 'حارس');
+        assert.ok(haris);
+        assert.ok(searches[1].villages.some(row => row.id === haris.id));
+        const boundaryQuery = await api('/api/v1/villages/map?' + new URLSearchParams({...filters, name: 'حارس'}));
+        const point = boundaryQuery.villages.find(row => row.id === haris.id);
+        assert.equal(point.locationSource.verified, true);
+        assert.equal(point.governorate, 'Salfit');
+        const firstPage = await api('/api/v1/villages/map?geographicRegion=PALESTINE_1948&limit=20');
+        const secondPage = await api('/api/v1/villages/map?geographicRegion=PALESTINE_1948&limit=20&offset=20');
+        assert.equal(firstPage.total, previous1948.total + 5);
+        assert.ok(secondPage.villages.every(row => !firstPage.villages.some(first => first.id === row.id)));
+        const historical = await api('/api/v1/villages/map?geographicRegion=PALESTINE_1948&name=Lifta');
+        assert.equal(historical.villages[0].locationSource.kind, 'HISTORICAL');
+        const nablus = (await api('/api/v1/villages/map?geographicRegion=WEST_BANK&name=Nablus')).villages[0];
+        assert.equal(nablus.locationSource.verified, true);
+
+        await page.goto(base + '/map.html?geographicRegion=WEST_BANK');
+        await page.locator('#search').fill('Haris');
+        const pin = page.locator('.leaflet-marker-icon[title="حارس"]');
+        await pin.waitFor();
+        await pin.click();
+        const profile = '/village.html?id=' + haris.id;
+        await page.locator('#details a[href="' + profile + '"]').waitFor({state: 'visible'});
+        const license = 'https://creativecommons.org/licenses/by-sa/4.0/';
+        assert.equal(await page.locator('#detailCover [data-photo-license]').getAttribute('href'), license);
+        await page.setViewportSize({width: 390, height: 844});
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await page.locator('#detailProfile').click();
+        await page.locator('#profile').waitFor({state: 'visible'});
+        assert.equal(await page.locator('#villagePhoto [data-photo-license]').getAttribute('href'), license);
+        await page.locator('#populationRecords a[href*="book2383.pdf"]').waitFor();
+        await page.locator('#actions .favorite-button').click();
+        await page.goto(base + '/compare.html?a=' + haris.id + '&b=' + nablus.id);
+        await page.locator('#comparison table').waitFor();
+        await page.setViewportSize({width: 1280, height: 800});
+    });
     if(process.env.QARYATI_BROWSER_PORT==='8081') await check('localhost 8081 existing application read-only smoke',async()=>{
         const response=await fetch('http://localhost:8081/api/v1/statistics/overview');assert.equal(response.status,200);
         const smoke=spawnSync('node',[join(workspace,'scripts/verify-local.mjs')],{cwd:workspace,env:childEnv,windowsHide:true,encoding:'utf8',timeout:120000});

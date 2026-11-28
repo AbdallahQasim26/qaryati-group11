@@ -109,6 +109,71 @@ $preview = Get-Content -LiteralPath $report -Raw -Encoding UTF8 | ConvertFrom-Js
 
 After either offline importer commits, running application instances poll the existing import audit tables every two seconds by default and refresh their bounded public caches. The interval is configurable with `qaryati.cache.import-refresh-millis`. In-process publication retains its existing after-commit eviction.
 
+## Initial locality release
+
+The [initial review package](../data/localities/initial-seed-2026-11-28.review.json) uses the V1 schema. Its preview is read-only, including on the current V20 development database. The selected points are part of the approval scope. If any point is withheld, remove it in a new reviewed package, repeat the preview, and request approval for its new SHA-256.
+
+`locationDescription` is optional and limited to 1,000 characters. The importer stores it for a newly inserted identity and retains any description already present on a matched identity.
+
+```powershell
+$review = 'data/localities/initial-seed-2026-11-28.review.json'
+Get-FileHash -Algorithm SHA256 $review
+.\scripts\import-localities.ps1 -CandidatePreview -File $review -Report target/initial-seed-review.json
+```
+
+After a separate authorized reviewer approves the exact package and included fields, generate the release with the actual decision date. Use the literal checksum recorded in review. Run schema upgrades through the existing application workflow with bootstrap disabled and a verified local backup before applying. The old `-Migrate` import flag only covers V9.
+
+```powershell
+$approval = '6e92d8a9d40cdb454059d67c593545d4a9bb06d492d5c0538738d30c271c81a3'
+$approvedOn = Read-Host 'Actual approval date (yyyy-MM-dd)'
+$release = 'data/localities/initial-seed-approved.json'
+python .\scripts\prepare-initial-locality-seed.py release --review $review --approved-review-sha256 $approval --approved-on $approvedOn --output $release
+$report = 'target/initial-seed-apply-preview.json'
+.\scripts\import-localities.ps1 -File $release -Report $report
+$validated = Get-Content -LiteralPath $report -Raw -Encoding UTF8 | ConvertFrom-Json
+.\scripts\import-localities.ps1 -File $release -Apply -ApproveSha256 $validated.datasetSha256
+```
+
+Share the approved V1 release with the team after review. Use the V3 export/import workflow above for a snapshot of the published catalog. Test browser copies under `target/browser-results` are disposable fixtures.
+
+### Current approved V3 snapshot for the team
+
+Abdallah Qasim approved the [initial V1 release](../data/localities/initial-seed-approved.json) and the [major-city and Haris supplement](../data/localities/major-cities-haris-approved.json) on 2026-11-28. The [current V3 public snapshot](../data/shared/public.json) contains 156 localities and 148 sourced points. Run the app once with the bootstrap disabled to apply the normal Flyway migrations on your own local database before importing. Close or stop your own old app first if it is still on port 8081.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-local.ps1 -DisableBootstrap
+```
+
+In a separate PowerShell window in the repository after receiving the reviewed files:
+
+```powershell
+$snapshot = 'data/shared/public.json'
+$expected = 'e89d9d18c850393761f34c3b7b702953811bb25dd7fa802813fe5447e3e01f23'
+if ((Get-FileHash -Algorithm SHA256 -LiteralPath $snapshot).Hash.ToLowerInvariant() -cne $expected) {
+    throw 'Unexpected V3 snapshot'
+}
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\share-data.ps1 -Action Validate -File $snapshot -Report target/team-seed-validation.json
+if ($LASTEXITCODE -ne 0) { throw 'V3 validation failed' }
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\share-data.ps1 -Action Import -File $snapshot -Report target/team-seed-preview.json
+if ($LASTEXITCODE -ne 0) { throw 'Inspect the preview for conflicts before applying' }
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\share-data.ps1 -Action Import -File $snapshot -Apply -ApproveSha256 $expected -Report target/team-seed-applied.json
+```
+
+The identical workflow applies to Abdullah, Ayham, Qais, and Ali. The import keeps recipient-local numeric IDs and stops on divergent data. Team members must resolve a conflict before apply. The automated work neither commits the files nor transfers them to GitHub.
+
+If the local database has the old 38-row starter and its V3 preview reports baseline differences, preview and apply the initial V1 below and then the [approved major-city and Haris V1 supplement](#approved-major-city-and-haris-supplement). This prepares the published classification, coordinates and provenance before adopting V3 identities. Resolve unrelated local variations separately. Repeat the V3 preview after the V1 files succeed and apply V3 when the preview is clean.
+
+```powershell
+$approved = 'data/localities/initial-seed-approved.json'
+$approvedSha = '5d5467f2d486319914ea0092d1385041c5f050d6d0996b0af1198cd6042b5c72'
+if ((Get-FileHash -Algorithm SHA256 -LiteralPath $approved).Hash.ToLowerInvariant() -cne $approvedSha) {
+    throw 'Unexpected approved V1 release'
+}
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\import-localities.ps1 -File $approved -Report target/team-approved-v1-preview.json
+if ($LASTEXITCODE -ne 0) { throw 'Inspect V1 conflicts before applying' }
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\import-localities.ps1 -File $approved -Apply -ApproveSha256 $approvedSha -Report target/team-approved-v1-applied.json
+```
+
 ## Matching and idempotency
 
 1. Validate versioned JSON, keys, lengths, Unicode Arabic name, dates, external ID syntax, source URLs/references, classifications, paired coordinate ranges/precision and population year/method.
@@ -142,3 +207,17 @@ Optional Playwright and axe-core dependencies belong under `target/browser-qa/`,
 ## Manual review / corrections
 
 See `data/localities/manual-review.json` and `docs/V8_DATA_AUDIT.md`. REVIEW means no automatic merge or overwrite. Resolve a disputed identity/source outside the importer, prepare a new curated file, rerun preview, and approve that new checksum. The importer deliberately refuses replacing an existing classification or conflicting observation; use a separately reviewed correction migration/process rather than weakening those checks.
+## Approved major-city and Haris supplement
+
+To preview and apply the approved V1 supplement on a current local V21 database, verify the checksum before running either command. Use the same local backup and dry-run procedure described above. Do not use the review-only JSON as the release file.
+
+```powershell
+$release = 'data/localities/major-cities-haris-approved.json'
+$releaseSha = '13615edab4f411ef50f0ff63ba288c6eaa829bf6d89e62e9aef79465bbcc6780'
+if ((Get-FileHash -Algorithm SHA256 -LiteralPath $release).Hash.ToLowerInvariant() -cne $releaseSha) {
+    throw 'Unexpected Haris and major-city V1 release'
+}
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\import-localities.ps1 -File $release -Report target/team-major-cities-preview.json
+if ($LASTEXITCODE -ne 0) { throw 'Inspect V1 conflicts before applying' }
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\import-localities.ps1 -File $release -Apply -ApproveSha256 $releaseSha -Report target/team-major-cities-applied.json
+```
