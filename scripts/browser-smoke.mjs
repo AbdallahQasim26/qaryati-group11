@@ -341,20 +341,30 @@ async function runBrowserSuite() {
                 '/review.html#editorSection', '/review.html#accountSection', '/about.html', '/about.html#how'
             ]);
             assert.doesNotMatch(await footer.textContent(), /مشروع جامعي|University Project|Group 11|OpenStreetMap|OpenFreeMap|OpenMapTiles/i);
+            assert.equal(await footer.locator('.site-footer-intro p').textContent(),
+                'نوثّق التجمعات الفلسطينية وتاريخها وتراثها، بمعلومات مسندة ومساهمات المجتمع.');
 
-            for (const [width, height] of [[1440, 900], [390, 844], [320, 750]]) {
+            for (const [width, height] of [[1440, 900], [768, 1024], [390, 844], [320, 750]]) {
                 await page.setViewportSize({width, height});
                 assert.ok(await footer.getByText('أطلس التجمعات الفلسطينية', {exact:true}).isVisible());
                 const layout = await footer.evaluate(node => {
-                    const groups = [...node.querySelectorAll('nav')].map(group => group.getBoundingClientRect().right);
+                    const inner = node.querySelector('.site-footer-inner');
+                    const columns = getComputedStyle(inner).gridTemplateColumns.split(' ').length;
+                    const groups = [...inner.children].map(group => group.getBoundingClientRect());
                     return {
+                        columns,
+                        height: node.getBoundingClientRect().height,
                         direction: getComputedStyle(node).direction,
-                        fits: node.scrollWidth <= node.clientWidth,
-                        rtlOrder: groups.every((right, index) => index === 0 || right < groups[index - 1]),
-                        touchTargets: [...node.querySelectorAll('a')].every(link => link.getBoundingClientRect().height >= 44)
+                        fits: node.scrollWidth <= node.clientWidth && document.documentElement.scrollWidth <= innerWidth,
+                        rtlOrder: groups.every((group, index) => index === 0 || (index % columns
+                            ? group.top === groups[index - 1].top && group.right < groups[index - 1].right
+                            : group.top > groups[index - 1].top && group.right === groups[0].right)),
+                        touchTargets: [...node.querySelectorAll('a')].every(link => link.getBoundingClientRect().height >= (columns === 2 ? 44 : 24))
                     };
                 });
-                assert.deepEqual(layout, {direction:'rtl', fits:true, rtlOrder:true, touchTargets:true}, 'Footer at ' + width);
+                const {height:footerHeight, ...properties} = layout;
+                assert.deepEqual(properties, {columns:width === 1440 ? 4 : 2, direction:'rtl', fits:true, rtlOrder:true, touchTargets:true}, 'Footer at ' + width);
+                if (width === 1440) assert.ok(footerHeight >= 160 && footerHeight <= 200, 'Compact desktop footer height: ' + footerHeight);
                 await footer.screenshot({path:join(results, 'footer-' + width + '.png')});
             }
             await footer.locator('.site-footer-brand').focus();
@@ -376,6 +386,40 @@ async function runBrowserSuite() {
             assert.doesNotMatch(await footer.textContent(), /OpenStreetMap|OpenFreeMap|OpenMapTiles/i);
             await footer.locator('.site-footer-brand').click();
             await page.waitForURL(base + '/');
+        } finally {
+            await page.context().close();
+        }
+    });
+    await check('About places four English team names in uniform RTL cards', async () => {
+        const page = await newPage();
+        try {
+            await page.goto(base + '/about.html');
+            const team = page.getByRole('region', {name:'فريق قريتي'});
+            assert.equal(await team.locator('.section-intro p').textContent(),
+                'نعمل معًا على توثيق المعرفة الفلسطينية وحفظ الذاكرة والتراث للأجيال القادمة.');
+            assert.doesNotMatch(await team.textContent(), /المشروع الجامعي|Group 11/);
+            const names = team.locator('.team-grid bdi[lang="en"][dir="ltr"]');
+            assert.deepEqual(await names.allTextContents(), ['Abdallah Qasim', 'Ayham Hamdan', 'Ali Faqha', 'Qais Taim']);
+            for (const [width, height] of [[1440,900], [768,1024], [390,844], [320,750]]) {
+                await page.setViewportSize({width,height});
+                await page.evaluate(() => document.fonts.ready);
+                const layout = await team.evaluate(section => {
+                    const grid = section.querySelector('.team-grid');
+                    const footer = document.querySelector('.site-footer');
+                    return {
+                        direction: getComputedStyle(grid).direction,
+                        directions: [...grid.querySelectorAll('bdi')].map(name => getComputedStyle(name).direction),
+                        heights: [...grid.children].map(card => Math.round(card.getBoundingClientRect().height)),
+                        bottomGap: footer.getBoundingClientRect().top - grid.getBoundingClientRect().bottom
+                    };
+                });
+                assert.equal(layout.direction, 'rtl');
+                assert.deepEqual(layout.directions, ['ltr', 'ltr', 'ltr', 'ltr']);
+                assert.equal(new Set(layout.heights).size, 1, 'Team cards use the same height at ' + width);
+                assert.ok(layout.bottomGap >= 0 && layout.bottomGap <= 32, 'Space below the team at ' + width);
+                assert.ok(await noOverflow(page));
+                await team.screenshot({path:join(results, 'about-team-' + width + '.png')});
+            }
         } finally {
             await page.context().close();
         }
