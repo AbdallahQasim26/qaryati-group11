@@ -78,6 +78,29 @@ class SharedDataTests {
         b.service.exportData(codec.parse(data));assertThat(b.jdbc.queryForObject("SELECT md5(to_jsonb(v)::text) FROM villages v WHERE id=?",String.class,id)).isEqualTo(hash);
     }
 
+    @Test void regionSurvivesV2UpgradeAndV3RoundTripWithoutChangingVerification() {
+        var a=database(false);var b=database(true);long id=fixture(a);
+        var initial=codec.parse(a.service.exportData(null));
+        var legacyRows=initial.records().stream().map(row -> {
+            var values=new TreeMap<>(row.values());
+            values.remove("geographic_region");
+            return new SharedDataset.Row(row.key(),row.entity(),values,row.ancestors());
+        }).toList();
+        byte[] v2=codec.encode(new SharedDataset(2,"qaryati-public",legacyRows));
+        assertThat(apply(b,v2).ready()).isTrue();
+        a.jdbc.update("UPDATE locality_metadata SET geographic_region='GAZA_STRIP' WHERE village_id=?",id);
+        byte[] v3=a.service.exportData(codec.parse(v2));
+        assertThat(codec.parse(v3).schemaVersion()).isEqualTo(3);
+        assertThat(apply(b,v3).ready()).isTrue();
+        assertThat(apply(b,v2).ready()).isTrue();
+        assertThat(apply(b,v3).changes()).allMatch(row -> row.action().equals("UNCHANGED"));
+        assertThat(b.service.exportData(codec.parse(v3))).isEqualTo(v3);
+        long mapped=village(b);
+        assertThat(mapped).isNotEqualTo(id);
+        assertThat(b.jdbc.queryForObject("SELECT geographic_region FROM locality_metadata WHERE village_id=?",String.class,mapped)).isEqualTo("GAZA_STRIP");
+        assertThat(b.jdbc.queryForObject("SELECT verified FROM village_location_sources WHERE village_id=?",Boolean.class,mapped)).isFalse();
+    }
+
     @Test void fourDevelopersExchangeFastForwardChangesAndRejectDivergentOrOldSnapshots(){
         var a=database(false);var b=database(false);var c=database(false);var d=database(false);fixture(a);
         byte[] base=a.service.exportData(null);for(var db:List.of(b,c,d))assertThat(apply(db,base).ready()).isTrue();

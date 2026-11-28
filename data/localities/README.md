@@ -17,4 +17,6 @@ The original historical summary is offered under CC0; PalQuest retains all right
 
 The [2026-11-28 discovery report](reports/coverage-discovery-2026-11-28.json) records provider counts and digest evidence for Gaza, the West Bank and historical discovery. It contains no approved additions. Reproduce the local staging inventory and follow the independent review process in the [data import guide](../../docs/DATA_IMPORT_GUIDE.md).
 
+The [review batch](review-2026-11-28/) contains 31 Gaza candidates, 23 candidates in the 1948 area, an evidence-backed region proposal for the existing Lifta record, and separate unresolved records. The candidate preview is read-only. The same files are rejected by the normal import until a separate release is prepared from independently approved records.
+
 See [source inventory](../../docs/DATA_SOURCES.md), [model](../../docs/LOCALITY_DATA_MODEL.md), [import guide](../../docs/DATA_IMPORT_GUIDE.md), and [V8 audit](../../docs/V8_DATA_AUDIT.md).

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "title": "Lifta region — human review required",
+  "sources": [
+    {
+      "key": "Q2599091",
+      "title": "Wikidata Q2599091 revision 2549826567",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2599091&oldid=2549826567",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "lifta-survey",
+      "title": "Jerusalem, Lifta, Survey (2010)",
+      "publisher": "Israel Antiquities Authority",
+      "url": "https://hadashot.iaa.org.il/report_detail_eng.aspx?id=1619",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    }
+  ],
+  "localities": [
+    {
+      "key": "Q2599091",
+      "nameAr": "لفتا",
+      "nameEn": "Lifta",
+      "governorate": null,
+      "historicalDistrict": "Jerusalem",
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "VILLAGE",
+      "historicalStatus": "DEPOPULATED",
+      "verifiedOn": null,
+      "identitySource": "Q2599091",
+      "classificationSource": "lifta-survey",
+      "aliases": [],
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2599091",
+          "source": "Q2599091"
+        }
+      ]
+    }
+  ]
+}

@@ -30,7 +30,7 @@ public final class SharedDataService {
                 String hash=codec.hash(values);
                 rows.add(new SharedDataset.Row(key,table.name(),values,local.known().stream().filter(h->!h.equals(hash)).sorted().toList()));
             }
-            var dataset=new SharedDataset(2,"qaryati-public",rows);codec.validate(dataset);
+            var dataset=new SharedDataset(3,"qaryati-public",rows);codec.validate(dataset);
             Map<String,SharedDataset.Row> exported=new HashMap<>();rows.forEach(row->exported.put(row.key(),row));
             if(previous!=null)for(var old:previous.records()){
                 var now=exported.get(old.key());
@@ -72,7 +72,10 @@ public final class SharedDataService {
                     if(local!=null && !action.equals("CONFLICT")){
                         if(!used.add(local.table().name()+"|"+local.localKey())){action="CONFLICT";reason="Multiple shared rows target one local record";}
                         else {
-                            String current=codec.hash(project(local,nativeKeys));String incoming=codec.hash(codec.values(table,row.values()));
+                            var currentValues=project(local,nativeKeys);
+                            if (dataset.schemaVersion()==2 && table.name().equals("locality_metadata"))
+                                currentValues.remove("geographic_region");
+                            String current=codec.hash(currentValues);String incoming=codec.hash(codec.values(table,row.values()));
                             if(current.equals(incoming)){
                                 action=local.key().equals(row.key())?"UNCHANGED":"ADOPT";
                                 if(action.equals("ADOPT")&&!local.known().isEmpty()){action="CONFLICT";reason="A separately shared identity already exists; manual reconciliation required";}
@@ -103,7 +106,7 @@ public final class SharedDataService {
         });
     }
 
-    private void requireSchema(){if(!Boolean.TRUE.equals(jdbc.queryForObject("SELECT to_regclass('shared_data_keys') IS NOT NULL",Boolean.class)))throw new IllegalStateException("V13 is required; migrate explicitly with the normal application setup first");}
+    private void requireSchema(){if(!Boolean.TRUE.equals(jdbc.queryForObject("SELECT to_regprocedure('qaryati_geographic_region(text,text,bigint)') IS NOT NULL",Boolean.class)))throw new IllegalStateException("V21 is required; migrate with the normal application setup first");}
     private <T>T transaction(boolean readOnly,java.util.function.Supplier<T> work){
         var tx=new TransactionTemplate(new DataSourceTransactionManager(Objects.requireNonNull(jdbc.getDataSource())));
         tx.setReadOnly(readOnly);tx.setIsolationLevel(TransactionDefinition.ISOLATION_SERIALIZABLE);
@@ -196,8 +199,8 @@ public final class SharedDataService {
         return read(table,keys);
     }
     private Local update(SharedDataset.Row row,Local local,Map<String,Local> resolved){
-        var table=local.table();var values=databaseValues(row,resolved);List<Object> args=new ArrayList<>();table.columns().forEach(c->args.add(values.get(c)));table.keys().forEach(k->args.add(local.raw().get(k)));
-        String assignments=String.join(",",table.columns().stream().map(c->c+"="+parameter(c)).toList());
+        var table=local.table();var values=databaseValues(row,resolved);List<Object> args=new ArrayList<>();values.values().forEach(args::add);table.keys().forEach(k->args.add(local.raw().get(k)));
+        String assignments=String.join(",",values.keySet().stream().map(c->c+"="+parameter(c)).toList());
         if(jdbc.update("UPDATE "+table.name()+" SET "+assignments+" WHERE "+where(table),args.toArray())!=1)throw new IllegalStateException("Public row changed during import");
         Map<String,Object> keys=new LinkedHashMap<>();table.keys().forEach(k->keys.put(k,values.containsKey(k)?values.get(k):local.raw().get(k)));return read(table,keys);
     }

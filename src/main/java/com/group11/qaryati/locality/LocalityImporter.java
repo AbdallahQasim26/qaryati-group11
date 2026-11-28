@@ -48,6 +48,14 @@ public final class LocalityImporter {
     public ImportDataset parse(byte[] bytes) { return mapper.readValue(bytes, ImportDataset.class); }
 
     public ImportReport run(byte[] bytes, boolean apply, String approval) {
+        return run(bytes, apply, approval, false);
+    }
+
+    public ImportReport previewCandidates(byte[] bytes) {
+        return run(bytes, false, null, true);
+    }
+
+    private ImportReport run(byte[] bytes, boolean apply, String approval, boolean candidates) {
         String hash = sha256(bytes);
         if (apply && !hash.equals(approval)) throw new IllegalArgumentException("Apply requires the reviewed dataset SHA-256");
         ImportDataset data = parse(bytes);
@@ -90,7 +98,7 @@ public final class LocalityImporter {
             var plans = new ArrayList<Plan>();
             var targetIds = new HashSet<Long>();
             for (LocalityInput row : data.localities()) {
-                var errors = validate(row,sources);
+                var errors = validate(row,sources,candidates);
                 errors.addAll(sourceErrors);
                 if (row!=null) {
                     if (apply && !coverageReady && (row.geographicRegion()!=null || "CAMP".equals(row.localityType())))
@@ -105,7 +113,7 @@ public final class LocalityImporter {
                         errors.add("Duplicate external ID in batch: "+e.provider()+":"+e.value());
                     if (nameFrequency.get(normalize(row.nameAr())+"|"+region(row))>1) errors.add("Duplicate normalized identity in batch");
                 }
-                Plan plan = errors.isEmpty() ? plan(row,schemaReady) : new Plan(row,null,"INVALID",new ArrayList<>(),errors);
+                Plan plan = errors.isEmpty() ? plan(row,schemaReady,coverageReady) : new Plan(row,null,"INVALID",new ArrayList<>(),errors);
                 if (plan.id!=null && !targetIds.add(plan.id)) { plan.action="REVIEW"; plan.issues.add("Multiple input rows target the same locality"); }
                 plans.add(plan);
             }
@@ -121,7 +129,7 @@ public final class LocalityImporter {
         });
     }
 
-    private ArrayList<String> validate(LocalityInput r, Map<String,SourceInput> sources) {
+    private ArrayList<String> validate(LocalityInput r, Map<String,SourceInput> sources, boolean candidates) {
         var errors=new ArrayList<String>();
         if (r==null) { errors.add("Null locality"); return errors; }
         if (!bounded(r.key(),120) || !bounded(r.nameAr(),150) || !r.nameAr().matches(".*[\\p{IsArabic}].*")) errors.add("Arabic name and record key required");
@@ -131,7 +139,8 @@ public final class LocalityImporter {
         if (r.geographicRegion()!=null && !GeographicRegion.supported(r.geographicRegion())) errors.add("Invalid geographic region");
         if (r.localityType()!=null && !TYPES.contains(r.localityType())) errors.add("Invalid locality type");
         if (!STATUSES.contains(Objects.toString(r.historicalStatus(),""))) errors.add("Invalid historical status");
-        if (!date(r.verifiedOn())) errors.add("Invalid verification date");
+        if (candidates ? r.verifiedOn()!=null : !date(r.verifiedOn()))
+            errors.add(candidates ? "Candidate must have no verification date" : "Invalid verification date");
         ref(r.identitySource(),sources,errors);
         if (r.geographicRegion()!=null || r.localityType()!=null || !"UNKNOWN".equals(r.historicalStatus())) ref(r.classificationSource(),sources,errors);
         if ("CURRENT".equals(r.historicalStatus()) && blank(r.governorate())
@@ -158,7 +167,9 @@ public final class LocalityImporter {
         if (c!=null) {
             if (c.latitude()==null || c.longitude()==null || c.latitude().abs().doubleValue()>90
                     || c.longitude().abs().doubleValue()>180 || c.latitude().scale()>6 || c.longitude().scale()>6) errors.add("Invalid coordinates (paired, <=6 decimals)");
-            if (!Set.of("CURRENT","HISTORICAL").contains(Objects.toString(c.kind(),"")) || !c.verified()) errors.add("Only verified coordinates with an explicit location kind may be imported");
+            if (!Set.of("CURRENT","HISTORICAL").contains(Objects.toString(c.kind(),"")) || c.verified()==candidates)
+                errors.add(candidates ? "Candidate coordinates require an explicit kind and must remain unverified"
+                        : "Only verified coordinates with an explicit location kind may be imported");
             if (("CURRENT".equals(r.historicalStatus()) && !"CURRENT".equals(c.kind()))
                     || (Set.of("HISTORICAL","DEPOPULATED","DESTROYED").contains(Objects.toString(r.historicalStatus(),"")) && !"HISTORICAL".equals(c.kind()))) errors.add("Coordinate kind conflicts with historical status");
             ref(c.source(),sources,errors);
@@ -184,7 +195,7 @@ public final class LocalityImporter {
         return errors;
     }
 
-    private Plan plan(LocalityInput r, boolean schema) {
+    private Plan plan(LocalityInput r, boolean schema, boolean coverageSchema) {
         var issues=new ArrayList<String>(); var changes=new ArrayList<String>();
         Set<Long> ids=new LinkedHashSet<>();
         if (schema) for (var e:list(r.externalIds())) ids.addAll(jdbc.queryForList(
@@ -200,6 +211,15 @@ public final class LocalityImporter {
         if (!externalMatch) for (Long id:candidates) {
             var v=jdbc.queryForMap("SELECT * FROM villages WHERE id=?",id);
             boolean sameRegion=normalize((String)v.get("governorate")).equals(normalize(r.governorate()));
+            if (r.geographicRegion()!=null) {
+                String existingRegion = coverageSchema ? jdbc.queryForObject("""
+                        SELECT qaryati_geographic_region(v.governorate,m.geographic_region,v.id)
+                        FROM villages v LEFT JOIN locality_metadata m ON m.village_id=v.id WHERE v.id=?
+                        """,String.class,id) : null;
+                if (existingRegion==null || existingRegion.equals(r.geographicRegion()))
+                    issues.add("Same-name identity requires a corroborated external ID or documented separation: "+id);
+                continue;
+            }
             if (r.governorate()==null) sameRegion=schema && Boolean.TRUE.equals(jdbc.queryForObject(
                     "SELECT EXISTS(SELECT 1 FROM locality_metadata WHERE village_id=? AND qaryati_normalize(historical_district)=?)",Boolean.class,id,normalize(r.historicalDistrict())));
             if (!sameRegion) continue;
@@ -222,8 +242,13 @@ public final class LocalityImporter {
                 else {
                     var m=ms.getFirst();
                     if (!Objects.equals(m.get("locality_type"),r.localityType()) || !Objects.equals(m.get("historical_status"),r.historicalStatus()) || !Objects.equals(m.get("historical_district"),r.historicalDistrict())) issues.add("Existing classification differs; explicit correction review required");
-                    if (r.geographicRegion()!=null && !Objects.equals(m.get("geographic_region"),r.geographicRegion()))
-                        issues.add("Existing geographic region differs; explicit correction review required");
+                    if (r.geographicRegion()!=null && !Objects.equals(m.get("geographic_region"),r.geographicRegion())) {
+                        if (m.get("geographic_region")==null && externalMatch
+                                && !Boolean.TRUE.equals(jdbc.queryForObject("""
+                                        SELECT EXISTS(SELECT 1 FROM edit_requests WHERE village_id=? AND status='PENDING')
+                                        """,Boolean.class,id))) changes.add("geographic-region");
+                        else issues.add("Existing geographic region differs; explicit correction review required");
+                    }
                 }
                 for (var e:list(r.externalIds())) {
                     var existing=jdbc.queryForList("SELECT external_id FROM locality_external_ids WHERE village_id=? AND provider=?",String.class,id,e.provider());
@@ -287,7 +312,12 @@ public final class LocalityImporter {
         }
         for(var p:list(r.population())) jdbc.update("INSERT INTO village_population(village_id,population_count,reference_year,source_id,notes,observation_type) VALUES (?,?,?,?,?,?) ON CONFLICT DO NOTHING",id,p.count(),p.year(),sourceIds.get(p.source()),p.notes(),p.type());
         for(var h:list(r.history())) jdbc.update("INSERT INTO village_history_events(village_id,event_year,title,description,source_id) SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM village_history_events WHERE village_id=? AND event_year IS NOT DISTINCT FROM ? AND title=? AND description=? AND source_id=?)",id,h.year(),h.title(),h.description(),sourceIds.get(h.source()),id,h.year(),h.title(),h.description(),sourceIds.get(h.source()));
-        for(String key:usedSources(r)) jdbc.update("INSERT INTO village_sources(village_id,source_id,reference_note) VALUES (?,?,?) ON CONFLICT DO NOTHING",id,sourceIds.get(key),"Import "+r.key()+"; retrieved "+sources.get(key).retrievedOn()+"; "+sources.get(key).license());
+        for(String key:usedSources(r)) {
+            String context = r.geographicRegion()!=null && key.equals(r.classificationSource())
+                    ? "Geographic region "+r.geographicRegion()+". " : "";
+            jdbc.update("INSERT INTO village_sources(village_id,source_id,reference_note) VALUES (?,?,?) ON CONFLICT DO NOTHING",
+                    id,sourceIds.get(key),context+"Import "+r.key()+"; retrieved "+sources.get(key).retrievedOn()+"; "+sources.get(key).license());
+        }
     }
 
     private static ImportReport report(String hash,boolean applied,boolean schema,List<Plan> plans) {

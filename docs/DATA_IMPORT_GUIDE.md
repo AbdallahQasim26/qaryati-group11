@@ -34,7 +34,30 @@ For an unmatched Gaza candidate, the optional draft command writes a local CREAT
 python .\scripts\stage-locality-coverage.py --draft 'PCBS:<eight-digit LOCCODE>' --evidence-note '<independent evidence and what it supports>'
 ```
 
-Keep provider snapshots out of Git. Preserve author, license, attribution and reuse rights before carrying evidence into a shared release. The pinned index does not grant redistribution rights. Geographic declarations and the `CAMP` type in approved version 1 batches require V21. The version 2 public snapshot schema is unchanged and does not serialize the explicit declaration. Preserve the reviewed version 1 batch alongside any later version 2 snapshot when sharing explicit geographic classifications.
+Keep raw provider snapshots out of Git. The review files contain selected structured Wikidata facts under CC0, citations, and editorial decisions. PCBS, UNRWA, CBS and historical references retain their original terms. Geographic declarations and the `CAMP` type require V21.
+
+## Current review batches
+
+The [review folder](../data/localities/review-2026-11-28/) contains two V1 candidate files, the Lifta correction, individual Gaza proposal payloads, and separate evidence and unresolved-identity files. Generate fresh research locally with the following commands. Changes in upstream revisions require fresh review. The checked-in files pin the revisions consulted at preparation time.
+
+```powershell
+python .\scripts\stage-locality-coverage.py --batch-size 150 --historical-details 12
+python .\scripts\prepare-coverage-review.py --refresh-evidence
+python .\scripts\test_stage_locality_coverage.py
+```
+
+Preview each candidate file with the read-only import mode. The mode accepts missing verification dates and explicitly unverified map points for structural review. Normal apply refuses those rows even with a matching checksum.
+
+```powershell
+$review = 'data/localities/review-2026-11-28'
+foreach ($name in @('gaza-candidates','palestine-1948-candidates','lifta-correction')) {
+    .\scripts\import-localities.ps1 -CandidatePreview -File "$review/$name.json" -Report "target/$name-preview.json"
+}
+```
+
+The Lifta correction expects the existing starter identity `Q2599091`. If the local catalog lacks that identity, apply the independently reviewed starter separately before considering the correction. For every candidate, compare aliases and exact provider IDs against the destination catalog, read the supporting sources and decide which fields to accept, correct or hold. Document the decision and reviewer in the team review. Omit any withheld coordinate pair from the approved copy.
+
+For an identity-only Gaza contribution, submit one payload from `gaza-contribution-drafts.json` through the normal authenticated `POST /api/v1/edit-requests` or enter the same evidence in the contribution wizard. A separate authorized reviewer decides each request. That API does not carry external IDs or explicit 1948 geographic-region metadata. Use the independently reviewed V1 release path to carry those fields, and reconcile any published identity before attempting a second path. For V1, the curator creates a separate file containing only reviewed rows, fills the real verification date after approval, and sets `coordinates.verified` to true only for an independently verified pair. The checked-in research files remain untouched.
 
 ## Apply only after reviewing the file, sources and preview
 
@@ -49,7 +72,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\import-localit
 
 `-Apply` always previews again, then replans inside a serializable transaction under an advisory lock and table locks. Any invalid or ambiguous row blocks the entire batch. Database exceptions roll back every locality/fact/source addition in that apply. Ordinary application startup does not execute this tool. Back up the local database using the user's normal backup practice before an approved apply; the tool does not alter roles, reset passwords, recreate databases, or contact a cloud database.
 
-For a reviewed geographic batch, use the same file in both calls on the chosen local database after its normal Flyway upgrade through V21. The first call is read-only. The second is an explicit operator action after independent review of the preview and sources. Restart the local application after an offline apply if an existing process is still serving cached public reads.
+For a reviewed geographic batch, use the same file in both calls on the chosen local database after its normal Flyway upgrade through V21. The first call is read-only. The second is an explicit operator action after independent review of the preview and sources.
 
 ```powershell
 $batch = 'data/localities/starter-2026-11-02.json'
@@ -60,7 +83,31 @@ $preview = Get-Content -LiteralPath $report -Raw -Encoding UTF8 | ConvertFrom-Js
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\import-localities.ps1 -File $batch -Apply -ApproveSha256 $preview.datasetSha256 -Report target/locality-import-applied.json
 ```
 
-The checked-in starter remains the only reviewed batch used by these examples. Never substitute the research `candidates.json` for a reviewed locality batch.
+For a newly approved batch, point `$batch` at that file instead of the starter. Obtain explicit approval before running the development-database apply. The checklist and checksum protect against applying a different file after review.
+
+## Share an approved catalog with the team
+
+Export uses V3 and preserves explicit geographic-region declarations, portable identities, source references, historical status and location verification flags. The importer still accepts V2. A V2 record without a region field preserves any newer explicit region on the receiving side. Team members need the V3-capable code and V21 before exchanging new snapshots.
+
+```powershell
+git pull --ff-only
+.\scripts\share-data.ps1 -Action Export -File data/shared/public.json
+.\scripts\share-data.ps1 -Action Validate -File data/shared/public.json
+```
+
+Share only the reviewed public snapshot through the team's normal GitHub review flow. Each teammate can preview and apply the reviewed snapshot after fetching it.
+
+```powershell
+git pull --ff-only
+$snapshot = 'data/shared/public.json'
+$report = 'target/shared-geographic-preview.json'
+.\scripts\share-data.ps1 -Action Import -File $snapshot -Report $report
+$preview = Get-Content -LiteralPath $report -Raw -Encoding UTF8 | ConvertFrom-Json
+# Run after reviewing the preview and authorizing the local write.
+.\scripts\share-data.ps1 -Action Import -File $snapshot -Apply -ApproveSha256 $preview.datasetSha256
+```
+
+After either offline importer commits, running application instances poll the existing import audit tables every two seconds by default and refresh their bounded public caches. The interval is configurable with `qaryati.cache.import-refresh-millis`. In-process publication retains its existing after-commit eviction.
 
 ## Matching and idempotency
 

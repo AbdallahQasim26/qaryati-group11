@@ -16,6 +16,7 @@ import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.cache.support.SimpleValueWrapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
@@ -24,6 +25,7 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  */
 @Configuration
 @EnableCaching
+@EnableScheduling
 public class CacheConfig {
 
     public static final String STATISTICS_OVERVIEW = "statisticsOverview";
@@ -32,7 +34,7 @@ public class CacheConfig {
     public static final String VILLAGES_LIST = "villagesList";
 
     @Bean
-    public CacheManager cacheManager(
+    public BoundedTtlCacheManager cacheManager(
             @Value("${qaryati.cache.ttl-seconds:60}") long ttlSeconds,
             @Value("${qaryati.cache.max-entries:512}") int maxEntries) {
         return new BoundedTtlCacheManager(
@@ -63,13 +65,26 @@ public class CacheConfig {
         }
     }
 
-    static final class BoundedTtlCacheManager implements CacheManager {
-        private final ConcurrentMap<String, Cache> caches = new ConcurrentHashMap<>();
+    public static final class BoundedTtlCacheManager implements CacheManager {
+        private final List<String> names;
+        private final Duration ttl;
+        private final int maxEntries;
+        private volatile Map<String, Cache> caches;
 
         BoundedTtlCacheManager(Collection<String> names, Duration ttl, int maxEntries) {
+            this.names = List.copyOf(names);
+            this.ttl = ttl;
+            this.maxEntries = maxEntries;
+            resetAfterImport();
+        }
+
+        void resetAfterImport() {
+            Map<String, Cache> replacements = new java.util.HashMap<>();
             for (String name : names) {
-                caches.put(name, new BoundedTtlCache(name, ttl, maxEntries));
+                replacements.put(name, new BoundedTtlCache(name, ttl, maxEntries));
             }
+            // A read already in progress can only fill its old, detached cache.
+            caches = Map.copyOf(replacements);
         }
 
         @Override

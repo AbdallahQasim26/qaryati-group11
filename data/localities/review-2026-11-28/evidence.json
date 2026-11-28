@@ -1,0 +1,420 @@
+{
+  "Q33510326": {
+    "reference": "24552681",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/1",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "أم النصر",
+      "enwiki": "Om al-Nasr"
+    }
+  },
+  "Q803986": {
+    "reference": "24552695",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/2",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "بيت لاهيا",
+      "enwiki": "Beit Lahia"
+    }
+  },
+  "Q74176": {
+    "reference": "24552740",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/3",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "بيت حانون",
+      "enwiki": "Beit Hanoun"
+    }
+  },
+  "Q2914814": {
+    "reference": "24552755",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://www.unrwa.org/where-we-work/our-locations/gaza-strip",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "مخيم جباليا",
+      "enwiki": "Jabalia refugee camp"
+    }
+  },
+  "Q1015472": {
+    "reference": "24552790",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/5",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "جباليا",
+      "enwiki": "Jabalia"
+    }
+  },
+  "Q2829277": {
+    "reference": "24602775",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://www.unrwa.org/where-we-work/our-locations/gaza-strip",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "مخيم الشاطئ",
+      "enwiki": "Al-Shati refugee camp"
+    }
+  },
+  "Q47492": {
+    "reference": "24602825",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/7",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "غزة",
+      "enwiki": "Gaza City"
+    }
+  },
+  "Q310110": {
+    "reference": "24602900",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/8",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "الزهراء (غزة)",
+      "enwiki": "Al-Zahra"
+    }
+  },
+  "Q6305155": {
+    "reference": "24603045",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/10",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "جحر الديك",
+      "enwiki": "Juhor ad-Dik"
+    }
+  },
+  "Q2918829": {
+    "reference": "24653065",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://www.unrwa.org/where-we-work/our-locations/gaza-strip",
+    "coordinateCheck": "WITHHELD",
+    "articles": {
+      "arwiki": "مخيم النصيرات",
+      "enwiki": "Nuseirat refugee camp"
+    }
+  },
+  "Q126389723": {
+    "reference": "24653070",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/14",
+    "coordinateCheck": "WITHHELD",
+    "articles": {
+      "arwiki": "النصيرات (غزة)"
+    }
+  },
+  "Q309348": {
+    "reference": "24703420",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/19",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "خان يونس",
+      "enwiki": "Khan Yunis"
+    }
+  },
+  "Q1983186": {
+    "reference": "24703425",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/25",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "بني سهيلا",
+      "enwiki": "Bani Suheila"
+    }
+  },
+  "Q1814855": {
+    "reference": "24703430",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/26",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "عبسان الجديدة",
+      "enwiki": "Abasan al-Saghira"
+    }
+  },
+  "Q3303148": {
+    "reference": "24703445",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/27",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "عبسان الكبيرة",
+      "enwiki": "Abasan al-Kabira"
+    }
+  },
+  "Q1814882": {
+    "reference": "24703470",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/28",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "خزاعة (خان يونس)",
+      "enwiki": "Khuzaʽa, Khan Yunis"
+    }
+  },
+  "Q4702406": {
+    "reference": "24703485",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/29",
+    "coordinateCheck": "WITHHELD",
+    "articles": {
+      "arwiki": "الفخاري",
+      "enwiki": "Al-Fukhari"
+    }
+  },
+  "Q59624": {
+    "reference": "24753500",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://www.pcbs.gov.ps/Portals/_Rainbow/Documents/rafa.htm",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "النصر (رفح)",
+      "enwiki": "Al-Bayuk"
+    }
+  },
+  "Q59769": {
+    "reference": "24753505",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://www.jsc-krm.ps/en/Home/MunicipalitiesDetails/1035/%D9%87%D8%A7%D9%84%D8%A9-%D8%B3%D9%84%D8%A7%D9%85-%D9%86%D8%B5%D8%B1-%D8%AC%D8%A8%D8%A7%D8%B1%D8%A9",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "شوكة الصوفي",
+      "enwiki": "Shokat as-Sufi"
+    }
+  },
+  "Q2037471": {
+    "reference": "24753495",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://www.unrwa.org/where-we-work/our-locations/gaza-strip",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "مخيم رفح",
+      "enwiki": "Rafah Camp"
+    }
+  },
+  "Q172343": {
+    "reference": "24753490",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/33",
+    "coordinateCheck": "WITHHELD",
+    "articles": {
+      "arwiki": "رفح (فلسطين)",
+      "enwiki": "Rafah"
+    }
+  },
+  "Q2928440": {
+    "reference": "24653140",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://www.unrwa.org/where-we-work/our-locations/gaza-strip",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "مخيم البريج",
+      "enwiki": "Bureij"
+    }
+  },
+  "Q59623": {
+    "reference": "24653180",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/80",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "الزوايدة (فلسطين)",
+      "enwiki": "Az-Zawayda"
+    }
+  },
+  "Q3021326": {
+    "reference": "24653200",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://www.unrwa.org/where-we-work/our-locations/gaza-strip",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "مخيم دير البلح",
+      "enwiki": "Deir al-Balah Camp"
+    }
+  },
+  "Q3079750": {
+    "reference": "24653210",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://www.unrwa.org/where-we-work/our-locations/gaza-strip",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "مخيم المغازي",
+      "enwiki": "Maghazi refugee camp"
+    }
+  },
+  "Q126389804": {
+    "reference": "24653215",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/83",
+    "coordinateCheck": "WITHHELD",
+    "articles": {
+      "arwiki": "المغازي"
+    }
+  },
+  "Q557383": {
+    "reference": "24653240",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/84",
+    "coordinateCheck": "WITHHELD",
+    "articles": {
+      "arwiki": "دير البلح",
+      "enwiki": "Deir al-Balah"
+    }
+  },
+  "Q4702965": {
+    "reference": "24653250",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/85",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "المصدر (فلسطين)",
+      "enwiki": "Al-Musaddar"
+    }
+  },
+  "Q7959265": {
+    "reference": "24653275",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/86",
+    "coordinateCheck": "WITHHELD",
+    "articles": {
+      "arwiki": "وادي السلقا",
+      "enwiki": "Wadi as-Salqa"
+    }
+  },
+  "Q1814845": {
+    "reference": "24703370",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/87",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "القرارة (فلسطين)",
+      "enwiki": "Al-Qarara"
+    }
+  },
+  "Q6400104": {
+    "reference": "24703410",
+    "official": "https://www.pcbs.gov.ps/Downloads/book2498.pdf",
+    "independent": "https://www.unrwa.org/where-we-work/our-locations/gaza-strip",
+    "coordinateCheck": "PCBS_CONTAINS_POINT",
+    "articles": {
+      "arwiki": "مخيم خان يونس",
+      "enwiki": "Khan Yunis refugee camp"
+    }
+  },
+  "Q430776": {
+    "official": "https://www.cbs.gov.il/he/mediarelease/doclib/2024/230/24_24_230t1.pdf",
+    "geographicReference": "https://digitallibrary.un.org/record/411908"
+  },
+  "Q168245": {
+    "official": "https://www.cbs.gov.il/he/mediarelease/doclib/2024/230/24_24_230t1.pdf",
+    "geographicReference": "https://digitallibrary.un.org/record/411908"
+  },
+  "Q168330": {
+    "official": "https://www.cbs.gov.il/he/mediarelease/doclib/2024/230/24_24_230t1.pdf",
+    "geographicReference": "https://digitallibrary.un.org/record/411908"
+  },
+  "Q990657": {
+    "official": "https://www.cbs.gov.il/he/mediarelease/doclib/2024/230/24_24_230t1.pdf",
+    "geographicReference": "https://digitallibrary.un.org/record/411908"
+  },
+  "Q2568887": {
+    "official": "https://www.cbs.gov.il/he/mediarelease/doclib/2024/230/24_24_230t1.pdf",
+    "geographicReference": "https://digitallibrary.un.org/record/411908"
+  },
+  "Q612483": {
+    "official": "https://www.cbs.gov.il/he/mediarelease/doclib/2024/230/24_24_230t1.pdf",
+    "geographicReference": "https://digitallibrary.un.org/record/411908"
+  },
+  "Q1527236": {
+    "official": "https://www.cbs.gov.il/he/mediarelease/doclib/2024/230/24_24_230t1.pdf",
+    "geographicReference": "https://digitallibrary.un.org/record/411908"
+  },
+  "Q2633158": {
+    "official": "https://www.cbs.gov.il/he/mediarelease/doclib/2024/230/24_24_230t1.pdf",
+    "geographicReference": "https://digitallibrary.un.org/record/411908"
+  },
+  "Q152659": {
+    "official": "https://www.cbs.gov.il/he/mediarelease/doclib/2024/230/24_24_230t1.pdf",
+    "geographicReference": "https://digitallibrary.un.org/record/411908"
+  },
+  "Q1022481": {
+    "official": "https://www.cbs.gov.il/he/mediarelease/doclib/2024/230/24_24_230t1.pdf",
+    "geographicReference": "https://digitallibrary.un.org/record/411908"
+  },
+  "Q167617": {
+    "official": "https://www.cbs.gov.il/he/mediarelease/doclib/2024/230/24_24_230t1.pdf",
+    "geographicReference": "https://digitallibrary.un.org/record/411908"
+  },
+  "Q2915655": {
+    "official": "https://www.cbs.gov.il/he/mediarelease/doclib/2024/230/24_24_230t1.pdf",
+    "geographicReference": "https://digitallibrary.un.org/record/411908"
+  },
+  "Q2904390": {
+    "historicalIndex": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/kafr-birim.json",
+    "geographicReference": "https://digitallibrary.un.org/record/411908",
+    "coordinateCheck": "HISTORICAL_INDEX_AGREEMENT"
+  },
+  "Q18192054": {
+    "historicalIndex": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/safuriyya.json",
+    "geographicReference": "https://digitallibrary.un.org/record/411908",
+    "coordinateCheck": "HISTORICAL_INDEX_AGREEMENT"
+  },
+  "Q2100836": {
+    "historicalIndex": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/al-tantura.json",
+    "geographicReference": "https://digitallibrary.un.org/record/411908",
+    "coordinateCheck": "HISTORICAL_INDEX_AGREEMENT"
+  },
+  "Q2914542": {
+    "historicalIndex": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/al-birwa.json",
+    "geographicReference": "https://digitallibrary.un.org/record/411908",
+    "coordinateCheck": "HISTORICAL_INDEX_AGREEMENT"
+  },
+  "Q2915875": {
+    "historicalIndex": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/al-bassa.json",
+    "geographicReference": "https://digitallibrary.un.org/record/411908",
+    "coordinateCheck": "HISTORICAL_INDEX_AGREEMENT"
+  },
+  "Q2776471": {
+    "historicalIndex": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/balad-al-shaykh.json",
+    "geographicReference": "https://digitallibrary.un.org/record/411908",
+    "coordinateCheck": "HISTORICAL_INDEX_AGREEMENT"
+  },
+  "Q3775368": {
+    "historicalIndex": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/al-lajjun.json",
+    "geographicReference": "https://digitallibrary.un.org/record/411908",
+    "coordinateCheck": "HISTORICAL_INDEX_AGREEMENT"
+  },
+  "Q556637": {
+    "historicalIndex": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/bayt-jibrin.json",
+    "geographicReference": "https://digitallibrary.un.org/record/411908",
+    "coordinateCheck": "WITHHELD"
+  },
+  "Q2917375": {
+    "historicalIndex": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/al-dawayima.json",
+    "geographicReference": "https://digitallibrary.un.org/record/411908",
+    "coordinateCheck": "HISTORICAL_INDEX_AGREEMENT"
+  },
+  "Q2899514": {
+    "historicalIndex": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/bayt-mahsir.json",
+    "geographicReference": "https://digitallibrary.un.org/record/411908",
+    "coordinateCheck": "HISTORICAL_INDEX_AGREEMENT"
+  },
+  "Q4703091": {
+    "historicalIndex": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/al-qubayba-ramle.json",
+    "geographicReference": "https://digitallibrary.un.org/record/411908",
+    "coordinateCheck": "HISTORICAL_INDEX_AGREEMENT"
+  },
+  "Q2599091": {
+    "official": "https://hadashot.iaa.org.il/report_detail_eng.aspx?id=1619",
+    "geographicReference": "https://unispal.un.org/pdfs/OCHA_SpFocus-EJer.pdf",
+    "additional": "https://whc.unesco.org/en/tentativelists/6061/",
+    "authority": "Existing Wikidata identifier; western outskirts of Jerusalem.",
+    "coordinateCheck": "WITHHELD_EXISTING_DISAGREEMENT"
+  }
+}
