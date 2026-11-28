@@ -74,7 +74,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/", "/index.html", "/villages.html", "/village.html", "/review.html", "/map.html",
                         "/compare.html", "/favorites.html", "/about.html", "/admin.html", "/images/**",
                         "/favicon.ico", "/css/**", "/js/**", "/api/v1/villages/**", "/api/v1/statistics/overview",
-                        "/api/v1/auth/session", "/actuator/health", "/actuator/info").permitAll()
+                        "/api/v1/auth/session", "/actuator/health", "/actuator/info", "/healthz").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/register",
                         "/api/v1/auth/login").permitAll()
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")

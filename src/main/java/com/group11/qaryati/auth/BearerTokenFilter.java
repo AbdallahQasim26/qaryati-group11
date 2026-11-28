@@ -22,10 +22,18 @@ public class BearerTokenFilter extends OncePerRequestFilter {
 
     private final SessionService sessions;
     private final SessionCookies cookies;
+    private final URI publicOrigin;
 
     public BearerTokenFilter(SessionService sessions, SessionCookies cookies) {
+        this(sessions, cookies, "");
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public BearerTokenFilter(SessionService sessions, SessionCookies cookies,
+            @org.springframework.beans.factory.annotation.Value("${qaryati.auth.public-origin:}") String publicOrigin) {
         this.sessions = sessions;
         this.cookies = cookies;
+        this.publicOrigin = publicOrigin.isBlank() ? null : URI.create(publicOrigin);
     }
 
     @Override
@@ -70,17 +78,20 @@ public class BearerTokenFilter extends OncePerRequestFilter {
         return true;
     }
 
-    private static boolean matchesRequestOrigin(String candidate, HttpServletRequest request) {
+    private boolean matchesRequestOrigin(String candidate, HttpServletRequest request) {
         try {
             URI uri = URI.create(candidate);
-            if (!request.getScheme().equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null
+            String scheme = publicOrigin == null ? request.getScheme() : publicOrigin.getScheme();
+            String host = publicOrigin == null ? request.getServerName() : publicOrigin.getHost();
+            int expectedPort = publicOrigin == null ? request.getServerPort() : 443;
+            if (!scheme.equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null
                     || uri.getUserInfo() != null
                     || (candidate.equals(request.getHeader("Origin"))
                             && (!uri.getRawPath().isEmpty() || uri.getRawQuery() != null || uri.getRawFragment() != null))) {
                 return false;
             }
             int port = uri.getPort() != -1 ? uri.getPort() : ("https".equalsIgnoreCase(uri.getScheme()) ? 443 : 80);
-            return request.getServerName().equalsIgnoreCase(uri.getHost()) && request.getServerPort() == port;
+            return host.equalsIgnoreCase(uri.getHost()) && expectedPort == port;
         } catch (IllegalArgumentException malformed) {
             return false;
         }

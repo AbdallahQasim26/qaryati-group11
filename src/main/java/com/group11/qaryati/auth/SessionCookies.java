@@ -17,14 +17,21 @@ import com.group11.qaryati.config.QaryatiProperties;
 public class SessionCookies {
     static final String NAME = "qaryati_session";
     private final QaryatiProperties properties;
+    private final boolean secureCookie;
 
     public SessionCookies() {
         this(QaryatiProperties.defaults());
     }
 
-    @org.springframework.beans.factory.annotation.Autowired
     public SessionCookies(QaryatiProperties properties) {
+        this(properties, false);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public SessionCookies(QaryatiProperties properties,
+            @org.springframework.beans.factory.annotation.Value("${qaryati.auth.secure-cookie:false}") boolean secureCookie) {
         this.properties = properties != null ? properties : QaryatiProperties.defaults();
+        this.secureCookie = secureCookie;
     }
 
     public Optional<String> read(HttpServletRequest request) {
@@ -47,8 +54,8 @@ public class SessionCookies {
     }
 
     private ResponseCookie build(HttpServletRequest request, String value, Duration maxAge) {
-        // Secure follows the request, so the cookie still works on local HTTP during development.
-        return ResponseCookie.from(NAME, value).httpOnly(true).secure(request.isSecure())
+        // Render forces Secure. Local development also supports HTTP.
+        return ResponseCookie.from(NAME, value).httpOnly(true).secure(secureCookie || request.isSecure())
                 .sameSite(properties.auth().cookieSameSite())
                 .path(properties.auth().cookiePath())
                 .maxAge(maxAge)

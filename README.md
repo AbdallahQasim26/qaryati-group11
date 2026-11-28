@@ -188,14 +188,18 @@ Create `.env` from `.env.example`, then:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-local.ps1
 ```
 
-Open <http://localhost:8081/>. The local runner checks `.env` for a loopback development database. Flyway installs pending schema migrations through V20 (typed proposals, trigram search indexes, extended locality metadata, cultural heritage, and region key indexes) on application startup; it does not import the starter JSON. Review the separate importer preview/apply instructions before adding data. If port 8081 already has your running application, the test runner preserves it and uses a disposable application on another port.
+Open <http://localhost:8081/>. The local runner checks `.env` for a loopback development database. Flyway installs pending schema migrations through V22 on application startup. V21 adds sourced geographic regions and the camp locality type. V22 stores independently reviewed locality photographs. Review the separate importer preview/apply instructions before adding data. If port 8081 already has your running application, the test runner preserves it and uses a disposable application on another port.
 
 Active administrators can use `/admin.html` for database statistics, user and
 contribution management, quality signals and audit history. See
 [the administration guide](docs/ADMINISTRATION.md) for V14, API contracts,
 concurrency protection and isolated verification. The legacy account/review
 page remains available. Normal application startup applies any pending Flyway
-migrations through V20; tests use only their own disposable database.
+migrations through V22. Tests use only their own disposable database.
+
+See the [data import guide](docs/DATA_IMPORT_GUIDE.md) for the read-only geographic discovery tool, its candidate reports, and the independent review and import steps.
+
+The public locality catalog includes independently reviewed census and historical observations, facilities, and attributed photographs. Use the [V3 team import workflow](docs/DATA_IMPORT_GUIDE.md#current-approved-v3-snapshot-for-the-team) after applying Flyway V22 locally. The [release report](docs/DATA_IMPORT_REPORT.md#sourced-locality-profiles-and-photograph-releases-2026-11-28) records measured coverage and remaining gaps.
 
 For an existing local Admin, use the [secure email/password reset procedure](docs/LOCAL_ADMIN_RESET_AR.md).
 Bootstrap settings only create the initial Admin and never reset an existing
@@ -222,3 +226,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-local.ps1
 ```
 
 Screenshots are written to `target/browser-results/`, with one per page and width under `design/`.
+
+## Public HTTPS deployment
+
+See the [Render and Neon deployment guide](docs/DEPLOYMENT_GUIDE.md) for the isolated cloud profile, database initialization, reviewed public catalog import, and rollback procedure.
