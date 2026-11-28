@@ -23,18 +23,26 @@ public final class SharedDataCodec {
         validate(dataset);
         var rows=dataset.records().stream().map(row->new SharedDataset.Row(row.key(),row.entity(),values(SharedTables.get(row.entity()),row.values()),row.ancestors().stream().sorted().toList()))
             .sorted(Comparator.comparing((SharedDataset.Row row)->row.entity()).thenComparing(row->row.key())).toList();
-        return (json.writerWithDefaultPrettyPrinter().writeValueAsString(new SharedDataset(2,"qaryati-public",rows)).replace("\r\n","\n")+"\n").getBytes(StandardCharsets.UTF_8);
+        return (json.writerWithDefaultPrettyPrinter().writeValueAsString(new SharedDataset(dataset.schemaVersion(),"qaryati-public",rows)).replace("\r\n","\n")+"\n").getBytes(StandardCharsets.UTF_8);
     }
-    String hash(Map<String,Object> values){return LocalityImporter.sha256(json.writeValueAsBytes(new TreeMap<>(values)));}
+    String hash(Map<String,Object> values){
+        var canonical=new TreeMap<>(values);
+        // The V2 hash remains the common baseline for metadata with no explicit region.
+        if(canonical.get("geographic_region")==null)canonical.remove("geographic_region");
+        return LocalityImporter.sha256(json.writeValueAsBytes(canonical));
+    }
     String json(Object value){return json.writeValueAsString(value);}
     static IllegalArgumentException bad(String text){return new IllegalArgumentException(text);}
     public void validate(SharedDataset dataset) {
-        if(dataset==null || dataset.schemaVersion()!=2 || !"qaryati-public".equals(dataset.kind()) || dataset.records()==null || dataset.records().size()>100000)
+        if(dataset==null || (dataset.schemaVersion()!=2 && dataset.schemaVersion()!=3) || !"qaryati-public".equals(dataset.kind()) || dataset.records()==null || dataset.records().size()>100000)
             throw bad("Unsupported public dataset envelope");
         Map<String,SharedDataset.Row> keys=new HashMap<>();
         for(var row:dataset.records()) {
             if(row==null || !uuid(row.key()) || keys.putIfAbsent(row.key(),row)!=null)throw bad("Duplicate or invalid portable key");
             var table=SharedTables.get(row.entity());values(table,row.values());
+            if (table.name().equals("locality_metadata")
+                    && row.values().containsKey("geographic_region") != (dataset.schemaVersion()==3))
+                throw bad("Unexpected/missing geographic region field for this public snapshot version");
             if(row.ancestors()==null || row.ancestors().size()>256 || new HashSet<>(row.ancestors()).size()!=row.ancestors().size()
                 || row.ancestors().stream().anyMatch(h->h==null||!h.matches("[a-f0-9]{64}")))throw bad("Invalid version ancestry");
         }
@@ -66,7 +74,10 @@ public final class SharedDataCodec {
         }
     }
     Map<String,Object> values(SharedTables.Table table,Map<String,Object> input) {
-        if(input==null || !input.keySet().equals(new HashSet<>(table.columns())))throw bad("Unexpected/missing public columns in "+table.name());
+        var columns=new HashSet<>(table.columns());
+        if(input!=null && table.name().equals("locality_metadata") && !input.containsKey("geographic_region"))
+            columns.remove("geographic_region");
+        if(input==null || !input.keySet().equals(columns))throw bad("Unexpected/missing public columns in "+table.name());
         Map<String,Object> result=new TreeMap<>();
         input.forEach((column,raw)->{
             Object value=raw;

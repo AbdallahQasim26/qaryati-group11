@@ -1,0 +1,493 @@
+{
+  "Q33510326": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "أم النصر",
+      "nameEn": "Umm an Naşr",
+      "governorate": "North Gaza",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24552681",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/1",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q33510326&oldid=2571869475"
+    }
+  },
+  "Q803986": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "بيت لاهيا",
+      "nameEn": "Beit Lahia",
+      "governorate": "North Gaza",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24552695",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/2",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q803986&oldid=2522976799"
+    }
+  },
+  "Q74176": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "بيت حانون",
+      "nameEn": "Beit Hanoun",
+      "governorate": "North Gaza",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24552740",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/3",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q74176&oldid=2549992220"
+    }
+  },
+  "Q2914814": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "مخيم جباليا",
+      "nameEn": "Jabalia Refugee Camp",
+      "governorate": "North Gaza",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "UNRWA Gaza Strip — eight refugee camps",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/our-locations/gaza-strip",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q2914814&oldid=2509816393"
+    }
+  },
+  "Q1015472": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "جباليا",
+      "nameEn": "Jabalia",
+      "governorate": "North Gaza",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24552790",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/5",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q1015472&oldid=2549816769"
+    }
+  },
+  "Q2829277": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "مخيم الشاطئ",
+      "nameEn": "Al-Shati refugee camp",
+      "governorate": "Gaza",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "UNRWA Gaza Strip — eight refugee camps",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/our-locations/gaza-strip",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q2829277&oldid=2527966528"
+    }
+  },
+  "Q47492": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "غزة",
+      "nameEn": "Gaza City",
+      "governorate": "Gaza",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24602825",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/7",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q47492&oldid=2575405515"
+    }
+  },
+  "Q310110": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "الزهراء",
+      "nameEn": "Al-Zahra",
+      "governorate": "Gaza",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24602900",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/8",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q310110&oldid=2568995547"
+    }
+  },
+  "Q6305155": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "جحر الديك",
+      "nameEn": "Juhor ad-Dik",
+      "governorate": "Gaza",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24603045",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/10",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q6305155&oldid=2510215688"
+    }
+  },
+  "Q2918829": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "مخيم النصيرات",
+      "nameEn": "Nuseirat Camp",
+      "governorate": "Deir al-Balah",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "UNRWA Gaza Strip — eight refugee camps",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/our-locations/gaza-strip",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q2918829&oldid=2522825404"
+    }
+  },
+  "Q126389723": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "النصيرات",
+      "nameEn": "Nuseirat",
+      "governorate": "Deir al-Balah",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24653070",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/14",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q126389723&oldid=2530451150"
+    }
+  },
+  "Q309348": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "خان يونس",
+      "nameEn": "Khan Yunis",
+      "governorate": "Khan Yunis",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24703420",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/19",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q309348&oldid=2531131565"
+    }
+  },
+  "Q1983186": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "بني سهيلا",
+      "nameEn": "Bani Suheila",
+      "governorate": "Khan Yunis",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24703425",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/25",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q1983186&oldid=2569389181"
+    }
+  },
+  "Q1814855": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "عبسان الجديدة",
+      "nameEn": "Abasan al-Saghira",
+      "governorate": "Khan Yunis",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24703430",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/26",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q1814855&oldid=2569420398"
+    }
+  },
+  "Q3303148": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "عبسان الكبيرة",
+      "nameEn": "Abasan al-Kabira",
+      "governorate": "Khan Yunis",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24703445",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/27",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q3303148&oldid=2514774807"
+    }
+  },
+  "Q1814882": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "خُزاعة",
+      "nameEn": "Khuza'a, Khan Yunis",
+      "governorate": "Khan Yunis",
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24703470",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/28",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q1814882&oldid=2569380597"
+    }
+  },
+  "Q4702406": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "الفخاري",
+      "nameEn": "Al-Fukhari",
+      "governorate": "Khan Yunis",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24703485",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/29",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q4702406&oldid=2570500373"
+    }
+  },
+  "Q59624": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "النصر، رفح",
+      "nameEn": "Al-Bayuk",
+      "governorate": "Rafah",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Rafah locality crosswalk for Al-Nnaser (Al Bayuk)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://www.pcbs.gov.ps/Portals/_Rainbow/Documents/rafa.htm",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q59624&oldid=2569140851"
+    }
+  },
+  "Q59769": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "شوكة الصوفي",
+      "nameEn": "Shokat as-Sufi",
+      "governorate": "Rafah",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "Al Shoka municipal locality profile",
+      "publisher": "Joint Service Council",
+      "url": "https://www.jsc-krm.ps/en/Home/MunicipalitiesDetails/1035/%D9%87%D8%A7%D9%84%D8%A9-%D8%B3%D9%84%D8%A7%D9%85-%D9%86%D8%B5%D8%B1-%D8%AC%D8%A8%D8%A7%D8%B1%D8%A9",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q59769&oldid=2569087958"
+    }
+  },
+  "Q2037471": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "مخيم رفح",
+      "nameEn": "Rafah Camp",
+      "governorate": "Rafah",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "UNRWA Gaza Strip — eight refugee camps",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/our-locations/gaza-strip",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q2037471&oldid=2525173475"
+    }
+  },
+  "Q172343": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "رفح",
+      "nameEn": "Rafah",
+      "governorate": "Rafah",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24753490",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/33",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q172343&oldid=2547041856"
+    }
+  },
+  "Q2928440": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "مخيم البريج",
+      "nameEn": "Bureij camp",
+      "governorate": "Deir al-Balah",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "UNRWA Gaza Strip — eight refugee camps",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/our-locations/gaza-strip",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q2928440&oldid=2554961771"
+    }
+  },
+  "Q59623": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "الزوايدة",
+      "nameEn": "Az-Zawayda",
+      "governorate": "Deir al-Balah",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24653180",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/80",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q59623&oldid=2559254095"
+    }
+  },
+  "Q3021326": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "مخيم دير البلح",
+      "nameEn": "Deir al-Balah Camp",
+      "governorate": "Deir al-Balah",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "UNRWA Gaza Strip — eight refugee camps",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/our-locations/gaza-strip",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q3021326&oldid=2559251649"
+    }
+  },
+  "Q3079750": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "مخيم المغازي",
+      "nameEn": "Maghazi Camp",
+      "governorate": "Deir al-Balah",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "UNRWA Gaza Strip — eight refugee camps",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/our-locations/gaza-strip",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q3079750&oldid=2510750580"
+    }
+  },
+  "Q126389804": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "المغازي",
+      "nameEn": "Maghazi",
+      "governorate": "Deir al-Balah",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24653215",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/83",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q126389804&oldid=2572912818"
+    }
+  },
+  "Q557383": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "دير البلح",
+      "nameEn": "Deir al-Balah",
+      "governorate": "Deir al-Balah",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24653240",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/84",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q557383&oldid=2559255041"
+    }
+  },
+  "Q4702965": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "المصدر",
+      "nameEn": "Al-Musaddar",
+      "governorate": "Deir al-Balah",
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24653250",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/85",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q4702965&oldid=2570168499"
+    }
+  },
+  "Q7959265": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "وادي السلقا",
+      "nameEn": "Wadi as-Salqa",
+      "governorate": "Deir al-Balah",
+      "localityType": "TOWN",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24653275",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/86",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q7959265&oldid=2570708574"
+    }
+  },
+  "Q1814845": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "القرارة",
+      "nameEn": "Al-Qarara",
+      "governorate": "Khan Yunis",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "PCBS Localities_LIST2017 — LOCCODE 24703370",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/87",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q1814845&oldid=2569420395"
+    }
+  },
+  "Q6400104": {
+    "changeType": "CREATE",
+    "draft": {
+      "nameAr": "مخيم خان يونس",
+      "nameEn": "Khan Yunis Camp",
+      "governorate": "Khan Yunis",
+      "localityType": "CAMP",
+      "historicalStatus": "CURRENT"
+    },
+    "evidence": {
+      "title": "UNRWA Gaza Strip — eight refugee camps",
+      "publisher": "UNRWA",
+      "url": "https://www.unrwa.org/where-we-work/our-locations/gaza-strip",
+      "note": "Compare the sources and confirm the identity and scope before independent review. Wikidata: https://www.wikidata.org/w/index.php?title=Q6400104&oldid=2510752856"
+    }
+  }
+}

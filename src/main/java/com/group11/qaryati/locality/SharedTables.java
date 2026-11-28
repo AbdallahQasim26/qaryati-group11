@@ -9,7 +9,7 @@ final class SharedTables {
         table("sources","id","title publisher url published_year","","title"),
         table("villages","id","name_ar name_en governorate latitude longitude location_description name_origin","","name_ar"),
         table("source_metadata","source_id","source_id retrieved_on license","source_id:sources","source_id retrieved_on license"),
-        table("locality_metadata","village_id","village_id locality_type historical_status historical_district verified_on identity_source_id classification_source_id",
+        table("locality_metadata","village_id","village_id locality_type historical_status historical_district verified_on identity_source_id classification_source_id geographic_region",
             "village_id:villages identity_source_id:sources classification_source_id:sources","village_id historical_status verified_on identity_source_id"),
         table("locality_external_ids","provider external_id","village_id provider external_id source_id","village_id:villages source_id:sources","village_id provider external_id source_id"),
         table("village_location_sources","village_id","village_id latitude longitude source_id retrieved_on verification_note verified location_kind","village_id:villages source_id:sources","village_id latitude longitude source_id retrieved_on verified location_kind"),
@@ -43,6 +43,7 @@ final class SharedTables {
     static final Map<String,Integer> LENGTHS=Map.ofEntries(Map.entry("name_ar",150),Map.entry("name_en",150),Map.entry("governorate",100),Map.entry("title",250),Map.entry("publisher",180),Map.entry("name",200),Map.entry("language_code",10),Map.entry("historical_district",100),Map.entry("license",100),Map.entry("item_name",150),Map.entry("facility_name",180),Map.entry("facility_type",90),Map.entry("category",80));
     static final Map<String,Set<String>> ENUMS=Map.of(
         "locality_type",Set.of("CITY","TOWN","VILLAGE","HAMLET","CAMP","OTHER"),
+        "geographic_region",Set.of("WEST_BANK","GAZA_STRIP","PALESTINE_1948"),
         "historical_status",Set.of("CURRENT","HISTORICAL","DEPOPULATED","DESTROYED","UNKNOWN"),
         "name_kind",Set.of("CURRENT","FORMER","ALTERNATIVE","TRANSLITERATION"),
         "observation_type",Set.of("CENSUS","ESTIMATE","PROJECTION","UNKNOWN"),

@@ -1,0 +1,6018 @@
+{
+  "comparisons": [
+    {
+      "candidate": "PCBS:13502780",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q168225"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:11251250",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q5252508"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:13452175",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2915285"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:13502630",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2574933"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:11251370",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q1972013"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:12301535",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2821768"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:13502840",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2435966"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:13452210",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q803984"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:13452235",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2896954"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:13452240",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q5776"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:13452255",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q803990"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:11201040",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q623159"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:11150765",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2918480"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:11150920",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q214178"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:11150935",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q5252533"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:11050610",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q275919"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:13503120",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2282208"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:12301635",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q212381"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:12301685",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q931667"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:12301765",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2898916"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:12301770",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q5349589"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:12301790",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q311326"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:11010020",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q931667"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:11151080",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2896916"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:11151090",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q246369"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:11151135",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2905293"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:11151410",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q7266899"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:11100665",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2701952"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:11100645",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q985531"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:11010220",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q286871"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:12402100",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2181579"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:12402120",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q246590"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:12351920",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q5687"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:12301810",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q158119"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:11010180",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q374748"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "PCBS:12301825",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q528941"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:iqrit",
+      "stableEvidence": "Q2915678",
+      "existingNameKeys": [
+        "Q2915678"
+      ],
+      "existingProximityKeys": [
+        "Q2915678"
+      ],
+      "action": "KEEP_EXISTING"
+    },
+    {
+      "candidate": "POM:al-bira-beisan",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q311326"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:bethlehem-galilee",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q5776"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:dura",
+      "stableEvidence": null,
+      "existingNameKeys": [],
+      "existingProximityKeys": [
+        "Q2435966"
+      ],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:halhul",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2574933"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:hebron",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q168225"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:yatta",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2282208"
+      ],
+      "existingProximityKeys": [
+        "Q2282208"
+      ],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:abu-dis",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q246590"
+      ],
+      "existingProximityKeys": [
+        "Q246590"
+      ],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:battir",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2915285"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:bayt-jala",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q803984"
+      ],
+      "existingProximityKeys": [
+        "Q803984"
+      ],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:bayt-sahur",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q803990"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:al-eizariya-bethany",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2181579"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:bethlehem",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q5776"
+      ],
+      "existingProximityKeys": [
+        "Q5776"
+      ],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:lifta",
+      "stableEvidence": "Q2599091",
+      "existingNameKeys": [
+        "Q2599091"
+      ],
+      "existingProximityKeys": [],
+      "action": "KEEP_EXISTING"
+    },
+    {
+      "candidate": "POM:wadi-fuqin",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2896954"
+      ],
+      "existingProximityKeys": [
+        "Q2896954"
+      ],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:burqin-jenin",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q286871"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:jenin",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q374748"
+      ],
+      "existingProximityKeys": [
+        "Q374748"
+      ],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:awarta",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2905293"
+      ],
+      "existingProximityKeys": [
+        "Q2905293"
+      ],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:bayt-furiq",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q246369"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:burin",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2896916"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:burqin-nablus",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q286871"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:dayr-al-hatab",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q5252533"
+      ],
+      "existingProximityKeys": [
+        "Q5252533"
+      ],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:dayr-istiyya",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q5252508"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:duma",
+      "stableEvidence": null,
+      "existingNameKeys": [],
+      "existingProximityKeys": [
+        "Q2760852"
+      ],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:nablus",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q214178"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:qaryut",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q7266899"
+      ],
+      "existingProximityKeys": [
+        "Q7266899"
+      ],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:sabastiyya",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2918480"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:salfit",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q1972013"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:tubas",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q275919"
+      ],
+      "existingProximityKeys": [
+        "Q275919"
+      ],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:abud",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2821768"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:ayn-qinya",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q5349589"
+      ],
+      "existingProximityKeys": [
+        "Q5349589"
+      ],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:beitin",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2898916"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:beitunya",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q528941"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:bir-zeit",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q212381"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:al-bira-ramallah",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q311326"
+      ],
+      "existingProximityKeys": [
+        "Q311326"
+      ],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:ramallah",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q158119"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:tayyiba",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q931667"
+      ],
+      "existingProximityKeys": [
+        "Q931667"
+      ],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:anabta",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q2701952"
+      ],
+      "existingProximityKeys": [
+        "Q2701952"
+      ],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:qalqilya",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q623159"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:al-tayyiba-tulkarm",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q931667"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:tulkarm",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q985531"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    },
+    {
+      "candidate": "POM:at-tayba",
+      "stableEvidence": null,
+      "existingNameKeys": [
+        "Q931667"
+      ],
+      "existingProximityKeys": [],
+      "action": "REVIEW"
+    }
+  ],
+  "nameGroups": [
+    {
+      "candidates": [
+        "PCBS:24552755",
+        "POM:jabalia-camp"
+      ],
+      "corroborated": {
+        "PCBS:24552755": "Q2914814"
+      },
+      "unresolved": [
+        "POM:jabalia-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24552790",
+        "POM:jabaliya"
+      ],
+      "corroborated": {
+        "PCBS:24552790": "Q1015472"
+      },
+      "unresolved": [
+        "POM:jabaliya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24602775",
+        "POM:ash-shati-camp"
+      ],
+      "corroborated": {
+        "PCBS:24602775": "Q2829277"
+      },
+      "unresolved": [
+        "POM:ash-shati-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24602825",
+        "POM:gaza"
+      ],
+      "corroborated": {
+        "PCBS:24602825": "Q47492"
+      },
+      "unresolved": [
+        "POM:gaza"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24602900",
+        "POM:madinat-ezahra"
+      ],
+      "corroborated": {
+        "PCBS:24602900": "Q310110"
+      },
+      "unresolved": [
+        "POM:madinat-ezahra"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24603045",
+        "POM:juhor-ad-dik"
+      ],
+      "corroborated": {
+        "PCBS:24603045": "Q6305155"
+      },
+      "unresolved": [
+        "POM:juhor-ad-dik"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010465",
+        "POM:kafr-rai"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010465",
+        "POM:kafr-rai"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502780",
+        "POM:hebron"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502780",
+        "POM:hebron"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24653065",
+        "POM:an-nuseirat-camp"
+      ],
+      "corroborated": {
+        "PCBS:24653065": "Q2918829"
+      },
+      "unresolved": [
+        "POM:an-nuseirat-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11251250",
+        "POM:dayr-istiyya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11251250",
+        "POM:dayr-istiyya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11251290",
+        "POM:qira-haifa",
+        "POM:qira-nablus"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11251290",
+        "POM:qira-haifa",
+        "POM:qira-nablus"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24703420",
+        "POM:khan-yunis"
+      ],
+      "corroborated": {
+        "PCBS:24703420": "Q309348"
+      },
+      "unresolved": [
+        "POM:khan-yunis"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452170",
+        "POM:al-walaja",
+        "POM:al-walaja-jerusalem"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452170",
+        "POM:al-walaja",
+        "POM:al-walaja-jerusalem"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452175",
+        "POM:battir"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452175",
+        "POM:battir"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452455",
+        "PCBS:13502435",
+        "POM:khirbat-ad-deir"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452455",
+        "PCBS:13502435",
+        "POM:khirbat-ad-deir"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502450",
+        "POM:surif"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502450",
+        "POM:surif"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24703425",
+        "POM:bani-suheila"
+      ],
+      "corroborated": {
+        "PCBS:24703425": "Q1983186"
+      },
+      "unresolved": [
+        "POM:bani-suheila"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24703485",
+        "POM:al-fukhkhari"
+      ],
+      "corroborated": {
+        "PCBS:24703485": "Q4702406"
+      },
+      "unresolved": [
+        "POM:al-fukhkhari"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24753495",
+        "POM:rafah-camp"
+      ],
+      "corroborated": {
+        "PCBS:24753495": "Q2037471"
+      },
+      "unresolved": [
+        "POM:rafah-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24753490",
+        "POM:rafah"
+      ],
+      "corroborated": {
+        "PCBS:24753490": "Q172343"
+      },
+      "unresolved": [
+        "POM:rafah"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502530",
+        "POM:al-arrub-camp"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502530",
+        "POM:al-arrub-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502545",
+        "POM:jala"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502545",
+        "POM:jala"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502550",
+        "POM:hatta",
+        "POM:hitta"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502550",
+        "POM:hatta",
+        "POM:hitta"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502555",
+        "POM:shuyukh-al-arrub"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502555",
+        "POM:shuyukh-al-arrub"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502560",
+        "POM:kharas"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502560",
+        "POM:kharas"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502625",
+        "POM:khirbat-jamrura"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502625",
+        "POM:khirbat-jamrura"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502585",
+        "POM:nuba"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502585",
+        "POM:nuba"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502615",
+        "POM:bayt-aula"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502615",
+        "POM:bayt-aula"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502620",
+        "POM:saeer"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502620",
+        "POM:saeer"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502630",
+        "POM:halhul"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502630",
+        "POM:halhul"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502635",
+        "POM:al-shuyukh"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502635",
+        "POM:al-shuyukh"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502640",
+        "POM:tarqumiya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502640",
+        "POM:tarqumiya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502655",
+        "POM:bayt-kahil"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502655",
+        "POM:bayt-kahil"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502680",
+        "POM:beit-einun"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502680",
+        "POM:beit-einun"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502681",
+        "POM:qlaa-zeta"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502681",
+        "POM:qlaa-zeta"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11251300",
+        "POM:marda"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11251300",
+        "POM:marda"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11251305",
+        "POM:biddya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11251305",
+        "POM:biddya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11251310",
+        "POM:haris"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11251310",
+        "POM:haris"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11251320",
+        "POM:mas-ha"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11251320",
+        "POM:mas-ha"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11251330",
+        "POM:iskaka"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11251330",
+        "POM:iskaka"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11251340",
+        "POM:sarta"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11251340",
+        "POM:sarta"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010460",
+        "PCBS:11251360",
+        "POM:al-zawiya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010460",
+        "PCBS:11251360",
+        "POM:al-zawiya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11251370",
+        "POM:salfit"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11251370",
+        "POM:salfit"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11251395",
+        "PCBS:12401870",
+        "POM:rafat-jerusalem",
+        "POM:rafat-nablus"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11251395",
+        "PCBS:12401870",
+        "POM:rafat-jerusalem",
+        "POM:rafat-nablus"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010220",
+        "PCBS:11251400",
+        "POM:burqin-jenin",
+        "POM:burqin-nablus"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010220",
+        "PCBS:11251400",
+        "POM:burqin-jenin",
+        "POM:burqin-nablus"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11251415",
+        "POM:farkha"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11251415",
+        "POM:farkha"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11251425",
+        "POM:kafr-al-deik"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11251425",
+        "POM:kafr-al-deik"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11251430",
+        "POM:dayr-ballut"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11251430",
+        "POM:dayr-ballut"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11251440",
+        "POM:khirbat-qeis"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11251440",
+        "POM:khirbat-qeis"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11200925",
+        "POM:kavr-qaddum"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11200925",
+        "POM:kavr-qaddum"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11200945",
+        "POM:jatt-acre",
+        "POM:jatt-tulkarm",
+        "POM:jit"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11200945",
+        "POM:jatt-acre",
+        "POM:jatt-tulkarm",
+        "POM:jit"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11200965",
+        "POM:baqat-al-hatab"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11200965",
+        "POM:baqat-al-hatab"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11200970",
+        "POM:hajja"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11200970",
+        "POM:hajja"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11200985",
+        "POM:jayous"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11200985",
+        "POM:jayous"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11200995",
+        "POM:khirbat-sir"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11200995",
+        "POM:khirbat-sir"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24653140",
+        "POM:al-bureij-camp"
+      ],
+      "corroborated": {
+        "PCBS:24653140": "Q2928440"
+      },
+      "unresolved": [
+        "POM:al-bureij-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24653145",
+        "POM:al-burayj"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:24653145",
+        "POM:al-burayj"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24653180",
+        "POM:az-zawayda"
+      ],
+      "corroborated": {
+        "PCBS:24653180": "Q59623"
+      },
+      "unresolved": [
+        "POM:az-zawayda"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24653200",
+        "POM:deir-al-balah-camp"
+      ],
+      "corroborated": {
+        "PCBS:24653200": "Q3021326"
+      },
+      "unresolved": [
+        "POM:deir-al-balah-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24653210",
+        "POM:al-maghazi-camp"
+      ],
+      "corroborated": {
+        "PCBS:24653210": "Q3079750"
+      },
+      "unresolved": [
+        "POM:al-maghazi-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24653240",
+        "POM:dayr-al-balah"
+      ],
+      "corroborated": {
+        "PCBS:24653240": "Q557383"
+      },
+      "unresolved": [
+        "POM:dayr-al-balah"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24653250",
+        "POM:al-musaddar"
+      ],
+      "corroborated": {
+        "PCBS:24653250": "Q4702965"
+      },
+      "unresolved": [
+        "POM:al-musaddar"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24653275",
+        "POM:wadi-as-salqa"
+      ],
+      "corroborated": {
+        "PCBS:24653275": "Q7959265"
+      },
+      "unresolved": [
+        "POM:wadi-as-salqa"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24703370",
+        "POM:al-qarara"
+      ],
+      "corroborated": {
+        "PCBS:24703370": "Q1814845"
+      },
+      "unresolved": [
+        "POM:al-qarara"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:24703410",
+        "POM:khan-yunis-camp"
+      ],
+      "corroborated": {
+        "PCBS:24703410": "Q6400104"
+      },
+      "unresolved": [
+        "POM:khan-yunis-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301472",
+        "POM:dayr-ghassana"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301472",
+        "POM:dayr-ghassana"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301475",
+        "POM:arura"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301475",
+        "POM:arura"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301485",
+        "POM:ibwein"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301485",
+        "POM:ibwein"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301490",
+        "POM:turmus-ayya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301490",
+        "POM:turmus-ayya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301500",
+        "POM:sinjil"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301500",
+        "POM:sinjil"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301505",
+        "POM:dayr-al-surdan"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301505",
+        "POM:dayr-al-surdan"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301515",
+        "POM:rantis"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301515",
+        "POM:rantis"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301525",
+        "POM:ajjul"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301525",
+        "POM:ajjul"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010310",
+        "PCBS:12301530",
+        "POM:al-mughayyir-jenin",
+        "POM:al-mughayyir-nablus"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010310",
+        "PCBS:12301530",
+        "POM:al-mughayyir-jenin",
+        "POM:al-mughayyir-nablus"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301535",
+        "POM:abud"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301535",
+        "POM:abud"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301540",
+        "POM:al-nabi-salih"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301540",
+        "POM:al-nabi-salih"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301545",
+        "POM:khirbat-abu-falah"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301545",
+        "POM:khirbat-abu-falah"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301550",
+        "POM:umm-safa"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301550",
+        "POM:umm-safa"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301555",
+        "POM:al-mazraa-al-sharqiyya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301555",
+        "POM:al-mazraa-al-sharqiyya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301560",
+        "POM:dayr-nidham"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301560",
+        "POM:dayr-nidham"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301575",
+        "POM:jibya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301575",
+        "POM:jibya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301585",
+        "POM:burham"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301585",
+        "POM:burham"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301590",
+        "POM:kafr-malik"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301590",
+        "POM:kafr-malik"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301595",
+        "POM:shuqba"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301595",
+        "POM:shuqba"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301600",
+        "POM:kaubar"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301600",
+        "POM:kaubar"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301605",
+        "POM:qibya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301605",
+        "POM:qibya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301610",
+        "POM:silwad"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301610",
+        "POM:silwad"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010025",
+        "POM:arabbuna"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010025",
+        "POM:arabbuna"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010030",
+        "POM:al-jalama-haifa",
+        "POM:al-jalama-tulkarm"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010030",
+        "POM:al-jalama-haifa",
+        "POM:al-jalama-tulkarm"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010035",
+        "POM:silat-al-harithiya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010035",
+        "POM:silat-al-harithiya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010045",
+        "POM:anin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010045",
+        "POM:anin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502730",
+        "POM:suba"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502730",
+        "POM:suba"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502750",
+        "POM:taffuh"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502750",
+        "POM:taffuh"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502765",
+        "POM:beit-maqdum"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502765",
+        "POM:beit-maqdum"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502781",
+        "POM:al-bowereh-aqabat-injeleh"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502781",
+        "POM:al-bowereh-aqabat-injeleh"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502782",
+        "POM:khallet-edar"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502782",
+        "POM:khallet-edar"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502810",
+        "POM:deir-samit"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502810",
+        "POM:deir-samit"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502815",
+        "POM:bani-naim"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502815",
+        "POM:bani-naim"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502835",
+        "POM:beit-awwa"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502835",
+        "POM:beit-awwa"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502840",
+        "POM:dura"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502840",
+        "POM:dura"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452185",
+        "POM:ayda-camp"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452185",
+        "POM:ayda-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452190",
+        "POM:khallet-an-numan"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452190",
+        "POM:khallet-an-numan"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452195",
+        "POM:al-aza-camp"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452195",
+        "POM:al-aza-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452200",
+        "POM:al-khas"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452200",
+        "POM:al-khas"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452205",
+        "POM:al-haddadiya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452205",
+        "POM:al-haddadiya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452208",
+        "POM:khallet-hamameh"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452208",
+        "POM:khallet-hamameh"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452209",
+        "POM:bir-onah"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452209",
+        "POM:bir-onah"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452210",
+        "POM:bayt-jala"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452210",
+        "POM:bayt-jala"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452230",
+        "POM:husan"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452230",
+        "POM:husan"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452235",
+        "POM:wadi-fuqin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452235",
+        "POM:wadi-fuqin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452240",
+        "POM:bethlehem",
+        "POM:bethlehem-galilee"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452240",
+        "POM:bethlehem",
+        "POM:bethlehem-galilee"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452255",
+        "POM:bayt-sahur"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452255",
+        "POM:bayt-sahur"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452270",
+        "POM:al-khadr"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452270",
+        "POM:al-khadr"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301636",
+        "PCBS:13452265",
+        "POM:ad-doha"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301636",
+        "PCBS:13452265",
+        "POM:ad-doha"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452275",
+        "POM:ad-duheisha-camp"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452275",
+        "POM:ad-duheisha-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452285",
+        "POM:ash-shawawra"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452285",
+        "POM:ash-shawawra"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452300",
+        "POM:artas"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452300",
+        "POM:artas"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452325",
+        "POM:nahalin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452325",
+        "POM:nahalin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452335",
+        "POM:beit-tamir"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452335",
+        "POM:beit-tamir"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452345",
+        "POM:khallet-al-louza"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452345",
+        "POM:khallet-al-louza"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452355",
+        "POM:al-jaba"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452355",
+        "POM:al-jaba"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151285",
+        "PCBS:13452360",
+        "POM:zatara"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151285",
+        "PCBS:13452360",
+        "POM:zatara"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452400",
+        "POM:wadi-rahhal"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452400",
+        "POM:wadi-rahhal"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452415",
+        "POM:khallet-sakariya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452415",
+        "POM:khallet-sakariya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452430",
+        "POM:khallet-al-haddad"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452430",
+        "POM:khallet-al-haddad"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452440",
+        "POM:al-masara"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452440",
+        "POM:al-masara"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452445",
+        "POM:wadi-an-nis"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452445",
+        "POM:wadi-an-nis"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452460",
+        "POM:jurat-ash-shama"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452460",
+        "POM:jurat-ash-shama"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452470",
+        "POM:marah-maalla"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452470",
+        "POM:marah-maalla"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452480",
+        "POM:umm-salamuna"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452480",
+        "POM:umm-salamuna"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452490",
+        "POM:al-manshiya",
+        "POM:al-manshiyya-jaffa",
+        "POM:al-manshiyya-safad"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452490",
+        "POM:al-manshiya",
+        "POM:al-manshiyya-jaffa",
+        "POM:al-manshiyya-safad"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452495",
+        "POM:tuqu"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452495",
+        "POM:tuqu"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010005",
+        "POM:zububa"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010005",
+        "POM:zububa"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201020",
+        "POM:immatin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201020",
+        "POM:immatin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201035",
+        "POM:al-funduq"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201035",
+        "POM:al-funduq"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201040",
+        "POM:qalqilya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201040",
+        "POM:qalqilya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201055",
+        "POM:an-nabi-elyas"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201055",
+        "POM:an-nabi-elyas"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201065",
+        "POM:kafr-laqif"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201065",
+        "POM:kafr-laqif"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201070",
+        "POM:arab-abu-farda"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201070",
+        "POM:arab-abu-farda"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201075",
+        "POM:izbat-at-tabib"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201075",
+        "POM:izbat-at-tabib"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201085",
+        "POM:jinsafut"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201085",
+        "POM:jinsafut"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201100",
+        "POM:azzun"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201100",
+        "POM:azzun"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201105",
+        "POM:arab-ar-ramadin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201105",
+        "POM:arab-ar-ramadin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201115",
+        "POM:isla"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201115",
+        "POM:isla"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201120",
+        "POM:wadi-ar-rasha"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201120",
+        "POM:wadi-ar-rasha"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201125",
+        "POM:habla"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201125",
+        "POM:habla"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201130",
+        "POM:ras-at-tira"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201130",
+        "POM:ras-at-tira"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201155",
+        "POM:ras-atiya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201155",
+        "POM:ras-atiya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201170",
+        "POM:ad-daba"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201170",
+        "POM:ad-daba"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201175",
+        "POM:kafr-thulth"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201175",
+        "POM:kafr-thulth"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201190",
+        "POM:izbat-jalud"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201190",
+        "POM:izbat-jalud"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201205",
+        "POM:al-mudawwar"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201205",
+        "POM:al-mudawwar"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201210",
+        "POM:izbat-salman"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201210",
+        "POM:izbat-salman"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201225",
+        "POM:izbat-al-ashqar"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201225",
+        "POM:izbat-al-ashqar"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201255",
+        "POM:beit-amin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201255",
+        "POM:beit-amin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201260",
+        "POM:sanniriya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201260",
+        "POM:sanniriya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11201280",
+        "POM:azzun-atma"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11201280",
+        "POM:azzun-atma"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301455",
+        "POM:qarawat-bani-zeid"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301455",
+        "POM:qarawat-bani-zeid"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301460",
+        "POM:mazari-al-nubani"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301460",
+        "POM:mazari-al-nubani"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301470",
+        "POM:kafr-ein"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301470",
+        "POM:kafr-ein"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301471",
+        "POM:bayt-rima"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301471",
+        "POM:bayt-rima"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12351865",
+        "POM:ein-as-sultan-camp"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12351865",
+        "POM:ein-as-sultan-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12351690",
+        "POM:al-auja-jerusalem"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12351690",
+        "POM:al-auja-jerusalem"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12351510",
+        "POM:fasayil"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12351510",
+        "POM:fasayil"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12351045",
+        "POM:marj-naja"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12351045",
+        "POM:marj-naja"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12351110",
+        "POM:az-zubeidat"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12351110",
+        "POM:az-zubeidat"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12351116",
+        "POM:marj-al-ghazal"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12351116",
+        "POM:marj-al-ghazal"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12351140",
+        "POM:al-jiftlik"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12351140",
+        "POM:al-jiftlik"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452500",
+        "POM:marah-rabah"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452500",
+        "POM:marah-rabah"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452535",
+        "POM:al-maniya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452535",
+        "POM:al-maniya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452565",
+        "POM:kisan"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452565",
+        "POM:kisan"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452660",
+        "POM:arab-ar-rashayida",
+        "POM:ein-jiddi"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452660",
+        "POM:arab-ar-rashayida",
+        "POM:ein-jiddi"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452525",
+        "POM:bayt-fajjar"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452525",
+        "POM:bayt-fajjar"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13452180",
+        "POM:al-ubaydiyya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13452180",
+        "POM:al-ubaydiyya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010050",
+        "POM:arrana"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010050",
+        "POM:arrana"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010055",
+        "POM:dayr-ghazala"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010055",
+        "POM:dayr-ghazala"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150660",
+        "POM:bazzariya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150660",
+        "POM:bazzariya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150680",
+        "PCBS:12301815",
+        "POM:barqa",
+        "POM:burqa-nablus",
+        "POM:burqa-ramallah"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150680",
+        "PCBS:12301815",
+        "POM:barqa",
+        "POM:burqa-nablus",
+        "POM:burqa-ramallah"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150695",
+        "POM:yasid"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150695",
+        "POM:yasid"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150705",
+        "POM:bayt-umrin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150705",
+        "POM:bayt-umrin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150745",
+        "POM:nidf-jubeil"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150745",
+        "POM:nidf-jubeil"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150765",
+        "POM:sabastiyya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150765",
+        "POM:sabastiyya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150770",
+        "POM:ijnisinya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150770",
+        "POM:ijnisinya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150775",
+        "POM:talluza"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150775",
+        "POM:talluza"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150785",
+        "POM:al-naqura"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150785",
+        "POM:al-naqura"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150805",
+        "POM:al-badhan"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150805",
+        "POM:al-badhan"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150810",
+        "POM:dayr-sharaf"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150810",
+        "POM:dayr-sharaf"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150820",
+        "POM:asira-al-shamaliyya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150820",
+        "POM:asira-al-shamaliyya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150825",
+        "POM:an-nassariya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150825",
+        "POM:an-nassariya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010060",
+        "POM:faqqua"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010060",
+        "POM:faqqua"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150835",
+        "POM:zawata"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150835",
+        "POM:zawata"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150840",
+        "POM:al-aqrabaniya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150840",
+        "POM:al-aqrabaniya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150855",
+        "POM:qusin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150855",
+        "POM:qusin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150860",
+        "POM:bayt-iba"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150860",
+        "POM:bayt-iba"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150865",
+        "POM:beit-hasan"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150865",
+        "POM:beit-hasan"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150875",
+        "POM:bayt-wazzan"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150875",
+        "POM:bayt-wazzan"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150880",
+        "POM:ein-beit-el-ma-camp"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150880",
+        "POM:ein-beit-el-ma-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150885",
+        "POM:ein-shibli"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150885",
+        "POM:ein-shibli"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150910",
+        "POM:azmut"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150910",
+        "POM:azmut"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150920",
+        "POM:nablus"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150920",
+        "POM:nablus"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150960",
+        "POM:balata-camp"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150960",
+        "POM:balata-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150935",
+        "POM:dayr-al-hatab"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150935",
+        "POM:dayr-al-hatab"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150950",
+        "POM:sarra"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150950",
+        "POM:sarra"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150955",
+        "POM:salim-jenin",
+        "POM:salim-nablus"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150955",
+        "POM:salim-jenin",
+        "POM:salim-nablus"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502855",
+        "POM:qalqas"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502855",
+        "POM:qalqas"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502860",
+        "POM:sikka"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502860",
+        "POM:sikka"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502870",
+        "POM:wadi-ubeid"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502870",
+        "POM:wadi-ubeid"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502895",
+        "POM:khursa"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502895",
+        "POM:khursa"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502900",
+        "POM:tarrama"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502900",
+        "POM:tarrama"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502905",
+        "POM:al-fawwar-camp"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502905",
+        "POM:al-fawwar-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502910",
+        "POM:al-majd"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502910",
+        "POM:al-majd"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502915",
+        "POM:marah-al-baqqar"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502915",
+        "POM:marah-al-baqqar"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502920",
+        "POM:hadab-al-fawwar"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502920",
+        "POM:hadab-al-fawwar"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502925",
+        "POM:deir-al-asal-at-tahta"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502925",
+        "POM:deir-al-asal-at-tahta"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502940",
+        "POM:wadi-ash-shajina"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502940",
+        "POM:wadi-ash-shajina"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502950",
+        "POM:as-sura"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502950",
+        "POM:as-sura"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11050420",
+        "POM:bardala"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11050420",
+        "POM:bardala"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11050551",
+        "POM:al-farisiya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11050551",
+        "POM:al-farisiya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11050580",
+        "POM:al-malih"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11050580",
+        "POM:al-malih"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11050560",
+        "POM:al-aqaba"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11050560",
+        "POM:al-aqaba"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11050450",
+        "POM:ein-el-beida"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11050450",
+        "POM:ein-el-beida"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11050550",
+        "POM:tayasir"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11050550",
+        "POM:tayasir"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11050670",
+        "POM:ras-al-fara"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11050670",
+        "POM:ras-al-fara"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11050700",
+        "POM:el-fara-camp"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11050700",
+        "POM:el-fara-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11050740",
+        "POM:wadi-al-fara"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11050740",
+        "POM:wadi-al-fara"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11050755",
+        "POM:tammun"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11050755",
+        "POM:tammun"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11050790",
+        "POM:khirbat-atuf"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11050790",
+        "POM:khirbat-atuf"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11050720",
+        "POM:khirbat-ar-ras-al-ahm"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11050720",
+        "POM:khirbat-ar-ras-al-ahm"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11050535",
+        "POM:aqqaba"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11050535",
+        "POM:aqqaba"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11050610",
+        "POM:tubas"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11050610",
+        "POM:tubas"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11050490",
+        "POM:ibziq"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11050490",
+        "POM:ibziq"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12351975",
+        "POM:aqbat-jaber-camp"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12351975",
+        "POM:aqbat-jaber-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503005",
+        "POM:al-buweib"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503005",
+        "POM:al-buweib"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503010",
+        "POM:beit-ar-rush-at-tahta"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503010",
+        "POM:beit-ar-rush-at-tahta"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503075",
+        "POM:beit-mirsim"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503075",
+        "POM:beit-mirsim"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503090",
+        "POM:bayt-al-rush-al-fauqa"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503090",
+        "POM:bayt-al-rush-al-fauqa"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503095",
+        "POM:karma"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503095",
+        "POM:karma"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503100",
+        "POM:beit-amra"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503100",
+        "POM:beit-amra"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503111",
+        "POM:om-ashoqhan"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503111",
+        "POM:om-ashoqhan"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503115",
+        "POM:khallet-al-maiyya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503115",
+        "POM:khallet-al-maiyya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503117",
+        "POM:om-al-amad-sahel-wadi-elma"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503117",
+        "POM:om-al-amad-sahel-wadi-elma"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503120",
+        "POM:yatta"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503120",
+        "POM:yatta"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503126",
+        "POM:khashem-adaraj-al-hathaleen"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503126",
+        "POM:khashem-adaraj-al-hathaleen"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503135",
+        "POM:kurza"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503135",
+        "POM:kurza"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503145",
+        "POM:rabud"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503145",
+        "POM:rabud"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503210",
+        "POM:um-al-khair"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503210",
+        "POM:um-al-khair"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503215",
+        "POM:al-karmil"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503215",
+        "POM:al-karmil"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503245",
+        "POM:al-dahiriyya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503245",
+        "POM:al-dahiriyya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503255",
+        "POM:at-tuwani"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503255",
+        "POM:at-tuwani"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503265",
+        "POM:an-najada"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503265",
+        "POM:an-najada"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503295",
+        "POM:anab-al-kabir"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503295",
+        "POM:anab-al-kabir"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301615",
+        "POM:yabrud"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301615",
+        "POM:yabrud"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301620",
+        "POM:beitillu"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301620",
+        "POM:beitillu"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301625",
+        "POM:shabtin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301625",
+        "POM:shabtin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301630",
+        "POM:jammala"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301630",
+        "POM:jammala"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301635",
+        "POM:bir-zeit"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301635",
+        "POM:bir-zeit"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301640",
+        "POM:ayn-sinya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301640",
+        "POM:ayn-sinya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301645",
+        "POM:silwad-camp"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301645",
+        "POM:silwad-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301650",
+        "POM:dayr-jarir"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301650",
+        "POM:dayr-jarir"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301655",
+        "POM:dayr-ammar"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301655",
+        "POM:dayr-ammar"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301660",
+        "POM:deir-ammar-camp"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301660",
+        "POM:deir-ammar-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301665",
+        "POM:burdus"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301665",
+        "POM:burdus"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301670",
+        "POM:abu-shukheidim"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301670",
+        "POM:abu-shukheidim"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301675",
+        "POM:jifna"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301675",
+        "POM:jifna"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301680",
+        "POM:dura-al-qari"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301680",
+        "POM:dura-al-qari"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010020",
+        "PCBS:12301685",
+        "POM:al-tayyiba-tulkarm",
+        "POM:at-tayba",
+        "POM:tayyiba"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010020",
+        "PCBS:12301685",
+        "POM:al-tayyiba-tulkarm",
+        "POM:at-tayba",
+        "POM:tayyiba"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301695",
+        "POM:al-mazara-al-qibliyya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301695",
+        "POM:al-mazara-al-qibliyya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301700",
+        "POM:al-jalazun-camp"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301700",
+        "POM:al-jalazun-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301705",
+        "POM:abu-qashsh"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301705",
+        "POM:abu-qashsh"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301710",
+        "POM:dayr-qadis"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301710",
+        "POM:dayr-qadis"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301715",
+        "POM:nilin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301715",
+        "POM:nilin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301720",
+        "POM:ayn-yabrud"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301720",
+        "POM:ayn-yabrud"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301730",
+        "POM:ras-karkar"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301730",
+        "POM:ras-karkar"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301735",
+        "POM:surda"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301735",
+        "POM:surda"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301740",
+        "POM:al-janiya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301740",
+        "POM:al-janiya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301745",
+        "POM:midya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301745",
+        "POM:midya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301750",
+        "POM:rammun"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301750",
+        "POM:rammun"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301755",
+        "POM:kafr-nima"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301755",
+        "POM:kafr-nima"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301760",
+        "POM:bilin-gaza",
+        "POM:bilin-ramle"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301760",
+        "POM:bilin-gaza",
+        "POM:bilin-ramle"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301765",
+        "POM:beitin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301765",
+        "POM:beitin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301770",
+        "POM:ayn-qinya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301770",
+        "POM:ayn-qinya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301775",
+        "POM:badiw-al-muarrajat"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301775",
+        "POM:badiw-al-muarrajat"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301780",
+        "POM:dayr-ibzi"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301780",
+        "POM:dayr-ibzi"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301785",
+        "POM:dayr-dibwan"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301785",
+        "POM:dayr-dibwan"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301790",
+        "POM:al-bira-beisan",
+        "POM:al-bira-ramallah"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301790",
+        "POM:al-bira-beisan",
+        "POM:al-bira-ramallah"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301800",
+        "POM:ayn-arik"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301800",
+        "POM:ayn-arik"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301805",
+        "POM:saffa"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301805",
+        "POM:saffa"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010010",
+        "POM:rummana-jenin",
+        "POM:rummana-nazareth"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010010",
+        "POM:rummana-jenin",
+        "POM:rummana-nazareth"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010015",
+        "POM:tiinnik"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010015",
+        "POM:tiinnik"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100250",
+        "POM:akkaba"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100250",
+        "POM:akkaba"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100290",
+        "POM:qaffin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100290",
+        "POM:qaffin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100330",
+        "POM:nazlat-isa"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100330",
+        "POM:nazlat-isa"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150975",
+        "POM:iraq-burin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150975",
+        "POM:iraq-burin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11150990",
+        "POM:tall"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11150990",
+        "POM:tall"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151000",
+        "POM:bayt-dajan-jaffa",
+        "POM:bayt-dajan-nablus"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151000",
+        "POM:bayt-dajan-jaffa",
+        "POM:bayt-dajan-nablus"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151010",
+        "POM:rujeib"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151010",
+        "POM:rujeib"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151025",
+        "POM:kafr-qalil"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151025",
+        "POM:kafr-qalil"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151030",
+        "POM:furush-beit-dajan"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151030",
+        "POM:furush-beit-dajan"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151050",
+        "POM:madama"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151050",
+        "POM:madama"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151080",
+        "POM:burin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151080",
+        "POM:burin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151090",
+        "POM:bayt-furiq"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151090",
+        "POM:bayt-furiq"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151095",
+        "POM:asira-al-qibliya",
+        "POM:asira-al-qiblya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151095",
+        "POM:asira-al-qibliya",
+        "POM:asira-al-qiblya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151135",
+        "POM:awarta"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151135",
+        "POM:awarta"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151160",
+        "POM:urif"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151160",
+        "POM:urif"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151265",
+        "POM:usarin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151265",
+        "POM:usarin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151270",
+        "POM:aqraba"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151270",
+        "POM:aqraba"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151200",
+        "POM:yanun"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151200",
+        "POM:yanun"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151325",
+        "POM:yatma"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151325",
+        "POM:yatma"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151335",
+        "POM:qabalan"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151335",
+        "POM:qabalan"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151345",
+        "POM:jurish"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151345",
+        "POM:jurish"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151365",
+        "POM:qusra"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151365",
+        "POM:qusra"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010385",
+        "PCBS:11151375",
+        "POM:talfit",
+        "POM:tilfit"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010385",
+        "PCBS:11151375",
+        "POM:talfit",
+        "POM:tilfit"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151380",
+        "POM:al-sawiya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151380",
+        "POM:al-sawiya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151385",
+        "POM:majdal-bani-fadil"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151385",
+        "POM:majdal-bani-fadil"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151405",
+        "POM:lubban-al-sharqiyya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151405",
+        "POM:lubban-al-sharqiyya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151410",
+        "POM:qaryut"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151410",
+        "POM:qaryut"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151420",
+        "POM:jalud"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151420",
+        "POM:jalud"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151435",
+        "POM:ammuriyya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151435",
+        "POM:ammuriyya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151445",
+        "POM:duma"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151445",
+        "POM:duma"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502955",
+        "POM:deir-razih"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502955",
+        "POM:deir-razih"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502960",
+        "POM:al-rihiya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502960",
+        "POM:al-rihiya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502965",
+        "POM:zif"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502965",
+        "POM:zif"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502980",
+        "POM:imreish"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502980",
+        "POM:imreish"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13502970",
+        "POM:deir-al-asal-al-fauqa"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13502970",
+        "POM:deir-al-asal-al-fauqa"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100350",
+        "POM:baqa-al-sharqiyya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100350",
+        "POM:baqa-al-sharqiyya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100355",
+        "POM:nazla-al-wusta"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100355",
+        "POM:nazla-al-wusta"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100380",
+        "POM:nazla-al-gharbiyya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100380",
+        "POM:nazla-al-gharbiyya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100425",
+        "POM:zayta-hebron",
+        "POM:zayta-nablus",
+        "POM:zayta-tulkarm"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100425",
+        "POM:zayta-hebron",
+        "POM:zayta-nablus",
+        "POM:zayta-tulkarm"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100440",
+        "POM:seida"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100440",
+        "POM:seida"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100475",
+        "POM:allar",
+        "POM:illar"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100475",
+        "POM:allar",
+        "POM:illar"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100480",
+        "POM:attil"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100480",
+        "POM:attil"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100530",
+        "POM:dayr-al-gusun"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100530",
+        "POM:dayr-al-gusun"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100545",
+        "POM:al-jarushiya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100545",
+        "POM:al-jarushiya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100555",
+        "POM:al-masqufa"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100555",
+        "POM:al-masqufa"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100570",
+        "POM:bala"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100570",
+        "POM:bala"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100595",
+        "POM:iktaba"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100595",
+        "POM:iktaba"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100710",
+        "POM:kafa"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100710",
+        "POM:kafa"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100715",
+        "POM:al-haffasi"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100715",
+        "POM:al-haffasi"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100870",
+        "POM:kur"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100870",
+        "POM:kur"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100815",
+        "POM:al-ras"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100815",
+        "POM:al-ras"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100780",
+        "POM:khirbat-jubara"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100780",
+        "POM:khirbat-jubara"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100845",
+        "POM:kafr-sur"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100845",
+        "POM:kafr-sur"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100915",
+        "POM:kafr-abbush"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100915",
+        "POM:kafr-abbush"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100895",
+        "POM:kafr-zibad"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100895",
+        "POM:kafr-zibad"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100900",
+        "POM:kafr-jammal"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100900",
+        "POM:kafr-jammal"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100795",
+        "POM:saffarin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100795",
+        "POM:saffarin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100760",
+        "POM:shufa"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100760",
+        "POM:shufa"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100735",
+        "POM:farun"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100735",
+        "POM:farun"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100730",
+        "POM:ramin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100730",
+        "POM:ramin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100800",
+        "POM:bayt-lid"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100800",
+        "POM:bayt-lid"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100690",
+        "POM:kafr-al-labbad"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100690",
+        "POM:kafr-al-labbad"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100665",
+        "POM:anabta"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100665",
+        "POM:anabta"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100635",
+        "POM:tulkarm-camp"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100635",
+        "POM:tulkarm-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100620",
+        "POM:nur-shams-camp"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100620",
+        "POM:nur-shams-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100645",
+        "POM:tulkarm"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100645",
+        "POM:tulkarm"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010085",
+        "POM:umm-ar-rihan"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010085",
+        "POM:umm-ar-rihan"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010105",
+        "POM:khirbat-abdallah-al-yunis"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010105",
+        "POM:khirbat-abdallah-al-yunis"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010115",
+        "POM:dhaher-al-malih"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010115",
+        "POM:dhaher-al-malih"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010145",
+        "POM:tura-al-gharbiya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010145",
+        "POM:tura-al-gharbiya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010150",
+        "POM:tura-ash-sharqiya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010150",
+        "POM:tura-ash-sharqiya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010165",
+        "POM:nazlat-ash-sheikh"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010165",
+        "POM:nazlat-ash-sheikh"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010170",
+        "POM:at-tarem"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010170",
+        "POM:at-tarem"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010185",
+        "POM:jenin-camp"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010185",
+        "POM:jenin-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010190",
+        "POM:jalbun"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010190",
+        "POM:jalbun"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010215",
+        "POM:dayr-abu-daif"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010215",
+        "POM:dayr-abu-daif"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010225",
+        "POM:umm-dar"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010225",
+        "POM:umm-dar"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010230",
+        "POM:al-khuljan"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010230",
+        "POM:al-khuljan"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010240",
+        "POM:dhaher-al-abed"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010240",
+        "POM:dhaher-al-abed"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010245",
+        "POM:zibda"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010245",
+        "POM:zibda"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010265",
+        "POM:yabad"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010265",
+        "POM:yabad"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010285",
+        "POM:imreiha"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010285",
+        "POM:imreiha"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010286",
+        "POM:firasin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010286",
+        "POM:firasin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010295",
+        "POM:umm-al-tut"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010295",
+        "POM:umm-al-tut"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010305",
+        "POM:jalqamus"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010305",
+        "POM:jalqamus"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010315",
+        "POM:al-mutilla"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010315",
+        "POM:al-mutilla"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010320",
+        "POM:bir-al-basha"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010320",
+        "POM:bir-al-basha"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010370",
+        "POM:arraba-acre",
+        "POM:arraba-jenin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010370",
+        "POM:arraba-acre",
+        "POM:arraba-jenin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010395",
+        "POM:mirka"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010395",
+        "POM:mirka"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010400",
+        "POM:wadi-duoq"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010400",
+        "POM:wadi-duoq"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010401",
+        "POM:fahma-al-jadida"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010401",
+        "POM:fahma-al-jadida"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010405",
+        "POM:raba"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010405",
+        "POM:raba"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010410",
+        "POM:al-mansura",
+        "POM:al-mansura-acre",
+        "POM:al-mansura-ramle",
+        "POM:al-mansura-safad",
+        "POM:al-mansura-tiberias"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010410",
+        "POM:al-mansura",
+        "POM:al-mansura-acre",
+        "POM:al-mansura-ramle",
+        "POM:al-mansura-safad",
+        "POM:al-mansura-tiberias"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010415",
+        "POM:misilya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010415",
+        "POM:misilya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010435",
+        "POM:zababida"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010435",
+        "POM:zababida"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010445",
+        "POM:fahma"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010445",
+        "POM:fahma"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010495",
+        "POM:sir"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010495",
+        "POM:sir"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010500",
+        "POM:ajja"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010500",
+        "POM:ajja"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010505",
+        "POM:anza"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010505",
+        "POM:anza"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010510",
+        "POM:sanur"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010510",
+        "POM:sanur"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010515",
+        "POM:al-rama-acre",
+        "POM:al-rama-jenin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010515",
+        "POM:al-rama-acre",
+        "POM:al-rama-jenin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010520",
+        "POM:meithalun"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010520",
+        "POM:meithalun"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010565",
+        "POM:al-jadeida"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010565",
+        "POM:al-jadeida"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11100345",
+        "POM:nazla-al-sharqiyya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11100345",
+        "POM:nazla-al-sharqiyya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11251315",
+        "POM:yasuf"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11251315",
+        "POM:yasuf"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010080",
+        "POM:yamun"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010080",
+        "POM:yamun"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151180",
+        "POM:odala"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151180",
+        "POM:odala"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151185",
+        "POM:huwwara"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151185",
+        "POM:huwwara"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151245",
+        "POM:jammain"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151245",
+        "POM:jammain"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11151215",
+        "POM:beita"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11151215",
+        "POM:beita"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010210",
+        "POM:kafr-qad"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010210",
+        "POM:kafr-qad"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010095",
+        "POM:kafr-dan"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010095",
+        "POM:kafr-dan"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010585",
+        "POM:al-asaasa"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010585",
+        "POM:al-asaasa"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010590",
+        "POM:al-attara"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010590",
+        "POM:al-attara"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010600",
+        "POM:siris"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010600",
+        "POM:siris"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010605",
+        "PCBS:12401935",
+        "POM:jaba-haifa",
+        "POM:jaba-jenin",
+        "POM:jaba-jerusalem"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010605",
+        "PCBS:12401935",
+        "POM:jaba-haifa",
+        "POM:jaba-jenin",
+        "POM:jaba-jerusalem"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010615",
+        "POM:fandaqumiya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010615",
+        "POM:fandaqumiya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010625",
+        "POM:silat-al-dahr"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010625",
+        "POM:silat-al-dahr"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301830",
+        "POM:al-amari-camp"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301830",
+        "POM:al-amari-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301835",
+        "POM:qaddura-camp"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301835",
+        "POM:qaddura-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301928",
+        "POM:imwas"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301928",
+        "POM:imwas"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301927",
+        "POM:yalu"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301927",
+        "POM:yalu"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301926",
+        "POM:beit-nuba"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301926",
+        "POM:beit-nuba"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301895",
+        "POM:bayt-liqya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301895",
+        "POM:bayt-liqya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301850",
+        "POM:bayt-sira"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301850",
+        "POM:bayt-sira"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301860",
+        "POM:bayt-ur-al-fuqa"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301860",
+        "POM:bayt-ur-al-fuqa"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301890",
+        "POM:al-tira-haifa",
+        "POM:al-tira-ramallah",
+        "POM:al-tira-ramle",
+        "POM:al-tira-tulkarm"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301890",
+        "POM:al-tira-haifa",
+        "POM:al-tira-ramallah",
+        "POM:al-tira-ramle",
+        "POM:al-tira-tulkarm"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12401960",
+        "POM:bir-nabala"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12401960",
+        "POM:bir-nabala"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12401955",
+        "POM:al-jib"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12401955",
+        "POM:al-jib"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12401965",
+        "POM:bayt-ijza"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12401965",
+        "POM:bayt-ijza"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12401915",
+        "POM:qalandiya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12401915",
+        "POM:qalandiya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12401980",
+        "POM:al-qubayba-hebron",
+        "POM:al-qubayba-jerusalem",
+        "POM:al-qubayba-ramle"
+      ],
+      "corroborated": {
+        "POM:al-qubayba-ramle": "Q4703091"
+      },
+      "unresolved": [
+        "PCBS:12401980",
+        "POM:al-qubayba-hebron",
+        "POM:al-qubayba-jerusalem"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12401930",
+        "POM:bayt-duqqu"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12401930",
+        "POM:bayt-duqqu"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12401985",
+        "POM:kharayib-umm-al-lahim"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12401985",
+        "POM:kharayib-umm-al-lahim"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12401940",
+        "POM:judeira"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12401940",
+        "POM:judeira"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12401900",
+        "POM:qalandiya-camp"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12401900",
+        "POM:qalandiya-camp"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12401885",
+        "POM:mukhmas"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12401885",
+        "POM:mukhmas"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12401995",
+        "POM:biddu"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12401995",
+        "POM:biddu"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503320",
+        "POM:al-samu"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503320",
+        "POM:al-samu"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503335",
+        "POM:ar-ramadin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503335",
+        "POM:ar-ramadin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503350",
+        "POM:khirbat-al-fakheit"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503350",
+        "POM:khirbat-al-fakheit"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503380",
+        "POM:imneizil"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503380",
+        "POM:imneizil"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:13503405",
+        "POM:arab-al-fureijat"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:13503405",
+        "POM:arab-al-fureijat"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12402005",
+        "POM:hizma"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12402005",
+        "POM:hizma"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12402015",
+        "POM:qatanna"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12402015",
+        "POM:qatanna"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12402020",
+        "POM:bayt-suriq"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12402020",
+        "POM:bayt-suriq"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12402025",
+        "POM:bayt-iksa"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12402025",
+        "POM:bayt-iksa"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12402040",
+        "POM:anata"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12402040",
+        "POM:anata"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12402045",
+        "POM:al-kaabina"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12402045",
+        "POM:al-kaabina"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12402065",
+        "POM:az-zaayyem"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12402065",
+        "POM:az-zaayyem"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12402100",
+        "POM:al-eizariya-bethany"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12402100",
+        "POM:al-eizariya-bethany"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12402120",
+        "POM:abu-dis"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12402120",
+        "POM:abu-dis"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12402160",
+        "POM:ash-sheikh-sad"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12402160",
+        "POM:ash-sheikh-sad"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301565",
+        "POM:atara"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301565",
+        "POM:atara"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301820",
+        "POM:bayt-ur-al-tahta"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301820",
+        "POM:bayt-ur-al-tahta"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301570",
+        "POM:dayr-abu-mashal"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301570",
+        "POM:dayr-abu-mashal"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301810",
+        "POM:ramallah"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301810",
+        "POM:ramallah"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010180",
+        "POM:jenin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010180",
+        "POM:jenin"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:11010340",
+        "POM:qabatiya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:11010340",
+        "POM:qabatiya"
+      ]
+    },
+    {
+      "candidates": [
+        "PCBS:12301825",
+        "POM:beitunya"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "PCBS:12301825",
+        "POM:beitunya"
+      ]
+    },
+    {
+      "candidates": [
+        "POM:ayn-hawd",
+        "POM:ayn-hawd-new",
+        "POM:burayka"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "POM:ayn-hawd",
+        "POM:ayn-hawd-new",
+        "POM:burayka"
+      ]
+    },
+    {
+      "candidates": [
+        "POM:al-mazar-haifa",
+        "POM:al-mazar-jenin"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "POM:al-mazar-haifa",
+        "POM:al-mazar-jenin"
+      ]
+    },
+    {
+      "candidates": [
+        "POM:ayn-ghazal",
+        "POM:fureidis"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "POM:ayn-ghazal",
+        "POM:fureidis"
+      ]
+    },
+    {
+      "candidates": [
+        "POM:julis-acre",
+        "POM:julis-gaza"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "POM:julis-acre",
+        "POM:julis-gaza"
+      ]
+    },
+    {
+      "candidates": [
+        "POM:abu-shusha-haifa",
+        "POM:abu-shusha-ramle"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "POM:abu-shusha-haifa",
+        "POM:abu-shusha-ramle"
+      ]
+    },
+    {
+      "candidates": [
+        "POM:ajanjul",
+        "POM:bayt-nuba"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "POM:ajanjul",
+        "POM:bayt-nuba"
+      ]
+    },
+    {
+      "candidates": [
+        "POM:al-burj",
+        "POM:al-burj-ramle"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "POM:al-burj",
+        "POM:al-burj-ramle"
+      ]
+    },
+    {
+      "candidates": [
+        "POM:al-maghar",
+        "POM:maghar"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "POM:al-maghar",
+        "POM:maghar"
+      ]
+    },
+    {
+      "candidates": [
+        "POM:al-nabi-rubin-acre",
+        "POM:al-nabi-rubin-ramle"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "POM:al-nabi-rubin-acre",
+        "POM:al-nabi-rubin-ramle"
+      ]
+    },
+    {
+      "candidates": [
+        "POM:al-hamra-beisan",
+        "POM:al-hamra-safad"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "POM:al-hamra-beisan",
+        "POM:al-hamra-safad"
+      ]
+    },
+    {
+      "candidates": [
+        "POM:al-jura-gaza",
+        "POM:al-jura-jerusalem"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "POM:al-jura-gaza",
+        "POM:al-jura-jerusalem"
+      ]
+    },
+    {
+      "candidates": [
+        "POM:al-majdal-gaza",
+        "POM:al-majdal-tiberias"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "POM:al-majdal-gaza",
+        "POM:al-majdal-tiberias"
+      ]
+    },
+    {
+      "candidates": [
+        "POM:arara",
+        "POM:umm-al-shawf"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "POM:arara",
+        "POM:umm-al-shawf"
+      ]
+    },
+    {
+      "candidates": [
+        "POM:al-rihaniyya-haifa",
+        "POM:al-rihaniyya-safad"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "POM:al-rihaniyya-haifa",
+        "POM:al-rihaniyya-safad"
+      ]
+    },
+    {
+      "candidates": [
+        "POM:arab-al-jahalin",
+        "POM:arab-al-jahalin-hebron"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "POM:arab-al-jahalin",
+        "POM:arab-al-jahalin-hebron"
+      ]
+    },
+    {
+      "candidates": [
+        "POM:bir-rafat",
+        "POM:deir-rafat"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "POM:bir-rafat",
+        "POM:deir-rafat"
+      ]
+    },
+    {
+      "candidates": [
+        "POM:zawiya-jenin",
+        "POM:zawiya-nablus"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "POM:zawiya-jenin",
+        "POM:zawiya-nablus"
+      ]
+    },
+    {
+      "candidates": [
+        "POM:abu-ghalion",
+        "POM:abu-ghalyun"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "POM:abu-ghalion",
+        "POM:abu-ghalyun"
+      ]
+    },
+    {
+      "candidates": [
+        "POM:arab-subeihat",
+        "POM:subaihat"
+      ],
+      "corroborated": {},
+      "unresolved": [
+        "POM:arab-subeihat",
+        "POM:subaihat"
+      ]
+    }
+  ],
+  "byComparisonAction": {
+    "REVIEW": 76,
+    "KEEP_EXISTING": 2
+  },
+  "candidatesInNameGroups": 988,
+  "nameGroupCount": 468
+}

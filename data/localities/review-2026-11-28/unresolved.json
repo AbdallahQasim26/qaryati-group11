@@ -1,0 +1,63 @@
+{
+  "gaza": [
+    {
+      "code": "24602945",
+      "nameAr": "المغراقة",
+      "nameEn": "Al Mughraqa",
+      "governorate": "Gaza",
+      "geographicRegion": "GAZA_STRIP",
+      "source": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/9",
+      "evidence": "https://www.ochaopt.org/content/strengthening-resilience-through-water-sanitation-and-hygiene-interventions",
+      "reason": "OCHA confirms the locality also called Abu Middein. Q573785 and Q126877407 describe different scopes. Hold the crosswalk and coordinates."
+    },
+    {
+      "code": "24653145",
+      "nameAr": "البريج",
+      "nameEn": "Al Bureij",
+      "governorate": "Deir al-Balah",
+      "geographicRegion": "GAZA_STRIP",
+      "source": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/79",
+      "evidence": "https://www.pcbs.gov.ps/Downloads/book2426.pdf",
+      "reason": "The census distinguishes this locality from the camp. Q2928440 is the camp. Hold the town Wikidata identifier and point."
+    }
+  ],
+  "existingMatches": [
+    {
+      "candidate": "POM:iqrit",
+      "existing": "Q2915678",
+      "action": "KEEP_EXISTING",
+      "reason": "PalQuest lists Galilee district and Acre subdistrict; Qaryati stores the subdistrict."
+    },
+    {
+      "candidate": "POM:lifta",
+      "existing": "Q2599091",
+      "action": "REGION_CORRECTION_ONLY"
+    }
+  ],
+  "homonyms": [
+    {
+      "candidates": [
+        "POM:al-qubayba-ramle",
+        "POM:al-qubayba-hebron",
+        "POM:al-qubayba-jerusalem"
+      ],
+      "reason": "Three distinct places, preserve documented subdistrict identities."
+    }
+  ],
+  "historicalHeld": [
+    {
+      "candidates": [
+        "POM:ayn-hawd",
+        "POM:ayn-hawd-new",
+        "POM:burayka"
+      ],
+      "reason": "Historical village, contemporary locality, and alternate usage require a separate identity crosswalk."
+    }
+  ],
+  "stagingScope": {
+    "candidateRows": 1762,
+    "possibleBaselineMatches": 78,
+    "rowsWithNameOverlap": 988,
+    "distinctConnectedNameGroups": 468
+  }
+}

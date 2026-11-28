@@ -62,6 +62,65 @@ class LocalityImportTests {
         assertThatThrownBy(()->importer().run(dataset(row()),true,"unreviewed")).isInstanceOf(IllegalArgumentException.class);
         assertThat(count("villages")).isEqualTo(before);
     }
+    @Test void candidatePreviewValidatesButCannotPublishEvenWithMatchingChecksum() {
+        var draft=row();
+        draft.remove("verifiedOn");
+        byte[] input=dataset(draft);
+        long before=count("villages");
+        assertThat(importer().previewCandidates(input).newLocalities()).isEqualTo(1);
+        assertThat(importer().run(input,false,null).validationErrors()).isEqualTo(1);
+        assertThatThrownBy(() -> apply(input)).isInstanceOf(IllegalArgumentException.class);
+        assertThat(count("villages")).isEqualTo(before);
+    }
+
+    @Test void preparedGazaAnd1948FilesPreviewWithoutPublishingAndARealDraftEntersPendingReview() throws Exception {
+        Path review = Path.of("data/localities/review-2026-11-28");
+        var candidateImporter=new LocalityImporter(jdbc,LocalDate.of(2026,11,28),transactions);
+        long villages = count("villages");
+        long importRuns = count("locality_import_runs");
+        for (var entry : Map.of("gaza-candidates.json",31,"palestine-1948-candidates.json",23).entrySet()) {
+            byte[] input = Files.readAllBytes(review.resolve(entry.getKey()));
+            var preview = candidateImporter.previewCandidates(input);
+            assertThat(preview.ready()).as(entry.getKey()).isTrue();
+            assertThat(preview.newLocalities()).isEqualTo(entry.getValue());
+            assertThat(candidateImporter.run(input,false,null).validationErrors()).isEqualTo(entry.getValue());
+        }
+        assertThat(count("villages")).isEqualTo(villages);
+        assertThat(count("locality_import_runs")).isEqualTo(importRuns);
+        var drafts = json.readTree(Files.readAllBytes(review.resolve("gaza-contribution-drafts.json")));
+        String editor = token("EDITOR");
+        var result = mvc.perform(post("/api/v1/edit-requests").header("Authorization","Bearer "+editor)
+                        .contentType("application/json").content(json.writeValueAsBytes(drafts.get("Q2914814"))))
+                .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long request = ((Number)com.jayway.jsonpath.JsonPath.read(result,"$.id")).longValue();
+        assertThat(jdbc.queryForObject("SELECT status FROM edit_requests WHERE id=?",String.class,request)).isEqualTo("PENDING");
+        assertThat(count("villages")).isEqualTo(villages);
+    }
+
+    @Test void liftaCandidateResolvesAgainstStableIdentityWithoutOverwritingIt() throws Exception {
+        apply(Files.readAllBytes(Path.of("data/localities/starter-2026-11-02.json")));
+        long lifta = jdbc.queryForObject("SELECT village_id FROM locality_external_ids WHERE external_id='Q2599091'",Long.class);
+        var candidate = Files.readAllBytes(Path.of("data/localities/review-2026-11-28/lifta-correction.json"));
+        var preview = new LocalityImporter(jdbc,LocalDate.of(2026,11,28),transactions).previewCandidates(candidate);
+        assertThat(preview.ready()).isTrue();
+        assertThat(preview.rows().getFirst().existingId()).isEqualTo(lifta);
+        assertThat(preview.rows().getFirst().changes()).contains("geographic-region");
+        assertThat(jdbc.queryForObject("SELECT geographic_region FROM locality_metadata WHERE village_id=?",String.class,lifta)).isNull();
+    }
+
+    @Test void reviewedRegionCanBeAddedToStableExistingIdentityButCannotBeOverwritten() {
+        var original=row("Q999900013", "تجمع تاريخي للمراجعة", "Synthetic region evidence", "VILLAGE", "DEPOPULATED", null);
+        original.put("historicalDistrict", "Acre");
+        assertThat(apply(dataset(original)).newLocalities()).isEqualTo(1);
+        long id=jdbc.queryForObject("SELECT id FROM villages WHERE name_en='Synthetic region evidence'",Long.class);
+        original.put("geographicRegion", "PALESTINE_1948");
+        assertThat(apply(dataset(original)).matchedLocalities()).isEqualTo(1);
+        assertThat(apply(dataset(original)).skippedRecords()).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT geographic_region FROM locality_metadata WHERE village_id=?",String.class,id))
+                .isEqualTo("PALESTINE_1948");
+        original.put("geographicRegion", "WEST_BANK");
+        assertThat(importer().run(dataset(original),false,null).ambiguousMatches()).isEqualTo(1);
+    }
     @Test void approvedApplyAndRepeatedApplyAreIdempotent() {
         byte[] input=dataset(row());
         assertThat(apply(input).newLocalities()).isEqualTo(1);

@@ -6,9 +6,35 @@ from unittest.mock import patch
 spec = importlib.util.spec_from_file_location("coverage_stage", Path(__file__).with_name("stage-locality-coverage.py"))
 stage = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(stage)
+review_spec = importlib.util.spec_from_file_location("coverage_review", Path(__file__).with_name("prepare-coverage-review.py"))
+review = importlib.util.module_from_spec(review_spec)
+review_spec.loader.exec_module(review)
 
 
 class LocalityCoverageTest(unittest.TestCase):
+    def test_a_draft_never_includes_unverified_map_coordinates(self):
+        candidate = {"nameAr": "تجمع تجريبي", "nameEn": "Test", "geographicRegion": "GAZA_STRIP",
+                     "governorate": "Gaza", "localityType": "CAMP", "historicalStatus": "CURRENT",
+                     "coordinates": {"latitude": 0, "longitude": 0}, "verifiedOn": None,
+                     "classificationSource": "evidence", "identitySource": "source"}
+        sources = {"evidence": {"title": "Fixture", "publisher": "Fixture", "url": "https://example.test/site"},
+                   "source": {"url": "https://example.test/identity"}}
+        proposal = review.contribution_draft(candidate, sources)
+        self.assertEqual(proposal["draft"]["localityType"], "CAMP")
+        self.assertNotIn("coordinates", proposal["draft"])
+        self.assertNotIn("verifiedOn", proposal["draft"])
+
+    def test_name_hints_group_transitively_without_equating_identities(self):
+        rows = [
+            {"key":"POM:iqrit","otherNameMatches":["X"],"state":"POTENTIAL_MATCH","baselineMatches":["Q2915678"]},
+            {"key":"X","otherNameMatches":["POM:iqrit","Y"],"state":"PENDING_VERIFICATION"},
+            {"key":"Y","otherNameMatches":["X"],"state":"PENDING_VERIFICATION"},
+        ]
+        audit = review.match_audit(rows, [], [])
+        self.assertEqual(audit["nameGroupCount"], 1)
+        self.assertEqual(audit["byComparisonAction"], {"KEEP_EXISTING": 1})
+        self.assertEqual(audit["nameGroups"][0]["unresolved"], ["X", "Y"])
+
     def test_arcgis_rejects_shifted_page_even_if_total_matches(self):
         page = {"features": [{"attributes": {"OBJECTID": 4}}]}
         with patch.object(stage, "arcgis", side_effect=[{"count": 2}, page, page]), patch.object(stage.time, "sleep"):

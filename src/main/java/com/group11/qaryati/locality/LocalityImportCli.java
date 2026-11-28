@@ -26,10 +26,11 @@ public final class LocalityImportCli {
         }
     }
     private static void execute(String[] args) throws Exception {
-        Map<String,String> options=new HashMap<>(); boolean apply=false,migrate=false;
+        Map<String,String> options=new HashMap<>(); boolean apply=false,migrate=false,candidates=false;
         for(int i=0;i<args.length;i++) {
             if(args[i].equals("--apply")) apply=true;
             else if(args[i].equals("--migrate")) migrate=true;
+            else if(args[i].equals("--candidate-preview")) candidates=true;
             else if(Set.of("--file","--report","--approve-sha256").contains(args[i]) && i+1<args.length) options.put(args[i],args[++i]);
             else throw new IllegalArgumentException("Unknown/missing argument");
         }
@@ -37,12 +38,13 @@ public final class LocalityImportCli {
         Path input=Path.of(options.get("--file"));
         if(Files.size(input)>25_000_000) throw new IllegalArgumentException("Dataset exceeds 25 MB");
         byte[] bytes=Files.readAllBytes(input);
+        if(candidates && (apply || migrate)) throw new IllegalArgumentException("Candidate preview never applies or migrates data");
         if(apply && !LocalityImporter.sha256(bytes).equals(options.get("--approve-sha256"))) throw new IllegalArgumentException("Apply requires the reviewed dataset SHA-256");
         if(migrate && !apply) throw new IllegalArgumentException("--migrate requires explicit approved --apply");
         var ds=localDataSource();
         var importer=new LocalityImporter(new JdbcTemplate(ds),LocalDate.now(ZoneId.of("Asia/Hebron")));
         // Always plan and write the review report before any migration or mutation.
-        var preview=importer.run(bytes,false,null);
+        var preview=candidates ? importer.previewCandidates(bytes) : importer.run(bytes,false,null);
         Path report=Path.of(options.get("--report")).toAbsolutePath(); Files.createDirectories(report.getParent());
         var mapper=JsonMapper.builder().build();
         Files.writeString(report,mapper.writerWithDefaultPrettyPrinter().writeValueAsString(preview));
@@ -57,7 +59,8 @@ public final class LocalityImportCli {
             var result=importer.run(bytes,true,options.get("--approve-sha256"));
             Files.writeString(report,mapper.writerWithDefaultPrettyPrinter().writeValueAsString(result));
             System.out.println("Applied transactionally. Review report: "+report);
-        } else System.out.println("DRY RUN: no database writes. Review report: "+report);
+        } else System.out.println((candidates ? "CANDIDATE PREVIEW: independent approval still required. "
+                : "DRY RUN: no database writes. ")+"Review report: "+report);
         System.out.println("SHA-256: "+preview.datasetSha256()+"; processed="+preview.processed()+"; new="+preview.newLocalities()+"; matched="+preview.matchedLocalities()+"; review="+preview.ambiguousMatches()+"; invalid="+preview.validationErrors());
         if(!preview.ready()) System.exit(2);
     }

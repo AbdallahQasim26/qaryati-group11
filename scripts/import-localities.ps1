@@ -4,7 +4,8 @@ param(
     [switch]$Apply,
     [string]$ApproveSha256,
     [switch]$Migrate,
-    [switch]$Isolated
+    [switch]$Isolated,
+    [switch]$CandidatePreview
 )
 $ErrorActionPreference = 'Stop'
 $workspace = [IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
@@ -31,6 +32,7 @@ try {
         }
     }
     if ($Migrate -and !$Apply) { throw '-Migrate requires -Apply and the reviewed checksum' }
+    if ($CandidatePreview -and ($Apply -or $Migrate)) { throw '-CandidatePreview is read-only' }
     Push-Location $workspace
     try {
         & .\mvnw.cmd -q -Plocality-tools -DskipTests compile dependency:build-classpath '-Dmdep.outputFile=target/import-classpath.txt'
@@ -39,6 +41,7 @@ try {
         $importArgs = @('-cp',$classpath,'com.group11.qaryati.locality.LocalityImportCli','--file',$File,'--report',$Report)
         if ($Apply) { $importArgs += @('--apply','--approve-sha256',$ApproveSha256) }
         if ($Migrate) { $importArgs += '--migrate' }
+        if ($CandidatePreview) { $importArgs += '--candidate-preview' }
         & java @importArgs
         if ($LASTEXITCODE -ne 0) { throw 'Import did not pass; inspect the JSON preview/report.' }
     } finally { Pop-Location }

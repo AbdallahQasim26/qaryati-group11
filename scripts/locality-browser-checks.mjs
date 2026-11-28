@@ -9,19 +9,41 @@ export async function localityChecks({base,api,newPage,check,until,audit,workspa
     const file=join(workspace,'data/localities/starter-2026-11-02.json');
     const bytes=readFileSync(file), dataset=JSON.parse(bytes), hash=createHash('sha256').update(bytes).digest('hex');
     const classpath=join(workspace,'target/locality-build/classes')+';'+readFileSync(join(workspace,'target/import-classpath.txt'),'utf8').trim();
-    const cli=(name,apply=false)=>{
+    const cli=(name,apply=false,input=file, candidate=false)=>{
         const report=join(results,'localities-'+name+'.json');
-        const result=spawnSync('java',['-cp',classpath,'com.group11.qaryati.locality.LocalityImportCli','--file',file,'--report',report,
-            ...(apply?['--apply','--approve-sha256',hash]:[])],{cwd:workspace,env:childEnv,windowsHide:true,encoding:'utf8',timeout:60000});
+        const approval=input===file?hash:createHash('sha256').update(readFileSync(input)).digest('hex');
+        const result=spawnSync('java',['-cp',classpath,'com.group11.qaryati.locality.LocalityImportCli','--file',input,'--report',report,
+            ...(candidate?['--candidate-preview']:[]),...(apply?['--apply','--approve-sha256',approval]:[])],{cwd:workspace,env:childEnv,windowsHide:true,encoding:'utf8',timeout:60000});
         assert.equal(result.status,0,'Disposable CLI '+name+' failed; inspect report');
         return JSON.parse(readFileSync(report,'utf8'));
     };
     const before=await api('/api/v1/statistics/overview');
+    await api('/api/v1/villages');
+    await api('/api/v1/villages/map');
     await check('localities CLI preview has no writes and applies the reviewed batch',async()=>{
         const preview=cli('preview');assert.equal(preview.applied,false);assert.equal(preview.newLocalities,33);assert.equal(preview.matchedLocalities,5);
         assert.deepEqual(await api('/api/v1/statistics/overview'),before);
         const result=cli('applied',true);assert.equal(result.applied,true);assert.equal(result.populationRecords,1);assert.equal(result.geographicRecords,28);
         const again=cli('repeat',true);assert.equal(again.newLocalities,0);assert.equal(again.updatedRecords,0);assert.equal(again.skippedRecords,38);
+        await until(async () => {
+            const [stats, list, map] = await Promise.all([
+                api('/api/v1/statistics/overview'), api('/api/v1/villages'), api('/api/v1/villages/map')
+            ]);
+            return stats.totalVillages === before.totalVillages + 33
+                && list.some(row => row.nameEn === 'Iqrit') && map.villages.some(row => row.nameEn === 'Iqrit');
+        }, 'Cached public statistics, list, and default map refresh after the external CLI commits');
+    });
+    await check('real Gaza and 1948 candidates validate without changing the public catalog', async () => {
+        const folder=join(workspace,'data/localities/review-2026-11-28');
+        const control=await api('/api/v1/villages/coverage');
+        for (const [name,total,matched] of [['gaza-candidates',31,0],['palestine-1948-candidates',23,0],['lifta-correction',1,1]]) {
+            const preview=cli(name,false,join(folder,name+'.json'),true);
+            assert.equal(preview.applied,false);
+            assert.equal(preview.processed,total);
+            assert.equal(preview.newLocalities,total-matched);
+            assert.equal(preview.matchedLocalities,matched);
+        }
+        assert.deepEqual(await api('/api/v1/villages/coverage'),control);
     });
     const all=(await api('/api/v1/villages/map')).villages;
     const byEnglish=name=>all.find(r=>r.nameEn===name);
@@ -44,6 +66,10 @@ export async function localityChecks({base,api,newPage,check,until,audit,workspa
         await page.goto(base + '/map.html?geographicRegion=PALESTINE_1948');
         await until(async () => await page.locator('#villageList .village-item').count() === 1
             && await page.locator('#historicalDistrict option[value="Acre"]').count() === 1, 'Region and district on the map');
+        await page.locator('.leaflet-marker-icon[title="إقرث"]').click();
+        await page.locator('#details').waitFor({state:'visible'});
+        assert.equal(await page.locator('#details a[href="/village.html?id=' + iqrit.id + '"]').count(),1);
+        assert.equal(await page.locator('#boundarySource').isVisible(),false);
         await page.setViewportSize({width: 360, height: 780});
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth));
         for (const id of ['search', 'geographicRegion', 'governorate', 'mapLayer']) {
