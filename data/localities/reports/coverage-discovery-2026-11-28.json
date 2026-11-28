@@ -1,0 +1,87 @@
+{
+  "retrievedOn": "2026-11-28",
+  "baseline": "starter-2026-11-02.json",
+  "baselineSha256": "a1b84e094ca1631c326882465a32b50d1f342956e74cc61e0eb30d8912cfde61",
+  "pomRevision": "55fe58c45d53f7bce6045659e19286d30c544288",
+  "retrieved": {
+    "PCBS": {
+      "records": 593,
+      "sha256": "ec9e7c7bcbf99ad928e3829722ba460d1bd838cfb9871bef6e6c72e22d88cf29"
+    },
+    "POM": {
+      "records": 2490,
+      "sha256": "c37ef4ee960d9c46fabe60b9256fcbaabe45ca1d5f6bd3940f4dc090fc92a547"
+    },
+    "WIKIDATA": {
+      "records": 1,
+      "sha256": "4ccbe2710a70c574b7327e16910fdedcb3b2f20de84fd7fd854d6e2a3c6f8352"
+    },
+    "WIKIPEDIA_AR": {
+      "records": 13,
+      "sha256": "243075eefcd80fd03b1f8dda80e37466d8a2c20def0700980383cfdbac90cfba"
+    },
+    "WIKIPEDIA_EN": {
+      "records": 33,
+      "sha256": "71e32a072060b960677c74ab5b1248d500dceebb57327295ab788b2580b852a2"
+    }
+  },
+  "failures": {},
+  "invalid": 99,
+  "repeatedExternalIdentifiers": 0,
+  "withOtherNameMatches": 988,
+  "byState": {
+    "PENDING_VERIFICATION": 1684,
+    "POTENTIAL_MATCH": 78
+  },
+  "byRegion": {
+    "GAZA_STRIP": 33,
+    "WEST_BANK": 560,
+    "UNCLASSIFIED": 1169
+  },
+  "gazaByGovernorate": {
+    "North Gaza": 5,
+    "Gaza": 5,
+    "Deir al-Balah": 11,
+    "Khan Yunis": 8,
+    "Rafah": 4
+  },
+  "baselineNameMatches": 37,
+  "baselineExternalIdMatches": 0,
+  "withNearbyBaseline": 17,
+  "historicalCandidates": 540,
+  "pomByProviderType": {
+    "Settlement": 1,
+    "Village": 1028,
+    "City": 49,
+    "Community": 55,
+    "Town": 1,
+    "Templer colony": 2,
+    "Neighbourhood": 2,
+    "Monastery": 3,
+    "Refugee camp": 28
+  },
+  "pomByProviderStatus": {
+    "Depopulated & appropriated": 8,
+    "Depopulated": 437,
+    "Depopulated & built over": 95,
+    "Remaining": 591,
+    "Abandoned": 4,
+    "New locality": 34
+  },
+  "historicalDetailSamples": 12,
+  "historicalSampleDistricts": {
+    "Galilee": 2,
+    "Gaza": 9,
+    "Lydda": 1
+  },
+  "potentialDistrictDisagreements": [
+    {
+      "candidate": "POM:iqrit",
+      "baseline": "Q2915678",
+      "providerDistrict1945": "Galilee",
+      "baselineDistrict": "Acre"
+    }
+  ],
+  "withProviderPoint": 1169,
+  "approvedForPublication": 0
+}

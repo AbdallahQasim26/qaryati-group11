@@ -8,9 +8,18 @@ window.Qaryati = (() => {
         return node;
     };
     const MISSING = 'لا تتوفر معلومات موثقة';
-    const GOVERNORATES = {Nablus:'نابلس',Jenin:'جنين',Bethlehem:'بيت لحم',Salfit:'سلفيت',Hebron:'الخليل',Jerusalem:'القدس',Ramallah:'رام الله والبيرة','Ramallah and Al-Bireh':'رام الله والبيرة',Tulkarm:'طولكرم',Qalqilya:'قلقيلية',Tubas:'طوباس',Jericho:'أريحا',Gaza:'غزة',Acre:'عكا'};
+    const GOVERNORATES = {Nablus:'نابلس',Jenin:'جنين',Bethlehem:'بيت لحم',Salfit:'سلفيت',Hebron:'الخليل',Jerusalem:'القدس',Ramallah:'رام الله والبيرة','Ramallah and Al-Bireh':'رام الله والبيرة',Tulkarm:'طولكرم',Qalqilya:'قلقيلية',Tubas:'طوباس',Jericho:'أريحا',Gaza:'غزة','North Gaza':'شمال غزة','Deir al-Balah':'دير البلح','Khan Yunis':'خان يونس',Rafah:'رفح',Acre:'عكا',Haifa:'حيفا',Safad:'صفد',Tiberias:'طبريا',Nazareth:'الناصرة',Beisan:'بيسان',Jaffa:'يافا',Ramle:'الرملة',Beersheba:'بئر السبع'};
     const governorateLabel = name => GOVERNORATES[name] || name || 'غير محددة';
-    const localityTypeLabel = type => ({CITY:'مدينة',TOWN:'بلدة',VILLAGE:'قرية',HAMLET:'تجمع صغير',OTHER:'نوع آخر'}[type] || 'النوع غير موثق');
+    const localityTypeLabel = type => ({CITY:'مدينة',TOWN:'بلدة',VILLAGE:'قرية',HAMLET:'تجمع صغير',CAMP:'مخيم',OTHER:'نوع آخر'}[type] || 'النوع غير موثق');
+    async function applyCoverageOptions(region, governorate, district, signal) {
+        const data = await fetchJson('/api/v1/villages/coverage?' + new URLSearchParams({geographicRegion:region}), {signal});
+        if (signal.aborted) return;
+        for (const [select, entries] of [[governorate,data.governorates], [district,data.historicalDistricts]]) {
+            const selected = select.value;
+            select.replaceChildren(select.options[0], ...entries.map(name => new Option(governorateLabel(name),name)));
+            select.value = entries.includes(selected) ? selected : '';
+        }
+    }
     const historicalStatusLabel = status => ({CURRENT:'تجمع معاصر',HISTORICAL:'تاريخي',DEPOPULATED:'مهجّر',DESTROYED:'مدمّر',UNKNOWN:'الحالة غير موثقة'}[status] || 'الحالة غير موثقة');
     const regionLabel = locality => locality.governorate ? 'محافظة ' + governorateLabel(locality.governorate)
         : locality.historicalDistrict ? 'قضاء تاريخي: ' + governorateLabel(locality.historicalDistrict) : 'المنطقة غير موثقة';
@@ -681,6 +690,6 @@ window.Qaryati = (() => {
             creditUrl: 'https://commons.wikimedia.org/wiki/File:Village_of_Battir.jpg'
         };
     }
-    return {element, el:element, MISSING, missing:MISSING, governorateLabel, localityTypeLabel, historicalStatusLabel, regionLabel, populationTypeLabel, locationVerified, formatNumber, safeHttpUrl, sourceNode, sourceLink, link,
+    return {element, el:element, MISSING, missing:MISSING, governorateLabel, localityTypeLabel, historicalStatusLabel, regionLabel, populationTypeLabel, locationVerified, formatNumber, safeHttpUrl, sourceNode, sourceLink, link, applyCoverageOptions,
         fetchJson, json:fetchJson, showState, toast, favorites, favoriteButton, villageCard, localityPhoto, confirmAction, arabicValidation, auth, recent, renderRecent, attachSuggestions};
 })();

@@ -38,8 +38,9 @@ public class VillageController {
             @RequestParam(name = "localityType", defaultValue = "") String localityType,
             @RequestParam(name = "historicalStatus", defaultValue = "") String historicalStatus,
             @RequestParam(name = "historicalDistrict", defaultValue = "") String historicalDistrict,
+            @RequestParam(name = "geographicRegion", defaultValue = "") String geographicRegion,
             @RequestParam(name = "match", defaultValue = "CONTAINS") String match,
             @RequestParam(name = "direction", defaultValue = "ASC") String direction) {
-        return villageService.searchVillages(name, governorate, page, size, sortBy, localityType, historicalStatus, historicalDistrict,match,direction);
+        return villageService.searchVillages(name, governorate, page, size, sortBy, localityType, historicalStatus, historicalDistrict,match,direction,geographicRegion);
     }
 }

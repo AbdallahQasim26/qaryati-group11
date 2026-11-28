@@ -58,6 +58,35 @@ class VillageMapApiTests {
 
     private static String nearby(long id) { return "/api/v1/villages/" + id + "/nearby"; }
 
+    @Test void geographicRegionCombinesWithClassificationAndKeepsUnknownsOut() throws Exception {
+        long gaza = village("Synthetic geographic camp", 1.0, 3.0);
+        long historical = village("Synthetic geographic historical", null, null);
+        village("Synthetic geographic unknown", null, null);
+        jdbc.update("UPDATE villages SET governorate='Deir al-Balah' WHERE id=?", gaza);
+        jdbc.update("UPDATE villages SET governorate=NULL WHERE id=?", historical);
+        jdbc.update("""
+                INSERT INTO locality_metadata(village_id,locality_type,historical_status,geographic_region,
+                                              historical_district, verified_on, identity_source_id)
+                SELECT f.*, CURRENT_DATE, (SELECT min(id) FROM sources)
+                FROM (VALUES (?, 'CAMP', 'CURRENT', NULL, NULL),
+                             (?, 'VILLAGE', 'DEPOPULATED', 'PALESTINE_1948', 'Acre')) f
+                """, gaza, historical);
+
+        mvc.perform(get(MAP).param("geographicRegion", "GAZA_STRIP").param("localityType", "CAMP"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.villages[0].id").value(gaza));
+        mvc.perform(get("/api/v1/villages/search").param("geographicRegion", "PALESTINE_1948")
+                        .param("historicalDistrict", "Acre").param("name", "Synthetic geographic"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.villages[0].id").value(historical));
+        mvc.perform(get("/api/v1/villages/coverage").param("geographicRegion", "GAZA_STRIP"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.located").value(1))
+                .andExpect(jsonPath("$.governorates[0]").value("Deir al-Balah"));
+        mvc.perform(get(MAP).param("geographicRegion", "UNKNOWN")).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/v1/villages/search").param("geographicRegion", "UNKNOWN")).andExpect(status().isBadRequest());
+    }
+
     @Test void migrationLocatesAllFiveSeedVillagesFromCitedOpenStreetMapNodes() throws Exception {
         mvc.perform(get(MAP)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(5))

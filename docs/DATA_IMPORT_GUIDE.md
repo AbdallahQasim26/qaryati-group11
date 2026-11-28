@@ -15,6 +15,27 @@ This is read-only, including on a V8 development database. It does not run Flywa
 
 The script compiles with the `locality-tools` Maven profile into ignored `target/locality-build/`, keeping CLI verification separate from IDE-produced classes. The repository's Java target is 25; `.vscode` is untouched.
 
+## Geographic research and independent review
+
+Run discovery with Python 3.12 or later. It needs no PostgreSQL connection, credentials, browser session, or third-party Python packages.
+
+```powershell
+python .\scripts\stage-locality-coverage.py --batch-size 150 --historical-details 12
+python .\scripts\test_stage_locality_coverage.py
+```
+
+The tool keeps provider snapshots and pending candidates under `target/coverage-research/`. PCBS inventory pages and the pinned Palestine Open Maps index feed the candidates. Wikipedia category listings and the Wikidata snapshot are supporting discovery evidence. `--baseline` accepts another reviewed version 1 locality batch. Name overlap and external IDs flag candidates for reconciliation. A missing match does not establish identity against the live catalog.
+
+Check any prospective new identity against `/api/v1/villages/identity-candidates?name=...` in Arabic, English, and documented aliases. Compare administrative and historical context, independent citations, and coordinates when available. Use the existing correction wizard for any matched locality. Always preserve the approved record on disagreements.
+
+For an unmatched Gaza candidate, the optional draft command writes a local CREATE payload for the existing contribution workflow. Replace the placeholders with a candidate ID and your own evidence note. Review the payload before submitting through the authenticated contribution workflow. The contributor and the verifier must be different people.
+
+```powershell
+python .\scripts\stage-locality-coverage.py --draft 'PCBS:<eight-digit LOCCODE>' --evidence-note '<independent evidence and what it supports>'
+```
+
+Keep provider snapshots out of Git. Preserve author, license, attribution and reuse rights before carrying evidence into a shared release. The pinned index does not grant redistribution rights. Geographic declarations and the `CAMP` type in approved version 1 batches require V21. The version 2 public snapshot schema is unchanged and does not serialize the explicit declaration. Preserve the reviewed version 1 batch alongside any later version 2 snapshot when sharing explicit geographic classifications.
+
 ## Apply only after reviewing the file, sources and preview
 
 Use the checksum printed in the reviewed report; the concrete release command is recorded in DATA_IMPORT_REPORT.md. Example workflow with the exact reviewed value loaded from that report:
@@ -27,6 +48,19 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\import-localit
 `-Migrate` is explicit authorization for V9 schema installation; it is never allowed on a dry-run. Only V9 may be pending, and Flyway targets 9. It preserves V1–V8 checksums. Schema migration is a separate Flyway transaction; if the subsequent data transaction fails, V9 can remain installed while locality changes roll back. Omit `-Migrate` if V9 is already installed.
 
 `-Apply` always previews again, then replans inside a serializable transaction under an advisory lock and table locks. Any invalid or ambiguous row blocks the entire batch. Database exceptions roll back every locality/fact/source addition in that apply. Ordinary application startup does not execute this tool. Back up the local database using the user's normal backup practice before an approved apply; the tool does not alter roles, reset passwords, recreate databases, or contact a cloud database.
+
+For a reviewed geographic batch, use the same file in both calls on the chosen local database after its normal Flyway upgrade through V21. The first call is read-only. The second is an explicit operator action after independent review of the preview and sources. Restart the local application after an offline apply if an existing process is still serving cached public reads.
+
+```powershell
+$batch = 'data/localities/starter-2026-11-02.json'
+$report = 'target/locality-import-preview.json'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\import-localities.ps1 -File $batch -Report $report
+$preview = Get-Content -LiteralPath $report -Raw -Encoding UTF8 | ConvertFrom-Json
+# Run the next command only after independently reviewing this exact file and report.
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\import-localities.ps1 -File $batch -Apply -ApproveSha256 $preview.datasetSha256 -Report target/locality-import-applied.json
+```
+
+The checked-in starter remains the only reviewed batch used by these examples. Never substitute the research `candidates.json` for a reviewed locality batch.
 
 ## Matching and idempotency
 

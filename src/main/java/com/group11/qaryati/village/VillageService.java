@@ -15,6 +15,7 @@ import com.group11.qaryati.common.exception.ResourceNotFoundException;
 import com.group11.qaryati.common.exception.ValidationException;
 import com.group11.qaryati.config.CacheConfig;
 import com.group11.qaryati.config.QaryatiProperties;
+import com.group11.qaryati.locality.GeographicRegion;
 import com.group11.qaryati.village.spec.VillageSpecifications;
 
 @Service
@@ -73,6 +74,13 @@ public class VillageService {
 
     public VillagePageResponse searchVillages(String name, String governorate, int page, int size,
             String sortBy, String localityType, String historicalStatus, String historicalDistrict, String match, String direction) {
+        return searchVillages(name, governorate, page, size, sortBy, localityType, historicalStatus, historicalDistrict, match, direction, "");
+    }
+
+    public VillagePageResponse searchVillages(String name, String governorate, int page, int size,
+            String sortBy, String localityType, String historicalStatus, String historicalDistrict, String match, String direction,
+            String geographicRegion) {
+        String coverage = GeographicRegion.filter(geographicRegion);
         localityType = clean(localityType).toUpperCase(java.util.Locale.ROOT);
         historicalStatus = clean(historicalStatus).toUpperCase(java.util.Locale.ROOT);
         match = clean(match).toUpperCase(java.util.Locale.ROOT);
@@ -117,6 +125,7 @@ public class VillageService {
                 nameSpec,
                 VillageSpecifications.withGovernorate(region),
                 VillageSpecifications.withHistoricalDistrict(district),
+                VillageSpecifications.withGeographicRegion(coverage),
                 VillageSpecifications.withLocalityType(clean(localityType)),
                 VillageSpecifications.withHistoricalStatus(clean(historicalStatus))
         );
@@ -137,7 +146,7 @@ public class VillageService {
     }
 
     public static void validateClassification(String type, String status) {
-        if ((!clean(type).isEmpty() && !List.of("CITY", "TOWN", "VILLAGE", "HAMLET", "OTHER").contains(type))
+        if ((!clean(type).isEmpty() && !List.of("CITY", "TOWN", "VILLAGE", "HAMLET", "CAMP", "OTHER").contains(type))
                 || (!clean(status).isEmpty() && !List.of("CURRENT", "HISTORICAL", "DEPOPULATED", "DESTROYED", "UNKNOWN").contains(status))) {
             throw new ValidationException("Invalid locality classification");
         }

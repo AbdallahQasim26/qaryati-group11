@@ -28,6 +28,31 @@ export async function localityChecks({base,api,newPage,check,until,audit,workspa
     const city=byEnglish('Ramallah'),town=byEnglish('Birzeit'),historic=byEnglish('Lifta');
     assert.ok(city&&town&&historic);
     const page=await newPage();
+    await check('directory and map use the same geographic coverage and district options', async () => {
+        const iqrit = byEnglish('Iqrit');
+        assert.ok(iqrit, 'Curated Iqrit identity');
+        const coverage = await api('/api/v1/villages/coverage?geographicRegion=PALESTINE_1948');
+        assert.equal(coverage.total, 1);
+        assert.deepEqual(coverage.historicalDistricts, ['Acre']);
+        await page.goto(base + '/villages.html?geographicRegion=PALESTINE_1948');
+        await until(async () => await page.locator('#historicalDistrict option[value="Acre"]').count() === 1
+            && await page.locator('.village-card').count() === 1, 'Region and district in the directory');
+        assert.equal(await page.locator('.village-card a[href="/village.html?id=' + iqrit.id + '"]').count(), 1);
+        await page.locator('#geographicRegion').selectOption('GAZA_STRIP');
+        await until(async () => (await page.locator('#count').textContent()).includes('لا توجد نتائج')
+            && await page.locator('.village-card').count() === 0, 'No approved Gaza rows in the starter');
+        await page.goto(base + '/map.html?geographicRegion=PALESTINE_1948');
+        await until(async () => await page.locator('#villageList .village-item').count() === 1
+            && await page.locator('#historicalDistrict option[value="Acre"]').count() === 1, 'Region and district on the map');
+        await page.setViewportSize({width: 360, height: 780});
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth));
+        for (const id of ['search', 'geographicRegion', 'governorate', 'mapLayer']) {
+            const box = await page.locator('#' + id).boundingBox();
+            assert.ok(box && box.x >= 0 && box.x + box.width <= 360, id + ' fits at phone width');
+        }
+        await page.screenshot({path: join(results, 'geographic-region-map-mobile.png')});
+        await page.setViewportSize({width: 1280, height: 800});
+    });
     await check('localities directory city and town filters search and pagination',async()=>{
         await page.goto(base+'/villages.html?localityType=CITY');
         await until(async()=>await page.locator('.village-card').count()===6,'City first page');

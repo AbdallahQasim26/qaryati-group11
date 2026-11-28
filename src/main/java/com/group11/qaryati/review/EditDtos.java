@@ -24,7 +24,7 @@ public final class EditDtos {
             @NoControlChars @Size(max = 10000) String nameOrigin,
             @NoControlChars @Size(max = 100) String historicalDistrict,
             @jakarta.validation.constraints.Pattern(regexp = "CURRENT|HISTORICAL|DEPOPULATED|DESTROYED|UNKNOWN") String historicalStatus,
-            @jakarta.validation.constraints.Pattern(regexp = "CITY|TOWN|VILLAGE|HAMLET|OTHER") String localityType) {
+            @jakarta.validation.constraints.Pattern(regexp = "CITY|TOWN|VILLAGE|HAMLET|CAMP|OTHER") String localityType) {
 
         public VillageDraft(String nameAr, String nameEn, String governorate,
                 BigDecimal latitude, BigDecimal longitude,

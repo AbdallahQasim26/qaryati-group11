@@ -1,5 +1,6 @@
 package com.group11.qaryati.village.map;
 
+import com.group11.qaryati.locality.GeographicRegion;
 import com.group11.qaryati.common.InputSanitizer;
 import com.group11.qaryati.common.exception.ResourceNotFoundException;
 import com.group11.qaryati.common.exception.ValidationException;
@@ -23,6 +24,33 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class VillageMapService {
+    private static final String REGION_SQL =
+            "COALESCE(m.geographic_region, qaryati_geographic_region(v.governorate, NULL, v.id))";
+
+    public record Coverage(long total, long located, List<String> governorates, List<String> historicalDistricts) { }
+
+    public Coverage coverage(String geographicRegion) {
+        String region = GeographicRegion.filter(geographicRegion);
+        String sql = """
+                SELECT count(*) AS total,
+                       count(*) FILTER (WHERE v.latitude IS NOT NULL AND v.longitude IS NOT NULL) AS located,
+                       array_agg(DISTINCT v.governorate ORDER BY v.governorate)
+                           FILTER (WHERE nullif(trim(v.governorate),'') IS NOT NULL) AS governors,
+                       array_agg(DISTINCT m.historical_district ORDER BY m.historical_district)
+                           FILTER (WHERE nullif(trim(m.historical_district),'') IS NOT NULL) AS districts
+                FROM villages v LEFT JOIN locality_metadata m ON m.village_id = v.id
+                """;
+        if (!region.isEmpty()) sql += " WHERE " + REGION_SQL + " = ?";
+        return jdbc.queryForObject(sql, (rs, _) -> new Coverage(rs.getLong("total"), rs.getLong("located"),
+                textArray(rs.getArray("governors")), textArray(rs.getArray("districts"))),
+                region.isEmpty() ? new Object[0] : new Object[]{region});
+    }
+
+    private static List<String> textArray(java.sql.Array values) throws java.sql.SQLException {
+        if (values == null) return List.of();
+        try { return List.of((String[]) values.getArray()); }
+        finally { values.free(); }
+    }
     static final double MAX_RADIUS_KM = 200;
 
     // A citation applies only while the published coordinates still equal the cited ones.
@@ -67,6 +95,14 @@ public class VillageMapService {
     public MapResponse getMapVillages(String name, String governorate, String localityType,
             String historicalStatus, String historicalDistrict, int limit, int offset,
             Double minLat, Double maxLat, Double minLon, Double maxLon) {
+        return getMapVillages(name, governorate, localityType, historicalStatus, historicalDistrict,
+                limit, offset, minLat, maxLat, minLon, maxLon, "");
+    }
+
+    public MapResponse getMapVillages(String name, String governorate, String localityType,
+            String historicalStatus, String historicalDistrict, int limit, int offset,
+            Double minLat, Double maxLat, Double minLon, Double maxLon, String geographicRegion) {
+        String coverage = GeographicRegion.filter(geographicRegion);
         localityType = clean(localityType).toUpperCase(java.util.Locale.ROOT);
         historicalStatus = clean(historicalStatus).toUpperCase(java.util.Locale.ROOT);
         com.group11.qaryati.village.VillageService.validateClassification(localityType, historicalStatus);
@@ -86,6 +122,10 @@ public class VillageMapService {
                 WHERE 1=1
                 """);
         List<Object> args = new ArrayList<>();
+        if (!coverage.isEmpty()) {
+            where.append(" AND ").append(REGION_SQL).append(" = ?");
+            args.add(coverage);
+        }
         if (!search.isEmpty()) {
             where.append("""
                     AND v.id IN (

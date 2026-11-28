@@ -76,7 +76,34 @@ components:
       name: qaryati_session
       description: 'HttpOnly SameSite=Strict session cookie scoped to `/api`. State-changing
         requests (POST, PUT, PATCH, DELETE) require header `X-Qaryati-Request: 1`.'
+  parameters:
+    GeographicRegion:
+      name: geographicRegion
+      in: query
+      description: Geographic region. Omit to include all published localities.
+      schema:
+        type: string
+        enum: [WEST_BANK, GAZA_STRIP, PALESTINE_1948, '']
   schemas:
+    GeographicCoverage:
+      type: object
+      required: [total, located, governorates, historicalDistricts]
+      properties:
+        total:
+          type: integer
+          format: int64
+        located:
+          type: integer
+          format: int64
+          description: Published records with a coordinate pair. This does not assert coordinate verification.
+        governorates:
+          type: array
+          items:
+            type: string
+        historicalDistricts:
+          type: array
+          items:
+            type: string
     ErrorResponse:
       type: object
       description: RFC 7807 Problem Details envelope returned by controllers and security filters.
@@ -146,6 +173,7 @@ components:
           - TOWN
           - VILLAGE
           - HAMLET
+          - CAMP
           - OTHER
           example: CITY
         historicalStatus:
@@ -1400,6 +1428,7 @@ components:
           - TOWN
           - VILLAGE
           - HAMLET
+          - CAMP
           - OTHER
           example: VILLAGE
       required:
@@ -2992,6 +3021,7 @@ paths:
           - TOWN
           - VILLAGE
           - HAMLET
+          - CAMP
           - OTHER
           - ''
           example: VILLAGE
@@ -3015,6 +3045,7 @@ paths:
           type: string
           maxLength: 100
           example: قضاء القدس
+      - $ref: '#/components/parameters/GeographicRegion'
       - name: match
         in: query
         description: String matching mode
@@ -3492,6 +3523,7 @@ paths:
         Includes coordinate availability flag, total and located counts, and unique
         governorate list.
       parameters:
+      - $ref: '#/components/parameters/GeographicRegion'
       - name: name
         in: query
         schema:
@@ -3558,6 +3590,37 @@ paths:
                 $ref: '#/components/schemas/MapResponse'
         '400':
           description: Invalid parameters or coordinate bounds
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded when rate limiting is active
+          headers:
+            Retry-After:
+              description: Seconds to wait before retrying
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /villages/coverage:
+    get:
+      tags: [Map]
+      summary: Published geographic coverage
+      description: Counts published localities and lists their present governorates and historical districts separately.
+      parameters:
+      - $ref: '#/components/parameters/GeographicRegion'
+      responses:
+        '200':
+          description: Published coverage derived from the database
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeographicCoverage'
+        '400':
+          description: Unsupported geographic region
           content:
             application/json:
               schema:

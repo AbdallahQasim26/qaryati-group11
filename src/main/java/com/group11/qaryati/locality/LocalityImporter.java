@@ -16,7 +16,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /** Offline, append-only import. Never instantiated by normal application startup. */
 public final class LocalityImporter {
-    private static final Set<String> TYPES = Set.of("CITY","TOWN","VILLAGE","HAMLET","OTHER");
+    private static final Set<String> TYPES = Set.of("CITY","TOWN","VILLAGE","HAMLET","CAMP","OTHER");
     private static final Set<String> STATUSES = Set.of("CURRENT","HISTORICAL","DEPOPULATED","DESTROYED","UNKNOWN");
     private static final Set<String> POP_TYPES = Set.of("CENSUS","ESTIMATE","PROJECTION");
     private final JdbcTemplate jdbc;
@@ -63,6 +63,8 @@ public final class LocalityImporter {
             boolean schemaReady = Boolean.TRUE.equals(jdbc.queryForObject(
                     "SELECT to_regclass('locality_metadata') IS NOT NULL", Boolean.class));
             if (apply && !schemaReady) throw new IllegalStateException("Apply V9 explicitly before import");
+            boolean coverageReady = Boolean.TRUE.equals(jdbc.queryForObject(
+                    "SELECT to_regprocedure('qaryati_geographic_region(text,text,bigint)') IS NOT NULL", Boolean.class));
             if (apply) {
                 jdbc.execute("SELECT pg_advisory_xact_lock(71511009)");
                 jdbc.execute("LOCK TABLE villages, locality_metadata, locality_external_ids, sources, source_metadata, village_names, village_population, village_history_events, village_sources, village_location_sources IN SHARE ROW EXCLUSIVE MODE");
@@ -91,6 +93,13 @@ public final class LocalityImporter {
                 var errors = validate(row,sources);
                 errors.addAll(sourceErrors);
                 if (row!=null) {
+                    if (apply && !coverageReady && (row.geographicRegion()!=null || "CAMP".equals(row.localityType())))
+                        errors.add("This record requires Flyway V21");
+                    if (coverageReady && row.geographicRegion()!=null && row.governorate()!=null) {
+                        String inferred = jdbc.queryForObject("SELECT qaryati_geographic_region(?,NULL,NULL)", String.class, row.governorate());
+                        if (inferred!=null && !inferred.equals(row.geographicRegion()))
+                            errors.add("Geographic region conflicts with the governorate");
+                    }
                     if (keyFrequency.get(Objects.toString(row.key(),""))>1) errors.add("Duplicate record key");
                     for (var e : list(row.externalIds())) if (e!=null && externalFrequency.get(e.provider()+":"+e.value())>1)
                         errors.add("Duplicate external ID in batch: "+e.provider()+":"+e.value());
@@ -119,12 +128,14 @@ public final class LocalityImporter {
         if (r.nameEn()!=null && !bounded(r.nameEn(),150)) errors.add("Invalid English name");
         if (r.governorate()!=null && !bounded(r.governorate(),100)) errors.add("Invalid governorate");
         if (r.historicalDistrict()!=null && !bounded(r.historicalDistrict(),100)) errors.add("Invalid historical district");
+        if (r.geographicRegion()!=null && !GeographicRegion.supported(r.geographicRegion())) errors.add("Invalid geographic region");
         if (r.localityType()!=null && !TYPES.contains(r.localityType())) errors.add("Invalid locality type");
         if (!STATUSES.contains(Objects.toString(r.historicalStatus(),""))) errors.add("Invalid historical status");
         if (!date(r.verifiedOn())) errors.add("Invalid verification date");
         ref(r.identitySource(),sources,errors);
-        if (r.localityType()!=null || !"UNKNOWN".equals(r.historicalStatus())) ref(r.classificationSource(),sources,errors);
-        if ("CURRENT".equals(r.historicalStatus()) && blank(r.governorate())) errors.add("Current locality requires a sourced governorate");
+        if (r.geographicRegion()!=null || r.localityType()!=null || !"UNKNOWN".equals(r.historicalStatus())) ref(r.classificationSource(),sources,errors);
+        if ("CURRENT".equals(r.historicalStatus()) && blank(r.governorate())
+                && !"PALESTINE_1948".equals(r.geographicRegion())) errors.add("Current locality requires a sourced governorate");
         if (Set.of("HISTORICAL","DEPOPULATED","DESTROYED").contains(Objects.toString(r.historicalStatus(),"")) && blank(r.historicalDistrict())) errors.add("Historical locality requires historical district");
         if (list(r.externalIds()).isEmpty()) errors.add("At least one stable external ID required");
         Set<String> providers = new HashSet<>();
@@ -132,7 +143,7 @@ public final class LocalityImporter {
             if (e==null) { errors.add("Null external ID"); continue; }
             boolean valid = switch (Objects.toString(e.provider(),"")) {
                 case "WIKIDATA" -> e.value()!=null && e.value().matches("Q[1-9][0-9]*");
-                case "PCBS" -> e.value()!=null && e.value().matches("[0-9]{5,6}");
+                case "PCBS" -> e.value()!=null && e.value().matches("(?:[0-9]{5,6}|[0-9]{8})");
                 case "OSM_NODE","OSM_WAY","OSM_RELATION","PALQUEST" -> e.value()!=null && e.value().matches("[1-9][0-9]*");
                 default -> false;
             };
@@ -211,6 +222,8 @@ public final class LocalityImporter {
                 else {
                     var m=ms.getFirst();
                     if (!Objects.equals(m.get("locality_type"),r.localityType()) || !Objects.equals(m.get("historical_status"),r.historicalStatus()) || !Objects.equals(m.get("historical_district"),r.historicalDistrict())) issues.add("Existing classification differs; explicit correction review required");
+                    if (r.geographicRegion()!=null && !Objects.equals(m.get("geographic_region"),r.geographicRegion()))
+                        issues.add("Existing geographic region differs; explicit correction review required");
                 }
                 for (var e:list(r.externalIds())) {
                     var existing=jdbc.queryForList("SELECT external_id FROM locality_external_ids WHERE village_id=? AND provider=?",String.class,id,e.provider());
@@ -264,6 +277,8 @@ public final class LocalityImporter {
         }
         long id=plan.id!=null?plan.id:jdbc.queryForObject("INSERT INTO villages(name_ar,name_en,governorate) VALUES (?,?,?) RETURNING id",Long.class,r.nameAr().trim(),r.nameEn(),r.governorate());
         jdbc.update("INSERT INTO locality_metadata(village_id,locality_type,historical_status,historical_district,verified_on,identity_source_id,classification_source_id) VALUES (?,?,?,?,?::date,?,?) ON CONFLICT DO NOTHING",id,r.localityType(),r.historicalStatus(),r.historicalDistrict(),r.verifiedOn(),sourceIds.get(r.identitySource()),sourceIds.get(r.classificationSource()));
+        if (r.geographicRegion()!=null)
+            jdbc.update("UPDATE locality_metadata SET geographic_region=? WHERE village_id=? AND geographic_region IS NULL", r.geographicRegion(), id);
         for(var e:list(r.externalIds())) jdbc.update("INSERT INTO locality_external_ids(village_id,provider,external_id,source_id) VALUES (?,?,?,?) ON CONFLICT DO NOTHING",id,e.provider(),e.value(),sourceIds.get(e.source()));
         for(var a:allNames(r)) jdbc.update("INSERT INTO village_names(village_id,name,language_code,name_kind,source_id) SELECT ?,?,?,'ALTERNATIVE',? WHERE NOT EXISTS (SELECT 1 FROM village_names WHERE village_id=? AND name=? AND language_code=?)",id,a.name(),a.language(),sourceIds.get(a.source()),id,a.name(),a.language());
         if(plan.changes.contains("coordinates")) {

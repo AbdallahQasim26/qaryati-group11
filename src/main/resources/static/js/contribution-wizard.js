@@ -21,7 +21,7 @@ window.QaryatiContributionWizard = ({api, onSubmitted}) => {
         nameEn: ['الاسم الإنجليزي', 'text', null, 150, false],
         governorate: ['المحافظة', 'text', null, 100, false],
         nameOrigin: ['أصل التسمية', 'textarea', null, 10000, false],
-        localityType: ['نوع التجمع', ['CITY', 'TOWN', 'VILLAGE', 'HAMLET', 'OTHER'], null, null, false],
+        localityType: ['نوع التجمع', ['CITY', 'TOWN', 'VILLAGE', 'HAMLET', 'CAMP', 'OTHER'], null, null, false],
         historicalStatus: ['الحالة التاريخية', ['CURRENT', 'HISTORICAL', 'DEPOPULATED', 'DESTROYED', 'UNKNOWN'], null, null, false],
         historicalDistrict: ['القضاء التاريخي', 'text', null, 100, false],
         locationDescription: ['وصف الموقع', 'textarea', null, 10000, false],

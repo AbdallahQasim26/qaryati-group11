@@ -15,4 +15,6 @@ The original historical summary is offered under CC0; PalQuest retains all right
 
 `manual-review.json` separates identity exclusion from withheld facts on otherwise usable records. The release JSON is curated; neither ordinary application startup nor the importer fetches source websites. `scripts/research-localities.py` makes one explicit, small allowlist request and one related-entity request. `scripts/prepare-locality-batch.py` rebuilds from those downloaded snapshots. Refreshing them is a new research/review operation, not a routine import step.
 
+The [2026-11-28 discovery report](reports/coverage-discovery-2026-11-28.json) records provider counts and digest evidence for Gaza, the West Bank and historical discovery. It contains no approved additions. Reproduce the local staging inventory and follow the independent review process in the [data import guide](../../docs/DATA_IMPORT_GUIDE.md).
+
 See [source inventory](../../docs/DATA_SOURCES.md), [model](../../docs/LOCALITY_DATA_MODEL.md), [import guide](../../docs/DATA_IMPORT_GUIDE.md), and [V8 audit](../../docs/V8_DATA_AUDIT.md).
