@@ -8,10 +8,19 @@ export async function milestoneChecks({base, api, newPage, check, until, results
     const page = await newPage();
     const villages = (await api('/api/v1/villages/map')).villages;
     const first = String(villages[0].id), second = String(villages[1].id);
-    const selectVillages = async (a = first, b = second) => {
-        await page.locator('#firstVillage').waitFor({state:'visible'});
-        await until(async () => !(await page.locator('#firstVillage').isDisabled()), 'Village choices not ready');
-        await page.locator('#firstVillage').selectOption(a); await page.locator('#secondVillage').selectOption(b);
+    const picker = name => page.locator('[data-picker="' + name + '"]');
+    const option = (name, id) => page.locator('#' + name + 'Options-' + id);
+    const openPicker = async name => {
+        const change = picker(name).getByRole('button', {name:'تغيير التجمع'});
+        if (await change.isVisible()) await change.click();
+        return page.locator('#' + name + 'Village');
+    };
+    const selectVillages = async () => {
+        await page.goto(base + '/compare.html');
+        for (const [name,id] of [['first',first],['second',second]]) {
+            await (await openPicker(name)).fill(villages.find(village => String(village.id) === id).nameAr);
+            await option(name, id).click();
+        }
     };
     await check('shared homepage navigation and mobile menu', async () => {
         await page.goto(base);
@@ -37,36 +46,46 @@ export async function milestoneChecks({base, api, newPage, check, until, results
         await page.setViewportSize({width:1280,height:900});
     });
     await check('comparison choices handle network failure retry and empty catalog', async () => {
-        const pattern = '**/api/v1/villages/map';
+        const pattern = '**/api/v1/villages/search?*';
         await page.route(pattern, route => route.abort()); await page.goto(base + '/compare.html');
-        await until(() => page.locator('#retry').isVisible(), 'Choice loading failure');
+        await page.locator('#firstVillage').fill(villages[0].nameAr);
+        const retry = picker('first').locator('[data-retry]');
+        await retry.waitFor();
         assert.ok(await page.locator('#compareNow').isDisabled());
-        await page.unroute(pattern); await page.locator('#retry').click();
-        await until(async () => !(await page.locator('#compareNow').isDisabled()), 'Choice retry');
-        await page.route(pattern, route => route.fulfill({json:{villages:[],total:0,locatedCount:0,governorates:[]}}));
-        await page.reload(); await until(async () => (await page.locator('#message').textContent()).includes('لا توجد تجمعات'), 'Empty comparison catalog');
+        await page.unroute(pattern); await retry.click();
+        await option('first', first).waitFor();
+        await page.route(pattern, route => route.fulfill({json:{villages:[],totalElements:0,totalPages:0}}));
+        await page.reload();
+        await page.locator('#secondVillage').focus();
+        await until(async () => (await picker('second').locator('[data-feedback]').textContent()).includes('لا توجد تجمعات'), 'Empty comparison catalog');
         assert.ok(await page.locator('#compareNow').isDisabled()); await page.unroute(pattern);
     });
     await check('comparison uses real profiles and handles missing information', async () => {
-        await page.goto(base + '/compare.html'); await selectVillages(); await page.locator('#compareNow').click();
+        await selectVillages(); await page.locator('#compareNow').click();
         await page.locator('#comparison table').waitFor({state:'visible'});
-        assert.equal(await page.locator('#comparison tbody tr').count(), 14);
-        for (const label of ['نوع التجمع','الحالة التاريخية','القضاء التاريخي']) assert.equal(await page.locator('#comparison tbody th').filter({hasText:label}).count(),1);
+        assert.deepEqual(await page.locator('#comparison tbody th').allTextContents(), [
+            'المعلومات الأساسية', 'الموقع الجغرافي', 'السكان', 'التاريخ',
+            'التراث والمعالم', 'الزراعة والاقتصاد', 'المرافق والخدمات', 'المصادر والمراجع'
+        ]);
         assert.ok((await page.locator('#comparison').textContent()).includes(villages[0].nameAr));
         assert.ok((await page.locator('#comparison').textContent()).includes('لا تتوفر معلومات موثقة'));
         assert.equal(await page.locator('#comparison').getByRole('link', {name:'الملف الكامل'}).count(), 2);
         assert.equal(await page.locator('#comparison').getByRole('link', {name:'على الخريطة'}).count(), 2);
-        assert.equal(await page.locator(`#firstVillage option[value="${second}"]`).isDisabled(), true);
-        await page.locator('#firstVillage').selectOption(String(villages[2].id)); assert.equal(await page.locator('#comparison').isVisible(), false);
+        const input = await openPicker('first');
+        await input.fill(villages[1].nameAr);
+        await option('first', second).waitFor();
+        assert.equal(await option('first', second).getAttribute('aria-disabled'), 'true');
+        await input.fill(villages[2].nameAr);
+        await option('first', villages[2].id).click();
+        assert.ok(await page.locator('#comparison').isHidden());
     });
     await check('same village is rejected and comparison can reset', async () => {
-        await page.goto(base + `/compare.html?first=${first}&second=${first}`);
-        await until(async () => !(await page.locator('#compareNow').isDisabled()), 'Same-village deep link loaded');
         let profileRequests = 0;
         const listener = request => { if (/\/villages\/\d+\/profile$/.test(new URL(request.url()).pathname)) profileRequests++; };
         page.on('request', listener);
-        await page.locator('#compareNow').click();
+        await page.goto(base + `/compare.html?first=${first}&second=${first}`);
         await until(async () => (await page.locator('#message').textContent()).includes('بنفسه'), 'Same village validation');
+        assert.ok(await page.locator('#compareNow').isDisabled());
         assert.equal(profileRequests, 0); page.off('request', listener);
         await page.locator('#resetCompare').click();
         assert.equal(await page.locator('#firstVillage').inputValue(), '');
@@ -83,9 +102,10 @@ export async function milestoneChecks({base, api, newPage, check, until, results
         const patterns = [first,second].map(id => '**/api/v1/villages/' + id + '/profile');
         for (let i=0; i<2; i++) await page.route(patterns[i], route => route.fulfill({json:profiles[i]}));
         await selectVillages(); await page.locator('#compareNow').click(); await page.locator('#comparison table').waitFor({state:'visible'});
-        const population = await page.locator('#comparison tr').filter({hasText:'السكان حسب السنة'}).textContent();
+        const population = await page.locator('#comparison tr').filter({has:page.getByRole('rowheader', {name:'السكان',exact:true})}).textContent();
         assert.ok(population.includes('2000') && population.includes('2010'));
-        assert.equal(await page.locator('#comparison img, a[href^="javascript:"]').count(), 0);
+        assert.ok((await page.locator('#comparison').textContent()).includes(attack));
+        assert.equal(await page.locator('#comparison img[onerror], #comparison img[src="x"], a[href^="javascript:"]').count(), 0);
         assert.equal(await page.evaluate(() => globalThis.milestoneXss), undefined);
         assert.equal(await page.locator('#comparison').getByRole('link', {name:'على الخريطة'}).count(), 1);
         await page.setViewportSize({width:375,height:812});
@@ -97,7 +117,7 @@ export async function milestoneChecks({base, api, newPage, check, until, results
     await check('comparison handles network failure and retry', async () => {
         const pattern = '**/api/v1/villages/' + first + '/profile';
         await page.route(pattern, route => route.abort()); await selectVillages(); await page.locator('#compareNow').click();
-        await until(async () => (await page.locator('#message').textContent()).includes('تعذر الاتصال'), 'Comparison network error');
+        await until(async () => (await page.locator('#message').textContent()).includes('تعذّر تحميل المقارنة'), 'Comparison network error');
         assert.equal(await page.locator('#comparison').isVisible(), false);
         await page.unroute(pattern); await page.locator('#compareNow').click(); await page.locator('#comparison table').waitFor({state:'visible'});
     });
@@ -112,7 +132,8 @@ export async function milestoneChecks({base, api, newPage, check, until, results
         await page.locator('#resetCompare').click(); release(); await pause(400);
         assert.equal(await page.locator('#comparison').isVisible(), false);
         assert.equal(await page.locator('#firstVillage').inputValue(), '');
-        assert.ok((await page.locator('#message').textContent()).includes('اختر تجمعين'));
+        assert.match(await page.locator('#message').textContent(), /تعيين المقارنة/);
+        assert.equal(new URL(page.url()).search, '');
         await page.unroute(pattern);
     });
     await check('favorites add remove persist and link to profiles', async () => {

@@ -206,6 +206,15 @@ components:
           type: string
           nullable: true
           example: قضاء القدس
+        geographicRegion:
+          type: string
+          nullable: true
+          enum: [WEST_BANK, GAZA_STRIP, PALESTINE_1948]
+        verifiedOn:
+          type: string
+          format: date
+          nullable: true
+          description: Published identity verification date.
       required:
       - id
       - nameAr
@@ -777,6 +786,7 @@ components:
         locationAvailable:
           type: boolean
           example: true
+          description: The published coordinates match a verified source citation.
         latitude:
           type: number
           nullable: true
@@ -801,6 +811,15 @@ components:
           type: string
           nullable: true
           example: قضاء القدس
+        geographicRegion:
+          type: string
+          nullable: true
+          enum: [WEST_BANK, GAZA_STRIP, PALESTINE_1948]
+        verifiedOn:
+          type: string
+          format: date
+          nullable: true
+          description: Published identity verification date.
       required:
       - id
       - nameAr
@@ -820,6 +839,7 @@ components:
         locatedCount:
           type: integer
           example: 480
+          description: Matching public localities with a verified centre.
         governorates:
           type: array
           items:

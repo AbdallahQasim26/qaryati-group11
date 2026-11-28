@@ -443,10 +443,8 @@ window.QaryatiContributionWizard = ({api, onSubmitted}) => {
 
     $('wizardMapToggle').addEventListener('click', () => {
         const canvas = $('wizardMap');
-        const status = $('wizardMapStatus');
         const open = canvas.hidden;
         canvas.hidden = !open;
-        status.hidden = !open || !status.textContent;
         $('wizardMapCenter').hidden = !open;
         $('wizardMapToggle').setAttribute('aria-expanded', String(open));
         if (!open) return;
@@ -454,11 +452,9 @@ window.QaryatiContributionWizard = ({api, onSubmitted}) => {
             const point = mapCoordinates();
             map = L.map(canvas, {zoomControl:false, maxZoom:18}).setView(point || [31.9, 35.2], point ? 12 : 8);
             L.control.zoom({position:'topleft', zoomInTitle:'تكبير', zoomOutTitle:'تصغير'}).addTo(map);
-            QaryatiBasemap.addRaster(map, 'streets', {onResult(result) {
-                status.textContent = result === 'failed' || result === 'partial'
-                    ? 'تعذّر تحميل بعض تفاصيل الخريطة. يمكنك تحديد الإحداثيين يدويًا.' : '';
-                status.hidden = canvas.hidden || !status.textContent;
-            }});
+            QaryatiBasemap.attach(map, {
+                notice: $('wizardMapNotice'), message: $('wizardMapStatus'), retry: $('wizardMapRetry')
+            });
             map.on('click', event => usePoint(event.latlng));
             map.on('resize', () => {
                 const point = mapVisible() && mapCoordinates();

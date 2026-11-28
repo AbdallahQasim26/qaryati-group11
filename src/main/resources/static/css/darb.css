@@ -484,3 +484,6 @@ tbody tr:nth-child(even) td { background: rgb(239 229 209 / 30%); }
 .page-title .kicker { color: var(--terracotta); margin-bottom: .55rem; font-size: var(--text-sm); }
 /* Only the sign-in panel has the editorial side; other account tabs use the whole width. */
 .auth-split:has(> #accountSection[hidden]) { display: none; }
+#wizardMap[hidden] + .wizard-map-notice { display: none; }
+.mini-map-note p { margin: 0; }
+.mini-map-note button { margin-block-start: .35rem; }

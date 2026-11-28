@@ -56,6 +56,16 @@ class VillageMapApiTests {
                 """, Long.class, name, name, SYNTHETIC_GOVERNORATE, latitude, longitude);
     }
 
+    private long verifiedVillage(String name, double latitude, double longitude) {
+        long id = village(name, latitude, longitude);
+        jdbc.update("""
+                INSERT INTO village_location_sources
+                    (village_id, latitude, longitude, source_id, retrieved_on, verified)
+                VALUES (?, ?, ?, (SELECT min(id) FROM sources), CURRENT_DATE, TRUE)
+                """, id, latitude, longitude);
+        return id;
+    }
+
     private static String nearby(long id) { return "/api/v1/villages/" + id + "/nearby"; }
 
     @Test void geographicRegionCombinesWithClassificationAndKeepsUnknownsOut() throws Exception {
@@ -75,11 +85,15 @@ class VillageMapApiTests {
         mvc.perform(get(MAP).param("geographicRegion", "GAZA_STRIP").param("localityType", "CAMP")
                         .param("name", "geographic camp"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
-                .andExpect(jsonPath("$.villages[0].id").value(gaza));
+                .andExpect(jsonPath("$.villages[0].id").value(gaza))
+                .andExpect(jsonPath("$.villages[0].geographicRegion").value("GAZA_STRIP"))
+                .andExpect(jsonPath("$.villages[0].verifiedOn").exists());
         mvc.perform(get("/api/v1/villages/search").param("geographicRegion", "PALESTINE_1948")
                         .param("historicalDistrict", "Acre").param("name", "Synthetic geographic"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1))
-                .andExpect(jsonPath("$.villages[0].id").value(historical));
+                .andExpect(jsonPath("$.villages[0].id").value(historical))
+                .andExpect(jsonPath("$.villages[0].geographicRegion").value("PALESTINE_1948"))
+                .andExpect(jsonPath("$.villages[0].verifiedOn").exists());
         mvc.perform(get("/api/v1/villages/coverage").param("geographicRegion", "GAZA_STRIP"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
                 .andExpect(jsonPath("$.located").value(1))
@@ -194,7 +208,8 @@ class VillageMapApiTests {
                 .andReturn().getResponse().getContentAsString();
         Map<String, Object> village = JsonPath.read(body, "$.villages[0]");
         assertThat(village).containsOnlyKeys("id", "nameAr", "nameEn", "governorate", "locationAvailable",
-                "latitude", "longitude", "profileUrl", "locationSource", "localityType", "historicalStatus", "historicalDistrict");
+                "latitude", "longitude", "profileUrl", "locationSource", "localityType", "historicalStatus",
+                "historicalDistrict", "geographicRegion", "verifiedOn");
         assertThat(body).doesNotContain("Synthetic internal text", "Synthetic origin");
     }
 
@@ -212,7 +227,7 @@ class VillageMapApiTests {
     @Test void halfACoordinateIsNotALocationAnywhere() throws Exception {
         long onlyLatitude = village("Synthetic only latitude", 1.0, null);
         long onlyLongitude = village("Synthetic only longitude", null, 3.0);
-        long complete = village("Synthetic complete", 1.0, 3.0);
+        long complete = verifiedVillage("Synthetic complete", 1.0, 3.0);
         mvc.perform(get(MAP).param("governorate", SYNTHETIC_GOVERNORATE))
                 .andExpect(jsonPath("$.total").value(3)).andExpect(jsonPath("$.locatedCount").value(1))
                 .andExpect(jsonPath("$.villages[?(@.id==" + onlyLatitude + ")].latitude").value(org.hamcrest.Matchers.contains((Object) null)));
@@ -280,11 +295,13 @@ class VillageMapApiTests {
     }
 
     @Test void nearbyExcludesOriginSortsByDistanceAndAppliesRadius() throws Exception {
-        long origin = village("Synthetic origin", 1.0, 3.0);
-        long far = village("Synthetic far", 1.3, 3.0);       // about 33.36 km
-        long closest = village("Synthetic closest", 1.1, 3.0); // about 11.12 km
-        long middle = village("Synthetic middle", 1.2, 3.0);   // about 22.24 km
-        long beyond = village("Synthetic beyond", 2.0, 3.0);   // about 111.19 km
+        long origin = verifiedVillage("Synthetic origin", 1.0, 3.0);
+        long far = verifiedVillage("Synthetic far", 1.3, 3.0);       // about 33.36 km
+        long closest = verifiedVillage("Synthetic closest", 1.1, 3.0); // about 11.12 km
+        long middle = verifiedVillage("Synthetic middle", 1.2, 3.0);   // about 22.24 km
+        long beyond = verifiedVillage("Synthetic beyond", 2.0, 3.0);   // about 111.19 km
+        long unverified = verifiedVillage("Synthetic unverified", 1.05, 3.0);
+        jdbc.update("UPDATE village_location_sources SET verified=FALSE WHERE village_id=?", unverified);
         village("Synthetic missing", null, null);
         mvc.perform(get(nearby(origin)).param("radiusKm", "40")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.origin.id").value(origin))
@@ -312,7 +329,7 @@ class VillageMapApiTests {
     }
 
     @Test void nearbyWithNoNeighboursIsAnEmptySuccess() throws Exception {
-        long isolated = village("Synthetic isolated", 1.0, 3.0);
+        long isolated = verifiedVillage("Synthetic isolated", 1.0, 3.0);
         mvc.perform(get(nearby(isolated)).param("radiusKm", "5")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.locationAvailable").value(true)).andExpect(jsonPath("$.villages").isEmpty());
     }
@@ -342,10 +359,28 @@ class VillageMapApiTests {
                 .andExpect(jsonPath("$.locationSource.publisher").value("OpenStreetMap contributors"));
         jdbc.update("UPDATE villages SET latitude=1, longitude=3 WHERE id=?", id);
         mvc.perform(get(MAP).param("name", "Battir"))
-                .andExpect(jsonPath("$.villages[0].locationAvailable").value(true))
+                .andExpect(jsonPath("$.locatedCount").value(0))
+                .andExpect(jsonPath("$.villages[0].locationAvailable").value(false))
+                .andExpect(jsonPath("$.villages[0].latitude").isEmpty())
+                .andExpect(jsonPath("$.villages[0].longitude").isEmpty())
                 .andExpect(jsonPath("$.villages[0].locationSource").isEmpty());
         mvc.perform(get("/api/v1/villages/" + id + "/profile")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.locationSource").isEmpty());
+    }
+
+    @Test void unverifiedCitationsCannotRevealCoordinatesThroughMapBoundsOrNearby() throws Exception {
+        long id = verifiedVillage("Synthetic withheld", 1, 3);
+        jdbc.update("UPDATE village_location_sources SET verified=FALSE WHERE village_id=?", id);
+        mvc.perform(get(MAP).param("name", "Synthetic withheld"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.locatedCount").value(0))
+                .andExpect(jsonPath("$.villages[0].locationAvailable").value(false))
+                .andExpect(jsonPath("$.villages[0].latitude").isEmpty())
+                .andExpect(jsonPath("$.villages[0].longitude").isEmpty());
+        mvc.perform(get(MAP).param("name", "Synthetic withheld").param("minLat", "0").param("maxLat", "2"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+        mvc.perform(get(nearby(id))).andExpect(status().isOk())
+                .andExpect(jsonPath("$.origin.latitude").isEmpty()).andExpect(jsonPath("$.villages").isEmpty());
     }
 
     @Test void provenanceDoesNotChangeTheRevisionColumnsOfVillages() {

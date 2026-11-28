@@ -43,6 +43,7 @@ public class Village {
     public String getHistoricalStatus() { return locality == null ? "UNKNOWN" : locality.getHistoricalStatus(); }
     public String getHistoricalDistrict() { return locality == null ? null : locality.getHistoricalDistrict(); }
     public java.time.LocalDate getVerifiedOn() { return locality == null ? null : locality.getVerifiedOn(); }
+    public String getGeographicRegion() { return locality == null ? null : locality.getGeographicRegion(); }
 
     public Long getId() {
         return id;

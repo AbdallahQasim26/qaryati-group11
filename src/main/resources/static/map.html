@@ -38,13 +38,16 @@
    </form>
    <div class="map-actions" role="group" aria-label="أدوات الخريطة">
     <button id="panelToggle" type="button" aria-expanded="false" aria-controls="mapSide">النتائج <span id="statTotal"></span></button>
-    <label for="mapLayer" class="visually-hidden">طبقة الخريطة</label>
-    <select id="mapLayer">
-     <option value="streets">الشوارع</option><option value="terrain">التضاريس</option>
-     <option value="satellite">صور أقمار صناعية</option><option value="arabic">أسماء عربية</option>
-    </select>
     <button id="resetView" type="button" class="outline">إعادة المنظور</button>
    </div>
+   <details id="mapLegend" class="map-legend">
+    <summary>دليل الخريطة</summary>
+    <ul>
+     <li class="map-tone-verified"><i aria-hidden="true"></i> تجمع موثّق</li>
+     <li class="map-tone-location"><i aria-hidden="true"></i> موقع موثّق فقط</li>
+     <li class="map-tone-historic"><i aria-hidden="true"></i> تجمع مهجّر أو مدمّر</li>
+    </ul>
+   </details>
    <div class="map-notices">
     <p id="status" role="status" hidden></p>
     <button id="retry" type="button" hidden>إعادة المحاولة</button>
@@ -59,6 +62,7 @@
     <button id="closeResults" type="button" class="outline map-close" aria-label="إغلاق النتائج">×</button>
    </header>
    <div class="map-results">
+    <p id="mapMatchSummary" class="map-match-summary" role="status"></p>
     <details id="nearbySection" class="nearby-results" hidden>
      <summary>التجمعات القريبة</summary>
      <label for="radius">نطاق القرب</label>
@@ -74,12 +78,13 @@
   <section id="details" class="map-details" aria-labelledby="detailName" hidden>
    <button id="closeDetails" type="button" class="outline map-close" aria-label="إغلاق تفاصيل التجمع">×</button>
    <div class="map-detail-body">
-    <div class="map-detail-meta"><span id="detailRegion"></span><span id="detailVerified" class="map-verification"></span></div>
+    <div class="map-detail-meta"><span id="detailRegion"></span></div>
     <h2 id="detailName" tabindex="-1"></h2>
     <p id="detailEnglish" class="map-detail-english" hidden><bdi lang="en"></bdi></p>
+    <div class="map-detail-status"><span id="detailType"></span><span id="detailHistorical"></span><span id="detailIdentity"></span><span id="detailVerified" class="map-verification"></span></div>
     <p id="detailDescription" class="map-detail-description" hidden></p>
     <div class="map-detail-actions">
-     <a id="detailProfile" class="btn" href="/villages.html">عرض صفحة القرية</a>
+     <a id="detailProfile" class="btn" href="/villages.html">عرض صفحة التجمع</a>
      <a id="boundarySource" target="_blank" rel="noopener noreferrer" hidden>حدود تعداد 2017 · الإحصاء الفلسطيني</a>
     </div>
    </div>

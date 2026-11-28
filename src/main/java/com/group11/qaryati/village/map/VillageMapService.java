@@ -26,6 +26,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class VillageMapService {
     private static final String REGION_SQL =
             "COALESCE(m.geographic_region, qaryati_geographic_region(v.governorate, NULL, v.id))";
+    private static final String LOCATION_JOIN = """
+            LEFT JOIN village_location_sources l ON l.village_id = v.id
+                 AND l.latitude = v.latitude AND l.longitude = v.longitude
+            """;
 
     public record Coverage(long total, long located, List<String> governorates, List<String> historicalDistricts) { }
 
@@ -57,13 +61,13 @@ public class VillageMapService {
     private static final String SELECT_VILLAGES = """
             SELECT v.id, v.name_ar, v.name_en, v.governorate, v.latitude, v.longitude,
                    s.title, s.publisher, s.url, l.retrieved_on, l.verification_note, l.verified, l.location_kind,
-                   m.locality_type, coalesce(m.historical_status,'UNKNOWN') AS historical_status, m.historical_district
+                   m.locality_type, coalesce(m.historical_status,'UNKNOWN') AS historical_status,
+                   m.historical_district, m.verified_on, %s AS geographic_region
             FROM villages v
             LEFT JOIN locality_metadata m ON m.village_id=v.id
-            LEFT JOIN village_location_sources l ON l.village_id = v.id
-                 AND l.latitude = v.latitude AND l.longitude = v.longitude
+            %s
             LEFT JOIN sources s ON s.id = l.source_id
-            """;
+            """.formatted(REGION_SQL, LOCATION_JOIN);
 
     private final JdbcTemplate jdbc;
 
@@ -157,12 +161,12 @@ public class VillageMapService {
             args.add(district);
         }
         if (minLat != null && maxLat != null) {
-            where.append(" AND v.latitude BETWEEN ? AND ?");
+            where.append(" AND l.verified IS TRUE AND v.latitude BETWEEN ? AND ?");
             args.add(minLat);
             args.add(maxLat);
         }
         if (minLon != null && maxLon != null) {
-            where.append(" AND v.longitude BETWEEN ? AND ?");
+            where.append(" AND l.verified IS TRUE AND v.longitude BETWEEN ? AND ?");
             args.add(minLon);
             args.add(maxLon);
         }
@@ -175,8 +179,9 @@ public class VillageMapService {
                 VILLAGE_MAPPER,
                 pageArgs.toArray());
         int[] counts = jdbc.queryForObject(
-                "SELECT count(*) AS total, count(*) FILTER (WHERE v.latitude IS NOT NULL AND v.longitude IS NOT NULL) AS located FROM villages v LEFT JOIN locality_metadata m ON m.village_id=v.id "
-                        + where,
+                "SELECT count(*) AS total, count(*) FILTER (WHERE l.verified IS TRUE) AS located "
+                        + "FROM villages v LEFT JOIN locality_metadata m ON m.village_id=v.id "
+                        + LOCATION_JOIN + where,
                 (rs, i) -> new int[]{rs.getInt(1), rs.getInt(2)},
                 args.toArray());
         // Always the complete list, so narrowing a search cannot remove a filter option.
@@ -235,6 +240,7 @@ public class VillageMapService {
                          AND l.latitude = v.latitude AND l.longitude = v.longitude
                     LEFT JOIN sources s ON s.id = l.source_id
                     WHERE v.id <> ?
+                      AND l.verified IS TRUE
                       AND v.latitude BETWEEN ? AND ?
                       AND\s""" + lonPredicate + """
                 ) candidates
@@ -256,8 +262,8 @@ public class VillageMapService {
     }
 
     public Optional<LocationSource> getLocationSource(Long villageId) {
-        return jdbc.query(SELECT_VILLAGES + " WHERE v.id = ?", VILLAGE_MAPPER, villageId).stream()
-                .findFirst().map(MapVillage::locationSource);
+        return jdbc.query(SELECT_VILLAGES + " WHERE v.id = ?", (row, _) -> readLocationSource(row), villageId)
+                .stream().filter(java.util.Objects::nonNull).findFirst();
     }
 
     private static void validateBoundingBox(Double minLat, Double maxLat, Double minLon, Double maxLon) {
@@ -286,16 +292,21 @@ public class VillageMapService {
         long id = rs.getLong("id");
         BigDecimal latitude = rs.getBigDecimal("latitude");
         BigDecimal longitude = rs.getBigDecimal("longitude");
-        // The review form accepts each coordinate separately. Half a location is not a location.
-        boolean located = latitude != null && longitude != null;
-        Date retrievedOn = rs.getDate("retrieved_on");
-        LocationSource source = rs.getString("title") == null ? null : new LocationSource(
-                rs.getString("title"), rs.getString("publisher"), rs.getString("url"),
-                retrievedOn == null ? null : retrievedOn.toLocalDate(), rs.getString("verification_note"),
-                rs.getBoolean("verified"), rs.getString("location_kind"));
+        LocationSource source = readLocationSource(rs);
+        boolean located = latitude != null && longitude != null && source != null && source.verified();
+        Date verifiedOn = rs.getDate("verified_on");
         return new MapVillage(id, rs.getString("name_ar"), rs.getString("name_en"),
                 rs.getString("governorate"), located, located ? latitude : null,
-                located ? longitude : null, "/village.html?id=" + id, source,
-                rs.getString("locality_type"), rs.getString("historical_status"), rs.getString("historical_district"));
+                located ? longitude : null, "/village.html?id=" + id, located ? source : null,
+                rs.getString("locality_type"), rs.getString("historical_status"), rs.getString("historical_district"),
+                rs.getString("geographic_region"), verifiedOn == null ? null : verifiedOn.toLocalDate());
     };
+
+    private static LocationSource readLocationSource(java.sql.ResultSet row) throws java.sql.SQLException {
+        if (row.getString("title") == null) return null;
+        Date retrievedOn = row.getDate("retrieved_on");
+        return new LocationSource(row.getString("title"), row.getString("publisher"), row.getString("url"),
+                retrievedOn == null ? null : retrievedOn.toLocalDate(), row.getString("verification_note"),
+                row.getBoolean("verified"), row.getString("location_kind"));
+    }
 }
