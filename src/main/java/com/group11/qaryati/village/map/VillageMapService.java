@@ -127,7 +127,7 @@ public class VillageMapService {
             args.add(coverage);
         }
         if (!search.isEmpty()) {
-            where.append("""
+            where.append(' ').append("""
                     AND v.id IN (
                         SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE ? ESCAPE '\\'
                         UNION

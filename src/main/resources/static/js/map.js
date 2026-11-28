@@ -340,11 +340,8 @@ function renderDetails(village) {
 
     const photo = Qaryati.localityPhoto(village);
     byId('detailCover').hidden = !photo;
-    if (photo) {
-        Object.assign(byId('detailImage'), {src: photo.src, alt: photo.alt});
-        byId('detailImageAuthor').textContent = photo.attribution;
-        byId('detailImageCredit').href = photo.creditUrl;
-    } else byId('detailImage').removeAttribute('src');
+    if (photo) Qaryati.renderLocalityPhoto(byId('detailCover'), photo);
+    else byId('detailImage').removeAttribute('src');
 
     byId('nearbySection').hidden = !verified;
     details.hidden = false;

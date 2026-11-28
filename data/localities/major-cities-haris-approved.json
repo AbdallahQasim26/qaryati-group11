@@ -1,0 +1,3026 @@
+{
+  "schemaVersion": 1,
+  "title": "Major localities, Haris and researched map points — independent review",
+  "sources": [
+    {
+      "key": "Q1011538",
+      "title": "Wikidata Q1011538 revision 2564086305",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1011538&oldid=2564086305",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q1022481",
+      "title": "Wikidata Q1022481 revision 2575270397",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1022481&oldid=2575270397",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q12241548",
+      "title": "Wikidata Q12241548 revision 2531738904",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q12241548&oldid=2531738904",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q126084",
+      "title": "Wikidata Q126084 revision 2575295189",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q126084&oldid=2575295189",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q151920",
+      "title": "Wikidata Q151920 revision 2538035288",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q151920&oldid=2538035288",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q152659",
+      "title": "Wikidata Q152659 revision 2571989308",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q152659&oldid=2571989308",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q1527236",
+      "title": "Wikidata Q1527236 revision 2557216243",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1527236&oldid=2557216243",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q167594",
+      "title": "Wikidata Q167594 revision 2575324634",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q167594&oldid=2575324634",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q167617",
+      "title": "Wikidata Q167617 revision 2569078169",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q167617&oldid=2569078169",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q168152",
+      "title": "Wikidata Q168152 revision 2575325016",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q168152&oldid=2575325016",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q168245",
+      "title": "Wikidata Q168245 revision 2572121789",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q168245&oldid=2572121789",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q168330",
+      "title": "Wikidata Q168330 revision 2569340610",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q168330&oldid=2569340610",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q1721086",
+      "title": "Wikidata Q1721086 revision 2570816806",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1721086&oldid=2570816806",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q172343",
+      "title": "Wikidata Q172343 revision 2547041856",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q172343&oldid=2547041856",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q180294",
+      "title": "Wikidata Q180294 revision 2566652815",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q180294&oldid=2566652815",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q1828708",
+      "title": "Wikidata Q1828708 revision 2569530566",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1828708&oldid=2569530566",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q188336",
+      "title": "Wikidata Q188336 revision 2522972795",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q188336&oldid=2522972795",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q1899332",
+      "title": "Wikidata Q1899332 revision 2569307756",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q1899332&oldid=2569307756",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2061100",
+      "title": "Wikidata Q2061100 revision 2569892919",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2061100&oldid=2569892919",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q207540",
+      "title": "Wikidata Q207540 revision 2575316298",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q207540&oldid=2575316298",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2081307",
+      "title": "Wikidata Q2081307 revision 2550125392",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2081307&oldid=2550125392",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q212938",
+      "title": "Wikidata Q212938 revision 2549983084",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q212938&oldid=2549983084",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q214178",
+      "title": "Wikidata Q214178 revision 2575456940",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q214178&oldid=2575456940",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q221447",
+      "title": "Wikidata Q221447 revision 2571625876",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q221447&oldid=2571625876",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2378485",
+      "title": "Wikidata Q2378485 revision 2507874793",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2378485&oldid=2507874793",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2390257",
+      "title": "Wikidata Q2390257 revision 2554977186",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2390257&oldid=2554977186",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2463999",
+      "title": "Wikidata Q2463999 revision 2570048182",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2463999&oldid=2570048182",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2568887",
+      "title": "Wikidata Q2568887 revision 2575372111",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2568887&oldid=2575372111",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2599091",
+      "title": "Wikidata Q2599091 revision 2549826567",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2599091&oldid=2549826567",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2632879",
+      "title": "Wikidata Q2632879 revision 2571363885",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2632879&oldid=2571363885",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2633158",
+      "title": "Wikidata Q2633158 revision 2550066592",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2633158&oldid=2550066592",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2655669",
+      "title": "Wikidata Q2655669 revision 2545501935",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2655669&oldid=2545501935",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2655682",
+      "title": "Wikidata Q2655682 revision 2569824186",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2655682&oldid=2569824186",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q275915",
+      "title": "Wikidata Q275915 revision 2569214983",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q275915&oldid=2569214983",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2777621",
+      "title": "Wikidata Q2777621 revision 2569903046",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2777621&oldid=2569903046",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2777868",
+      "title": "Wikidata Q2777868 revision 2570038740",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2777868&oldid=2570038740",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2821768",
+      "title": "Wikidata Q2821768 revision 2569708642",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2821768&oldid=2569708642",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2880573",
+      "title": "Wikidata Q2880573 revision 2534833755",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2880573&oldid=2534833755",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2890909",
+      "title": "Wikidata Q2890909 revision 2530477331",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2890909&oldid=2530477331",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2893117",
+      "title": "Wikidata Q2893117 revision 2514774669",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2893117&oldid=2514774669",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2896916",
+      "title": "Wikidata Q2896916 revision 2569825355",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2896916&oldid=2569825355",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2898916",
+      "title": "Wikidata Q2898916 revision 2569764459",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2898916&oldid=2569764459",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2915534",
+      "title": "Wikidata Q2915534 revision 2568747922",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2915534&oldid=2568747922",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2915655",
+      "title": "Wikidata Q2915655 revision 2570113729",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2915655&oldid=2570113729",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2915661",
+      "title": "Wikidata Q2915661 revision 2570113741",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2915661&oldid=2570113741",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2915771",
+      "title": "Wikidata Q2915771 revision 2550891985",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2915771&oldid=2550891985",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2916599",
+      "title": "Wikidata Q2916599 revision 2568111007",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2916599&oldid=2568111007",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2918963",
+      "title": "Wikidata Q2918963 revision 2569713325",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2918963&oldid=2569713325",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q2919628",
+      "title": "Wikidata Q2919628 revision 2501749950",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q2919628&oldid=2501749950",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q377111",
+      "title": "Wikidata Q377111 revision 2568738603",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q377111&oldid=2568738603",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q4119467",
+      "title": "Wikidata Q4119467 revision 2570289957",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q4119467&oldid=2570289957",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q41621",
+      "title": "Wikidata Q41621 revision 2573320287",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q41621&oldid=2573320287",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q41843",
+      "title": "Wikidata Q41843 revision 2567720813",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q41843&oldid=2567720813",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q430776",
+      "title": "Wikidata Q430776 revision 2573590215",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q430776&oldid=2573590215",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q4696624",
+      "title": "Wikidata Q4696624 revision 2503072215",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q4696624&oldid=2503072215",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q4702406",
+      "title": "Wikidata Q4702406 revision 2570500373",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q4702406&oldid=2570500373",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q4703304",
+      "title": "Wikidata Q4703304 revision 2570328968",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q4703304&oldid=2570328968",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q556637",
+      "title": "Wikidata Q556637 revision 2521267652",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q556637&oldid=2521267652",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q557383",
+      "title": "Wikidata Q557383 revision 2559255041",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q557383&oldid=2559255041",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q612483",
+      "title": "Wikidata Q612483 revision 2549093055",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q612483&oldid=2549093055",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q7183947",
+      "title": "Wikidata Q7183947 revision 2478709606",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q7183947&oldid=2478709606",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q730195",
+      "title": "Wikidata Q730195 revision 2569294657",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q730195&oldid=2569294657",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "Q990657",
+      "title": "Wikidata Q990657 revision 2569238282",
+      "publisher": "Wikidata contributors",
+      "url": "https://www.wikidata.org/w/index.php?title=Q990657&oldid=2569238282",
+      "retrievedOn": "2026-11-28",
+      "license": "CC0 1.0"
+    },
+    {
+      "key": "cbs-municipalities",
+      "title": "Local authorities and municipal population tables",
+      "publisher": "Central Bureau of Statistics",
+      "url": "https://www.cbs.gov.il/he/Pages/search/publications.aspx?CbsSubject=%D7%94%D7%A8%D7%A9%D7%95%D7%99%D7%95%D7%AA+%D7%94%D7%9E%D7%A7%D7%95%D7%9E%D7%99%D7%95%D7%AA+%D7%91%D7%99%D7%A9%D7%A8%D7%90%D7%9C",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "geonames-281102",
+      "title": "GeoNames Rafaḩ (281102)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/281102/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-281141",
+      "title": "GeoNames Dayr al Balaḩ (281141)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/281141/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-281160",
+      "title": "GeoNames Al Fukhkhārī (281160)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/281160/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-282476",
+      "title": "GeoNames Qabāţīyah (282476)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/282476/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-282615",
+      "title": "GeoNames Nablus (282615)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/282615/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-283735",
+      "title": "GeoNames Ḩāris (283735)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/283735/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-284214",
+      "title": "GeoNames Būrīn (284214)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/284214/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-284328",
+      "title": "GeoNames Baytīn (284328)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/284328/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-284329",
+      "title": "GeoNames Bayt Ūmmar (284329)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/284329/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-284973",
+      "title": "GeoNames ‘Anātā (284973)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/284973/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-285285",
+      "title": "GeoNames ‘Ābūd (285285)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/285285/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-293100",
+      "title": "GeoNames Safed (293100)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/293100/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-293253",
+      "title": "GeoNames Jaffa (293253)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/293253/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-293286",
+      "title": "GeoNames Umm el Faḥm (293286)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/293286/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-293322",
+      "title": "GeoNames Tiberias (293322)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/293322/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-293539",
+      "title": "GeoNames Shefar‘am (293539)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/293539/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-293595",
+      "title": "GeoNames Sha‘ab (293595)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/293595/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-293655",
+      "title": "GeoNames Sakhnīn (293655)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/293655/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-293768",
+      "title": "GeoNames Ramla (293768)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/293768/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-293793",
+      "title": "GeoNames Rama (293793)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/293793/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-293896",
+      "title": "GeoNames Qalansuwa (293896)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/293896/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-294098",
+      "title": "GeoNames Nazareth (294098)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/294098/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-294114",
+      "title": "GeoNames Naḥf (294114)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/294114/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-294321",
+      "title": "GeoNames Mash‘had (294321)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/294321/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-294373",
+      "title": "GeoNames Majd el Kurūm (294373)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/294373/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-294421",
+      "title": "GeoNames Lod (294421)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/294421/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-294600",
+      "title": "GeoNames Kfar Yasif (294600)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/294600/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-294604",
+      "title": "GeoNames Kafr Qāsim (294604)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/294604/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-294605",
+      "title": "GeoNames Kafr Qari‘ (294605)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/294605/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-294608",
+      "title": "GeoNames Kafr Mandā (294608)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/294608/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-294610",
+      "title": "GeoNames Kafr Kannā (294610)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/294610/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-294627",
+      "title": "GeoNames Jīsh (294627)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/294627/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-294634",
+      "title": "GeoNames Jaljūlya (294634)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/294634/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-294801",
+      "title": "GeoNames Haifa (294801)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/294801/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-295127",
+      "title": "GeoNames Eṭ Ṭīra (295127)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/295127/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-295130",
+      "title": "GeoNames Eṭ Ṭaiyiba (295130)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/295130/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-295174",
+      "title": "GeoNames Ar Rayna (295174)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/295174/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-295269",
+      "title": "GeoNames Furaydis (295269)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/295269/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-295285",
+      "title": "GeoNames ‘Ein Māhil (295285)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/295285/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-295291",
+      "title": "GeoNames ‘Eilabun (295291)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/295291/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-295339",
+      "title": "GeoNames Deir Ḥannā (295339)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/295339/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-295411",
+      "title": "GeoNames Al-Bi‘na (295411)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/295411/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-295530",
+      "title": "GeoNames Beersheba (295530)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/295530/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-295571",
+      "title": "GeoNames Bāqa el Gharbīya (295571)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/295571/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-295636",
+      "title": "GeoNames ’Arāba (295636)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/295636/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-295721",
+      "title": "GeoNames Acre (295721)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/295721/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-7303419",
+      "title": "GeoNames East Jerusalem (7303419)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/7303419/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-7870396",
+      "title": "GeoNames Al-Ubeidiya (7870396)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/7870396/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-7870488",
+      "title": "GeoNames Azzoun (7870488)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/7870488/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-7870560",
+      "title": "GeoNames Ya'bad (7870560)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/7870560/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "geonames-8184212",
+      "title": "GeoNames Rahat (8184212)",
+      "publisher": "GeoNames",
+      "url": "https://www.geonames.org/8184212/",
+      "retrievedOn": "2026-11-28",
+      "license": "CC BY 4.0"
+    },
+    {
+      "key": "lrc-haris-olives",
+      "title": "Field report on olive cultivation and land clearing near Haris, November 2024",
+      "publisher": "Land Research Center",
+      "url": "https://www.lrcj.org/en/article/4834/index.html",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "ocha-east-jerusalem",
+      "title": "East Jerusalem",
+      "publisher": "UN OCHA occupied Palestinian territory",
+      "url": "https://www.ochaopt.org/content/east-jerusalem",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-11010185",
+      "title": "PCBS 2017 locality geometry (11010185)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2711010185%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-11010265",
+      "title": "PCBS 2017 locality geometry (11010265)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2711010265%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-11010340",
+      "title": "PCBS 2017 locality geometry (11010340)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2711010340%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-11010370",
+      "title": "PCBS 2017 locality geometry (11010370)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2711010370%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-11150920",
+      "title": "PCBS 2017 locality geometry (11150920)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2711150920%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-11150960",
+      "title": "PCBS 2017 locality geometry (11150960)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2711150960%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-11151080",
+      "title": "PCBS 2017 locality geometry (11151080)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2711151080%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-11151215",
+      "title": "PCBS 2017 locality geometry (11151215)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2711151215%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-11201100",
+      "title": "PCBS 2017 locality geometry (11201100)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2711201100%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-11251310",
+      "title": "PCBS 2017 locality geometry (11251310)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2711251310%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-12301535",
+      "title": "PCBS 2017 locality geometry (12301535)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2712301535%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-12301700",
+      "title": "PCBS 2017 locality geometry (12301700)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2712301700%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-12301765",
+      "title": "PCBS 2017 locality geometry (12301765)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2712301765%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-12351975",
+      "title": "PCBS 2017 locality geometry (12351975)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2712351975%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-12402040",
+      "title": "PCBS 2017 locality geometry (12402040)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2712402040%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-13452180",
+      "title": "PCBS 2017 locality geometry (13452180)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2713452180%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-13452185",
+      "title": "PCBS 2017 locality geometry (13452185)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2713452185%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-13452275",
+      "title": "PCBS 2017 locality geometry (13452275)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2713452275%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-13502540",
+      "title": "PCBS 2017 locality geometry (13502540)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2713502540%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-24653240",
+      "title": "PCBS 2017 locality geometry (24653240)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2724653240%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-24703485",
+      "title": "PCBS 2017 locality geometry (24703485)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2724703485%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-24753490",
+      "title": "PCBS 2017 locality geometry (24753490)",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2724753490%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-census-2017",
+      "title": "Population, Housing and Establishments Census 2017: Final Results Summary, Table 29",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://www.pcbs.gov.ps/Downloads/book2383.pdf",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pcbs-locality-class-2017",
+      "title": "Locality classification and codes, 2017",
+      "publisher": "Palestinian Central Bureau of Statistics",
+      "url": "https://www.pcbs.gov.ps/Portals/_PCBS/Class/English/Geography/localities-2017-class.pdf",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pom-bayt-jibrin",
+      "title": "Palestine Open Maps: bayt-jibrin",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/bayt-jibrin.json",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pom-isdud",
+      "title": "Palestine Open Maps: isdud",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/isdud.json",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pom-lifta",
+      "title": "Palestine Open Maps: lifta",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/lifta.json",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "pom-suhmata",
+      "title": "Palestine Open Maps: suhmata",
+      "publisher": "Palestine Open Maps",
+      "url": "https://github.com/PalOpenMaps/pom-data/blob/55fe58c45d53f7bce6045659e19286d30c544288/data/places/suhmata.json",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    },
+    {
+      "key": "wafa-haris-council",
+      "title": "Palestinian local councils for the 2017 elections",
+      "publisher": "WAFA",
+      "url": "https://info.wafa.ps/Pages/Details/32638",
+      "retrievedOn": "2026-11-28",
+      "license": "Citation only"
+    }
+  ],
+  "localities": [
+    {
+      "nameAr": "الفريديس",
+      "nameEn": "Fureidis",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q1011538",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.59727,
+        "longitude": 34.9527,
+        "source": "geonames-295269",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q1011538&oldid=2564086305"
+      },
+      "identitySource": "Q1011538",
+      "classificationSource": "Q1011538",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1011538",
+          "source": "Q1011538"
+        }
+      ]
+    },
+    {
+      "nameAr": "الطيبة، المثلث",
+      "nameEn": "Taibe",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CITY",
+      "key": "Q1022481",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.26616,
+        "longitude": 35.00893,
+        "source": "geonames-295130",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q1022481&oldid=2575270397"
+      },
+      "identitySource": "Q1022481",
+      "classificationSource": "Q1022481",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1022481",
+          "source": "Q1022481"
+        }
+      ]
+    },
+    {
+      "nameAr": "مخيم جنين",
+      "nameEn": "Jenin Refugee Camp",
+      "governorate": "Jenin",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CAMP",
+      "key": "Q12241548",
+      "geographicRegion": "WEST_BANK",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.461486,
+        "longitude": 35.290005,
+        "source": "Q12241548",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point falls inside the named PCBS 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2711010185%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q12241548",
+      "classificationSource": "Q12241548",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q12241548",
+          "source": "Q12241548"
+        }
+      ]
+    },
+    {
+      "nameAr": "عكا",
+      "nameEn": "Acre",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CITY",
+      "key": "Q126084",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.92814,
+        "longitude": 35.07647,
+        "source": "geonames-295721",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q126084&oldid=2575295189"
+      },
+      "identitySource": "Q126084",
+      "classificationSource": "Q126084",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q126084",
+          "source": "Q126084"
+        }
+      ]
+    },
+    {
+      "key": "Q151920",
+      "nameAr": "طبريا",
+      "nameEn": "Tiberias",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q151920",
+      "classificationSource": "cbs-municipalities",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q151920",
+          "source": "Q151920"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "Tabariyya",
+          "language": "en",
+          "source": "Q151920"
+        }
+      ],
+      "coordinates": {
+        "latitude": 32.79396,
+        "longitude": 35.53152,
+        "source": "geonames-293322",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the modern city; this record does not encode a separate historical locality or historic municipal boundary. Corroboration: https://www.wikidata.org/w/index.php?title=Q151920&oldid=2538035288"
+      }
+    },
+    {
+      "nameAr": "كفر قاسم",
+      "nameEn": "Kafr Qasim",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CITY",
+      "key": "Q152659",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.11443,
+        "longitude": 34.9756,
+        "source": "geonames-294604",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q152659&oldid=2571989308"
+      },
+      "identitySource": "Q152659",
+      "classificationSource": "Q152659",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q152659",
+          "source": "Q152659"
+        }
+      ]
+    },
+    {
+      "nameAr": "الجِش",
+      "nameEn": "Jish",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "VILLAGE",
+      "key": "Q1527236",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 33.02216,
+        "longitude": 35.44655,
+        "source": "geonames-294627",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q1527236&oldid=2557216243"
+      },
+      "identitySource": "Q1527236",
+      "classificationSource": "Q1527236",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1527236",
+          "source": "Q1527236"
+        }
+      ]
+    },
+    {
+      "nameAr": "الطيرة",
+      "nameEn": "Tira",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CITY",
+      "key": "Q167594",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.2341,
+        "longitude": 34.95023,
+        "source": "geonames-295127",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q167594&oldid=2575324634"
+      },
+      "identitySource": "Q167594",
+      "classificationSource": "Q167594",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q167594",
+          "source": "Q167594"
+        }
+      ]
+    },
+    {
+      "nameAr": "رهط",
+      "nameEn": "Rahat",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CITY",
+      "key": "Q167617",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 31.39547,
+        "longitude": 34.75699,
+        "source": "geonames-8184212",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q167617&oldid=2569078169"
+      },
+      "identitySource": "Q167617",
+      "classificationSource": "Q167617",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q167617",
+          "source": "Q167617"
+        }
+      ]
+    },
+    {
+      "nameAr": "قلنسوة",
+      "nameEn": "Qalansawe",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CITY",
+      "key": "Q168152",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.28493,
+        "longitude": 34.98106,
+        "source": "geonames-293896",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q168152&oldid=2575325016"
+      },
+      "identitySource": "Q168152",
+      "classificationSource": "Q168152",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q168152",
+          "source": "Q168152"
+        }
+      ]
+    },
+    {
+      "nameAr": "أم الفحم",
+      "nameEn": "Umm al-Fahm",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CITY",
+      "key": "Q168245",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.51758,
+        "longitude": 35.15397,
+        "source": "geonames-293286",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q168245&oldid=2572121789"
+      },
+      "identitySource": "Q168245",
+      "classificationSource": "Q168245",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q168245",
+          "source": "Q168245"
+        }
+      ]
+    },
+    {
+      "nameAr": "سخنين",
+      "nameEn": "Sakhnin",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CITY",
+      "key": "Q168330",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.86506,
+        "longitude": 35.29771,
+        "source": "geonames-293655",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q168330&oldid=2569340610"
+      },
+      "identitySource": "Q168330",
+      "classificationSource": "Q168330",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q168330",
+          "source": "Q168330"
+        }
+      ]
+    },
+    {
+      "nameAr": "كفر قرع",
+      "nameEn": "Kafr Qara",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CITY",
+      "key": "Q1721086",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.50527,
+        "longitude": 35.05215,
+        "source": "geonames-294605",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q1721086&oldid=2570816806"
+      },
+      "identitySource": "Q1721086",
+      "classificationSource": "Q1721086",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1721086",
+          "source": "Q1721086"
+        }
+      ]
+    },
+    {
+      "nameAr": "رفح",
+      "nameEn": "Rafah",
+      "governorate": "Rafah",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CITY",
+      "key": "Q172343",
+      "geographicRegion": "GAZA_STRIP",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 31.29722,
+        "longitude": 34.24357,
+        "source": "geonames-281102",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Named populated-place reference point inside the corresponding 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2724753490%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q172343",
+      "classificationSource": "Q172343",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q172343",
+          "source": "Q172343"
+        }
+      ]
+    },
+    {
+      "nameAr": "يافا",
+      "nameEn": "Jaffa",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "OTHER",
+      "key": "Q180294",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.05043,
+        "longitude": 34.75224,
+        "source": "geonames-293253",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q180294&oldid=2566652815"
+      },
+      "identitySource": "Q180294",
+      "classificationSource": "Q180294",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q180294",
+          "source": "Q180294"
+        }
+      ]
+    },
+    {
+      "nameAr": "يعبد",
+      "nameEn": "Ya'bad",
+      "governorate": "Jenin",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CITY",
+      "key": "Q1828708",
+      "geographicRegion": "WEST_BANK",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.44651,
+        "longitude": 35.17037,
+        "source": "geonames-7870560",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Named populated-place reference point inside the corresponding 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2711010265%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q1828708",
+      "classificationSource": "Q1828708",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1828708",
+          "source": "Q1828708"
+        }
+      ]
+    },
+    {
+      "key": "Q188336",
+      "nameAr": "صفد",
+      "nameEn": "Safed",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q188336",
+      "classificationSource": "cbs-municipalities",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q188336",
+          "source": "Q188336"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "Safad",
+          "language": "en",
+          "source": "Q188336"
+        },
+        {
+          "name": "Tzfat",
+          "language": "en",
+          "source": "Q188336"
+        }
+      ],
+      "coordinates": {
+        "latitude": 32.96465,
+        "longitude": 35.496,
+        "source": "geonames-293100",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the modern city; this record does not encode a separate historical locality or historic municipal boundary. Corroboration: https://www.wikidata.org/w/index.php?title=Q188336&oldid=2522972795"
+      }
+    },
+    {
+      "nameAr": "قباطية",
+      "nameEn": "Qabatiya",
+      "governorate": "Jenin",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CITY",
+      "key": "Q1899332",
+      "geographicRegion": "WEST_BANK",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.41035,
+        "longitude": 35.28087,
+        "source": "geonames-282476",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Named populated-place reference point inside the corresponding 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2711010340%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q1899332",
+      "classificationSource": "Q1899332",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q1899332",
+          "source": "Q1899332"
+        }
+      ]
+    },
+    {
+      "nameAr": "عناتا",
+      "nameEn": "'Anata",
+      "governorate": "Jerusalem",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "VILLAGE",
+      "key": "Q2061100",
+      "geographicRegion": "WEST_BANK",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 31.80924,
+        "longitude": 35.25902,
+        "source": "geonames-284973",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Named populated-place reference point inside the corresponding 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2712402040%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q2061100",
+      "classificationSource": "Q2061100",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2061100",
+          "source": "Q2061100"
+        }
+      ]
+    },
+    {
+      "key": "Q207540",
+      "nameAr": "اللد",
+      "nameEn": "Lod",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q207540",
+      "classificationSource": "cbs-municipalities",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q207540",
+          "source": "Q207540"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "Lydda",
+          "language": "en",
+          "source": "Q207540"
+        },
+        {
+          "name": "al-Ludd",
+          "language": "en",
+          "source": "Q207540"
+        }
+      ],
+      "coordinates": {
+        "latitude": 31.95257,
+        "longitude": 34.89167,
+        "source": "geonames-294421",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the modern city; this record does not encode a separate historical locality or historic municipal boundary. Corroboration: https://www.wikidata.org/w/index.php?title=Q207540&oldid=2575316298"
+      }
+    },
+    {
+      "nameAr": "مخيم الدهيشة",
+      "nameEn": "Dheisheh",
+      "governorate": "Bethlehem",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CAMP",
+      "key": "Q2081307",
+      "geographicRegion": "WEST_BANK",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 31.694019,
+        "longitude": 35.184156,
+        "source": "Q2081307",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point falls inside the named PCBS 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2713452275%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q2081307",
+      "classificationSource": "Q2081307",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2081307",
+          "source": "Q2081307"
+        }
+      ]
+    },
+    {
+      "key": "Q212938",
+      "nameAr": "القدس الشرقية",
+      "nameEn": "East Jerusalem",
+      "governorate": "Jerusalem",
+      "geographicRegion": "WEST_BANK",
+      "localityType": "OTHER",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q212938",
+      "classificationSource": "ocha-east-jerusalem",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q212938",
+          "source": "Q212938"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "Eastern Jerusalem",
+          "language": "en",
+          "source": "Q212938"
+        }
+      ],
+      "locationDescription": "يغطي هذا السجل القدس الشرقية في الضفة الغربية وفق نطاق مكتب الأمم المتحدة لتنسيق الشؤون الإنسانية. لا يمثل كامل مدينة القدس أو محافظة القدس.",
+      "coordinates": {
+        "latitude": 31.78336,
+        "longitude": 35.23388,
+        "source": "geonames-7303419",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for East Jerusalem only; not a municipal centroid or an administrative boundary. Corroboration: https://www.ochaopt.org/content/east-jerusalem"
+      }
+    },
+    {
+      "nameAr": "نابلس",
+      "nameEn": "Nablus",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CITY",
+      "key": "Q214178",
+      "geographicRegion": null,
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.22111,
+        "longitude": 35.25444,
+        "source": "geonames-282615",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Named populated-place reference point inside the corresponding 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2711150920%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q214178",
+      "classificationSource": "Q214178",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q214178",
+          "source": "Q214178"
+        }
+      ]
+    },
+    {
+      "key": "Q221447",
+      "nameAr": "الرملة",
+      "nameEn": "Ramla",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q221447",
+      "classificationSource": "cbs-municipalities",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q221447",
+          "source": "Q221447"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "Ramle",
+          "language": "en",
+          "source": "Q221447"
+        },
+        {
+          "name": "Ramlah",
+          "language": "en",
+          "source": "Q221447"
+        }
+      ],
+      "coordinates": {
+        "latitude": 31.92624,
+        "longitude": 34.8635,
+        "source": "geonames-293768",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the modern city; this record does not encode a separate historical locality or historic municipal boundary. Corroboration: https://www.wikidata.org/w/index.php?title=Q221447&oldid=2571625876"
+      }
+    },
+    {
+      "nameAr": "مخيم عقبة جبر",
+      "nameEn": "Aqabat Jaber",
+      "governorate": "Jericho",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CAMP",
+      "key": "Q2378485",
+      "geographicRegion": "WEST_BANK",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 31.838056,
+        "longitude": 35.441722,
+        "source": "Q2378485",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point falls inside the named PCBS 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2712351975%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q2378485",
+      "classificationSource": "Q2378485",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2378485",
+          "source": "Q2378485"
+        }
+      ]
+    },
+    {
+      "nameAr": "نحف",
+      "nameEn": "Nahef",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q2390257",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.93312,
+        "longitude": 35.31751,
+        "source": "geonames-294114",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q2390257&oldid=2554977186"
+      },
+      "identitySource": "Q2390257",
+      "classificationSource": "Q2390257",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2390257",
+          "source": "Q2390257"
+        }
+      ]
+    },
+    {
+      "nameAr": "عَرّابة",
+      "nameEn": "Arraba",
+      "governorate": "Jenin",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q2463999",
+      "geographicRegion": "WEST_BANK",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.404444,
+        "longitude": 35.203333,
+        "source": "Q2463999",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point falls inside the named PCBS 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2711010370%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q2463999",
+      "classificationSource": "Q2463999",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2463999",
+          "source": "Q2463999"
+        }
+      ]
+    },
+    {
+      "nameAr": "عرابة البطوف",
+      "nameEn": "Arraba",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CITY",
+      "key": "Q2568887",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.85055,
+        "longitude": 35.33761,
+        "source": "geonames-295636",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality; matched against the historical atlas index for geographic consistency. Corroboration: https://www.wikidata.org/w/index.php?title=Q2568887&oldid=2575372111"
+      },
+      "identitySource": "Q2568887",
+      "classificationSource": "Q2568887",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2568887",
+          "source": "Q2568887"
+        }
+      ]
+    },
+    {
+      "nameAr": "لفتا",
+      "nameEn": "Lifta",
+      "governorate": null,
+      "historicalDistrict": "Jerusalem",
+      "historicalStatus": "DEPOPULATED",
+      "localityType": "VILLAGE",
+      "key": "Q2599091",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 31.79743,
+        "longitude": 35.196205,
+        "source": "pom-lifta",
+        "verified": true,
+        "kind": "HISTORICAL",
+        "note": "Mapped historical village reference point; modern municipalities and current boundaries are excluded. Corroboration: https://www.wikidata.org/w/index.php?title=Q2599091&oldid=2549826567"
+      },
+      "identitySource": "Q2599091",
+      "classificationSource": "Q2599091",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2599091",
+          "source": "Q2599091"
+        }
+      ]
+    },
+    {
+      "nameAr": "كفرياسيف",
+      "nameEn": "Kafr Yasif",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q2632879",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.95451,
+        "longitude": 35.1623,
+        "source": "geonames-294600",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q2632879&oldid=2571363885"
+      },
+      "identitySource": "Q2632879",
+      "classificationSource": "Q2632879",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2632879",
+          "source": "Q2632879"
+        }
+      ]
+    },
+    {
+      "nameAr": "كفر كنا",
+      "nameEn": "Kafr Kanna",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q2633158",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.7466,
+        "longitude": 35.34242,
+        "source": "geonames-294610",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q2633158&oldid=2550066592"
+      },
+      "identitySource": "Q2633158",
+      "classificationSource": "Q2633158",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2633158",
+          "source": "Q2633158"
+        }
+      ]
+    },
+    {
+      "nameAr": "شعب",
+      "nameEn": "Sha'ab",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q2655669",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.89014,
+        "longitude": 35.23885,
+        "source": "geonames-293595",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality; matched against the historical atlas index for geographic consistency. Corroboration: https://www.wikidata.org/w/index.php?title=Q2655669&oldid=2545501935"
+      },
+      "identitySource": "Q2655669",
+      "classificationSource": "Q2655669",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2655669",
+          "source": "Q2655669"
+        }
+      ]
+    },
+    {
+      "nameAr": "الرينة",
+      "nameEn": "Reineh",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q2655682",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.7222,
+        "longitude": 35.3156,
+        "source": "geonames-295174",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q2655682&oldid=2569824186"
+      },
+      "identitySource": "Q2655682",
+      "classificationSource": "Q2655682",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2655682",
+          "source": "Q2655682"
+        }
+      ]
+    },
+    {
+      "nameAr": "بيتا",
+      "nameEn": "Beita",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q275915",
+      "geographicRegion": "WEST_BANK",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.143611,
+        "longitude": 35.2875,
+        "source": "Q275915",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point falls inside the named PCBS 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2711151215%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q275915",
+      "classificationSource": "Q275915",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q275915",
+          "source": "Q275915"
+        }
+      ]
+    },
+    {
+      "nameAr": "سحماتا",
+      "nameEn": "Suhmata",
+      "governorate": null,
+      "historicalDistrict": "Acre",
+      "historicalStatus": "DEPOPULATED",
+      "localityType": "VILLAGE",
+      "key": "Q2777621",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 33.006181,
+        "longitude": 35.3031,
+        "source": "pom-suhmata",
+        "verified": true,
+        "kind": "HISTORICAL",
+        "note": "Mapped historical village reference point; modern municipalities and current boundaries are excluded. Corroboration: https://www.wikidata.org/w/index.php?title=Q2777621&oldid=2569903046"
+      },
+      "identitySource": "Q2777621",
+      "classificationSource": "Q2777621",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2777621",
+          "source": "Q2777621"
+        }
+      ]
+    },
+    {
+      "nameAr": "مجد الكروم",
+      "nameEn": "Majd al-Krum",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q2777868",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.92094,
+        "longitude": 35.25438,
+        "source": "geonames-294373",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality; matched against the historical atlas index for geographic consistency. Corroboration: https://www.wikidata.org/w/index.php?title=Q2777868&oldid=2570038740"
+      },
+      "identitySource": "Q2777868",
+      "classificationSource": "Q2777868",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2777868",
+          "source": "Q2777868"
+        }
+      ]
+    },
+    {
+      "nameAr": "عابود",
+      "nameEn": "Aboud",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "VILLAGE",
+      "key": "Q2821768",
+      "geographicRegion": null,
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.01637,
+        "longitude": 35.06833,
+        "source": "geonames-285285",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Named populated-place reference point inside the corresponding 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2712301535%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q2821768",
+      "classificationSource": "Q2821768",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2821768",
+          "source": "Q2821768"
+        }
+      ]
+    },
+    {
+      "nameAr": "مخيم بلاطة",
+      "nameEn": "Balata",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CAMP",
+      "key": "Q2880573",
+      "geographicRegion": "WEST_BANK",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.20653,
+        "longitude": 35.286482,
+        "source": "Q2880573",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point falls inside the named PCBS 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2711150960%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q2880573",
+      "classificationSource": "Q2880573",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2880573",
+          "source": "Q2880573"
+        }
+      ]
+    },
+    {
+      "nameAr": "البعنة",
+      "nameEn": "Bi'ina",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q2890909",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.93046,
+        "longitude": 35.27134,
+        "source": "geonames-295411",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality; matched against the historical atlas index for geographic consistency. Corroboration: https://www.wikidata.org/w/index.php?title=Q2890909&oldid=2530477331"
+      },
+      "identitySource": "Q2890909",
+      "classificationSource": "Q2890909",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2890909",
+          "source": "Q2890909"
+        }
+      ]
+    },
+    {
+      "nameAr": "بيت أمر",
+      "nameEn": "Beit Ummar",
+      "governorate": "Hebron",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q2893117",
+      "geographicRegion": "WEST_BANK",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 31.62329,
+        "longitude": 35.10446,
+        "source": "geonames-284329",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Named populated-place reference point inside the corresponding 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2713502540%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q2893117",
+      "classificationSource": "Q2893117",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2893117",
+          "source": "Q2893117"
+        }
+      ]
+    },
+    {
+      "nameAr": "بورين",
+      "nameEn": "Burin",
+      "governorate": "Nablus",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": null,
+      "key": "Q2896916",
+      "geographicRegion": null,
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.18452,
+        "longitude": 35.25015,
+        "source": "geonames-284214",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Named populated-place reference point inside the corresponding 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2711151080%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q2896916",
+      "classificationSource": "Q2896916",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2896916",
+          "source": "Q2896916"
+        }
+      ]
+    },
+    {
+      "nameAr": "بيتين",
+      "nameEn": "Beitin",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": null,
+      "key": "Q2898916",
+      "geographicRegion": null,
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 31.92674,
+        "longitude": 35.24098,
+        "source": "geonames-284328",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Named populated-place reference point inside the corresponding 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2712301765%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q2898916",
+      "classificationSource": "Q2898916",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2898916",
+          "source": "Q2898916"
+        }
+      ]
+    },
+    {
+      "nameAr": "كفر مندا",
+      "nameEn": "Kafr Manda",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q2915534",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.81095,
+        "longitude": 35.26071,
+        "source": "geonames-294608",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q2915534&oldid=2568747922"
+      },
+      "identitySource": "Q2915534",
+      "classificationSource": "Q2915534",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2915534",
+          "source": "Q2915534"
+        }
+      ]
+    },
+    {
+      "nameAr": "جَلجولية",
+      "nameEn": "Jaljulia",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q2915655",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.15218,
+        "longitude": 34.95526,
+        "source": "geonames-294634",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q2915655&oldid=2570113729"
+      },
+      "identitySource": "Q2915655",
+      "classificationSource": "Q2915655",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2915655",
+          "source": "Q2915655"
+        }
+      ]
+    },
+    {
+      "nameAr": "الرامَة، عكا",
+      "nameEn": "Rameh",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q2915661",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.93859,
+        "longitude": 35.36643,
+        "source": "geonames-293793",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q2915661&oldid=2570113741"
+      },
+      "identitySource": "Q2915661",
+      "classificationSource": "Q2915661",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2915661",
+          "source": "Q2915661"
+        }
+      ]
+    },
+    {
+      "nameAr": "المشهد",
+      "nameEn": "Mashhad",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q2915771",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.73929,
+        "longitude": 35.32311,
+        "source": "geonames-294321",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality; matched against the historical atlas index for geographic consistency. Corroboration: https://www.wikidata.org/w/index.php?title=Q2915771&oldid=2550891985"
+      },
+      "identitySource": "Q2915771",
+      "classificationSource": "Q2915771",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2915771",
+          "source": "Q2915771"
+        }
+      ]
+    },
+    {
+      "nameAr": "باقة الغربية",
+      "nameEn": "Baqa al-Gharbiyye",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CITY",
+      "key": "Q2916599",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.42061,
+        "longitude": 35.04266,
+        "source": "geonames-295571",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q2916599&oldid=2568111007"
+      },
+      "identitySource": "Q2916599",
+      "classificationSource": "Q2916599",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2916599",
+          "source": "Q2916599"
+        }
+      ]
+    },
+    {
+      "nameAr": "عزون",
+      "nameEn": "Azzoun",
+      "governorate": "Qalqilya",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q2918963",
+      "geographicRegion": "WEST_BANK",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.17648,
+        "longitude": 35.05956,
+        "source": "geonames-7870488",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Named populated-place reference point inside the corresponding 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2711201100%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q2918963",
+      "classificationSource": "Q2918963",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2918963",
+          "source": "Q2918963"
+        }
+      ]
+    },
+    {
+      "nameAr": "مخيم الجلزون",
+      "nameEn": "Al Jalazun Camp",
+      "governorate": "Ramallah and Al-Bireh",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CAMP",
+      "key": "Q2919628",
+      "geographicRegion": "WEST_BANK",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 31.951986,
+        "longitude": 35.21155,
+        "source": "Q2919628",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point falls inside the named PCBS 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2712301700%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q2919628",
+      "classificationSource": "Q2919628",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q2919628",
+          "source": "Q2919628"
+        }
+      ]
+    },
+    {
+      "nameAr": "عيلبون",
+      "nameEn": "Eilabun",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q377111",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.83675,
+        "longitude": 35.40083,
+        "source": "geonames-295291",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q377111&oldid=2568738603"
+      },
+      "identitySource": "Q377111",
+      "classificationSource": "Q377111",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q377111",
+          "source": "Q377111"
+        }
+      ]
+    },
+    {
+      "key": "Q4119467",
+      "nameAr": "حارس",
+      "nameEn": "Haris",
+      "governorate": "Salfit",
+      "geographicRegion": "WEST_BANK",
+      "localityType": "VILLAGE",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "locationDescription": "قرية في محافظة سلفيت بالضفة الغربية، تقع إلى الشمال الغربي من مدينة سلفيت. تجاور دير استيا شمالاً وكفل حارس شرقاً وقراوة بني حسان غرباً. يوثّق مركز أبحاث الأراضي وجود أراضٍ مزروعة بالزيتون جنوب القرية.",
+      "population": [
+        {
+          "count": 4137,
+          "year": 2017,
+          "type": "CENSUS",
+          "source": "pcbs-census-2017",
+          "notes": "الجدول 29؛ رمز التجمع 251310 وفق دليل 2017."
+        }
+      ],
+      "history": [
+        {
+          "year": 2024,
+          "title": "توثيق تجريف أرض مزروعة بالزيتون",
+          "description": "وثّق مركز أبحاث الأراضي تجريف أرض مزروعة بالزيتون في منطقة الطيارات جنوب حارس في تشرين الثاني 2024.",
+          "source": "lrc-haris-olives"
+        }
+      ],
+      "identitySource": "Q4119467",
+      "classificationSource": "wafa-haris-council",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q4119467",
+          "source": "Q4119467"
+        },
+        {
+          "provider": "PCBS",
+          "value": "251310",
+          "source": "pcbs-locality-class-2017"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "Ḩāris",
+          "language": "en",
+          "source": "geonames-283735"
+        }
+      ],
+      "coordinates": {
+        "latitude": 32.11424,
+        "longitude": 35.14192,
+        "source": "geonames-283735",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Village reference point inside the matching PCBS 2017 census locality. The geometry is queried separately at runtime. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2711251310%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      }
+    },
+    {
+      "nameAr": "حيفا",
+      "nameEn": "Haifa",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CITY",
+      "key": "Q41621",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.81303,
+        "longitude": 34.99928,
+        "source": "geonames-294801",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q41621&oldid=2573320287"
+      },
+      "identitySource": "Q41621",
+      "classificationSource": "Q41621",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q41621",
+          "source": "Q41621"
+        }
+      ]
+    },
+    {
+      "key": "Q41843",
+      "nameAr": "بئر السبع",
+      "nameEn": "Beersheba",
+      "governorate": null,
+      "geographicRegion": "PALESTINE_1948",
+      "localityType": "CITY",
+      "historicalStatus": "CURRENT",
+      "verifiedOn": "2026-11-28",
+      "identitySource": "Q41843",
+      "classificationSource": "cbs-municipalities",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q41843",
+          "source": "Q41843"
+        }
+      ],
+      "aliases": [
+        {
+          "name": "Be'er Sheva",
+          "language": "en",
+          "source": "Q41843"
+        },
+        {
+          "name": "Bir al-Sabi",
+          "language": "en",
+          "source": "Q41843"
+        }
+      ],
+      "coordinates": {
+        "latitude": 31.25181,
+        "longitude": 34.7913,
+        "source": "geonames-295530",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the modern city; this record does not encode a separate historical locality or historic municipal boundary. Corroboration: https://www.wikidata.org/w/index.php?title=Q41843&oldid=2567720813"
+      }
+    },
+    {
+      "nameAr": "الناصرة",
+      "nameEn": "Nazareth",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CITY",
+      "key": "Q430776",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.70087,
+        "longitude": 35.29719,
+        "source": "geonames-294098",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q430776&oldid=2573590215"
+      },
+      "identitySource": "Q430776",
+      "classificationSource": "Q430776",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q430776",
+          "source": "Q430776"
+        }
+      ]
+    },
+    {
+      "nameAr": "مخيم عايدة",
+      "nameEn": "Aida",
+      "governorate": "Bethlehem",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CAMP",
+      "key": "Q4696624",
+      "geographicRegion": "WEST_BANK",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 31.719539,
+        "longitude": 35.198975,
+        "source": "Q4696624",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point falls inside the named PCBS 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2713452185%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q4696624",
+      "classificationSource": "Q4696624",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q4696624",
+          "source": "Q4696624"
+        }
+      ]
+    },
+    {
+      "nameAr": "الفخاري",
+      "nameEn": "Al-Fukhari",
+      "governorate": "Khan Yunis",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q4702406",
+      "geographicRegion": "GAZA_STRIP",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 31.29278,
+        "longitude": 34.33061,
+        "source": "geonames-281160",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Named populated-place reference point inside the corresponding 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2724703485%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q4702406",
+      "classificationSource": "Q4702406",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q4702406",
+          "source": "Q4702406"
+        }
+      ]
+    },
+    {
+      "nameAr": "العبيدية",
+      "nameEn": "al-Ubeidiya",
+      "governorate": "Bethlehem",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q4703304",
+      "geographicRegion": "WEST_BANK",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 31.72328,
+        "longitude": 35.29057,
+        "source": "geonames-7870396",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Named populated-place reference point inside the corresponding 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2713452180%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q4703304",
+      "classificationSource": "Q4703304",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q4703304",
+          "source": "Q4703304"
+        }
+      ]
+    },
+    {
+      "nameAr": "بيت جبرين",
+      "nameEn": "Bayt Jibrin",
+      "governorate": null,
+      "historicalDistrict": "Hebron",
+      "historicalStatus": "DEPOPULATED",
+      "localityType": "VILLAGE",
+      "key": "Q556637",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 31.606553,
+        "longitude": 34.896451,
+        "source": "pom-bayt-jibrin",
+        "verified": true,
+        "kind": "HISTORICAL",
+        "note": "Mapped historical village reference point; modern municipalities and current boundaries are excluded. Corroboration: https://www.wikidata.org/w/index.php?title=Q556637&oldid=2521267652"
+      },
+      "identitySource": "Q556637",
+      "classificationSource": "Q556637",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q556637",
+          "source": "Q556637"
+        }
+      ]
+    },
+    {
+      "nameAr": "دير البلح",
+      "nameEn": "Deir al-Balah",
+      "governorate": "Deir al-Balah",
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CITY",
+      "key": "Q557383",
+      "geographicRegion": "GAZA_STRIP",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 31.41834,
+        "longitude": 34.34933,
+        "source": "geonames-281141",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Named populated-place reference point inside the corresponding 2017 census locality. Corroboration: https://services8.arcgis.com/x3OYmfTujNHGdoex/ArcGIS/rest/services/Dissmenation_layer/FeatureServer/0/query?where=LOCCODE%3D%2724653240%27&outFields=NAMEAR%2CNAMEEN%2CLOCCODE&returnGeometry=true&outSR=4326&f=geojson"
+      },
+      "identitySource": "Q557383",
+      "classificationSource": "Q557383",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q557383",
+          "source": "Q557383"
+        }
+      ]
+    },
+    {
+      "nameAr": "دير حنا",
+      "nameEn": "Deir Hanna",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q612483",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.86196,
+        "longitude": 35.36365,
+        "source": "geonames-295339",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q612483&oldid=2549093055"
+      },
+      "identitySource": "Q612483",
+      "classificationSource": "Q612483",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q612483",
+          "source": "Q612483"
+        }
+      ]
+    },
+    {
+      "nameAr": "إسدود",
+      "nameEn": "Isdud",
+      "governorate": null,
+      "historicalDistrict": "Gaza",
+      "historicalStatus": "DEPOPULATED",
+      "localityType": "VILLAGE",
+      "key": "Q7183947",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 31.755311,
+        "longitude": 34.660207,
+        "source": "pom-isdud",
+        "verified": true,
+        "kind": "HISTORICAL",
+        "note": "Mapped historical village reference point; modern municipalities and current boundaries are excluded. Corroboration: https://www.wikidata.org/w/index.php?title=Q7183947&oldid=2478709606"
+      },
+      "identitySource": "Q7183947",
+      "classificationSource": "Q7183947",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q7183947",
+          "source": "Q7183947"
+        }
+      ]
+    },
+    {
+      "nameAr": "عين ماهل",
+      "nameEn": "Ein Mahil",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "TOWN",
+      "key": "Q730195",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.72325,
+        "longitude": 35.35298,
+        "source": "geonames-295285",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality. No historical or municipal extent is inferred. Corroboration: https://www.wikidata.org/w/index.php?title=Q730195&oldid=2569294657"
+      },
+      "identitySource": "Q730195",
+      "classificationSource": "Q730195",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q730195",
+          "source": "Q730195"
+        }
+      ]
+    },
+    {
+      "nameAr": "شفا عمرو",
+      "nameEn": "Shefa-Amr",
+      "governorate": null,
+      "historicalDistrict": null,
+      "historicalStatus": "CURRENT",
+      "localityType": "CITY",
+      "key": "Q990657",
+      "geographicRegion": "PALESTINE_1948",
+      "verifiedOn": "2026-11-28",
+      "coordinates": {
+        "latitude": 32.80583,
+        "longitude": 35.16895,
+        "source": "geonames-293539",
+        "verified": true,
+        "kind": "CURRENT",
+        "note": "Reference point for the named present-day locality; matched against the historical atlas index for geographic consistency. Corroboration: https://www.wikidata.org/w/index.php?title=Q990657&oldid=2569238282"
+      },
+      "identitySource": "Q990657",
+      "classificationSource": "Q990657",
+      "externalIds": [
+        {
+          "provider": "WIKIDATA",
+          "value": "Q990657",
+          "source": "Q990657"
+        }
+      ]
+    }
+  ]
+}

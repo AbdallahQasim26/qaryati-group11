@@ -18,5 +18,6 @@ public record ImportDataset(int schemaVersion, String title, List<SourceInput> s
             String historicalDistrict, String localityType, String historicalStatus,
             String verifiedOn, String identitySource, String classificationSource,
             List<ExternalId> externalIds, List<Alias> aliases, Coordinates coordinates,
-            List<Population> population, List<History> history, String geographicRegion) { }
+            List<Population> population, List<History> history, String geographicRegion,
+            String locationDescription) { }
 }

@@ -1,5 +1,34 @@
 # تقارير دمج بيانات التجمعات الفلسطينية
 
+## الدفعة الأولية لمراجعة المسؤول
+
+اعتمد **عبدالله قاسم، مسؤول المشروع ومراجع البيانات المخوّل،** الدفعة في **2026-11-28**. شمل قراره الصريح الهويات الـ111 وتصحيح تصنيف لفتا والنقاط الـ52 المرفقة، بعد تحديد بصمة حزمة المراجعة. بقيت الحالات غير المحسومة خارج الإصدار. بصمة ملف الإصدار المعتمد `5d5467f2d486319914ea0092d1385041c5f050d6d0996b0af1198cd6042b5c72`. [الدفعة المعتمدة](../data/localities/initial-seed-approved.json)
+
+أعيد أخذ نسخة PostgreSQL احتياطية خاصة، وتحقّق فهرسها عبر `pg_restore --list`. طبّق تشغيل Spring Boot ترحيل V21 على `localhost:5432/qaryati_test_db` مع تعطيل تهيئة حساب المسؤول. نفّذ المستورد المعاينة النهائية دون كتابة، ثم أضاف 111 هوية وحدّث سجل لفتا بالمعرّف 37. تخطّت إعادة التطبيق جميع الصفوف الـ112 دون إضافات أو تعديلات. تطابقت بصمات الصفوف وأعدادها في 16 جدولًا محميًا، بما فيها الحسابات وتجزئات كلمات المرور والجلسات والمساهمات والمراجعات. المفضلة مخزّنة في المتصفح، وجرى فحصها في سياق متصفح مستقل.
+
+أُعيد تشغيل الموقع على `http://localhost:8081/`. ظهر العدد **149** في الإحصاءات والدليل وواجهة الخريطة، مقابل **38** قبل الاستيراد. راقب الفحص الكاش مفعّلًا بعد تسخين الاستعلامات وظهرت النتائج الجديدة بعد نحو **1.9 ثانية** من عودة أداة الاستيراد. ثبّت الفحص الحي عمل البحث بالعربية والإنجليزية ومرشحات المنطقة والمحافظة والقضاء التاريخي، وصفحات غزة وحيفا ولفتا، والمفضلة والمقارنة. عُرض 24 موقعًا مسندًا في غزة و32 في الضفة و29 في أراضي 1948. أظهرت طبقة الأسماء العربية 49 تسمية عربية في مساحة العرض المختبرة.
+
+| المنطقة | التجمعات | المواقع المسندة |
+| --- | ---: | ---: |
+| الضفة الغربية | 51 | 32 |
+| قطاع غزة | 31 | 24 |
+| أراضي 1948 | 67 | 29 |
+| الإجمالي | **149** | **85** |
+
+يتوزع النوع في الدفعة الأولى إلى 42 مدينة و40 بلدة و43 قرية و15 مخيمًا ونوع آخر واحد و8 بلا نوع، ويبلغ عدد التجمعات المصنفة مهجّرة 33. بلغت بصمة لقطة V3 السابقة `0d3431bfec212aaffd21952d3c6bd9d4e2509bc02856fb705b17993e7c07036c`. تحلّ محلها لقطة إصدار المدن وحارس المبيّنة أدناه.
+
+نجح استيراد ملف V3 المصدّر فعليًا في قاعدة معزولة بعد الترحيلات. في قاعدة معزولة ثانية تضم الدفعة القديمة، أوقفت المعاينة الاستيراد المباشر بسبب تصنيف لفتا دون سجل مزامنة مشترك. بعد تطبيق V1 المعتمدة، نجح V3 في القاعدة الثانية أيضًا. تخطّت إعادة استيراد V3 جميع صفوف النقل الـ1,906 دون تغيير في الحالتين.
+
+تعرض [دفعة المراجعة](../data/localities/initial-seed-2026-11-28.review.json) 111 هوية جديدة وتصحيحًا لسجل لفتا القائم. تقدّم 31 هوية في غزة، و65 هوية إضافية في أراضي 1948، و15 في الضفة الغربية. تشمل الدفعة 52 نقطة مرشّحة. يشمل التوسّع في الضفة سبعة مخيمات، وتبقى بعض المواقع بلا إحداثيات عند غياب مطابقة مستقلة كافية.
+
+تأكدت المعاينة الفعلية للقراءة فقط من أن قاعدة التطوير `qaryati_test_db` على loopback تضم 38 هوية، وأن V21 هو الترحيل الوحيد المعلّق. نتج عن المعاينة 111 إضافة محتملة، ومطابقة لفتا، وصفر أخطاء أو تعارضات. خُصص الاسم البديل للطيبة في المثلث بعد ظهور التباس مع الطيبة في رام الله على مخطط V20. حُفظت نسخة PostgreSQL احتياطية خارج المستودع، في مجلد خاص بحساب Windows، وتحقق `pg_restore --list` من ملفها. هذا الفحص يتحقق من فهرس النسخة؛ لم تُستعد بيانات التطوير الخاصة في الاختبارات.
+
+بصمة حزمة المراجعة الحالية `6e92d8a9d40cdb454059d67c593545d4a9bb06d492d5c0538738d30c271c81a3`. ملف المراجعة يبقي تاريخ التحقق فارغًا والنقاط غير معتمدة. لا يصلح للتطبيق المباشر. تستخدم الإضافات من Wikidata البيانات المنظمة تحت CC0. استُخدمت جداول الإحصاء الفلسطيني والأونروا والمراجع البلدية وPalQuest وفهرس خرائط فلسطين المفتوحة للمطابقة والاستشهاد. روعي الفصل بين مدينة وبلدة ومخيم، وبين يافا نفسها والبلدية الموحّدة، وبين القضاء التاريخي والمنطقة الجغرافية الحديثة. بقيت المغراقة والبريج خارج هذه النسخة. بقيت قيسارية وعين حوض وعين كارم والمالحة خارج هذه الدفعة إلى أن تتضح حدود الهوية التاريخية مقابل الموقع أو التجمع الحديث.
+
+رفع التطبيق التجريبي على PostgreSQL معزول العدد من 38 إلى **149 سجلًا**. وصل التوزيع إلى 51 للضفة الغربية، و31 لقطاع غزة، و67 لأراضي 1948. شملت النتيجة 33 سجلًا مهجّرًا و85 موقعًا مسندًا في بيانات الاختبار، ببقاء الفرق واضحًا بين محاكاة الاعتماد والقرار الفعلي على بيانات التطوير. تخطّى الاستيراد المتكرر جميع الصفوف الـ112. اكتشف Playwright خطأً في SQL عند الجمع بين الاسم والمنطقة في الخريطة. أُصلح تركيب الاستعلام وأُضيف اختبار له في `VillageMapApiTests`. راجع [دليل الموافقة والاستيراد والمشاركة](DATA_IMPORT_GUIDE.md#initial-locality-release).
+
+نجحت الجولة السابقة للاستيراد في 334 اختبار Java و129 فحص Playwright و9 اختبارات Python. ظهرت 31 نتيجة لغزة في الدليل والخريطة الحية في اختبار المعاينة المعزول، قبل التحقق من التطبيق المحلي الفعلي.
+
 ## دفعات المراجعة الجغرافية
 
 استُخدم الجرد السابق وملفات الأدلة بدل إعادة تنفيذه. توجد الملفات القابلة للمعاينة في [مجلد المراجعة](../data/localities/review-2026-11-28/).
@@ -340,3 +369,19 @@ src/test/java/com/group11/qaryati/StatisticsContractTests.java
 src/test/java/com/group11/qaryati/VillageMapApiTests.java
 src/test/java/com/group11/qaryati/locality/LocalityParsingTests.java
 ```
+## Major cities and Haris, 2026-11-28
+
+The local PostgreSQL audit confirmed Flyway V21, 149 localities and 85 verified locations. The audit covered 40 priority city names and Haris. Thirty-four identities were already searchable in Arabic and English with accessible profiles. Fifteen existing priority cities lacked a verified point. The public map returned 149 results with a limit of 1,000 and no truncation. Map pins are generated from the returned verified coordinates; its list can still include a locality without a pin.
+
+The authorized reviewer, Abdullah Qasim (project lead and data reviewer), approved all seven new identities and all 63 points on 2026-11-28. Review SHA-256: `e69d13dcfafd2fef2090091284169e29d0837f32e29d0f391dd3955d226feba2`. Released V1 SHA-256: `13615edab4f411ef50f0ff63ba288c6eaa829bf6d89e62e9aef79465bbcc6780`. The local candidate and release previews each identified seven creations, 56 existing localities eligible for a point addition, zero ambiguous matches and zero validation errors.
+
+- New identities: Haris, East Jerusalem, Lod, Ramla, Beersheba, Safed, and Tiberias. East Jerusalem uses the eastern-sector scope. The existing Jaffa entry represents Jaffa itself, not the full Tel Aviv–Yafo municipality.
+- Points for existing priority cities: Nablus, Rafah, Deir al-Balah, Haifa, Jaffa, Acre, Nazareth, Umm al-Fahm, Sakhnin, Shefa-Amr, Rahat, Taibe, Tira, Kafr Qasim, and Baqa al-Gharbiyye. Nablus and Rafah use separately named GeoNames points tested against the matching PCBS census geometry.
+- Eight existing locality points remain withheld: I'billin, the town of Al-Maghazi, the town of An-Nuseirat, Jatt, Nuseirat Camp, Askar Camp, Wadi as-Salqa, and Yafa an-Naseriyye. The town/camp identities require exact scope; Jatt has homonyms and a material distance discrepancy; the remaining points need stronger matching evidence or fall outside the named census geometry. Jabalia retains its existing unclassified type.
+- Haris uses source-backed geography, a 2017 census observation (4,137), the 2024 Land Research Center event, and a credited photograph. A present-day population figure, conflicting area figures, and unsourced services or ancient history remain absent. The PCBS geometry is loaded when available from its original service; a pin still works when the service is unavailable.
+
+The approved V1 release applied in one transaction to `localhost:5432/qaryati_test_db` after a verified private PostgreSQL backup and an isolated apply/reapply rehearsal. The database moved to 156 localities (53 West Bank, 31 Gaza, 72 in the 1948 region), with 148 verified points and 33 depopulated localities. Numeric IDs and canonical names remained stable for all 149 previous localities. Row counts and fingerprints matched across the 16 protected tables. The live application delivered updated counts without a restart and returned the intended profile for all 41 audited names in Arabic and English. Haris appeared on desktop and mobile with the actual PCBS polygon, photograph and source links. The public map represented all 148 points in its pins and clusters.
+
+The exact [V3 snapshot](../data/shared/public.json) has SHA-256 `e89d9d18c850393761f34c3b7b702953811bb25dd7fa802813fe5447e3e01f23`. The same bytes passed offline validation and isolated tests for a fresh schema, an existing recipient of the previous V3 release, and a starter schema upgraded with both approved V1 files. Reimport reported all 2,238 portable rows unchanged in each case. See the [team commands](DATA_IMPORT_GUIDE.md#current-approved-v3-snapshot-for-the-team).
+
+Verification completed with 334 Java tests, 9 Python tests, and 130 Playwright checks passing. The local V1 repeat preview reported 63 skips and zero additions, updates, conflicts or validation errors. The live map showed 52 West Bank points, 27 Gaza points and 69 points in the 1948 region. The Arabic layer rendered Arabic labels and the live Haris boundary remained visible above the mobile details sheet.
