@@ -63,7 +63,7 @@ async function api(path, method = 'GET', body = null) {
     try {
         response = await fetch(path, {method, headers, cache:'no-store', body:body === null ? undefined : JSON.stringify(body)});
     } catch {
-        throw Error('تعذر الاتصال بالخادم. تحقق من اتصالك ثم حاول مرة أخرى.');
+        throw Error('تعذر الاتصال بالخادم. حاول مجددًا.');
     }
     const data = response.status === 204 ? {} : await response.json().catch(() => ({}));
     if (requestUser && requestUser !== current?.id) throw Error('تغيرت الجلسة. أعد تنفيذ الإجراء بعد تسجيل الدخول.');
@@ -74,16 +74,16 @@ async function api(path, method = 'GET', body = null) {
         const field = /^draft\.(\w+):/.exec(data.message ?? '')?.[1];
         if (fields[field]) throw Error(`تحقق من قيمة الحقل: ${fields[field]}.`);
         const errors = {'Rejection requires a reason':'يجب كتابة سبب الرفض.','Request already reviewed':'تمت مراجعة هذا الطلب سابقًا.',
-            'Village no longer exists':'لم تعد هذا التجمع موجودة.','Village not found':'التجمع غير موجودة.','Request not found':'الطلب غير موجود.',
-            'Village changed after the request was submitted':'تغيرت بيانات التجمع بعد إرسال الطلب. ارفض الطلب مع توضيح السبب واطلب اقتراحًا محدثًا.',
-            'Village changed before the proposal was submitted':'تغيرت بيانات التجمع أثناء التحرير. حمّل البيانات الحالية ثم أعد التعديل.',
+            'Village no longer exists':'هذا التجمع لم يعد متاحًا.','Village not found':'لم يُعثر على التجمع.','Request not found':'الطلب غير موجود.',
+            'Village changed after the request was submitted':'تغيّر السجل. ارفض الطلب مع ذكر السبب واطلب نسخة محدّثة.',
+            'Village changed before the proposal was submitted':'تغيّر السجل أثناء التعديل. أعد تحميله وحاول مجددًا.',
             'Cannot remove your own admin role':'لا يمكنك إزالة صلاحية المسؤول عن حسابك.',
             'An identical contribution is already pending':'هناك مساهمة مطابقة قيد المراجعة بالفعل.',
             'Proposal does not change the village':'لم تغيّر المساهمة أيًّا من البيانات المنشورة.',
             'Correction does not change the published fact':'لم يتغير السجل المنشور.',
-            'An identical village is already published; use its villageId':'التجمع منشور بالفعل. ابحث عنه واقترح تعديلًا على ملفه.'};
+            'An identical village is already published; use its villageId':'التجمع موجود بالفعل. افتح ملفه لاقتراح تعديل.'};
 
-        throw Error(errors[data.message] || (response.status === 400 ? 'تحقق من الحقول المطلوبة وحدود القيم المدخلة.' : response.status === 404 ? 'السجل غير موجود.' : response.status === 409 ? 'تعارض الاقتراح مع البيانات المنشورة أو مع طلب سابق. راجع المعلومة قبل إعادة الإرسال.' : 'تعذر تنفيذ الطلب. حاول مجددًا.'));
+        throw Error(errors[data.message] || (response.status === 400 ? 'تحقق من الحقول المطلوبة وحدود القيم المدخلة.' : response.status === 404 ? 'السجل غير موجود.' : response.status === 409 ? 'يتعارض اقتراحك مع سجل أو طلب سابق. راجعه قبل الإرسال.' : 'تعذر تنفيذ الطلب. حاول مجددًا.'));
     }
     return data;
 }
@@ -96,7 +96,7 @@ function revealRequestedSection(key) {
     const notice = $('accessNotice');
     const needs = {'edit-request':{login:'سجل الدخول لإرسال مساهمة موثقة للمراجعة.',denied:'سجل الدخول لإرسال مساهمة موثقة.'},
         'my-requests':{login:'سجل الدخول لمتابعة طلباتك وقرارات المراجعة.'},
-        'review-queue':{login:'سجل الدخول بحساب مدقق أو مسؤول لمراجعة الطلبات.',denied:'مراجعة الطلبات متاحة للمدقق والمسؤول فقط.'},
+        'review-queue':{login:'سجل الدخول بحساب يسمح بالمراجعة.',denied:'مراجعة الطلبات متاحة للمراجعين والمسؤولين.'},
         permissions:{login:'سجل الدخول بحساب مسؤول لإدارة الصلاحيات.',denied:'إدارة الصلاحيات متاحة للمسؤول فقط.'}}[key];
     notice.hidden = !needs;
     if (needs) notice.textContent = Qaryati.auth.snapshot().user ? needs.denied : needs.login;
@@ -136,8 +136,8 @@ async function restoreSession() {
 async function showIdentityCandidates(name, container) {
     const result = await api('/api/v1/villages/identity-candidates?' + new URLSearchParams({name}));
     container.replaceChildren(node('p', result.candidates.length
-        ? 'تجمعات منشورة متشابهة. راجع المنطقة والمصدر قبل اعتماد تجمع جديد.'
-        : 'لم يظهر تطابق بالاسم. هذا لا يثبت أن التجمع جديد.'));
+        ? 'راجع التجمعات المتشابهة ومصادرها قبل الموافقة.'
+        : 'لا يوجد اسم مطابق. تحقّق من المصادر.'));
     for (const candidate of result.candidates) {
         const line = node('p');
         const link = QaryatiI18n.nameNode(node('a'), candidate);
@@ -201,15 +201,15 @@ async function displayDetail(id, container, reviewable) {
         }
     }
     if(request.changeType==='CREATE'){const candidates=node('div');container.append(candidates);await showIdentityCandidates(detail.proposed.nameAr,candidates);}
-    if(detail.publication)container.append(node('p',`نُشر السجل #${detail.publication.record_id} بتاريخ ${date(detail.publication.published_at)}. حُفظت نسخة قبل التغيير وبعده في سجل الطلب.`));
-    if (detail.conflict) { const warning = node('p', 'تغيرت البيانات المنشورة منذ إرسال الطلب. الموافقة ممنوعة؛ يمكنك رفضه مع بيان السبب.'); warning.className = 'notice'; container.append(warning); }
+    if(detail.publication)container.append(node('p',`نُشر السجل #${detail.publication.record_id} في ${date(detail.publication.published_at)}.`));
+    if (detail.conflict) { const warning = node('p', 'تغيّر السجل بعد إرسال الطلب. يمكنك رفضه فقط مع ذكر السبب.'); warning.className = 'notice'; container.append(warning); }
     if (!reviewable || request.status !== 'PENDING') return;
     if (request.editorId === current?.id) { container.append(node('p', 'لا يمكنك مراجعة طلبك الشخصي.')); return; }
-    const label = node('label', 'سبب قرار المراجعة (إلزامي للموافقة والرفض)'); const comment = node('textarea');
+    const label = node('label', 'سبب القرار (مطلوب)'); const comment = node('textarea');
     comment.id = 'review-comment-' + id; comment.maxLength = 2000; label.htmlFor = comment.id;
     container.append(label, comment);
     let reviewEvidence;
-    if(!detail.evidence){const evidence=node('fieldset');evidence.append(node('legend','دليل مطلوب قبل الموافقة على طلب قديم غير موثق'));container.append(evidence);reviewEvidence=evidenceFields(evidence,'review-'+id);}
+    if(!detail.evidence){const evidence=node('fieldset');evidence.append(node('legend','أضف مصدرًا قبل الموافقة'));container.append(evidence);reviewEvidence=evidenceFields(evidence,'review-'+id);}
     const actions = node('div'); actions.className = 'actions'; actions.style.marginTop = '10px';
     const buttons = [];
     const setDecisionButtons = disabled => { for (const [button, blocked] of buttons) button.disabled = disabled || blocked; };
@@ -225,7 +225,7 @@ async function displayDetail(id, container, reviewable) {
             try {
                 if (!comment.value.trim()) throw Error('اكتب سبب قرار المراجعة أولًا.');
                 const confirmed = await Qaryati.confirmAction(approving
-                    ? `ستُنشر بيانات الطلب #${id} (${request.proposedName || categories[request.category]}) للجميع مباشرة. هل تريد المتابعة؟`
+                    ? `هل تريد نشر الطلب #${id} (${request.proposedName || categories[request.category]})؟`
                     : `سيُرفض الطلب #${id} (${request.proposedName || categories[request.category]}) ولن يمكن التراجع عن القرار. هل تريد المتابعة؟`,
                     approving ? 'نعم، انشر' : 'نعم، ارفض', {danger:!approving});
                 if (!confirmed) return;
@@ -267,7 +267,7 @@ $('roleForm').addEventListener('submit', event => {
         const data = values(event.target);
         if (!await Qaryati.confirmAction(`ستتغير صلاحية المستخدم رقم ${Number(data.userId)} إلى ${roles[data.role]}، وستُلغى جلساته الحالية. هل تريد المتابعة؟`, 'نعم، غيّر الصلاحية')) { msg('لم تتغير الصلاحية.'); return; }
         const user = await api(`/api/v1/admin/users/${Number(data.userId)}/role`, 'PATCH', {role:data.role});
-        msg(`تم تغيير صلاحية ${user.displayName} إلى ${roles[user.role]} وحفظ العملية. على المستخدم تسجيل الدخول مجددًا.`, 'success');
+        msg(`أصبح دور ${user.displayName} هو ${roles[user.role]}. سيحتاج إلى تسجيل الدخول مجددًا.`, 'success');
         await loadUsers();
     });
 });

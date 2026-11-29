@@ -86,6 +86,35 @@ export async function i18nChecks({base, newPage, check, until, api, login, regis
                 }
             }
         });
+        await check('registration shows short password guidance and localizes length errors on demand', async () => {
+            await page.goto(base + '/review.html?mode=register#accountSection');
+            const form = page.locator('#registerForm');
+            const password = form.locator('#registerPassword');
+            const hint = form.locator('#registerPasswordHint');
+            const error = form.locator('#registerPasswordError');
+            await form.waitFor({state:'visible'});
+            assert.equal(await password.getAttribute('minlength'), '12');
+            assert.equal(await password.getAttribute('maxlength'), '72');
+            assert.equal(await hint.textContent(), '12 حرفًا على الأقل.');
+            assert.ok(await error.isHidden());
+            await form.locator('#registerName').fill('مستخدم اختبار');
+            await form.locator('#registerEmail').fill('password-guidance@example.test');
+            await password.fill('short');
+            await form.locator('#registerSubmit').click();
+            assert.equal(await error.textContent(), 'استخدم كلمة مرور من 12 حرفًا على الأقل.');
+            await switchTo('en');
+            assert.equal(await hint.textContent(), 'At least 12 characters.');
+            assert.equal(await error.textContent(), 'Use at least 12 characters.');
+            await password.fill('ب'.repeat(40));
+            assert.ok(await error.isHidden());
+            await form.locator('#registerSubmit').click();
+            assert.equal(await error.textContent(), 'That password is too long. Try a shorter one.');
+            await switchTo('ar');
+            assert.equal(await error.textContent(), 'كلمة المرور طويلة جدًا. جرّب كلمة أقصر.');
+            assert.equal(await password.getAttribute('aria-describedby'), 'registerPasswordHint registerPasswordError');
+            await password.fill('A long test password');
+            assert.ok(await error.isHidden());
+        });
         const [battir, burqin] = await Promise.all(['بتير', 'Burqin'].map(async name => {
             const result = await api('/api/v1/villages/search?name=' + encodeURIComponent(name));
             return result.villages[0];

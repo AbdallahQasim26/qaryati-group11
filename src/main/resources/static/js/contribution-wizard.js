@@ -159,7 +159,7 @@ window.QaryatiContributionWizard = ({api, onSubmitted}) => {
                 resultList.hidden = options.length === 0;
                 queryInput.setAttribute('aria-expanded', String(!resultList.hidden));
                 status.textContent = options.length === 0 ? 'لم نجد تجمعًا بهذا الاسم.' :
-                    result.totalElements > options.length ? 'توجد نتائج أخرى. أضف جزءًا من الاسم لتضييق البحث.' : '';
+                    result.totalElements > options.length ? 'أضف جزءًا من الاسم لتضييق البحث.' : '';
             } catch (error) {
                 if (version === searchVersion) status.textContent = error.message;
             }
@@ -266,7 +266,7 @@ window.QaryatiContributionWizard = ({api, onSubmitted}) => {
         select.replaceChildren(new Option('اختر معلومة منشورة…', ''), ...records.map(item => new Option(recordLabel(item), item.id)));
         select.value = record?.recordId || '';
         select.disabled = records.length === 0;
-        $('wizardRecordStatus').textContent = correction && !records.length ? 'لا توجد معلومات منشورة في هذه الفئة. يمكنك إضافة معلومة جديدة.' : '';
+        $('wizardRecordStatus').textContent = correction && !records.length ? 'لا توجد سجلات في هذه الفئة. يمكنك إضافة معلومة.' : '';
         $('checkIdentityBlock').hidden = mode !== 'CREATE';
         if (mode !== 'CREATE') $('identityCandidates').replaceChildren();
         renderFields();
@@ -474,7 +474,7 @@ window.QaryatiContributionWizard = ({api, onSubmitted}) => {
             const result = await api('/api/v1/villages/identity-candidates?' + new URLSearchParams({name}));
             if (currentSession !== sessionVersion || mode !== 'CREATE') return;
             const box = $('identityCandidates');
-            box.replaceChildren(element('p', result.candidates.length ? 'تحقق من هذه الملفات قبل اقتراح تجمع جديد.' : 'لم يظهر تجمع بالاسم نفسه. راجع المصادر قبل المتابعة.'));
+            box.replaceChildren(element('p', result.candidates.length ? 'تحقق من هذه الملفات قبل اقتراح تجمع جديد.' : 'لا يوجد اسم مطابق. راجع المصادر قبل المتابعة.'));
             for (const candidate of result.candidates) {
                 const link = QaryatiI18n.nameNode(element('a'), candidate);
                 link.href = '/village.html?id=' + candidate.id;
@@ -512,7 +512,7 @@ window.QaryatiContributionWizard = ({api, onSubmitted}) => {
         const effective = {...baseValues, ...proposed};
         if (category === 'HISTORY' && mode !== 'CREATE' && effective.eventYear > year) throw Error('سنة الحدث التاريخي لا يمكن أن تكون في المستقبل.');
         if (category === 'POPULATION' && mode !== 'CREATE' && effective.referenceYear > year &&
-            effective.observationType !== 'PROJECTION') throw Error('استخدم «إسقاط مستقبلي» للسجلات التي تتعلق بسنة مقبلة.');
+            effective.observationType !== 'PROJECTION') throw Error('اختر «إسقاط مستقبلي» للسنوات المقبلة.');
         const entries = Object.entries(proposed).filter(([key,value]) => mode === 'CORRECT'
             ? value !== comparable(baseValues[key], inputs.get(key).type) : value != null);
         if (mode === 'CORRECT' && !entries.length) throw Error('غيّر قيمة واحدة على الأقل قبل المتابعة.');

@@ -99,7 +99,7 @@ async function loadVillages({moveFocus = false} = {}) {
                 : QaryatiI18n.count('shared.locality_count', data.totalElements);
         });
         if (!data.totalElements) {
-            showState($('state'), 'empty', 'لا توجد تجمعات مطابقة لبحثك. جرّب اسمًا آخر أو امسح عوامل التصفية.');
+            showState($('state'), 'empty', 'لا توجد نتائج. جرّب اسمًا آخر أو غيّر الفلاتر.');
         }
         $('pages').hidden = data.totalPages < 2;
         $('pageInfo').textContent = `صفحة ${formatNumber(data.page + 1)} من ${formatNumber(Math.max(data.totalPages, 1))}`;
@@ -190,7 +190,7 @@ $('next').addEventListener('click', () => { page++; loadVillages({moveFocus: tru
             const option=element('option',governorateLabel(item.governorate)); option.value=item.governorate; $('historicalDistrict').append(option);
         }
     })
-        .catch(() => { $('filterMessage').textContent = 'تعذر تحميل خيارات المحافظات. يمكنك البحث بالاسم أو إعادة تحميل الصفحة.'; });
+        .catch(() => { $('filterMessage').textContent = 'تعذر تحميل المحافظات. لا يزال بإمكانك البحث بالاسم.'; });
     Qaryati.attachSuggestions($('name'));
     setView(savedView());
     Qaryati.renderRecent($('recent'));

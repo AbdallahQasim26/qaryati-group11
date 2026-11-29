@@ -324,7 +324,7 @@ async function loadVillages() {
         markSelection();
         if (state.selectedId === null) fitResults();
         else fitSelection(false);
-        if (!data.total) setStatus('لا توجد تجمعات مطابقة لبحثك.');
+        if (!data.total) setStatus('لا توجد نتائج على الخريطة.');
         return true;
     } catch (error) {
         if (error.name !== 'AbortError') setStatus(error.message, true);

@@ -14,7 +14,7 @@
         $('storageNotice').hidden = favorites.isPersistent();
         $('favorites').replaceChildren(); $('retry').hidden = true;
         $('count').textContent = ids.length === 1 ? 'تجمع واحد محفوظ' : formatNumber(ids.length) + ' تجمعات محفوظة';
-        if (!ids.length) { setState('لم تضف تجمعات إلى المفضلة بعد. اضغط «أضف للمفضلة» في بطاقة أي تجمع أو ملفها.', {isEmpty:true}); $('favorites').setAttribute('aria-busy', 'false'); return; }
+        if (!ids.length) { setState('لم تضف أي تجمع إلى المفضلة بعد.', {isEmpty:true}); $('favorites').setAttribute('aria-busy', 'false'); return; }
         setState('جارٍ تحميل المفضلة…'); $('favorites').setAttribute('aria-busy', 'true');
         try {
             if (!villages) { const data = await json('/api/v1/villages/map'); truncated=data.truncated; villages = new Map(data.villages.map(v => [String(v.id), v])); }
@@ -34,7 +34,7 @@
                 if (village) return villageCard(village);
                 unavailable++;
                 const card = el('article', '', 'card village-card');
-                card.append(el('h3', 'تجمع غير متاح'), el('p', 'لم يعد هذا التجمع موجودًا في المنصة. السجل رقم ' + id + ' غير متاح حاليًا. يمكنك إزالته من قائمتك.'), favorites.button(id, 'تجمع غير متاح'));
+                card.append(el('h3', 'تجمع غير متاح'), el('p', `التجمع رقم ${id} غير متاح. يمكنك إزالته من المفضلة.`), favorites.button(id, 'تجمع غير متاح'));
                 return card;
             });
             $('favorites').replaceChildren(...cards);

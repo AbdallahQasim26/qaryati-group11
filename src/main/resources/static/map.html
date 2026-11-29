@@ -41,13 +41,13 @@
       <select id="historicalDistrict"><option value="">كل الأقضية</option></select>
       <label for="historicalStatus">الحالة التاريخية</label>
       <select id="historicalStatus"><option value="">كل الحالات</option><option value="CURRENT">معاصر</option><option value="HISTORICAL">تاريخي</option><option value="DEPOPULATED">مهجّر</option><option value="DESTROYED">مدمّر</option><option value="UNKNOWN">غير موثقة</option></select>
-      <button id="resetFilters" type="button" class="outline">مسح عوامل التصفية</button>
+      <button id="resetFilters" type="button" class="outline">مسح الفلاتر</button>
      </div>
     </details>
    </form>
    <div class="map-actions" role="group" aria-label="أدوات الخريطة">
     <button id="panelToggle" type="button" aria-expanded="false" aria-controls="mapSide">النتائج <span id="statTotal"></span></button>
-    <button id="resetView" type="button" class="outline">إعادة المنظور</button>
+    <button id="resetView" type="button" class="outline">إعادة عرض الخريطة</button>
    </div>
    <details id="mapLegend" class="map-legend">
     <summary>دليل الخريطة</summary>
@@ -74,7 +74,7 @@
     <p id="mapMatchSummary" class="map-match-summary" role="status"></p>
     <details id="nearbySection" class="nearby-results" hidden>
      <summary>التجمعات القريبة</summary>
-     <label for="radius">نطاق القرب</label>
+     <label for="radius">ضمن مسافة</label>
      <select id="radius"><option value="5">5 كم</option><option value="10">10 كم</option><option value="20" selected>20 كم</option><option value="50">50 كم</option><option value="100">100 كم</option></select>
      <p id="nearbyStatus" role="status"></p>
      <button id="nearbyRetry" type="button" class="outline" hidden>إعادة المحاولة</button>

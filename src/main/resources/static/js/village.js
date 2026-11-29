@@ -331,7 +331,7 @@ function renderPopulationChart(records) {
     const slot = (width - left - right) / sorted.length;
     const barWidth = Math.min(46, slot * .62);
     const chart = svg('svg', {viewBox: `0 0 ${width} ${height}`, class: 'pop-chart', role: 'img',
-        'aria-label': `السجلات السكانية من ${sorted[0].referenceYear} إلى ${sorted[sorted.length - 1].referenceYear}. الأرقام كاملة في القائمة المجاورة.`});
+        'aria-label': `أعداد السكان من ${sorted[0].referenceYear} إلى ${sorted[sorted.length - 1].referenceYear}.`});
     for (const tick of ticks) {
         chart.append(svg('line', {x1: left, x2: width - right, y1: y(tick), y2: y(tick), class: 'grid-line'}));
         chart.append(svg('text', {x: left - 8, y: y(tick) + 4, 'text-anchor': 'end'}, tick.toLocaleString('en')));
@@ -354,7 +354,7 @@ function renderPopulationChart(records) {
         legend.append(row);
     }
     holder.replaceChildren(element('h3', 'السجلات السكانية حسب السنة'), chart, legend,
-        element('p', 'كل عمود سجلٌّ منشور واحد. قد تختلف طرق العدّ بين السنوات.', 'chart-caption'));
+        element('p', 'قد تختلف طريقة العدّ بين السنوات.', 'chart-caption'));
     holder.hidden = false;
 }
 
@@ -386,13 +386,13 @@ function renderLocation(data) {
         const onMap = element('a', 'عرض التجمع على الخريطة', 'btn secondary');
         onMap.href = '/map.html?village=' + encodeURIComponent(data.id);
         info.append(point, onMap);
-        if (!Qaryati.locationVerified(data)) info.append(element('p', 'هذه إحداثيات مسجلة تحتاج إلى تحقق من مصدرها قبل عرض علامة على الخريطة.', 'notice'));
+        if (!Qaryati.locationVerified(data)) info.append(element('p', 'الموقع بانتظار التحقق.', 'notice'));
         if (data.locationSource) sourceLink(info, data.locationSource.title, data.locationSource.url);
-        info.append(element('p', 'تمثل الإحداثيات نقطة مركز التجمع، لا حدودها.', 'field-hint'));
+        info.append(element('p', 'العلامة تشير إلى مركز التجمع.', 'field-hint'));
         if (Qaryati.locationVerified(data)) prepareMiniMap(data);
         return true;
     }
-    info.append(element('p', 'لم يتوفر موقع موثق لهذا التجمع على الخريطة بعد، ولا يُقدَّر لها موقع.', 'empty'));
+    info.append(element('p', 'لا يوجد موقع موثّق لهذا التجمع.', 'empty'));
     return Boolean(data.locationDescription);
 }
 
@@ -401,7 +401,7 @@ function prepareMiniMap(data) {
     const frame = $('miniMapFrame');
     frame.hidden = false;
     const start = () => loadMiniMap(data).catch(() => {
-        $('miniMapNote').textContent = 'تعذر تشغيل الخريطة هنا. يمكنك فتح الموقع في صفحة الخريطة.';
+        $('miniMapNote').textContent = 'الخريطة غير متاحة هنا. افتح صفحة الخريطة.';
         $('miniMapRetry').hidden = false;
         $('miniMapRetry').onclick = () => {
             $('miniMapRetry').onclick = null;
@@ -441,7 +441,7 @@ async function loadMiniMap(data) {
     const map = L.map('miniMap', {scrollWheelZoom: false, zoomControl: true}).setView(position, 12);
     const marker = L.circleMarker(position, {radius: 9, color: '#fffdf7', weight: 3, fillColor: '#9c482c', fillOpacity: 1}).addTo(map);
     marker.bindTooltip(nameNode(element('bdi'), data), {permanent: true, direction: 'top', offset: [0, -10]});
-    const locationCaption = 'النقطة مركز التجمع كما سجّله المصدر. لاستكشاف ما حولها افتح صفحة الخريطة.';
+    const locationCaption = 'العلامة في مركز التجمع. افتح الخريطة لاستكشاف المنطقة.';
     QaryatiBasemap.attach(map, {
         notice: $('miniMapNotice'), message: $('miniMapNote'), retry: $('miniMapRetry'),
         loadedMessage: locationCaption

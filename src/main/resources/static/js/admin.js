@@ -3,7 +3,7 @@
     const $=id=>document.getElementById(id), el=Qaryati.element;
     const roles={VISITOR:'زائر',EDITOR:'محرر',VERIFIER:'مدقق',ADMIN:'مسؤول'};
     const status={PENDING:'قيد المراجعة',APPROVED:'مقبولة',REJECTED:'مرفوضة'};
-    const actions={ROLE_CHANGED:'تغيير دور',ACCOUNT_CHANGED:'حالة حساب',CREDENTIAL_RESET:'إعادة ضبط اعتماد مدير محليًا',SUBMITTED:'إرسال مساهمة',APPROVED:'موافقة',REJECTED:'رفض',LOCALITY_IMPORT:'استيراد منسق',SHARED_EXPORT:'تصدير مشترك',SHARED_IMPORT:'استيراد مشترك'};
+    const actions={ROLE_CHANGED:'تغيير دور',ACCOUNT_CHANGED:'حالة حساب',CREDENTIAL_RESET:'إعادة تعيين بيانات دخول المدير',SUBMITTED:'إرسال مساهمة',APPROVED:'موافقة',REJECTED:'رفض',LOCALITY_IMPORT:'استيراد منسق',SHARED_EXPORT:'تصدير مشترك',SHARED_IMPORT:'استيراد مشترك'};
     const categories={VILLAGE:'بيانات التجمع',POPULATION:'السكان',HISTORY:'التاريخ',LANDMARK:'معلم',ALTERNATIVE_NAME:'اسم بديل'};
     const dates=value=>QaryatiI18n.date(value, {dateStyle:'medium',timeStyle:'short'});
     const page={users:0,contributions:0,quality:0,audit:0}, revision={};
@@ -18,10 +18,10 @@
     async function api(path,method='GET',body) {
         const response=await fetch(path,{method,cache:'no-store',credentials:'same-origin',headers:{'Content-Type':'application/json',...Qaryati.auth.csrfHeaders},body:body===undefined?undefined:JSON.stringify(body)});
         if(response.status===401 || response.status===403) {
-            clear();$('adminNotice').hidden=false;$('adminNotice').textContent='انتهت الجلسة أو تغيرت الصلاحية. أعد التحقق من الحساب.';
+            clear();$('adminNotice').hidden=false;$('adminNotice').textContent='تعذّر تأكيد صلاحيتك. سجّل الدخول مجددًا.';
             await Qaryati.auth.refresh();throw Error('لا تملك صلاحية تنفيذ العملية.');
         }
-        if(!response.ok) throw Error(response.status===409?'تغيّرت البيانات أو سبق تنفيذ القرار. أعد تحميل السجل وراجعه قبل المحاولة.':response.status===400?'تحقق من الحقول والسبب المطلوب. لا يمكن خفض صلاحيتك أو تعطيل حسابك.':response.status===404?'السجل غير موجود.':'تعذر تنفيذ الطلب. حاول مرة أخرى.');
+        if(!response.ok) throw Error(response.status===409?'تغيّر السجل. حدّث الصفحة وراجعه مجددًا.':response.status===400?'تحقق من الحقول واذكر سبب التغيير.':response.status===404?'السجل غير موجود.':'تعذر تنفيذ الطلب. حاول مرة أخرى.');
         return response.json();
     }
     function button(text,handler,kind='outline') {
@@ -131,7 +131,7 @@
         async function change(kind) {
             if(!form.reportValidity() || !reason.value.trim())throw Error('اكتب سببًا واضحًا للتغيير.');
             if(kind==='role' && select.value===user.role)return;
-            if(!await Qaryati.confirmAction(`تأكيد ${kind==='role'?'تغيير دور':'تغيير حالة'} ${user.displayName} (#${user.id})؟ ستُلغى جلساته الحالية.`,'تأكيد التغيير',{danger:kind==='active'&&user.active}))return;
+            if(!await Qaryati.confirmAction(`تأكيد ${kind==='role'?'تغيير دور':'تغيير حالة'} للمستخدم ${user.displayName} (#${user.id})؟ سيُسجّل خروجه.`,'تأكيد التغيير',{danger:kind==='active'&&user.active}))return;
             // Disable both actions while the same version is in flight.
             save.disabled=true;active.disabled=true;
             try {
@@ -162,10 +162,10 @@
             reference.append(QaryatiI18n.authored(el('bdi',e.title)),' · ',QaryatiI18n.authored(el('bdi',[e.publisher,e.publishedYear].filter(Boolean).join(' '))));
             box.append(el('h4','الدليل المقدم'),reference,QaryatiI18n.authored(el('p',e.note,'admin-value')),Qaryati.sourceNode(e.title,e.url));container.append(box);
         }
-        else container.append(el('p','هذا طلب قديم بلا دليل مسجل؛ الموافقة تتطلب إضافة مصدر موثق.','notice'));
+        else container.append(el('p','أضف مصدرًا قبل الموافقة على هذا الطلب.','notice'));
         if(item.reviewComment)container.append(QaryatiI18n.authored(el('p',`${item.reviewerName} · ${dates(item.reviewedAt)} · ${item.reviewComment}`,'admin-value')));
-        if(detail.publication)container.append(el('p',`حُفظ النشر للسجل #${detail.publication.record_id} مع نسختيه قبل التغيير وبعده في ${dates(detail.publication.published_at)}.`));
-        if(detail.conflict)container.append(el('p','تغيّرت البيانات المنشورة. الموافقة محظورة؛ يمكن الرفض مع السبب.','notice'));
+        if(detail.publication)container.append(el('p',`نُشر السجل #${detail.publication.record_id} في ${dates(detail.publication.published_at)}.`));
+        if(detail.conflict)container.append(el('p','تغيّر السجل المنشور. يمكنك رفض الطلب فقط مع ذكر السبب.','notice'));
         if(item.status!=='PENDING')return;
         if(item.editorId===current.id){container.append(el('p','لا يمكنك مراجعة مساهمتك الشخصية.','notice'));return;}
         const form=el('form'),label=el('label','سبب القرار (إلزامي)'),comment=el('textarea');comment.id='admin-review-'+item.id;comment.required=true;comment.maxLength=2000;label.htmlFor=comment.id;form.append(label,comment);
@@ -184,7 +184,7 @@
             form.dataset.busy='1';for(const b of controls.children)b.disabled=true;
             try {
                 const citation=decision==='APPROVED'&&evidence?evidence.read():undefined;
-                if(!await Qaryati.confirmAction(decision==='APPROVED'?`ستُنشر المساهمة #${item.id} للجميع. هل تؤكد القرار بعد فحص الدليل؟`:`تأكيد رفض المساهمة #${item.id} مع حفظ السبب؟`,'تأكيد القرار',{danger:decision==='REJECTED'}))return;
+                if(!await Qaryati.confirmAction(decision==='APPROVED'?`هل تريد نشر المساهمة #${item.id}؟`:`تأكيد رفض المساهمة #${item.id} مع حفظ السبب؟`,'تأكيد القرار',{danger:decision==='REJECTED'}))return;
                 await api(`/api/v1/edit-requests/${item.id}/review`,'POST',{decision,comment:comment.value.trim(),evidence:citation});
                 message('حُفظ القرار وسجل المراجعة.');await Promise.all([load('contributions'),load('audit'),overview(),load('quality')]);
             }catch(error){message(error.message);}
@@ -217,7 +217,7 @@
             Promise.all([overview(),...Object.keys(page).map(load)]).catch(e=>message(e.message));
         }else{
             clear();$('adminNotice').hidden=false;
-            $('adminNotice').replaceChildren(el('span',snapshot.status==='loading'?'جارٍ التحقق من صلاحية الإدارة…':snapshot.status==='error'?'تعذر التحقق من الحساب. استخدم إعادة المحاولة في رأس الصفحة.':'هذه الصفحة متاحة للمسؤولين فقط. '));
+            $('adminNotice').replaceChildren(el('span',snapshot.status==='loading'?'جارٍ التحقق من الوصول…':snapshot.status==='error'?'تعذر التحقق من الحساب. استخدم إعادة المحاولة في رأس الصفحة.':'هذه الصفحة متاحة للمسؤولين فقط. '));
             if(snapshot.known){const link=el('a','الانتقال إلى الحساب');link.href='/review.html#accountSection';$('adminNotice').append(link);}
         }
     }
