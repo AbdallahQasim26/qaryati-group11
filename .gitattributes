@@ -1,3 +1,6 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
 /data/shared/** text eol=lf
+/data/localities/initial-seed*.json text eol=lf
+/data/localities/major-cities-haris*.json text eol=lf
+/data/localities/profile-*.json text eol=lf
