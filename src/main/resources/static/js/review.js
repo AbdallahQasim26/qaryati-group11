@@ -12,7 +12,7 @@ const categories = {VILLAGE:'بيانات التجمع',POPULATION:'السكان
 const fields = {nameAr:'الاسم العربي',nameEn:'الاسم الإنجليزي',governorate:'المحافظة',latitude:'خط العرض',longitude:'خط الطول',locationDescription:'وصف الموقع',nameOrigin:'أصل التسمية',localityType:'نوع التجمع',historicalStatus:'الحالة التاريخية',historicalDistrict:'القضاء التاريخي'};
 const node = (tag, text) => { const item = document.createElement(tag); item.textContent = text ?? ''; return item; };
 const values = form => Object.fromEntries(new FormData(form).entries());
-const date = value => value ? new Date(value).toLocaleString('ar') : '';
+const date = value => QaryatiI18n.date(value, {dateStyle: 'medium', timeStyle: 'short'});
 const REVIEWERS = ['VERIFIER','ADMIN'];
 const EDITORS = ['VISITOR','EDITOR','VERIFIER','ADMIN'];
 const {definitions,evidenceFields} = QaryatiContributions;
@@ -140,7 +140,7 @@ async function showIdentityCandidates(name, container) {
         : 'لم يظهر تطابق بالاسم. هذا لا يثبت أن التجمع جديد.'));
     for (const candidate of result.candidates) {
         const line = node('p');
-        const link = node('a', candidate.nameAr);
+        const link = QaryatiI18n.nameNode(node('a'), candidate);
         link.href = '/village.html?id=' + candidate.id;
         line.append(link, ' — ' + Qaryati.regionLabel(candidate), ' ',
             (candidate.externalIds || []).map(id => id.provider + ': ' + id.value).join('، '));
@@ -155,7 +155,11 @@ function requestSummary(request) {
         node('p', `المرسل: ${request.editorName} — ${date(request.createdAt)}`));
     if (request.villageId) { const line = node('p'); const link = node('a', 'الملف المنشور لهذا التجمع'); link.href = '/village.html?id=' + encodeURIComponent(request.villageId); line.append(link); item.append(line); }
     if (request.reviewedAt) item.append(node('p', `المراجع: ${request.reviewerName} — ${date(request.reviewedAt)}`));
-    if (request.reviewComment) item.append(node('p', 'ملاحظة المراجعة: ' + request.reviewComment));
+    if (request.reviewComment) {
+        const note = node('p', 'ملاحظة المراجعة: ');
+        note.append(QaryatiI18n.authored(node('span', request.reviewComment)));
+        item.append(note);
+    }
     return item;
 }
 async function displayDetail(id, container, reviewable) {
@@ -172,15 +176,30 @@ async function displayDetail(id, container, reviewable) {
     for (const [key, label] of Object.entries(comparisonFields)) {
         const row = node('tr'); const th = node('th', label); th.scope = 'row';
         const currentKey=factDefinition?factDefinition.columns[key]:key;
-        const proposed = node('td', proposedValues[key] ?? 'غير متوفر');
+        const proposed = node('td');
+        proposed.append(QaryatiContributions.displayField(node('span'), key, proposedValues[key]));
         // Only an UPDATE has published values to differ from.
         if (currentValues && String(currentValues[currentKey] ?? '') !== String(proposedValues[key] ?? '')) {
             row.className = 'changed'; const tag = node('span', 'تغيّر في هذا الطلب'); tag.className = 'changed-tag'; proposed.append(tag);
         }
-        row.append(th, node('td', currentValues ? currentValues[currentKey] ?? 'غير متوفر' : 'معلومة جديدة'), proposed); body.append(row);
+        const current = node('td');
+        current.append(currentValues ? QaryatiContributions.displayField(node('span'), key, currentValues[currentKey]) : 'معلومة جديدة');
+        row.append(th, current, proposed); body.append(row);
     }
     table.append(body); const wrapper = node('div'); wrapper.className = 'table-scroll'; wrapper.append(table); container.append(wrapper);
-    if(detail.evidence){const source=detail.evidence;container.append(node('h4','الدليل المقدم'),node('p',`${source.title} — ${source.publisher || ''} ${source.publishedYear || ''} — مصدر #${source.sourceId}`),node('p',source.note));const url=Qaryati.safeHttpUrl(source.url);if(url){const link=node('a','قراءة المصدر');link.href=url;link.target='_blank';link.rel='noopener noreferrer';container.append(link);}}
+    if (detail.evidence) {
+        const source = detail.evidence;
+        const reference = node('p');
+        reference.append(QaryatiI18n.authored(node('bdi', source.title)), ' — ',
+            QaryatiI18n.authored(node('bdi', [source.publisher, source.publishedYear].filter(Boolean).join(' '))),
+            ' — ', node('span', 'مصدر #' + source.sourceId));
+        container.append(node('h4', 'الدليل المقدم'), reference, QaryatiI18n.authored(node('p', source.note)));
+        const url = Qaryati.safeHttpUrl(source.url);
+        if (url) {
+            const link = node('a', 'قراءة المصدر');
+            link.href = url; link.target = '_blank'; link.rel = 'noopener noreferrer'; container.append(link);
+        }
+    }
     if(request.changeType==='CREATE'){const candidates=node('div');container.append(candidates);await showIdentityCandidates(detail.proposed.nameAr,candidates);}
     if(detail.publication)container.append(node('p',`نُشر السجل #${detail.publication.record_id} بتاريخ ${date(detail.publication.published_at)}. حُفظت نسخة قبل التغيير وبعده في سجل الطلب.`));
     if (detail.conflict) { const warning = node('p', 'تغيرت البيانات المنشورة منذ إرسال الطلب. الموافقة ممنوعة؛ يمكنك رفضه مع بيان السبب.'); warning.className = 'notice'; container.append(warning); }

@@ -35,6 +35,7 @@
     }
 
     function resetResult() {
+        QaryatiI18n.unbind($('yearNote'));
         operation?.abort();
         operation = undefined;
         const result = $('comparison');
@@ -56,10 +57,9 @@
 
     function identity(village) {
         const node = el('div', '', 'compare-identity');
-        node.append(el('strong', village.nameAr));
+        node.append(QaryatiI18n.nameNode(el('strong'), village));
         if (village.nameEn) {
-            const english = el('bdi', village.nameEn);
-            english.lang = 'en';
+            const english = QaryatiI18n.nameNode(el('bdi'), village, {secondary: true});
             node.append(english);
         }
         const context = [geographicRegionLabel(village.geographicRegion), Qaryati.regionLabel(village)]
@@ -148,7 +148,7 @@
         savePair();
         updateActions();
         if (village) {
-            say('تم اختيار ' + village.nameAr + '.');
+            say('تم اختيار ' + QaryatiI18n.name(village) + '.');
             picker.preview.querySelector('button').focus({preventScroll:true});
         }
     }
@@ -296,7 +296,14 @@
             for (const pair of pairs) {
                 const button = el('button', '', 'outline quick-pair');
                 button.type = 'button';
-                button.append(el('strong', pair.map(v => v.nameAr).join(' و')), el('small',
+                const names = el('strong');
+                names.setAttribute('translate', 'no');
+                QaryatiI18n.bind(names, () => {
+                    const locale = QaryatiI18n.language;
+                    names.textContent = locale === 'ar' ? pair.map(v => QaryatiI18n.name(v)).join(' و')
+                        : new Intl.ListFormat(locale).format(pair.map(v => QaryatiI18n.name(v)));
+                });
+                button.append(names, el('small',
                     pair[0].governorate === pair[1].governorate ? Qaryati.regionLabel(pair[0]) : 'مدينتان'));
                 button.onclick = () => { selectPair(pair); $('compareNow').focus(); };
                 $('quickPairs').append(button);
@@ -313,8 +320,9 @@
     }
     function description(parent, value) {
         if (!value) { parent.append(el('p', missing, 'empty')); return; }
-        if (value.length > 260) { const details = el('details'); details.append(el('summary', 'عرض الوصف الكامل'), el('p', value, 'description')); parent.append(details); }
-        else parent.append(el('p', value, 'description'));
+        const text = QaryatiI18n.authored(el('p', value, 'description'));
+        if (value.length > 260) { const details = el('details'); details.append(el('summary', 'عرض الوصف الكامل'), text); parent.append(details); }
+        else parent.append(text);
     }
     function renderComparison(profiles) {
         const table = el('table', '', 'compare-table'); table.setAttribute('role','table'); table.append(el('caption', 'مقارنة المعلومات المسجلة للتجمعات المختارة'));
@@ -330,18 +338,18 @@
         head.append(row); table.append(head); const body = el('tbody');
         const fields = [
             ['المعلومات الأساسية', (cell, v) => {
-                if (v.municipalAffiliation) cell.append(el('p', v.municipalAffiliation));
+                if (v.municipalAffiliation) cell.append(QaryatiI18n.authored(el('p', v.municipalAffiliation)));
                 const names = [...new Set(v.names?.filter(n => n.nameKind !== 'CURRENT'
                     && n.name !== v.nameAr && n.name !== v.nameEn).map(n => n.name))];
-                if (names.length) cell.append(el('p', names.join(' · ')));
+                if (names.length) cell.append(QaryatiI18n.authored(el('p', names.join(' · ')), {label: false}));
                 if (!names.length && !v.municipalAffiliation) cell.append(el('p', missing, 'empty'));
             }],
             ['الموقع الجغرافي', (cell, v) => {
                 const located = Qaryati.locationVerified(v);
-                if (v.locationDescription) cell.append(el('p', v.locationDescription));
-                if (v.topography) cell.append(el('p', v.topography));
+                if (v.locationDescription) cell.append(QaryatiI18n.authored(el('p', v.locationDescription)));
+                if (v.topography) cell.append(QaryatiI18n.authored(el('p', v.topography)));
                 if (located) {
-                    const p = el('p', `${v.latitude}, ${v.longitude}`); p.dir = 'ltr'; p.style.textAlign = 'right'; cell.append(p);
+                    const p = el('p', `${v.latitude}, ${v.longitude}`); p.dir = 'ltr'; p.style.textAlign = 'start'; cell.append(p);
                     if (v.locationSource) sourceLink(cell, v.locationSource.title, v.locationSource.url);
                     else cell.append(el('p', 'لا يوجد مصدر مسجل للإحداثيات.', 'muted'));
                 } else if (!v.locationDescription && !v.topography) cell.append(el('p', missing, 'empty'));
@@ -351,21 +359,23 @@
                 heading.prepend(el('span', 'سنة ' + item.referenceYear, 'year-chip'));
                 node.append(heading);
                 node.append(el('p',Qaryati.populationTypeLabel(item.observationType)));
-                if (item.notes) node.append(el('p', item.notes)); sourceLink(node, item.sourceTitle, item.sourceUrl);
+                if (item.notes) node.append(QaryatiI18n.authored(el('p', item.notes))); sourceLink(node, item.sourceTitle, item.sourceUrl);
             })],
             ['التاريخ', (cell, v) => records(cell, [...(v.history || [])].sort((a,b) => (a.eventYear ?? Infinity) - (b.eventYear ?? Infinity)), (node, item) => {
-                node.append(el('h3', `${item.eventYear ?? 'غير مؤرخ'} — ${item.title}`)); description(node, item.description); sourceLink(node, item.sourceTitle, item.sourceUrl);
+                const title = el('h3', `${item.eventYear ?? 'غير مؤرخ'} — `);
+                title.append(QaryatiI18n.authored(el('bdi', item.title)));
+                node.append(title); description(node, item.description); sourceLink(node, item.sourceTitle, item.sourceUrl);
             })],
-            ['التراث والمعالم', (cell, v) => records(cell, [...(v.landmarks || []), ...(v.culturalHeritage || [])], (node, item) => { node.append(el('h3', item.name), el('p', item.category || item.heritageType)); description(node, item.description); sourceLink(node, item.sourceTitle, item.sourceUrl); })],
-            ['الزراعة والاقتصاد', (cell, v) => records(cell, v.agriculture, (node, item) => { node.append(el('h3', item.itemName)); description(node, item.description); sourceLink(node, item.sourceTitle, item.sourceUrl); })],
-            ['المرافق والخدمات', (cell, v) => records(cell, v.facilities, (node, item) => { node.append(el('h3', item.facilityName), el('p', item.facilityType)); description(node, item.description); sourceLink(node, item.sourceTitle, item.sourceUrl); })],
-            ['المصادر والمراجع', (cell, v) => records(cell, v.sources, (node, item) => { sourceLink(node, item.title, item.url); if (item.publisher) node.append(el('p', item.publisher)); if (item.referenceNote) node.append(el('p', item.referenceNote)); })]
+            ['التراث والمعالم', (cell, v) => records(cell, [...(v.landmarks || []), ...(v.culturalHeritage || [])], (node, item) => { node.append(QaryatiI18n.authored(el('h3', item.name)), QaryatiI18n.authored(el('p', item.category || item.heritageType))); description(node, item.description); sourceLink(node, item.sourceTitle, item.sourceUrl); })],
+            ['الزراعة والاقتصاد', (cell, v) => records(cell, v.agriculture, (node, item) => { node.append(QaryatiI18n.authored(el('h3', item.itemName))); description(node, item.description); sourceLink(node, item.sourceTitle, item.sourceUrl); })],
+            ['المرافق والخدمات', (cell, v) => records(cell, v.facilities, (node, item) => { node.append(QaryatiI18n.authored(el('h3', item.facilityName)), QaryatiI18n.authored(el('p', item.facilityType))); description(node, item.description); sourceLink(node, item.sourceTitle, item.sourceUrl); })],
+            ['المصادر والمراجع', (cell, v) => records(cell, v.sources, (node, item) => { sourceLink(node, item.title, item.url); if (item.publisher) node.append(QaryatiI18n.authored(el('p', item.publisher))); if (item.referenceNote) node.append(QaryatiI18n.authored(el('p', item.referenceNote))); })]
         ];
         for (const [label, render] of fields) {
             const tr = el('tr'), th = el('th', label); th.scope = 'row'; tr.append(th);
             for (const profile of profiles) {
                 const cell = el('td');
-                cell.append(el('p', profile.nameAr, 'compare-cell-name'));
+                cell.append(QaryatiI18n.nameNode(el('p', '', 'compare-cell-name'), profile));
                 render(cell, profile);
                 tr.append(cell);
             }
@@ -381,15 +391,18 @@
         $('comparison').replaceChildren(table); $('comparison').hidden = false;
         const latest = profile => [...(profile.population || [])].sort((a,b) => b.referenceYear-a.referenceYear)[0];
         const a = latest(profiles[0]), b = latest(profiles[1]);
-        const warnings = [];
-        if (a && b) {
-            if (a.referenceYear !== b.referenceYear) warnings.push(`سجل ${profiles[0].nameAr} من سنة ${a.referenceYear} وسجل ${profiles[1].nameAr} من سنة ${b.referenceYear}. لا تصح مقارنتهما مباشرة.`);
+        function paintWarnings() {
+            const warnings = [];
+            if (a && b) {
+            if (a.referenceYear !== b.referenceYear) warnings.push(`سجل ${QaryatiI18n.name(profiles[0])} من سنة ${a.referenceYear} وسجل ${QaryatiI18n.name(profiles[1])} من سنة ${b.referenceYear}. لا تصح مقارنتهما مباشرة.`);
             if (!a.observationType || !b.observationType || a.observationType !== b.observationType)
                 warnings.push('طريقة العد مختلفة أو غير موثقة في أحد السجلين.');
             warnings.push('تحقّق من نطاق السكان والحدود في المصدرين قبل مقارنة الأرقام.');
+            }
+            $('yearNote').hidden = !warnings.length;
+            $('yearNote').replaceChildren(...warnings.flatMap((value, index) => [...(index ? [' '] : []), el('span', value)]));
         }
-        $('yearNote').hidden = !warnings.length;
-        $('yearNote').textContent = warnings.join(' ');
+        QaryatiI18n.bind($('yearNote'), paintWarnings);
     }
     async function compare({reveal = false} = {}) {
         const [first, second] = pickers.map(picker => picker.choice);

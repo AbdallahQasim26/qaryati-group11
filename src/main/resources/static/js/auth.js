@@ -41,7 +41,8 @@
     function fieldError(input, message = '') {
         const errorId = input.id + 'Error';
         const error = byId(errorId);
-        input.setCustomValidity(message);
+        if (message) QaryatiI18n.bind(input, () => input.setCustomValidity(QaryatiI18n.translate(message)));
+        else { QaryatiI18n.unbind(input); input.setCustomValidity(''); }
         input.classList.toggle('has-error', Boolean(message));
         if (message) input.setAttribute('aria-invalid', 'true');
         else input.removeAttribute('aria-invalid');
@@ -123,7 +124,7 @@
 
     function setButtonLabel(button, label) {
         if (!button) return;
-        if (!initialLabels.has(button)) initialLabels.set(button, button.textContent);
+        if (!initialLabels.has(button)) initialLabels.set(button, QaryatiI18n.sourceText(button));
         button.textContent = label || initialLabels.get(button);
     }
     function render(state) {
@@ -163,11 +164,14 @@
             text('authHeading', 'حسابي ومساهماتي');
             text('authDescription', 'مساحتك لمتابعة المعرفة التي تساهم في توثيقها.');
             text('accountName', user.displayName);
+            QaryatiI18n.authored(byId('accountName'), {label: false});
             text('accountEmail', user.email || '');
             text('accountRole', labels[user.role] || user.role);
             text('accountId', String(user.id));
             text('accountInitial', [...String(user.displayName).trim()][0] || 'ق');
-            text('currentUser', `${user.displayName} — ${labels[user.role] || user.role}`);
+            QaryatiI18n.authored(byId('accountInitial'), {label: false});
+            const compactName = QaryatiI18n.authored(Qaryati.element('bdi', user.displayName), {label: false});
+            byId('currentUser').replaceChildren(compactName, ' — ', Qaryati.element('span', labels[user.role] || user.role));
             text('roleDescription', descriptions[user.role] || 'تعكس الصلاحيات المعروضة بيانات حسابك المؤكدة من الخادم.');
             show('accountContributionLink', ['VISITOR', 'EDITOR', 'VERIFIER', 'ADMIN'].includes(user.role));
             show('accountReviewLink', ['VERIFIER', 'ADMIN'].includes(user.role));

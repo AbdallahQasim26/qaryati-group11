@@ -1,6 +1,7 @@
 'use strict';
 // Shared by every page. Loaded at the start of <body> so the header appears before the content.
 window.Qaryati = (() => {
+    const {authored, bind, nameNode, name: localityName, number: formatNumber} = QaryatiI18n;
     const element = (tag, text, className) => {
         const node = document.createElement(tag);
         node.textContent = text ?? '';
@@ -31,10 +32,6 @@ window.Qaryati = (() => {
     const legacyLocationUrls=new Set(['432172454','431635457','332778921','332784993','333122688'].map(id=>'https://www.openstreetmap.org/node/'+id));
     const locationVerified=locality=>Boolean(locality?.latitude!=null && locality?.longitude!=null && locality.locationSource &&
         (locality.locationSource.verified===true || (locality.locationSource.verified===undefined && legacyLocationUrls.has(locality.locationSource.url))));
-    // Western digits, matching the coordinates and the map.
-    const numberFormat = new Intl.NumberFormat('ar-u-nu-latn', {maximumFractionDigits: 1});
-    const formatNumber = value => numberFormat.format(value);
-
     function safeHttpUrl(url) {
         try {
             const parsed = new URL(url);
@@ -49,14 +46,13 @@ window.Qaryati = (() => {
         const line = element('p', prefix);
         const safe = safeHttpUrl(url);
         if (safe) {
-            const link = element('a', title);
-            link.dir = 'auto';
+            const link = authored(element('a', title));
             link.href = safe;
             link.target = '_blank';
             link.rel = 'noopener noreferrer';
             line.append(link);
         } else {
-            line.append(title);
+            line.append(authored(element('bdi', title)));
         }
         return line;
     }
@@ -114,7 +110,8 @@ window.Qaryati = (() => {
         for (const item of value) {
             if (!Number.isSafeInteger(item?.id) || item.id < 1 || seen.has(item.id)) continue;
             seen.add(item.id);
-            valid.push({id: item.id, nameAr: typeof item.nameAr === 'string' ? item.nameAr.slice(0, 150) : ''});
+            valid.push({id: item.id, nameAr: typeof item.nameAr === 'string' ? item.nameAr.slice(0, 150) : '',
+                ...(typeof item.nameEn === 'string' ? {nameEn: item.nameEn.slice(0, 150)} : {})});
         }
         return valid.slice(0, MAX_FAVORITES);
     }
@@ -178,7 +175,7 @@ window.Qaryati = (() => {
                 if (!Number.isSafeInteger(Number(village.id)) || Number(village.id) < 1) return false;
                 if (this.has(village.id)) return true;
                 if (memory.length >= MAX_FAVORITES) { storageNotice('يمكن حفظ 500 قرية على الأكثر.'); return false; }
-                return write([...memory, {id:Number(village.id), nameAr:village.nameAr || ''}]);
+                return write([...memory, {id:Number(village.id), nameAr:village.nameAr || '', nameEn:village.nameEn}]);
             },
             remove(id) { return write(memory.filter(item => item.id !== Number(id))); },
         };
@@ -195,14 +192,14 @@ window.Qaryati = (() => {
         button.type = 'button';
         button.dataset.favoriteId = village.id;
         button.dataset.villageId = village.id;
-        button.setAttribute('aria-label', 'المفضلة: ' + village.nameAr);
+        bind(button, () => button.setAttribute('aria-label', 'المفضلة: ' + localityName(village)));
         const star = element('span', '', 'star');
         star.setAttribute('aria-hidden', 'true');
         button.append(star, element('span', '', 'favorite-label'));
         paintFavoriteButton(button);
         button.addEventListener('click', () => {
-            if (favorites.has(village.id)) { if (favorites.remove(village.id)) toast('أزيلت ' + village.nameAr + ' من المفضلة.'); }
-            else if (favorites.add(village)) toast('أضيفت ' + village.nameAr + ' إلى المفضلة.');
+            if (favorites.has(village.id)) { if (favorites.remove(village.id)) toast('أزيلت ' + localityName(village) + ' من المفضلة.'); }
+            else if (favorites.add(village)) toast('أضيفت ' + localityName(village) + ' إلى المفضلة.');
         });
         return button;
     }
@@ -212,11 +209,10 @@ window.Qaryati = (() => {
     function villageCard(village) {
         const card = element('article', '', 'card village-card');
         appendLocalityCover(card, village);
-        card.append(element('h3', village.nameAr));
+        card.append(nameNode(element('h3'), village));
         if (village.nameEn) {
             const english = element('p', '', 'english');
-            const name = element('bdi', village.nameEn);
-            name.lang = 'en';
+            const name = nameNode(element('bdi'), village, {secondary: true});
             english.append(name);
             card.append(english);
         }
@@ -227,7 +223,7 @@ window.Qaryati = (() => {
         const link = (text, href, className) => {
             const anchor = element('a', text, className);
             anchor.href = href;
-            anchor.setAttribute('aria-label', text + ': ' + village.nameAr);
+            bind(anchor, () => anchor.setAttribute('aria-label', QaryatiI18n.translate(text) + ': ' + localityName(village)));
             actions.append(anchor);
         };
         const id = encodeURIComponent(village.id);
@@ -276,6 +272,7 @@ window.Qaryati = (() => {
     function arabicValidation(form) {
         for (const input of form.querySelectorAll('input, select, textarea')) {
             const clear = () => {
+                QaryatiI18n.unbind(input);
                 input.setCustomValidity('');
                 input.classList.remove('has-error');
                 input.removeAttribute('aria-invalid');
@@ -286,7 +283,7 @@ window.Qaryati = (() => {
                 event.preventDefault();
                 clear();
                 const text = fieldMessage(input);
-                input.setCustomValidity(text);
+                QaryatiI18n.bind(input, () => input.setCustomValidity(QaryatiI18n.translate(text)));
                 input.classList.add('has-error');
                 input.setAttribute('aria-invalid', 'true');
                 const error = element('p', text, 'field-error');
@@ -315,7 +312,8 @@ window.Qaryati = (() => {
             }
         },
         add(village) {
-            const list = [{id: village.id, nameAr: village.nameAr}, ...this.list().filter(item => item.id !== village.id)].slice(0, MAX_RECENT);
+            const list = [{id: village.id, nameAr: village.nameAr, nameEn: village.nameEn},
+                ...this.list().filter(item => item.id !== village.id)].slice(0, MAX_RECENT);
             try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch { /* A convenience only. */ }
         },
         clear() {
@@ -329,7 +327,7 @@ window.Qaryati = (() => {
         section.hidden = !items.length;
         list.replaceChildren(...items.map(item => {
             const row = element('li');
-            const anchor = element('a', item.nameAr);
+            const anchor = nameNode(element('a'), item);
             anchor.href = '/village.html?id=' + encodeURIComponent(item.id);
             row.append(anchor);
             return row;
@@ -528,7 +526,8 @@ window.Qaryati = (() => {
         name.href = '/review.html#accountSection';
         name.dataset.navPage = 'account';
         // The accessible name is built from the visible text so it always contains what is shown.
-        name.append(element('span', 'حسابي: ', 'visually-hidden'), element('strong', account.displayName), element('span', ' ' + ROLE_LABELS[account.role]));
+        name.append(element('span', 'حسابي: ', 'visually-hidden'),
+            authored(element('strong', account.displayName), {label: false}), element('span', ' ' + ROLE_LABELS[account.role]));
         const out = element('button', state.pending ? 'جارٍ التنفيذ…' : 'خروج', 'outline');
         out.type = 'button';
         out.id = 'headerLogout';
@@ -586,6 +585,39 @@ window.Qaryati = (() => {
         list.className = 'nav-links'; list.id = 'navLinks'; nav.replaceChildren(list);
     }
 
+    function languageSwitch() {
+        const group = element('div', '', 'language-switch');
+        group.setAttribute('role', 'group');
+        group.setAttribute('translate', 'no');
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '1.5');
+        const circle = document.createElementNS(svg.namespaceURI, 'circle');
+        for (const [key, value] of Object.entries({cx:12, cy:12, r:9})) circle.setAttribute(key, value);
+        const lines = document.createElementNS(svg.namespaceURI, 'path');
+        lines.setAttribute('d', 'M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18Z');
+        svg.append(circle, lines);
+        group.append(svg);
+        for (const [language, label, fullName] of [['ar', 'عربي', 'العربية'], ['en', 'EN', 'English']]) {
+            const button = element('button', label);
+            button.type = 'button';
+            button.lang = language;
+            button.dataset.language = language;
+            button.setAttribute('aria-label', fullName);
+            button.addEventListener('click', () => QaryatiI18n.setLanguage(language));
+            group.append(button);
+        }
+        return bind(group, () => {
+            group.setAttribute('aria-label', QaryatiI18n.t('shared.language'));
+            for (const button of group.querySelectorAll('button')) {
+                button.setAttribute('aria-pressed', String(button.dataset.language === QaryatiI18n.language));
+            }
+        });
+    }
+
     function buildHeader() {
         const skip = element('a', 'تخطَّ إلى المحتوى', 'skip-link');
         skip.href = '#' + (document.querySelector('main')?.id || 'main');
@@ -614,6 +646,7 @@ window.Qaryati = (() => {
             inner.append(form);
         }
         inner.append(accountBox);
+        inner.append(languageSwitch());
         const toggle = element('button', 'القائمة', 'menu-toggle nav-toggle');
         toggle.type = 'button';
         toggle.setAttribute('aria-label', 'القائمة');
@@ -710,6 +743,7 @@ window.Qaryati = (() => {
     function renderLocalityPhoto(figure, photo) {
         const image = figure.querySelector('img');
         Object.assign(image, {src: photo.src, alt: photo.alt});
+        image.toggleAttribute('data-i18n-original-alt', photo.displayOrder != null);
         if (photo.width && photo.height) Object.assign(image, {width: photo.width, height: photo.height});
         else Object.assign(image, {width: 1280, height: 850});
         const author = figure.querySelector('[data-photo-credit]');
@@ -722,8 +756,12 @@ window.Qaryati = (() => {
         license.rel = 'noopener noreferrer';
         const description = figure.querySelector('[data-photo-description]');
         if (description) {
-            description.textContent = [photo.photoKind === 'ARCHIVAL' ? 'صورة أرشيفية' : null,
-                photo.takenWhen, photo.caption].filter(Boolean).join(' · ');
+            const parts = [
+                photo.photoKind === 'ARCHIVAL' && element('span', 'صورة أرشيفية'),
+                photo.takenWhen && authored(element('bdi', photo.takenWhen)),
+                photo.caption && authored(element('bdi', photo.caption)),
+            ].filter(Boolean);
+            description.replaceChildren(...parts.flatMap((part, index) => [...(index ? [' · '] : []), part]));
             description.hidden = !description.textContent;
         }
         figure.hidden = false;

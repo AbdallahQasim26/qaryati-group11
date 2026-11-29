@@ -227,11 +227,13 @@ class AdminDashboardTests {
     }
     @Test void dataQualityFlagsIncompleteUnsourcedUnverifiedAndQualifiedDuplicatesWithoutMutation()throws Exception {
         String credential=token(user("ADMIN")),name="Synthetic quality "+UUID.randomUUID();
-        long id=jdbc.queryForObject("INSERT INTO villages(name_ar,governorate,latitude,longitude) VALUES (?,'Synthetic A',31,35) RETURNING id",Long.class,name);
+        String englishName=name+" English";
+        long id=jdbc.queryForObject("INSERT INTO villages(name_ar,name_en,governorate,latitude,longitude) VALUES (?,?,'Synthetic A',31,35) RETURNING id",Long.class,name,englishName);
         jdbc.update("INSERT INTO villages(name_ar,governorate) VALUES (?,'Synthetic A'),(?,'Synthetic B')",name,name);
         String before=jdbc.queryForObject("SELECT to_jsonb(v)::text FROM villages v WHERE id=?",String.class,id);
         mvc.perform(get("/api/v1/admin/data-quality").header("Authorization",auth(credential)).param("q",name))
             .andExpect(status().isOk()).andExpect(jsonPath("$.records.totalElements").value(3)).andExpect(jsonPath("$.possibleDuplicates").value(2))
+            .andExpect(jsonPath("$.records.content[0].nameEn").value(englishName))
             .andExpect(jsonPath("$.records.content[0].incomplete").value(true)).andExpect(jsonPath("$.records.content[0].missingEvidence").value(true)).andExpect(jsonPath("$.records.content[0].unverifiedLocation").value(true));
         assertThat(jdbc.queryForObject("SELECT to_jsonb(v)::text FROM villages v WHERE id=?",String.class,id)).isEqualTo(before);
     }

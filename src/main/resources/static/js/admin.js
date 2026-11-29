@@ -5,7 +5,7 @@
     const status={PENDING:'قيد المراجعة',APPROVED:'مقبولة',REJECTED:'مرفوضة'};
     const actions={ROLE_CHANGED:'تغيير دور',ACCOUNT_CHANGED:'حالة حساب',CREDENTIAL_RESET:'إعادة ضبط اعتماد مدير محليًا',SUBMITTED:'إرسال مساهمة',APPROVED:'موافقة',REJECTED:'رفض',LOCALITY_IMPORT:'استيراد منسق',SHARED_EXPORT:'تصدير مشترك',SHARED_IMPORT:'استيراد مشترك'};
     const categories={VILLAGE:'بيانات التجمع',POPULATION:'السكان',HISTORY:'التاريخ',LANDMARK:'معلم',ALTERNATIVE_NAME:'اسم بديل'};
-    const dates=value=>value?new Date(value).toLocaleString('ar-u-nu-latn'):'';
+    const dates=value=>QaryatiI18n.date(value, {dateStyle:'medium',timeStyle:'short'});
     const page={users:0,contributions:0,quality:0,audit:0}, revision={};
     let current=null,epoch=0;
     const sectionTabs=new QaryatiSectionTabs($('adminSection'),{defaultTab:'overview',isAvailable:()=>current?.role==='ADMIN'});
@@ -38,13 +38,26 @@
         }));
     }
     function activity(item) {
-        const row=el('article','', 'admin-row');row.append(el('h3',actions[item.action]||item.action),
-            el('p',`${item.actorName||'أداة محلية'}${item.actorId?' #'+item.actorId:''} · ${dates(item.occurredAt)} · ${item.eventId}`));
-        const target=el('p',`${item.targetType==='USER'?'المستخدم':item.targetType==='CONTRIBUTION'?'المساهمة':'عملية البيانات'} #${item.targetId}`);
+        const row=el('article','', 'admin-row');
+        const actor=el('p');
+        const author=item.actorName ? QaryatiI18n.authored(el('bdi',item.actorName),{label:false}) : el('span','أداة محلية');
+        const when=el('time'); when.dateTime=item.occurredAt;
+        QaryatiI18n.bind(when,()=>{when.textContent=dates(item.occurredAt);});
+        actor.append(author,item.actorId?' #'+item.actorId:'',' · ',when,' · ',item.eventId);
+        row.append(el('h3',actions[item.action]||item.action),actor);
+        const target=el('p',item.targetType==='USER'?'المستخدم':item.targetType==='CONTRIBUTION'?'المساهمة':'عملية البيانات');
+        target.append(el('bdi',' #'+item.targetId));
         if(item.targetType==='CONTRIBUTION') { const link=el('a',' فتح قائمة المساهمات');link.href='#contributions';link.addEventListener('click',()=>{ $('contributionsFilter').reset();$('requestStatus').value='';page.contributions=0;load('contributions'); });target.append(link); }
         row.append(target);
-        if(item.previousValue!==null || item.newValue!==null) row.append(el('p',`${item.previousValue??'—'} ← ${item.newValue??'—'}`));
-        if(item.reason)row.append(el('p',item.reason,'admin-value'));return row;
+        if(item.previousValue!==null || item.newValue!==null) {
+            const change=el('p');
+            const arrow=el('span',' ← ','change-direction');
+            arrow.setAttribute('aria-hidden','true');
+            change.append(el('bdi',roles[item.previousValue]??item.previousValue??'—'),arrow,
+                el('bdi',roles[item.newValue]??item.newValue??'—'));
+            row.append(change);
+        }
+        if(item.reason)row.append(QaryatiI18n.authored(el('p',item.reason,'admin-value')));return row;
     }
     function dailyChart(days) {
         const fields=['submitted','approved','rejected'];
@@ -57,7 +70,10 @@
         }
         const body=table.createTBody();
         for(const day of days) {
-            const row=body.insertRow(),date=el('th',day.date);date.scope='row';row.append(date);
+            const row=body.insertRow(),date=el('th');date.scope='row';
+            QaryatiI18n.bind(date,()=>{date.textContent=QaryatiI18n.language === 'ar'
+                ? day.date : QaryatiI18n.date(day.date,{dateStyle:'medium',timeZone:'UTC'});});
+            row.append(date);
             for(const field of fields) {
                 const cell=row.insertCell();
                 cell.append(el('span',Qaryati.formatNumber(day[field])));
@@ -101,7 +117,9 @@
     }
     function userRow(user) {
         const row=el('article','', 'admin-row');row.dataset.userId=user.id;
-        row.append(el('h3',`${user.displayName} · #${user.id}`),el('p',`${user.email} · ${roles[user.role]} · ${user.active?'نشط':'معطّل'}`));
+        const name=el('h3');
+        name.append(QaryatiI18n.authored(el('bdi',user.displayName),{label:false}), ' · #'+user.id);
+        row.append(name,el('p',`${user.email} · ${roles[user.role]} · ${user.active?'نشط':'معطّل'}`));
         const form=el('form');form.className='actions';
         const roleLabel=el('label','الدور الجديد'),select=el('select');select.name='role';select.id='admin-role-'+user.id;roleLabel.htmlFor=select.id;
         for(const [value,label]of Object.entries(roles)){const option=el('option',label);option.value=value;select.append(option);}select.value=user.role;select.disabled=user.id===current.id;roleLabel.append(select);
@@ -136,12 +154,16 @@
         const fields=definition?Object.fromEntries(Object.entries(definition.fields).map(([k,v])=>[k,v[0]])):{nameAr:'الاسم العربي',nameEn:'الاسم الإنجليزي',governorate:'المحافظة',latitude:'خط العرض',longitude:'خط الطول',locationDescription:'وصف الموقع',nameOrigin:'أصل التسمية'};
         const proposed=detail.fact||detail.proposed||{},before=detail.currentFact||detail.current||{};
         const table=el('table'),head=el('thead'),tr=el('tr');for(const label of ['الحقل','المنشور حاليًا','المقترح']){const th=el('th',label);th.scope='col';tr.append(th);}head.append(tr);table.append(head);
-        const body=el('tbody');for(const [key,label]of Object.entries(fields)){const r=el('tr'),th=el('th',label);th.scope='row';r.append(th,el('td',before[definition?.columns[key]||key]??'—'),el('td',proposed[key]??'—'));body.append(r);}table.append(body);
+        const body=el('tbody');for(const [key,label]of Object.entries(fields)){const r=el('tr'),th=el('th',label);th.scope='row';const values=[before[definition?.columns[key]||key],proposed[key]];r.append(th,...values.map(value=>{const cell=el('td');cell.append(value == null ? '—' : QaryatiContributions.displayField(el('span'),key,value));return cell;}));body.append(r);}table.append(body);
         const wrap=el('div','', 'table-scroll');wrap.append(table);container.append(wrap);
         if(item.villageId){const link=el('a','عرض الملف المنشور للتجمع #'+item.villageId);link.href='/village.html?id='+item.villageId;container.append(link);}
-        if(detail.evidence){const e=detail.evidence,box=el('div','', 'admin-evidence');box.append(el('h4','الدليل المقدم'),el('p',`مصدر #${e.sourceId} · ${e.title} · ${e.publisher||''} ${e.publishedYear||''}`),el('p',e.note,'admin-value'),Qaryati.sourceNode(e.title,e.url));container.append(box);}
+        if(detail.evidence){
+            const e=detail.evidence,box=el('div','', 'admin-evidence'),reference=el('p','مصدر #'+e.sourceId+' · ');
+            reference.append(QaryatiI18n.authored(el('bdi',e.title)),' · ',QaryatiI18n.authored(el('bdi',[e.publisher,e.publishedYear].filter(Boolean).join(' '))));
+            box.append(el('h4','الدليل المقدم'),reference,QaryatiI18n.authored(el('p',e.note,'admin-value')),Qaryati.sourceNode(e.title,e.url));container.append(box);
+        }
         else container.append(el('p','هذا طلب قديم بلا دليل مسجل؛ الموافقة تتطلب إضافة مصدر موثق.','notice'));
-        if(item.reviewComment)container.append(el('p',`${item.reviewerName} · ${dates(item.reviewedAt)} · ${item.reviewComment}`,'admin-value'));
+        if(item.reviewComment)container.append(QaryatiI18n.authored(el('p',`${item.reviewerName} · ${dates(item.reviewedAt)} · ${item.reviewComment}`,'admin-value')));
         if(detail.publication)container.append(el('p',`حُفظ النشر للسجل #${detail.publication.record_id} مع نسختيه قبل التغيير وبعده في ${dates(detail.publication.published_at)}.`));
         if(detail.conflict)container.append(el('p','تغيّرت البيانات المنشورة. الموافقة محظورة؛ يمكن الرفض مع السبب.','notice'));
         if(item.status!=='PENDING')return;
@@ -170,7 +192,9 @@
         });
     }
     function qualityRow(item) {
-        const row=el('article','', 'admin-row'),link=el('a',`#${item.id} · ${item.nameAr}`);link.href='/village.html?id='+item.id;const h=el('h3');h.append(link);
+        const row=el('article','', 'admin-row'),link=el('a',`#${item.id} · `);link.href='/village.html?id='+item.id;
+        link.append(QaryatiI18n.nameNode(el('bdi'),item));
+        const h=el('h3');h.append(link);
         row.append(h,el('p',Qaryati.regionLabel(item)),el('p',[[item.incomplete,'بيانات أساسية ناقصة'],[item.missingEvidence,'نقص في المصادر'],[item.unverifiedLocation,'موقع غير متحقق'],[item.possibleDuplicate,'تشابه اسم ومنطقة يحتاج فحصًا']].filter(([yes])=>yes).map(([,label])=>label).join(' · ')));return row;
     }
     for(const kind of Object.keys(page))$(kind+'Filter').addEventListener('submit',event=>{event.preventDefault();page[kind]=0;load(kind);});

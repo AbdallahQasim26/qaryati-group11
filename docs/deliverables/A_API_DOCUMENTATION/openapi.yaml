@@ -1319,6 +1319,10 @@ components:
         nameAr:
           type: string
           example: دير ياسين
+        nameEn:
+          type: string
+          nullable: true
+          example: Deir Yassin
         governorate:
           type: string
           nullable: true

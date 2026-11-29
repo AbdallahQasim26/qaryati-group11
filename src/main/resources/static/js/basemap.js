@@ -1,5 +1,5 @@
 'use strict';
-/** The Arabic vector basemap shared by all Leaflet maps. */
+/** The vector basemap shared by all Leaflet maps. */
 window.QaryatiBasemap = (() => {
     const STYLE_URL = 'https://tiles.openfreemap.org/styles/liberty';
     const ATTRIBUTION = '<a href="https://openfreemap.org" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
@@ -36,7 +36,8 @@ window.QaryatiBasemap = (() => {
     }
 
     /** Labels come from OSM's Arabic names. name:latin is the fallback, so raw local names never show. */
-    function useArabicLabels(style) {
+    const labelField = () => ['coalesce', ['get', 'name:' + QaryatiI18n.language], ['get', 'name:latin']];
+    function useLocalizedLabels(style) {
         for (const layer of style.layers) {
             // HIDDEN_PLACE_NAMES comes from js/map-hidden-places.js. Tiles have no settlement tag to filter on.
             if (layer['source-layer'] === 'place') {
@@ -44,7 +45,7 @@ window.QaryatiBasemap = (() => {
             }
             const text = layer.layout?.['text-field'];
             if (!text || !JSON.stringify(text).includes('name')) continue;
-            layer.layout['text-field'] = ['coalesce', ['get', 'name:ar'], ['get', 'name:latin']];
+            layer.layout['text-field'] = labelField();
             // Letter spacing would break the joined Arabic letters apart.
             layer.layout['text-letter-spacing'] = 0;
             if (HIDDEN_LABEL_LAYERS.includes(layer.id)) layer.layout.visibility = 'none';
@@ -59,7 +60,8 @@ window.QaryatiBasemap = (() => {
     async function addVector(map, {signal, onTileError = () => {}, onIdle = () => {}} = {}) {
         const response = await fetch(STYLE_URL, {signal});
         if (!response.ok) throw Error('Base map style unavailable');
-        const style = useArabicLabels(await response.json());
+        const style = useLocalizedLabels(await response.json());
+        const names = style.layers.filter(layer => JSON.stringify(layer.layout?.['text-field'])?.includes('name:latin')).map(layer => layer.id);
         // The plugin may be registered once per page.
         rtlPlugin ??= maplibregl.setRTLTextPlugin(new URL('/js/vendor/maplibre/mapbox-gl-rtl-text.js', location.href).href, true);
         await rtlPlugin;
@@ -67,6 +69,16 @@ window.QaryatiBasemap = (() => {
         const layer = L.maplibreGL({style, attributionControl:false}).addTo(map);
         let failed = false;
         const baseMap = layer.getMaplibreMap();
+        const updateLanguage = () => {
+            if (!baseMap.getStyle()) return;
+            for (const id of names) {
+                if (baseMap.getLayer(id)) baseMap.setLayoutProperty(id, 'text-field', labelField());
+            }
+        };
+        // Refresh labels in the active style. Replacing the Leaflet map would discard the viewport and selection.
+        document.addEventListener('qaryati:languagechange', updateLanguage);
+        baseMap.on('load', updateLanguage);
+        baseMap.once('remove', () => document.removeEventListener('qaryati:languagechange', updateLanguage));
         baseMap.on('error', () => { failed = true; onTileError(); });
         baseMap.on('movestart', () => { failed = false; });
         baseMap.on('idle', () => onIdle(failed));

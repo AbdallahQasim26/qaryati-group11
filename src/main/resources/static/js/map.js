@@ -115,6 +115,24 @@ function fitResults() {
 }
 
 let resizeFrame;
+let languageViewport, languageResizeFrame;
+document.addEventListener('qaryati:languagewillchange', () => {
+    if (!map) return;
+    cancelAnimationFrame(languageResizeFrame);
+    languageViewport = {center: map.getCenter(), zoom: map.getZoom()};
+});
+document.addEventListener('qaryati:languagechange', () => {
+    if (!languageViewport) return;
+    languageResizeFrame = requestAnimationFrame(() => {
+        map.invalidateSize({animate: false});
+        overlaySignature = updateOverlayOffsets();
+        const {center, zoom} = languageViewport;
+        if (!map.getCenter().equals(center, 1e-12) || map.getZoom() !== zoom) {
+            map.setView(center, zoom, {animate: false});
+        }
+        languageResizeFrame = requestAnimationFrame(() => { languageViewport = null; });
+    });
+});
 const resize = new ResizeObserver(() => {
     if (resizeFrame) return;
     resizeFrame = requestAnimationFrame(() => {
@@ -123,6 +141,8 @@ const resize = new ResizeObserver(() => {
         const signature = updateOverlayOffsets();
         if (signature === overlaySignature) return;
         overlaySignature = signature;
+        // Text can change overlay dimensions without a user request to recenter.
+        if (languageViewport) return;
         if (state.selectedId !== null) fitSelection(true);
         else if (state.markers.size) fitResults();
     });
@@ -200,9 +220,18 @@ function renderMarkers(villages) {
         if (!verifiedLocation(village)) continue;
         const status = markerStatus(village);
         const marker = L.marker([village.latitude, village.longitude], {
-            icon: markerIcon(status), title: village.nameAr, localityStatus:status
+            icon: markerIcon(status), title: QaryatiI18n.name(village), localityStatus:status
         });
-        marker.on('add', () => marker.getElement()?.setAttribute('aria-label', village.nameAr + '، ' + statusLabels[status]));
+        marker.on('add', () => {
+            const pin = marker.getElement();
+            if (!pin) return;
+            QaryatiI18n.bind(pin, () => {
+                const name = QaryatiI18n.name(village);
+                pin.title = name;
+                pin.setAttribute('aria-label', name + (QaryatiI18n.language === 'ar' ? '، ' : ', ')
+                    + QaryatiI18n.translate(statusLabels[status]));
+            });
+        });
         marker.on('click', () => selectVillage(village.id));
         marker.on('keydown', ({originalEvent: event}) => {
             if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -220,7 +249,8 @@ function resultButton(village, hint, select) {
     button.dataset.id = village.id;
     const located = verifiedLocation(village);
     const status = located ? markerStatus(village) : null;
-    const label = element('span', village.nameAr, 'map-list-name');
+    const label = element('span', '', 'map-list-name');
+    label.append(QaryatiI18n.nameNode(element('bdi'), village));
     if (status) {
         const symbol = element('i', '', 'map-tone-' + status);
         symbol.setAttribute('aria-hidden', 'true');
@@ -327,8 +357,8 @@ function clearSelection() {
 }
 
 function renderDetails(village) {
-    byId('detailName').textContent = village.nameAr;
-    byId('detailEnglish').firstElementChild.textContent = village.nameEn || '';
+    QaryatiI18n.nameNode(byId('detailName'), village);
+    QaryatiI18n.nameNode(byId('detailEnglish').firstElementChild, village, {secondary: true});
     byId('detailEnglish').hidden = !village.nameEn;
     byId('detailRegion').textContent = contextLabel(village);
     byId('detailType').textContent = Qaryati.localityTypeLabel(village.localityType);
@@ -365,6 +395,7 @@ async function loadDescription(village, signal) {
         if (!text) return;
         const excerpt = text.length > 160 ? text.slice(0, 160).replace(/\s+\S*$/, '') + '…' : text;
         byId('detailDescription').textContent = excerpt;
+        QaryatiI18n.authored(byId('detailDescription'));
         byId('detailDescription').hidden = false;
     } catch { /* The compact identity card stays available when the profile request fails. */ }
 }

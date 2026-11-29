@@ -123,7 +123,8 @@ public class AdminDashboardService {
         args.add(size);args.add((long)page*size);
         var rows=jdbc.query(QUALITY+" SELECT * FROM quality WHERE "+condition+search+" ORDER BY id LIMIT ? OFFSET ?",
                 (r,_)->new AdminDtos.Quality(r.getLong("id"),r.getString("name_ar"),r.getString("governorate"),r.getString("historical_district"),
-                    r.getBoolean("incomplete"),r.getBoolean("missing_evidence"),r.getBoolean("unverified_location"),r.getBoolean("possible_duplicate")),args.toArray());
+                    r.getBoolean("incomplete"),r.getBoolean("missing_evidence"),r.getBoolean("unverified_location"),r.getBoolean("possible_duplicate"),
+                    r.getString("name_en")),args.toArray());
         return new AdminDtos.QualityOverview(number(counts,"incomplete"),number(counts,"missing"),number(counts,"unverified"),number(counts,"duplicates"),AdminDtos.Page.of(rows,page,size,total));
     }
     private static final RowMapper<AdminDtos.Activity> ACTIVITY_MAPPER=(r,_)->new AdminDtos.Activity(r.getString("event_id"),r.getString("action"),

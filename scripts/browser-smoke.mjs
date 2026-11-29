@@ -16,6 +16,7 @@ import {communityChecks} from './community-browser-checks.mjs';
 import {adminChecks} from './admin-browser-checks.mjs';
 import {openSection,tabChecks} from './tab-browser-checks.mjs';
 import {academicApiChecks} from './academic-api-checks.mjs';
+import {i18nChecks} from './i18n-browser-checks.mjs';
 import {wizardMode,wizardCategory,wizardVillage,wizardNext,wizardSubmit,wizardRestart} from './contribution-wizard-controls.mjs';
 
 const workspace = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -1223,6 +1224,19 @@ async function runBrowserSuite() {
         await pause(500); await baseMapReady();
         await tilePage.setViewportSize({width:375,height:812}); await pause(1500);
         await tilePage.screenshot({path:join(results,'map-mobile-real-tiles.png'),fullPage:true});
+        const localeState = () => tilePage.evaluate(() => {
+            const {lat,lng} = map.getCenter();
+            return {lat,lng,zoom:map.getZoom(),selected:state.selectedId};
+        });
+        const beforeLanguage = await localeState();
+        await tilePage.locator('[data-language="en"]').click();
+        await baseMapReady();
+        const englishFields = await tilePage.evaluate(() => arabicBase.layer.getMaplibreMap().getStyle().layers
+            .filter(layer => layer.layout?.['text-field']).map(layer => JSON.stringify(layer.layout['text-field'])));
+        assert.ok(englishFields.some(field => field.includes('name:en')), 'No English label expression');
+        assert.ok(englishFields.every(field => field.includes('name:en') || !field.includes('name')), 'Some labels stayed in Arabic');
+        assert.deepEqual(await localeState(), beforeLanguage);
+        await tilePage.screenshot({path:join(results,'map-mobile-real-tiles-en.png'),fullPage:true});
         await tilePage.context().close();
     });
     await milestoneChecks({base,api,newPage,check,until,results});
@@ -1492,6 +1506,7 @@ async function runBrowserSuite() {
     if(!authOnly && !communityOnly)await adminChecks({base,api,newPage,check,until,audit,password,adminEmail,runId});
     if(!authOnly && !communityOnly)await tabChecks({base,api,newPage,check,until,audit,password,adminEmail,results,runId});
     if (!authOnly && !communityOnly) await academicApiChecks({base, check, runId, adminEmail, password});
+    if (!authOnly && !communityOnly) await i18nChecks({base, newPage, check, until, api, login, register, adminEmail, results});
     await check('browser runtime and resource checks', async () => {
         assert.deepEqual(accessibilityProblems, []);
         assert.deepEqual(runtimeErrors, []); assert.deepEqual(unexpectedConsole, []); assert.deepEqual(unexpectedResponses, []);
