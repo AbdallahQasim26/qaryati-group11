@@ -1,0 +1,66 @@
+.language-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: .125rem;
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+.language-switch svg {
+    width: 1rem;
+    height: 1rem;
+    margin-inline-end: .15rem;
+    color: var(--forest);
+}
+.language-switch button {
+    min-height: 34px;
+    padding: .125rem .35rem;
+    color: var(--forest);
+    background: transparent;
+    border: 1px solid transparent;
+    font-size: .8125rem;
+    font-weight: 600;
+}
+.language-switch button[aria-pressed="true"] {
+    border-color: var(--line-strong);
+    background: var(--forest-tint);
+    color: var(--forest-deep);
+}
+.language-switch button:hover:not(:disabled) {
+    color: var(--on-forest);
+    background: var(--forest);
+}
+.arabic-original-label {
+    display: none;
+}
+html[lang="en"] .arabic-original-label {
+    display: inline-block;
+    margin-inline-end: .35rem;
+    font-size: .75rem;
+    font-weight: 600;
+    color: inherit;
+}
+html[lang="en"] .arabic-original-label:has(+ [hidden]) { display: none; }
+html[dir="ltr"] .breadcrumbs li + li::before { content: "›"; }
+html[dir="ltr"] .mini-map .leaflet-popup-content { direction: ltr; text-align: start; }
+html[dir="ltr"] .change-direction { display: inline-block; transform: scaleX(-1); }
+html[lang="en"] {
+    --font-display: var(--font-heading);
+}
+html[lang="en"] .home-hero h1 {
+    font-size: clamp(2rem, 4.15vw, 3.7rem);
+    line-height: 1.1;
+    overflow-wrap: normal;
+}
+html[lang="en"] :is(.site-header, .map-shell, .compare-panel, .site-footer, .village-card) {
+    overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+    .site-header .site-header-inner { gap: .375rem; }
+    .site-header .brand { font-size: 1.45rem; gap: .3rem; }
+    .site-header .account-box { gap: .25rem; }
+    .site-header .account-box .btn { padding-inline: .4rem; }
+    .site-header .menu-toggle { width: 36px; min-height: 36px; }
+    .site-header .language-switch { gap: 0; }
+    .site-header .language-switch svg { display: none; }
+    .site-header .language-switch button { min-height: 32px; padding-inline: .2rem; }
+}

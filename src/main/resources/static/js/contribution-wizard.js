@@ -111,7 +111,7 @@ window.QaryatiContributionWizard = ({api, onSubmitted}) => {
         selection.hidden = !village;
         if (!village) return;
         const details = element('div', '', 'contribution-selection-copy');
-        details.append(element('strong', village.nameAr), element('p', localityText(village)));
+        details.append(QaryatiI18n.nameNode(element('strong'), village), element('p', localityText(village)));
         const change = element('button', 'تغيير التجمع', 'text-button');
         change.type = 'button';
         change.addEventListener('click', () => { queryInput.select(); queryInput.focus(); search(); });
@@ -151,7 +151,7 @@ window.QaryatiContributionWizard = ({api, onSubmitted}) => {
                     item.id = 'wizard-locality-option-' + index;
                     item.setAttribute('role', 'option');
                     item.setAttribute('aria-selected', 'false');
-                    item.append(element('strong', locality.nameAr), element('span', localityText(locality)));
+                    item.append(QaryatiI18n.nameNode(element('strong'), locality), element('span', localityText(locality)));
                     item.addEventListener('pointerdown', event => event.preventDefault());
                     item.addEventListener('click', () => { void selectVillage(locality.id); });
                     resultList.append(item);
@@ -203,7 +203,7 @@ window.QaryatiContributionWizard = ({api, onSubmitted}) => {
             if (request !== selectionVersion) return;
             if (village?.id !== profile.id) { record = null; ++recordVersion; }
             village = profile;
-            queryInput.value = profile.nameAr;
+            queryInput.value = QaryatiI18n.name(profile);
             evidence.setSources(profile.sources || []);
             renderSelected();
             renderCategory();
@@ -326,7 +326,7 @@ window.QaryatiContributionWizard = ({api, onSubmitted}) => {
             if (isCorrection) {
                 row.classList.add('has-current');
                 const current = element('div', '', 'contribution-current');
-                current.append(element('span', 'المنشور حاليًا'), element('p', display(key, baseValues[key])));
+                current.append(element('span', 'المنشور حاليًا'), QaryatiContributions.displayField(element('p'), key, baseValues[key]));
                 row.append(current);
             }
             const [title, type] = spec;
@@ -476,7 +476,7 @@ window.QaryatiContributionWizard = ({api, onSubmitted}) => {
             const box = $('identityCandidates');
             box.replaceChildren(element('p', result.candidates.length ? 'تحقق من هذه الملفات قبل اقتراح تجمع جديد.' : 'لم يظهر تجمع بالاسم نفسه. راجع المصادر قبل المتابعة.'));
             for (const candidate of result.candidates) {
-                const link = element('a', candidate.nameAr);
+                const link = QaryatiI18n.nameNode(element('a'), candidate);
                 link.href = '/village.html?id=' + candidate.id;
                 const row = element('p');
                 row.append(link, ' — ' + localityText(candidate));
@@ -555,7 +555,8 @@ window.QaryatiContributionWizard = ({api, onSubmitted}) => {
             return block;
         }
         const settlement = group('التجمع ونوع المساهمة',1);
-        settlement.append(element('strong',mode === 'CREATE' ? data.draft.nameAr : village.nameAr),
+        settlement.append(mode === 'CREATE' ? QaryatiI18n.authored(element('strong', data.draft.nameAr), {label: false})
+            : QaryatiI18n.nameNode(element('strong'), village),
             element('p', mode === 'CREATE' ? data.draft.governorate || data.draft.historicalDistrict : localityText(village)),
             element('p',modeNames.get(mode)));
         const info = group('المعلومة',2);
@@ -563,21 +564,27 @@ window.QaryatiContributionWizard = ({api, onSubmitted}) => {
         for (const [key,value] of details.entries) {
             const row = element('div', '', 'contribution-summary-row');
             row.append(element('strong',(definitions[category] && mode !== 'CREATE' ? definitions[category].fields : identity)[key][0]));
-            if (mode === 'CORRECT') row.append(element('p','المنشور: ' + display(key,baseValues[key]),'contribution-summary-before'));
-            row.append(element('p',(mode === 'CORRECT' ? 'المقترح: ' : '') + display(key,value),'contribution-summary-after'));
+            const line = (prefix, content, style) => {
+                const p = element('p', prefix, style);
+                p.append(QaryatiContributions.displayField(element('span'), key, content));
+                return p;
+            };
+            if (mode === 'CORRECT') row.append(line('المنشور: ', baseValues[key], 'contribution-summary-before'));
+            row.append(line(mode === 'CORRECT' ? 'المقترح: ' : '', value, 'contribution-summary-after'));
             info.append(row);
         }
         const source = group('المصدر',3);
         const citation = data.evidence;
+        const title = citation.title || evidence.sourceTitle;
         source.append(element('p',evidenceNames[evidence.mode]),
-            element('strong',citation.title || evidence.sourceTitle || 'مرجع مسجل'),
-            element('p',[citation.publisher,citation.publishedYear].filter(Boolean).join(' · ')));
+            title ? QaryatiI18n.authored(element('strong', title)) : element('strong', 'مرجع مسجل'),
+            QaryatiI18n.authored(element('p',[citation.publisher,citation.publishedYear].filter(Boolean).join(' · '))));
         if (citation.url) {
             const link = element('a', 'فتح المصدر');
             link.href = citation.url; link.target='_blank'; link.rel='noopener noreferrer';
             source.append(link);
         }
-        source.append(element('p',citation.note));
+        source.append(QaryatiI18n.authored(element('p',citation.note)));
     }
 
     function advance() {

@@ -10,6 +10,21 @@ window.QaryatiContributions = (() => {
         FACILITY: {section:'facilities',fields:{facilityName:['اسم المرفق','text',null,180],facilityType:['نوع المرفق','text',null,90],description:['وصف المرفق','textarea',null,10000,false]},columns:{facilityName:'facility_name',facilityType:'facility_type',description:'description'}}
     };
     const labels={CENSUS:'تعداد',ESTIMATE:'تقدير',PROJECTION:'إسقاط مستقبلي',UNKNOWN:'غير محدد',ar:'العربية',en:'الإنجليزية',ALTERNATIVE:'بديل',FORMER:'سابق',TRANSLITERATION:'كتابة صوتية'};
+    function displayField(node, key, value) {
+        if (value == null || value === '') { node.textContent = 'غير متوفر'; return node; }
+        const formatters = {
+            governorate: Qaryati.governorateLabel,
+            historicalDistrict: Qaryati.governorateLabel,
+            localityType: Qaryati.localityTypeLabel,
+            historicalStatus: Qaryati.historicalStatusLabel,
+            observationType: value => labels[value],
+            languageCode: value => labels[value],
+            nameKind: value => labels[value],
+        };
+        const label = Object.hasOwn(formatters, key) ? formatters[key](value) : null;
+        node.textContent = label ?? value;
+        return label == null ? QaryatiI18n.authored(node, {label: key !== 'nameAr' && key !== 'nameEn'}) : node;
+    }
     function field(container,prefix,key,definition) {
         const [text,type,min,max,required=true]=definition;
         const label=document.createElement('label');label.textContent=text;
@@ -121,5 +136,5 @@ window.QaryatiContributions = (() => {
             return result;
         }};
     }
-    return {definitions,field,evidenceFields,choiceCards,labels};
+    return {definitions,field,evidenceFields,choiceCards,labels,displayField};
 })();

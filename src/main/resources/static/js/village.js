@@ -1,5 +1,6 @@
 'use strict';
 const {element, formatNumber, favoriteButton, sourceNode} = Qaryati;
+const {authored, nameNode, name: localityName} = QaryatiI18n;
 const $ = id => document.getElementById(id);
 const LONG_DESCRIPTION = 240;
 const NO_HISTORY = 'لا تتوفر أحداث تاريخية موثقة لهذا التجمع حاليًا';
@@ -12,7 +13,7 @@ function sourceLink(parent, title, url) {
     parent.append(line);
 }
 function optionalText(parent, text) {
-    if (text) parent.append(element('p', text));
+    if (text) parent.append(authored(element('p', text)));
 }
 /** An honest gap: says what is missing and how it can be filled, instead of inventing content. */
 const contributionLabels = {
@@ -100,7 +101,8 @@ function renderGallery(images) {
     dialog.addEventListener('keydown', event => {
         if (images.length < 2 || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
         event.preventDefault();
-        render(active + (event.key === 'ArrowLeft' ? 1 : -1));
+        const forward = QaryatiI18n.language === 'ar' ? 'ArrowLeft' : 'ArrowRight';
+        render(active + (event.key === forward ? 1 : -1));
     });
     if (images.length < 2) return;
     for (const [index, photo] of images.entries()) {
@@ -109,10 +111,13 @@ function renderGallery(images) {
         button.type = 'button';
         const thumbnail = element('img');
         Object.assign(thumbnail, {alt: photo.alt, loading: 'lazy', decoding: 'async'});
+        thumbnail.toggleAttribute('data-i18n-original-alt', photo.displayOrder != null);
         thumbnail.addEventListener('error', () => { thumbnail.hidden = true; }, {once: true});
         thumbnail.src = photo.thumbnail || photo.src;
-        button.append(thumbnail, element('span', [photo.photoKind === 'ARCHIVAL' ? 'أرشيفية' : null,
-            photo.caption ?? photo.alt, photo.takenWhen].filter(Boolean).join(' · ')));
+        const caption = element('span', photo.photoKind === 'ARCHIVAL' ? 'أرشيفية · ' : '');
+        const title = element('bdi', [photo.caption ?? photo.alt, photo.takenWhen].filter(Boolean).join(' · '));
+        caption.append(photo.displayOrder != null ? authored(title) : title);
+        button.append(thumbnail, caption);
         button.addEventListener('click', () => open(index));
         item.append(button);
         $('galleryItems').append(item);
@@ -163,7 +168,7 @@ function renderActions(data) {
     actions.append(propose);
     $('contributeLink').href = `/review.html?village=${id}#editorSection`;
     $('photoFallbackContribution').href = contributionUrl();
-    $('ctaName').textContent = data.nameAr;
+    nameNode($('ctaName'), data);
 }
 
 /* ---------- Identity ---------- */
@@ -172,7 +177,10 @@ function renderIdentity(data) {
     for (const [label, value] of [['الاسم العربي', data.nameAr], ['الاسم الإنجليزي', data.nameEn], ['نوع التجمع', Qaryati.localityTypeLabel(data.localityType)],
         ['الحالة التاريخية', Qaryati.historicalStatusLabel(data.historicalStatus)], ['المنطقة', Qaryati.regionLabel(data)], ['أصل التسمية', data.nameOrigin]]) {
         const group = element('div');
-        group.append(element('dt', label), element('dd', value ?? 'غير متوفر'));
+        const definition = element('dd', value ?? 'غير متوفر');
+        if (value && label === 'أصل التسمية') authored(definition);
+        else if (value && (label === 'الاسم العربي' || label === 'الاسم الإنجليزي')) authored(definition, {label: false});
+        group.append(element('dt', label), definition);
         summary.append(group);
     }
     const nameKey = name => (name ?? '').normalize('NFKD').toLowerCase().replace(/[\p{M}\u0640]/gu, '').trim().replace(/\s+/g, ' ');
@@ -184,7 +192,7 @@ function renderIdentity(data) {
         const list = element('ul', '', 'documented-names');
         for (const item of items) {
             const row = element('li');
-            row.append(element('bdi', item.name));
+            row.append(authored(element('bdi', item.name), {label: false}));
             sourceLink(row, item.sourceTitle, item.sourceUrl);
             list.append(row);
         }
@@ -220,9 +228,9 @@ function timelineEntry(event, index) {
     const undated = event.eventYear == null;
     const entry = element('li', '', undated ? 'undated' : '');
     entry.dataset.eventYear = event.eventYear ?? '';
-    entry.append(element('span', undated ? 'تاريخ غير محدد' : yearLabel(event.eventYear), 'timeline-year'), element('h3', event.title));
+    entry.append(element('span', undated ? 'تاريخ غير محدد' : yearLabel(event.eventYear), 'timeline-year'), authored(element('h3', event.title)));
     if (event.description) {
-        const text = element('p', event.description);
+        const text = authored(element('p', event.description));
         entry.append(text);
         if (event.description.length > LONG_DESCRIPTION) {
             text.id = 'timeline-text-' + index;
@@ -353,17 +361,17 @@ function renderPopulationChart(records) {
 /* ---------- Heritage and economy ---------- */
 function renderHeritage(data) {
     return fill('landmarks', data.landmarks, (node, item) => {
-        node.append(element('h3', item.name), element('span', item.category, 'category'));
+        node.append(authored(element('h3', item.name)), authored(element('span', item.category, 'category')));
         optionalText(node, item.description);
         sourceLink(node, item.sourceTitle, item.sourceUrl);
     }, {cards: true, category: 'LANDMARK'});
 }
 function renderEconomy(data) {
     const farming = fill('agriculture', data.agriculture, (node, item) => {
-        node.append(element('h3', item.itemName)); optionalText(node, item.description); sourceLink(node, item.sourceTitle, item.sourceUrl);
+        node.append(authored(element('h3', item.itemName))); optionalText(node, item.description); sourceLink(node, item.sourceTitle, item.sourceUrl);
     }, {category: 'AGRICULTURE'});
     const services = fill('facilities', data.facilities, (node, item) => {
-        node.append(element('h3', item.facilityName), element('span', item.facilityType, 'category')); optionalText(node, item.description); sourceLink(node, item.sourceTitle, item.sourceUrl);
+        node.append(authored(element('h3', item.facilityName)), authored(element('span', item.facilityType, 'category'))); optionalText(node, item.description); sourceLink(node, item.sourceTitle, item.sourceUrl);
     }, {category: 'FACILITY'});
     return farming || services;
 }
@@ -371,7 +379,7 @@ function renderEconomy(data) {
 /* ---------- Geography ---------- */
 function renderLocation(data) {
     const info = $('locationInfo');
-    if (data.locationDescription) info.append(element('p', data.locationDescription));
+    if (data.locationDescription) info.append(authored(element('p', data.locationDescription)));
     if (data.latitude != null && data.longitude != null) {
         const point = element('p');
         point.append('الإحداثيات: ', element('span', `${data.latitude}, ${data.longitude}`, 'ltr-value'));
@@ -432,7 +440,7 @@ async function loadMiniMap(data) {
     const position = [Number(data.latitude), Number(data.longitude)];
     const map = L.map('miniMap', {scrollWheelZoom: false, zoomControl: true}).setView(position, 12);
     const marker = L.circleMarker(position, {radius: 9, color: '#fffdf7', weight: 3, fillColor: '#9c482c', fillOpacity: 1}).addTo(map);
-    marker.bindTooltip(data.nameAr, {permanent: true, direction: 'top', offset: [0, -10]});
+    marker.bindTooltip(nameNode(element('bdi'), data), {permanent: true, direction: 'top', offset: [0, -10]});
     const locationCaption = 'النقطة مركز التجمع كما سجّله المصدر. لاستكشاف ما حولها افتح صفحة الخريطة.';
     QaryatiBasemap.attach(map, {
         notice: $('miniMapNotice'), message: $('miniMapNote'), retry: $('miniMapRetry'),
@@ -473,7 +481,7 @@ function renderJourney(filled) {
         anchor.href = '#' + chapter.id;
         const step = element('span', String(index + 1), 'step');
         step.setAttribute('aria-hidden', 'true');
-        anchor.append(step, element('span', chapter.querySelector('.chapter-head h2').textContent));
+        anchor.append(step, element('span', QaryatiI18n.sourceText(chapter.querySelector('.chapter-head h2'))));
         if (!filled[chapter.id]) {
             anchor.classList.add('is-empty');
             anchor.setAttribute('title', 'لا تتوفر معلومات موثقة بعد');
@@ -528,8 +536,8 @@ async function renderRelated(data) {
     $('relatedList').replaceChildren(...items.map(village => {
         const link = element('a');
         link.href = '/village.html?id=' + encodeURIComponent(village.id);
-        link.append(element('strong', village.nameAr));
-        if (village.nameEn) { const english = element('span', village.nameEn); english.dir = 'ltr'; english.style.textAlign = 'right'; link.append(english); }
+        link.append(nameNode(element('strong'), village));
+        if (village.nameEn) link.append(nameNode(element('span'), village, {secondary: true}));
         link.append(element('span', village.hint));
         const row = element('li');
         row.append(link);
@@ -558,11 +566,15 @@ async function loadProfile() {
         const response = await fetch('/api/v1/villages/' + encodeURIComponent(id) + '/profile');
         if (!response.ok) throw Error(response.status === 404 ? 'التجمع غير موجود.' : 'تعذر تحميل معلومات التجمع. حاول مرة أخرى.');
         const data = await response.json();
-        document.title = data.nameAr + ' | درب القرية | قريتي';
-        $('villageName').textContent = data.nameAr;
-        $('crumbName').textContent = data.nameAr;
+        const title = document.querySelector('title');
+        title.setAttribute('translate', 'no');
+        QaryatiI18n.bind(title, () => {
+            document.title = QaryatiI18n.t('profile.village_journey_qaryati_2', {0: localityName(data)});
+        });
+        nameNode($('villageName'), data);
+        nameNode($('crumbName'), data);
         $('villageGovernorate').textContent = Qaryati.regionLabel(data);
-        if (data.nameEn) { const english = $('villageEnglish'); english.firstElementChild.textContent = data.nameEn; english.hidden = false; }
+        if (data.nameEn) { const english = $('villageEnglish'); nameNode(english.firstElementChild, data, {secondary: true}); english.hidden = false; }
         Qaryati.recent.add(data);
         void renderCover(data);
         renderBadges(data);

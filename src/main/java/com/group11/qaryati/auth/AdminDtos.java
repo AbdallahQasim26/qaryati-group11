@@ -29,7 +29,7 @@ public final class AdminDtos {
             String newValue, OffsetDateTime occurredAt) { }
     public record Quality(Long id, String nameAr, String governorate, String historicalDistrict,
             boolean incomplete, boolean missingEvidence, boolean unverifiedLocation,
-            boolean possibleDuplicate) { }
+            boolean possibleDuplicate, String nameEn) { }
     public record QualityOverview(long incomplete, long missingEvidence, long unverifiedLocation,
             long possibleDuplicates, Page<Quality> records) { }
 }

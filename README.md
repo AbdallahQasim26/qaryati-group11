@@ -227,6 +227,10 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-local.ps1
 
 Screenshots are written to `target/browser-results/`, with one per page and width under `design/`.
 
+## Languages
+
+Qaryati supports Arabic and English through the shared language switcher. See the [internationalization guide](docs/INTERNATIONALIZATION.md) for catalogs, direction, source-language fallbacks, and isolated browser verification.
+
 ## Public HTTPS deployment
 
 See the [Render and Neon deployment guide](docs/DEPLOYMENT_GUIDE.md) for the isolated cloud profile, database initialization, reviewed public catalog import, and rollback procedure.

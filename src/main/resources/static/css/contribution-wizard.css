@@ -152,6 +152,8 @@
     #wizardCategories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .contribution-actions { position: sticky; z-index: 500; bottom: 0; padding: .45rem 0; background: var(--ivory); }
     .contribution-actions button { flex: 1; min-width: 0; }
+    #editForm:has([data-wizard-step="1"]:not([hidden])) .contribution-actions,
+    #editForm:has(.contribution-step :is(input, select, textarea):focus) .contribution-actions,
     #editForm:has([data-wizard-step="2"]:not([hidden]) #wizardMapControls:not([hidden]) #wizardMap:not([hidden])) .contribution-actions {
         position: static;
     }

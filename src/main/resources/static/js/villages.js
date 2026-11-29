@@ -79,6 +79,7 @@ async function loadVillages({moveFocus = false} = {}) {
     $('previous').disabled = true;
     $('next').disabled = true;
     $('cards').setAttribute('aria-busy', 'true');
+    QaryatiI18n.unbind($('count'));
     $('count').textContent = '';
     showState($('state'), 'loading', 'جارٍ تحميل التجمعات…');
     rememberSearch();
@@ -92,9 +93,12 @@ async function loadVillages({moveFocus = false} = {}) {
         const cards = data.villages.map(villageCard);
         $('cards').replaceChildren(...cards);
         void markVerifiedLocations(params, data, cards, controller.signal);
-        $('count').textContent = data.totalElements === 1 ? 'تجمع واحد' : formatNumber(data.totalElements) + ' تجمعات';
+        QaryatiI18n.bind($('count'), () => {
+            $('count').textContent = !data.totalElements ? 'لا توجد نتائج' : QaryatiI18n.language === 'ar'
+                ? (data.totalElements === 1 ? 'تجمع واحد' : formatNumber(data.totalElements) + ' تجمعات')
+                : QaryatiI18n.count('shared.locality_count', data.totalElements);
+        });
         if (!data.totalElements) {
-            $('count').textContent = 'لا توجد نتائج';
             showState($('state'), 'empty', 'لا توجد تجمعات مطابقة لبحثك. جرّب اسمًا آخر أو امسح عوامل التصفية.');
         }
         $('pages').hidden = data.totalPages < 2;
