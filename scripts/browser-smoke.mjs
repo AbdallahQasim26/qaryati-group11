@@ -248,6 +248,42 @@ async function runBrowserSuite() {
     browser = await chromium.launch({channel:process.env.QARYATI_BROWSER_CHANNEL || 'msedge',headless:true,chromiumSandbox:true});
     if(!authOnly&&!communityOnly) {
     const publicPage = await newPage();
+    await check('all pages declare and serve the official favicon sizes', async () => {
+        const icons = [
+            ['icon', '16x16 32x32', '/favicon.ico', /^image\/(?:x-icon|vnd\.microsoft\.icon)\b/],
+            ['icon', '16x16', '/images/favicon-16x16.png', /^image\/png\b/],
+            ['icon', '32x32', '/images/favicon-32x32.png', /^image\/png\b/],
+            ['icon', 'any', '/images/favicon.svg', /^image\/svg\+xml\b/],
+            ['apple-touch-icon', '180x180', '/images/apple-touch-icon.png', /^image\/png\b/],
+        ];
+        const page = await newPage();
+        try {
+            for (const url of ['/', '/index.html', '/about.html', '/admin.html', '/compare.html', '/favorites.html',
+                '/map.html', '/review.html', '/village.html?id=1', '/villages.html']) {
+                const navigation = await page.goto(base + url, {waitUntil:'domcontentloaded'});
+                assert.equal(navigation.status(), 200, url);
+                for (const [rel, sizes, href] of icons) {
+                    assert.equal(await page.locator(`head link[rel="${rel}"][sizes="${sizes}"][href="${href}"]`).count(), 1, url + ' ' + href);
+                }
+            }
+            for (const [, sizes, href, mediaType] of icons) {
+                const response = await page.request.get(base + href);
+                assert.equal(response.status(), 200, href);
+                assert.match(response.headers()['content-type'] ?? '', mediaType, href);
+                if (href.endsWith('.png')) {
+                    const dimensions = await page.evaluate(async path => {
+                        const image = new Image();
+                        image.src = path;
+                        await image.decode();
+                        return `${image.naturalWidth}x${image.naturalHeight}`;
+                    }, href);
+                    assert.equal(dimensions, sizes, href);
+                }
+            }
+        } finally {
+            await page.context().close();
+        }
+    });
     await check('public search filters sorting and navigation', async () => {
         await publicPage.goto(base + '/villages.html'); await until(async () => await publicPage.locator('.village-card').count() === 5, 'Expected five villages');
         assert.equal(await publicPage.locator('html').getAttribute('dir'), 'rtl');
