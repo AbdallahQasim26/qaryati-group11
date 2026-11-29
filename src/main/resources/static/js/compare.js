@@ -136,7 +136,7 @@
 
     function choose(picker, village) {
         if (village && pickers.some(item => item !== picker && item.choice?.id === village.id)) {
-            picker.feedback.textContent = 'هذا التجمع مختار في البطاقة الأخرى. اختر تجمعًا مختلفًا.';
+            picker.feedback.textContent = 'هذا التجمع مختار بالفعل. اختر تجمعًا آخر.';
             return;
         }
         resetResult();
@@ -394,10 +394,10 @@
         function paintWarnings() {
             const warnings = [];
             if (a && b) {
-            if (a.referenceYear !== b.referenceYear) warnings.push(`سجل ${QaryatiI18n.name(profiles[0])} من سنة ${a.referenceYear} وسجل ${QaryatiI18n.name(profiles[1])} من سنة ${b.referenceYear}. لا تصح مقارنتهما مباشرة.`);
+            if (a.referenceYear !== b.referenceYear) warnings.push(`بيانات ${QaryatiI18n.name(profiles[0])} من ${a.referenceYear} وبيانات ${QaryatiI18n.name(profiles[1])} من ${b.referenceYear}. قارن بحذر.`);
             if (!a.observationType || !b.observationType || a.observationType !== b.observationType)
-                warnings.push('طريقة العد مختلفة أو غير موثقة في أحد السجلين.');
-            warnings.push('تحقّق من نطاق السكان والحدود في المصدرين قبل مقارنة الأرقام.');
+                warnings.push('طريقة العدّ مختلفة أو غير مذكورة.');
+            warnings.push('راجع نطاق السكان وحدود المنطقة في كل مصدر.');
             }
             $('yearNote').hidden = !warnings.length;
             $('yearNote').replaceChildren(...warnings.flatMap((value, index) => [...(index ? [' '] : []), el('span', value)]));
@@ -447,7 +447,7 @@
         if (request.signal.aborted) return;
         const pair = results.map(result => result.status === 'fulfilled' ? result.value : null);
         selectPair(pair);
-        if (duplicate) say('لا يمكن مقارنة التجمع بنفسه. اختر تجمعًا آخر.', true);
+        if (duplicate) say('اختر تجمعين مختلفين للمقارنة.', true);
         else if (pair.every(Boolean)) void compare();
         else if (ids.some((id,index) => id && !pair[index])) say('تعذّر فتح أحد التجمعات من الرابط.', true);
     }

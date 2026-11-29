@@ -26,7 +26,7 @@ window.Qaryati = (() => {
         : locality.historicalDistrict ? 'قضاء تاريخي: ' + governorateLabel(locality.historicalDistrict) : 'المنطقة غير موثقة';
     const geographicRegionLabel = region => ({WEST_BANK:'الضفة الغربية', GAZA_STRIP:'قطاع غزة',
         PALESTINE_1948:'أراضي 1948'}[region] || '');
-    const populationTypeLabel = type => ({CENSUS:'تعداد',ESTIMATE:'تقدير',PROJECTION:'إسقاط سكاني'}[type] || 'طريقة العد غير مصنفة');
+    const populationTypeLabel = type => ({CENSUS:'تعداد',ESTIMATE:'تقدير',PROJECTION:'إسقاط سكاني'}[type] || 'طريقة العدّ غير مذكورة');
     // V8 APIs had no verified flag. Only V7's five documented OSM citations get this
     // compatibility treatment; an explicit false from V9 always remains unverified.
     const legacyLocationUrls=new Set(['432172454','431635457','332778921','332784993','333122688'].map(id=>'https://www.openstreetmap.org/node/'+id));
@@ -63,10 +63,10 @@ window.Qaryati = (() => {
             response = await fetch(url, options);
         } catch (error) {
             if (error.name === 'AbortError') throw error;
-            throw Error('تعذر الاتصال بالخادم. تحقق من اتصالك ثم حاول مرة أخرى.');
+            throw Error('تعذر الاتصال بالخادم. حاول مجددًا.');
         }
         if (response.status === 404) { const missing = Error('السجل المطلوب غير موجود.'); missing.status = 404; throw missing; }
-        if (!response.ok) throw Error('حدث خطأ في الخادم أثناء جلب البيانات. حاول مرة أخرى.');
+        if (!response.ok) throw Error('تعذر تحميل البيانات. حاول مجددًا.');
         return response.json();
     }
 
@@ -139,7 +139,7 @@ window.Qaryati = (() => {
             } catch (error) {
                 if (error.name === 'SyntaxError') memory = [];
                 else persistent = false;
-                storageNotice('تعذر قراءة المفضلة المحفوظة في هذا المتصفح. قد يكون التخزين معطّلًا أو السجل غير صالح.');
+                storageNotice('تعذر فتح المفضلة المحفوظة.');
             }
             return memory;
         }
@@ -153,7 +153,7 @@ window.Qaryati = (() => {
             } catch {
                 persistent = false;
                 memory = list;
-                storageNotice('تعذر حفظ التغيير. تبقى المفضلة في هذه الصفحة فقط وتضيع عند مغادرتها؛ فعّل التخزين المحلي للحفظ الدائم.');
+                storageNotice('ستبقى المفضلة في هذه الصفحة فقط.');
                 changed(); return false;
             }
             changed();
@@ -420,7 +420,7 @@ window.Qaryati = (() => {
                     if (flight.generation !== generation) return snapshot();
                     status = 'error';
                     refreshing = false;
-                    error = 'تعذر التحقق من الجلسة. تحقق من اتصالك ثم أعد المحاولة.';
+                    error = 'تعذر التحقق من الجلسة. أعد المحاولة.';
                     notifyState();
                     return snapshot();
                 } finally {

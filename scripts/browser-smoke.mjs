@@ -492,7 +492,7 @@ async function runBrowserSuite() {
         assert.ok((await sitePage.locator('#count').textContent()).includes('واحد'));
         await sitePage.reload(); await until(async () => await sitePage.locator('.village-card').count() === 1, 'Search restored');
         await sitePage.locator('#name').fill('لا-توجد-تجمع');
-        await until(async () => (await sitePage.locator('#state').textContent()).includes('لا توجد تجمعات مطابقة'), 'Empty search state');
+        await until(async () => (await sitePage.locator('#state').textContent()).includes('لا توجد نتائج. جرّب اسمًا آخر أو غيّر الفلاتر.'), 'Empty search state');
         await sitePage.locator('#clear').click();
         await until(async () => await sitePage.locator('.village-card').count() === 5, 'Clear search');
         await sitePage.locator('.village-card', {hasText:'بتير'}).getByRole('link', {name:/على الخريطة/}).click();
@@ -505,7 +505,7 @@ async function runBrowserSuite() {
         const failing = '**/api/v1/villages/search*';
         await sitePage.route(failing, route => route.fulfill({status:500,json:{}}));
         await sitePage.goto(base + '/villages.html');
-        await until(async () => (await sitePage.locator('#state').textContent()).includes('خطأ في الخادم'), 'Search failure');
+        await until(async () => (await sitePage.locator('#state').textContent()).includes('تعذر تحميل البيانات'), 'Search failure');
         await sitePage.unroute(failing);
         await sitePage.locator('#state button').click();
         await until(async () => await sitePage.locator('.village-card').count() === 5, 'Search retry');
@@ -533,12 +533,12 @@ async function runBrowserSuite() {
         assert.equal(await duplicate.getAttribute('aria-disabled'), 'true');
         await sitePage.locator('#secondVillage').press('ArrowDown');
         await sitePage.locator('#secondVillage').press('Enter');
-        await sitePage.getByText('هذا التجمع مختار في البطاقة الأخرى.', {exact:false}).waitFor();
+        await sitePage.getByText('هذا التجمع مختار بالفعل. اختر تجمعًا آخر.', {exact:true}).waitFor();
         assert.ok(await sitePage.locator('#compareNow').isDisabled());
         await sitePage.locator('#secondVillage').press('Escape');
         assert.equal(await sitePage.locator('#secondVillage').getAttribute('aria-expanded'), 'false');
         await sitePage.goto(base + `/compare.html?a=${id('Battir')}&b=${id('Battir')}`);
-        await until(async () => (await sitePage.locator('#message').textContent()).includes('لا يمكن مقارنة التجمع بنفسه'), 'Self comparison refused');
+        await until(async () => (await sitePage.locator('#message').textContent()).includes('اختر تجمعين مختلفين للمقارنة.'), 'Self comparison refused');
         assert.equal(await sitePage.locator('#comparison').isVisible(), false, 'Comparison results should be hidden');
         await sitePage.locator('#secondVillage').fill('برقين');
         await sitePage.locator('#secondOptions-' + id('Burqin')).click();
@@ -551,7 +551,7 @@ async function runBrowserSuite() {
         assert.ok(sitePage.url().includes('second=' + id('Burqin')));
         assert.ok(text.includes('4,696') && text.includes('7,126') && text.includes('2017'), 'Documented population missing');
         assert.match(await sitePage.locator('#yearNote').textContent(), /نطاق السكان/);
-        assert.doesNotMatch(await sitePage.locator('#yearNote').textContent(), /لا تصح مقارنتهما مباشرة/);
+        assert.doesNotMatch(await sitePage.locator('#yearNote').textContent(), /قارن بحذر/);
         await sitePage.setViewportSize({width:375,height:812}); assert.ok(await noOverflow(sitePage));
         await sitePage.screenshot({path:join(results,'compare-mobile.png'),fullPage:true});
         await sitePage.setViewportSize({width:1280,height:900});
@@ -578,7 +578,8 @@ async function runBrowserSuite() {
         await sitePage.locator('.compare-table').waitFor();
         const note = await sitePage.locator('#yearNote').textContent();
         assert.ok(note.includes('2017') && note.includes('2007') && !note.includes('1997'));
-        assert.match(note, /طريقة العد مختلفة/);
+        assert.match(note, /طريقة العدّ مختلفة أو غير مذكورة/);
+        assert.match(note, /قارن بحذر/);
         assert.match(note, /نطاق السكان/);
         assert.ok((await sitePage.locator('.compare-table').textContent()).includes('1,000'));
         assert.equal(await sitePage.locator('a[href^="javascript:"]').count(), 0);
@@ -621,7 +622,7 @@ async function runBrowserSuite() {
         const page = await newPage();
         const buttons = page.locator('.favorite-button');
         await page.goto(base + '/favorites.html');
-        assert.ok((await page.locator('#message').textContent()).includes('لم تضف'));
+        assert.equal(await page.locator('#message').textContent(), 'لم تضف أي تجمع إلى المفضلة بعد.');
         await page.goto(base + '/villages.html'); await until(async () => await buttons.count() === 5, 'Favorite buttons');
         const card = page.locator('.village-card', {hasText:'بتير'});
         await card.locator('.favorite-button').click();
@@ -633,7 +634,7 @@ async function runBrowserSuite() {
         assert.ok(stored.every(id => typeof id === 'string' && /^[1-9]\d*$/.test(id)), 'Only public IDs are persisted');
         await page.locator('#siteNav').getByRole('link', {name:'المفضلة'}).click();
         await until(async () => await page.locator('.village-card').count() === 1, 'Favorites page');
-        assert.ok((await page.locator('.page-title').textContent()).includes('هذا المتصفح فقط'));
+        assert.ok((await page.locator('.page-title').textContent()).includes('تُحفظ المفضلة في هذا المتصفح.'));
         await page.locator('.village-card').getByRole('link', {name:/الملف الكامل/}).click();
         await page.locator('#profile').waitFor({state:'visible'});
         assert.equal(await page.locator('#actions .favorite-button').getAttribute('aria-pressed'), 'true');
@@ -642,7 +643,7 @@ async function runBrowserSuite() {
         await page.locator('#actions .favorite-button').click();
         await page.goto(base + '/favorites.html'); await page.locator('.village-card').waitFor();
         await page.locator('.village-card .favorite-button').click();
-        await until(async () => (await page.locator('#message').textContent()).includes('لم تضف'), 'Removal empties the page');
+        await until(async () => (await page.locator('#message').textContent()) === 'لم تضف أي تجمع إلى المفضلة بعد.', 'Removal empties the page');
         assert.equal(await page.evaluate(() => document.activeElement.id), 'title');
         for (const bad of ['not json', '{"a":1}', '[{"id":"1"},{"id":-3},null,{"id":1,"nameAr":"<img src=x onerror=\\"globalThis.qaryatiFavXss=true\\">"},{"id":1,"nameAr":"مكرر"}]']) {
             await page.evaluate(value => localStorage.setItem('qaryati.favorites.v1', value), bad);
@@ -653,7 +654,7 @@ async function runBrowserSuite() {
         assert.equal(await page.locator('.village-card img').count(), 0);
         await page.evaluate(() => localStorage.setItem('qaryati.favorites.v1', '[{"id":999999,"nameAr":"تجمع محفوظة قديمًا"}]'));
         await page.goto(base + '/favorites.html');
-        await until(async () => (await page.locator('.village-card').textContent().catch(() => '')).includes('لم يعد'), 'Removed village explained');
+        await until(async () => (await page.locator('.village-card p').textContent().catch(() => '')) === 'التجمع رقم 999999 غير متاح. يمكنك إزالته من المفضلة.', 'Removed village explained');
         await page.addInitScript(() => { Object.defineProperty(window, 'localStorage', {get() { throw new DOMException('blocked', 'SecurityError'); }}); });
         await page.goto(base + '/favorites.html');
         await until(() => page.locator('#storageNotice').isVisible(), 'Unavailable storage notice');
@@ -809,7 +810,7 @@ async function runBrowserSuite() {
         await page.route('**/api/v1/villages/1/profile', route => route.fulfill({json:{...noLocation,latitude:null,longitude:null,locationSource:null}}));
         await page.goto(base + '/village.html?id=1'); await page.locator('#profile').waitFor({state:'visible'});
         assert.equal(await page.getByRole('link', {name:'عرض التجمع على الخريطة'}).count(), 0);
-        assert.ok((await page.locator('#locationInfo').textContent()).includes('لا يُقدَّر'));
+        assert.ok((await page.locator('#locationInfo').textContent()).includes('لا يوجد موقع موثّق لهذا التجمع.'));
         await page.context().close();
     });
     await check('every public page at phone, tablet and desktop widths', async () => {
@@ -966,7 +967,7 @@ async function runBrowserSuite() {
         await mapPage.locator('#search').fill('برقين');
         await until(async () => await count() === 1 && (await mapPage.locator('#villageList').textContent()).includes('برقين'), 'Arabic map search');
         await mapPage.locator('#search').fill('لا-توجد-تجمع');
-        await until(async () => await count() === 0 && (await mapStatus()).includes('لا توجد تجمعات'), 'Map empty state');
+        await until(async () => await count() === 0 && (await mapStatus()).includes('لا توجد نتائج على الخريطة.'), 'Map empty state');
         await mapPage.locator('#mapAdvancedFilters summary').click();
         await mapPage.locator('#resetFilters').click();
         await until(async () => await count() === 5, 'Map reset');
@@ -1037,7 +1038,7 @@ async function runBrowserSuite() {
     await check('map API and network failures', async () => {
         await mapPage.route('**/api/v1/villages/map?*', route => route.fulfill({status:500,json:{}}));
         await mapPage.goto(base + '/map.html');
-        await until(async () => (await mapStatus()).includes('خطأ في الخادم'), 'API failure message');
+        await until(async () => (await mapStatus()).includes('تعذر تحميل البيانات'), 'API failure message');
         assert.ok(await mapPage.locator('#retry').isVisible());
         await mapPage.unroute('**/api/v1/villages/map?*');
         await mapPage.route('**/api/v1/villages/map?*', route => route.abort());
@@ -1131,7 +1132,7 @@ async function runBrowserSuite() {
             await page.locator('#miniMap').scrollIntoViewIfNeeded();
             assert.equal((await miniStyle).status(), 200);
             await page.locator('#miniMap canvas.maplibregl-canvas').waitFor();
-            await until(async () => (await page.locator('#miniMapNote').textContent()).includes('النقطة مركز التجمع'), 'Mini-map vector load');
+            await until(async () => (await page.locator('#miniMapNote').textContent()).includes('العلامة في مركز التجمع'), 'Mini-map vector load');
             assert.match(await page.locator('#miniMap .leaflet-control-attribution').textContent(), /OpenFreeMap.*OpenMapTiles.*OpenStreetMap/);
             await page.locator('#miniMap .leaflet-control-zoom-in').click();
             assert.equal(await page.locator('#miniMap img.leaflet-tile').count(), 0);
@@ -1445,7 +1446,7 @@ async function runBrowserSuite() {
         await openSection(visitorPage,'account');
         await visitorPage.route('**/api/v1/auth/logout', route => route.abort());
         await visitorPage.locator('#logout').click();
-        await until(async () => (await visitorPage.locator('#authFeedback').textContent()).includes('لم نغيّر حالة حسابك'), 'Failed logout is honest');
+        await until(async () => (await visitorPage.locator('#authFeedback').textContent()).includes('تعذر تسجيل الخروج. حاول مجددًا.'), 'Failed logout is honest');
         assert.ok(await visitorPage.locator('#authAccount').isVisible());
         assert.ok(await visitorPage.locator('[data-tab-target="my-requests"]').isVisible());
         await visitorPage.unroute('**/api/v1/auth/logout');

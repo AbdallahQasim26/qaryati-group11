@@ -84,7 +84,7 @@ export async function milestoneChecks({base, api, newPage, check, until, results
         const listener = request => { if (/\/villages\/\d+\/profile$/.test(new URL(request.url()).pathname)) profileRequests++; };
         page.on('request', listener);
         await page.goto(base + `/compare.html?first=${first}&second=${first}`);
-        await until(async () => (await page.locator('#message').textContent()).includes('بنفسه'), 'Same village validation');
+        await until(async () => (await page.locator('#message').textContent()) === 'اختر تجمعين مختلفين للمقارنة.', 'Same village validation');
         assert.ok(await page.locator('#compareNow').isDisabled());
         assert.equal(profileRequests, 0); page.off('request', listener);
         await page.locator('#resetCompare').click();
@@ -149,7 +149,7 @@ export async function milestoneChecks({base, api, newPage, check, until, results
         await page.locator('#favorites').getByRole('link', {name:'الملف الكامل'}).click(); await page.locator('#profile').waitFor({state:'visible'});
         assert.equal(await page.locator('#profileActions .favorite-button').getAttribute('aria-pressed'), 'true');
         await page.locator('#profileActions .favorite-button').click();
-        await page.goto(base + '/favorites.html'); await until(async () => (await page.locator('#message').textContent()).includes('لم تضف'), 'Removed favorite');
+        await page.goto(base + '/favorites.html'); await until(async () => (await page.locator('#message').textContent()) === 'لم تضف أي تجمع إلى المفضلة بعد.', 'Removed favorite');
         assert.equal(await page.locator('#favorites .card').count(), 0);
     });
     await check('favorites tolerate deleted IDs malformed data and blocked storage', async () => {
@@ -157,17 +157,17 @@ export async function milestoneChecks({base, api, newPage, check, until, results
         await page.reload(); await page.locator('#favorites .card').waitFor();
         assert.ok((await page.locator('#favorites').textContent()).includes('غير متاح'));
         await page.locator('#favorites .favorite-button').click();
-        await until(async () => (await page.locator('#message').textContent()).includes('لم تضف'), 'Removed unavailable village');
+        await until(async () => (await page.locator('#message').textContent()) === 'لم تضف أي تجمع إلى المفضلة بعد.', 'Removed unavailable village');
         await page.evaluate(() => localStorage.setItem('qaryati.favorites.v1', '{bad json'));
         await page.reload(); await page.locator('#favoriteStorageStatus').waitFor();
-        assert.ok((await page.locator('#favoriteStorageStatus').textContent()).includes('تعذر قراءة'));
+        assert.equal(await page.locator('#favoriteStorageStatus').textContent(), 'تعذر فتح المفضلة المحفوظة.');
         await page.evaluate(() => localStorage.removeItem('qaryati.favorites.v1'));
         await page.goto(base); await page.locator('#cards .favorite-button').first().waitFor();
         await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('Blocked', 'SecurityError'); }; });
         await page.locator('#cards .favorite-button').first().click();
         assert.equal(await page.locator('#cards .favorite-button').first().getAttribute('aria-pressed'), 'true');
         assert.equal(await page.evaluate(() => localStorage.getItem('qaryati.favorites.v1')), null, 'Failed writes must not claim persistence');
-        assert.ok((await page.locator('#favoriteStorageStatus').textContent()).includes('تعذر حفظ'));
+        assert.equal(await page.locator('#favoriteStorageStatus').textContent(), 'ستبقى المفضلة في هذه الصفحة فقط.');
         await page.reload();
     });
     await check('homepage statistics display zero counts and no empty governorate links', async () => {
@@ -210,7 +210,7 @@ export async function milestoneChecks({base, api, newPage, check, until, results
     await check('clear search restores counts and homepage mobile layout', async () => {
         await page.goto(base + '/villages.html'); await page.locator('#cards .card').first().waitFor();
         await page.locator('#name').fill('no-such-village'); await page.locator('#searchForm button[type=submit]').click();
-        await until(async () => (await page.locator('#state').textContent()).includes('لا توجد تجمعات'), 'Search empty state');
+        await until(async () => (await page.locator('#state').textContent()) === 'لا توجد نتائج. جرّب اسمًا آخر أو غيّر الفلاتر.', 'Search empty state');
         assert.equal(await page.locator('#cards .card').count(), 0);
         await page.locator('#clear').click(); await until(async () => await page.locator('#cards .card').count() === Math.min(6, villages.length), 'Clear filters');
         assert.ok((await page.locator('#count').textContent()).includes(String(villages.length)));

@@ -29,9 +29,8 @@
   <span class="auth-emblem" aria-hidden="true"></span>
   <h2 id="authAsideTitle">مساحة المساهمين</h2>
   <ul>
-   <li>أرسل معلومة موثقة عن أي قرية مع مرجعها.</li>
-   <li>يراجعها مدقق مستقل قبل أن تُنشر.</li>
-   <li>تابع قرار كل طلب وسببه من حسابك.</li>
+   <li>شارك معلومة عن قريتك مع مصدرها.</li>
+   <li>تابع مساهماتك ونتائج مراجعتها.</li>
   </ul>
  </section>
  <section id="accountSection" class="auth-experience" data-tab-panel="account" data-tab-aliases="loginForm registerForm" tabindex="-1" aria-labelledby="authHeading">
@@ -42,12 +41,12 @@
    </a>
    <header class="auth-intro">
     <h2 id="authHeading" tabindex="-1">أهلًا بعودتك</h2>
-    <p id="authDescription">سجّل دخولك لمتابعة مساهماتك في توثيق المعرفة الفلسطينية.</p>
+    <p id="authDescription">سجّل دخولك لمتابعة مساهماتك.</p>
    </header>
    <div id="authFeedback" class="auth-feedback" role="status" aria-live="polite" aria-atomic="true" tabindex="-1" hidden></div>
    <div id="authLoading" class="auth-loading" role="status" aria-live="polite">
     <span class="auth-loading-mark" aria-hidden="true"></span>
-    <p id="authLoadingText">نتحقق من جلستك، لحظة من فضلك…</p>
+    <p id="authLoadingText">جارٍ التحقق من جلستك…</p>
     <button id="authRetry" type="button" class="secondary" hidden>إعادة المحاولة</button>
    </div>
    <div id="authGuest" hidden>
@@ -78,7 +77,7 @@
      <form id="registerForm" novalidate tabindex="-1" aria-label="إنشاء حساب">
       <div class="auth-field">
        <label for="registerName">الاسم</label>
-       <input id="registerName" name="displayName" autocomplete="name" dir="auto" placeholder="الاسم الذي تودّ الظهور به" maxlength="120" required>
+       <input id="registerName" name="displayName" autocomplete="name" dir="auto" maxlength="120" required>
        <p id="registerNameError" class="field-error" hidden></p>
       </div>
       <div class="auth-field">
@@ -89,13 +88,12 @@
       <div class="auth-field">
        <label for="registerPassword">كلمة المرور</label>
        <div class="auth-password">
-        <input id="registerPassword" name="password" type="password" autocomplete="new-password" dir="auto" placeholder="اختر كلمة مرور طويلة" minlength="12" maxlength="72" aria-describedby="registerPasswordHint" required>
+        <input id="registerPassword" name="password" type="password" autocomplete="new-password" dir="auto" minlength="12" maxlength="72" aria-describedby="registerPasswordHint" required>
         <button type="button" class="auth-password-toggle" data-password-toggle="registerPassword" aria-controls="registerPassword" aria-label="إظهار كلمة المرور" aria-pressed="false">إظهار</button>
        </div>
-       <p id="registerPasswordHint" class="field-hint auth-password-hint">12 محرفًا على الأقل، وبحد أقصى 72 بايت UTF-8. تُحسب الأحرف العربية عادةً ببايتين.</p>
+       <p id="registerPasswordHint" class="field-hint auth-password-hint">12 حرفًا على الأقل.</p>
        <p id="registerPasswordError" class="field-error" hidden></p>
       </div>
-      <p class="auth-registration-note">يمكن لحسابك إرسال مساهمات موثقة للمراجعة. النشر والمراجعة يحتاجان إلى صلاحية مستقلة.</p>
       <button type="submit" class="auth-submit" id="registerSubmit">إنشاء حساب</button>
      </form>
      <p class="auth-alternative">لديك حساب بالفعل؟ <button type="button" data-auth-mode="login" class="text-button">تسجيل الدخول</button></p>
@@ -123,7 +121,7 @@
      <button type="button" class="secondary auth-logout" id="logout">تسجيل الخروج</button>
     </div>
    </div>
-   <p class="auth-session-note"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2 4 4v5c0 4 6 7 6 7s6-3 6-7V4l-6-2Z"/><path d="m7 9 2 2 4-4"/></svg><span>تبقى جلستك محفوظة أثناء التنقل. سجّل خروجك عند استخدام جهاز مشترك.</span></p>
+   <p class="auth-session-note"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2 4 4v5c0 4 6 7 6 7s6-3 6-7V4l-6-2Z"/><path d="m7 9 2 2 4-4"/></svg><span>سجّل خروجك عند استخدام جهاز مشترك.</span></p>
   </div>
   <a class="auth-back-link" href="/villages.html">العودة إلى استكشاف القرى <span aria-hidden="true">←</span></a>
  </section>
@@ -157,7 +155,7 @@
     <datalist id="wizardGovernorates"></datalist>
     <div id="wizardFields" class="contribution-fields"></div>
     <div id="wizardMapControls" hidden>
-     <p class="field-hint">اختر نقطة على الخريطة أو أدخل الإحداثيين معًا.</p>
+     <p class="field-hint">اختر الموقع على الخريطة أو أدخل خط العرض والطول.</p>
      <button type="button" class="outline" id="wizardMapToggle" aria-expanded="false" aria-controls="wizardMap">اختيار الموقع على الخريطة</button>
      <div id="wizardMap" role="region" aria-label="خريطة اختيار الموقع" hidden></div>
      <div id="wizardMapNotice" class="wizard-map-notice" hidden>
@@ -169,13 +167,13 @@
    </section>
    <section class="contribution-step" data-wizard-step="3" aria-labelledby="wizardTitle3" hidden>
     <h2 id="wizardTitle3" tabindex="-1">ما مصدر هذه المعلومة؟</h2>
-    <p class="contribution-intro">المصدر يساعد المراجع على التأكد من المعلومة والعثور عليها. حدّد الصفحة أو القسم الذي يدعم اقتراحك.</p>
+    <p class="contribution-intro">اذكر الصفحة أو القسم الذي يدعم مساهمتك.</p>
     <fieldset id="submissionEvidence"><legend>نوع المصدر</legend></fieldset>
    </section>
    <section class="contribution-step" data-wizard-step="4" aria-labelledby="wizardTitle4" hidden>
     <h2 id="wizardTitle4" tabindex="-1">راجع مساهمتك قبل الإرسال</h2>
     <div id="wizardSummary" class="contribution-summary"></div>
-    <p class="contribution-intro">ستبقى المساهمة قيد المراجعة حتى يراجعها مدقق مستقل. يمكنك متابعة القرار من «مساهماتي».</p>
+    <p class="contribution-intro">تابع حالة الطلب في «مساهماتي».</p>
    </section>
    <p id="wizardError" class="contribution-error" role="alert" tabindex="-1" hidden></p>
    <div class="contribution-actions">

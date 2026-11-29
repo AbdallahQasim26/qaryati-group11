@@ -9,10 +9,10 @@
     const forms = {login: byId('loginForm'), register: byId('registerForm')};
     const labels = {VISITOR: 'زائر', EDITOR: 'محرر', VERIFIER: 'مدقق', ADMIN: 'مسؤول'};
     const descriptions = {
-        VISITOR: 'يمكنك إرسال معلومات موثقة ومتابعة مراجعتها. لا يمنحك الحساب صلاحية النشر أو مراجعة الطلبات.',
-        EDITOR: 'يمكنك إرسال المقترحات ومتابعة قرارات مراجعتها. تبقى المساهمات قيد المراجعة حتى اعتمادها.',
-        VERIFIER: 'يمكنك مقارنة المقترحات بالمعلومات المنشورة ومراجعة الأدلة واتخاذ قرار موثق.',
-        ADMIN: 'يمكنك إدارة الصلاحيات وإرسال المساهمات ومراجعتها، مع منع مراجعة طلباتك الشخصية.'
+        VISITOR: 'أرسل مساهمات وتابع حالتها.',
+        EDITOR: 'أضف معلومات أو اقترح تصحيحات.',
+        VERIFIER: 'راجع المساهمات ومصادرها.',
+        ADMIN: 'أدر الحسابات وراجع المساهمات.'
     };
     const initialLabels = new WeakMap();
     let mode = requestedMode();
@@ -83,11 +83,11 @@
             // Java String.length and JavaScript String.length both count UTF-16 code units.
             fieldError(password, 'استخدم كلمة مرور من 12 حرفًا على الأقل.');
         } else if (new TextEncoder().encode(password.value).length > 72) {
-            fieldError(password, 'كلمة المرور تتجاوز الحد المسموح: 72 بايت. الأحرف العربية والرموز قد تستخدم أكثر من بايت.');
+            fieldError(password, 'كلمة المرور طويلة جدًا. جرّب كلمة أقصر.');
         }
         if (action === 'register') {
             const name = form.elements.displayName;
-            if (!name.value.trim()) fieldError(name, 'أدخل الاسم الذي تود ظهوره في حسابك.');
+            if (!name.value.trim()) fieldError(name, 'أدخل اسمك.');
             else if (name.value.trim().length > 120) fieldError(name, 'يجب ألا يتجاوز الاسم 120 حرفًا.');
         }
         const invalid = form.querySelector('[aria-invalid="true"]');
@@ -140,7 +140,7 @@
         document.body.classList.toggle('is-signed-in', signedIn);
         show('authRetry', !known && state.status === 'error');
         text('authLoadingText', state.status === 'error'
-            ? 'تعذر التحقق من جلستك. تحقق من اتصالك ثم أعد المحاولة.' : 'نتحقق من جلستك بأمان…');
+            ? 'تعذر التحقق من جلستك. حاول مجددًا.' : 'نتحقق من جلستك…');
         experience.setAttribute('aria-busy', String(pending || state.status === 'loading'));
         show('loginPanel', mode === 'login');
         show('registerPanel', mode === 'register');
@@ -172,22 +172,22 @@
             QaryatiI18n.authored(byId('accountInitial'), {label: false});
             const compactName = QaryatiI18n.authored(Qaryati.element('bdi', user.displayName), {label: false});
             byId('currentUser').replaceChildren(compactName, ' — ', Qaryati.element('span', labels[user.role] || user.role));
-            text('roleDescription', descriptions[user.role] || 'تعكس الصلاحيات المعروضة بيانات حسابك المؤكدة من الخادم.');
+            text('roleDescription', descriptions[user.role] || 'يمكنك متابعة مساهماتك من حسابك.');
             show('accountContributionLink', ['VISITOR', 'EDITOR', 'VERIFIER', 'ADMIN'].includes(user.role));
             show('accountReviewLink', ['VERIFIER', 'ADMIN'].includes(user.role));
             show('accountAdminLink', user.role === 'ADMIN');
         } else {
             text('authHeading', mode === 'register' ? 'انضم إلى قريتي' : 'أهلًا بعودتك');
             text('authDescription', mode === 'register'
-                ? 'أنشئ حسابًا لتتابع مساهمتك في توثيق المعرفة الفلسطينية.'
-                : 'سجّل دخولك لمتابعة مساهماتك في توثيق المعرفة الفلسطينية.');
+                ? 'أنشئ حسابك على قريتي.'
+                : 'سجّل دخولك لمتابعة مساهماتك.');
         }
     }
 
     async function request(action, body) {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 15000);
-        const timeoutMessage = 'استغرق الطلب وقتًا أطول من المتوقع. تحقق من اتصالك ثم حاول مجددًا.';
+        const timeoutMessage = 'انتهت مهلة الطلب. حاول مجددًا.';
         try {
             let response;
             try {
@@ -196,7 +196,7 @@
                     body: JSON.stringify(body)});
             } catch {
                 if (controller.signal.aborted) throw Error(timeoutMessage);
-                throw Error('تعذر الاتصال بالخادم. تحقق من اتصالك ثم حاول مجددًا.');
+                throw Error('تعذر الاتصال. تحقق من اتصالك وحاول مجددًا.');
             }
             const data = await response.json().catch(() => {
                 if (controller.signal.aborted) throw Error(timeoutMessage);
@@ -206,17 +206,17 @@
                     && data.id > 0 && data.role === 'VISITOR' && typeof data.email === 'string'
                     && typeof data.displayName === 'string') return data;
             if (action === 'login' && response.ok && data?.user?.id && labels[data.user.role]) return data;
-            if (response.ok) throw Error('تعذر تأكيد نتيجة الطلب. أعد المحاولة بعد التحقق من اتصالك.');
+            if (response.ok) throw Error('تعذر تأكيد النتيجة. حاول مجددًا.');
             if (action === 'login' && [400, 401].includes(response.status)) {
-                throw Error('تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور ثم حاول مجددًا.');
+                throw Error('تعذر تسجيل الدخول. راجع البريد وكلمة المرور.');
             }
             if (action === 'register' && response.status === 409) {
-                throw Error('تعذر إكمال إنشاء الحساب بهذه البيانات. يمكنك محاولة تسجيل الدخول أو استخدام بيانات أخرى.');
+                throw Error('تعذر إنشاء الحساب بهذه البيانات. جرّب تسجيل الدخول أو استخدم بريدًا آخر.');
             }
-            if (response.status === 400) throw Error('تعذر قبول البيانات. راجع الاسم والبريد ومتطلبات كلمة المرور ثم حاول مجددًا.');
-            if (response.status === 403) throw Error('تعذر التحقق من هذا الطلب. حدّث الصفحة ثم حاول مجددًا.');
+            if (response.status === 400) throw Error('راجع الاسم والبريد وكلمة المرور.');
+            if (response.status === 403) throw Error('حدّث الصفحة وحاول مجددًا.');
             if (response.status === 429) throw Error('توجد محاولات كثيرة حاليًا. انتظر قليلًا ثم حاول مجددًا.');
-            throw Error('الخدمة غير متاحة مؤقتًا. احتفظ ببياناتك وحاول بعد قليل.');
+            throw Error('الخدمة غير متاحة مؤقتًا. حاول بعد قليل.');
         } finally { clearTimeout(timer); }
     }
 
@@ -246,7 +246,7 @@
                 // Registration creates a VISITOR account; it deliberately does not issue a session.
                 mode = 'login';
                 updateModeUrl('login');
-                feedback('تم إنشاء حسابك بنجاح. سجّل الدخول الآن بالبريد وكلمة المرور اللذين اخترتهما.', 'success', true);
+                feedback('تم إنشاء حسابك. يمكنك تسجيل الدخول الآن.', 'success', true);
             }
         } catch (error) {
             feedback(error.message, 'error', true);
@@ -295,7 +295,7 @@
             clearPasswords();
             feedback('تم تسجيل الخروج بأمان.', 'success', true);
         } catch {
-            feedback('تعذر تأكيد تسجيل الخروج. لم نغيّر حالة حسابك؛ تحقق من اتصالك وحاول مجددًا.', 'error', true);
+            feedback('تعذر تسجيل الخروج. حاول مجددًا.', 'error', true);
         } finally { pendingAction = null; render(snapshot()); }
     });
     addEventListener('hashchange', () => {
@@ -311,7 +311,7 @@
         render(event.detail);
         if (event.detail.reason === 'expired') {
             clearPasswords();
-            feedback('انتهت جلستك أو تغيّرت صلاحيات حسابك. سجّل الدخول مجددًا للمتابعة.', 'error', true);
+            feedback('انتهت جلستك. سجّل الدخول مجددًا.', 'error', true);
         } else if (event.detail.reason === 'logout') {
             clearPasswords();
             mode = 'login';
@@ -321,6 +321,6 @@
     });
     render(snapshot());
     Promise.resolve(auth.ready).then(() => render(snapshot())).catch(() => {
-        feedback('تعذر التحقق من الجلسة. أعد المحاولة بعد التحقق من اتصالك.', 'error');
+        feedback('تعذر التحقق من الجلسة. حاول مجددًا.', 'error');
     });
 })();

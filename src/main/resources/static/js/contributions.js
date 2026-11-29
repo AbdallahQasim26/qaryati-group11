@@ -2,7 +2,7 @@
 // Shared controls for submission evidence and evidence supplied for a legacy review.
 window.QaryatiContributions = (() => {
     const definitions = {
-        POPULATION: {section:'population',fields:{populationCount:['عدد السكان','number',0,null],referenceYear:['سنة المرجع','number',1800,2200],observationType:['نوع التقدير',['CENSUS','ESTIMATE','PROJECTION','UNKNOWN']],notes:['ملاحظات','textarea',null,10000,false]},columns:{populationCount:'population_count',referenceYear:'reference_year',observationType:'observation_type',notes:'notes'}},
+        POPULATION: {section:'population',fields:{populationCount:['عدد السكان','number',0,null],referenceYear:['سنة المرجع','number',1800,2200],observationType:['طريقة العدّ',['CENSUS','ESTIMATE','PROJECTION','UNKNOWN']],notes:['ملاحظات','textarea',null,10000,false]},columns:{populationCount:'population_count',referenceYear:'reference_year',observationType:'observation_type',notes:'notes'}},
         HISTORY: {section:'history',fields:{eventYear:['سنة الحدث (اختياري)','number',-10000,2200,false],title:['عنوان الحدث','text',null,220],description:['وصف الحدث','textarea',null,10000]},columns:{eventYear:'event_year',title:'title',description:'description'}},
         LANDMARK: {section:'landmarks',fields:{name:['اسم المعلم','text',null,200],landmarkCategory:['نوع المعلم','text',null,80],description:['وصف المعلم','textarea',null,10000]},columns:{name:'name',landmarkCategory:'category',description:'description'}},
         ALTERNATIVE_NAME: {section:'names',fields:{name:['الاسم البديل','text',null,180],languageCode:['اللغة',['ar','en']],nameKind:['نوع الاسم',['ALTERNATIVE','FORMER','TRANSLITERATION']]},columns:{name:'name',languageCode:'language_code',nameKind:'name_kind'}},
@@ -66,7 +66,7 @@ window.QaryatiContributions = (() => {
             choices = choiceCards(group, 'wizardEvidenceMode', modes, value => { modeValue = value; update(); });
             choices.get(modeValue).querySelector('input').checked = true;
         } else {
-            mode = field(container,prefix,'evidenceMode',['طريقة توثيق المصدر',modes.map(([value])=>value)]);
+            mode = field(container,prefix,'evidenceMode',['نوع المصدر المستخدم',modes.map(([value])=>value)]);
             for (const option of mode.options) option.textContent=modes.find(([value])=>value===option.value)[1];
             mode.addEventListener('change',()=>{ modeValue=mode.value; update(); });
         }
@@ -75,7 +75,7 @@ window.QaryatiContributions = (() => {
         const sourcePicker = cards ? field(grid,prefix,'sourceChoice',['اختر مصدرًا من ملف التجمع',[] ,null,null,false]) : null;
         const sourceLabel = sourcePicker?.previousElementSibling;
         const inputs={};
-        for(const [key,spec] of Object.entries({sourceId:['رقم المرجع المسجل','number',1,null],title:['عنوان المصدر','text',null,250],publisher:['الناشر','text',null,180,false],url:['رابط المصدر','url',null,2000],publishedYear:['سنة نشر المصدر','number',1800,2200,false],note:['كيف يدعم المصدر هذه المعلومة؟ اذكر الصفحة أو القسم','textarea',null,4000]})) inputs[key]=field(grid,prefix,'evidence-'+key,spec);
+        for(const [key,spec] of Object.entries({sourceId:['رقم المرجع المسجل','number',1,null],title:['عنوان المصدر','text',null,250],publisher:['الناشر','text',null,180,false],url:['رابط المصدر','url',null,2000],publishedYear:['سنة نشر المصدر','number',1800,2200,false],note:['كيف يدعم المصدر مساهمتك؟ اذكر الصفحة أو القسم.','textarea',null,4000]})) inputs[key]=field(grid,prefix,'evidence-'+key,spec);
         if (cards) {
             inputs.title.placeholder = 'مثال: تقرير التعداد العام للسكان';
             inputs.url.placeholder = 'https://…';
