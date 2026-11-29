@@ -6,31 +6,40 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.sql.Connection;
+import java.sql.SQLException;
 import java.util.Map;
 import java.util.Properties;
 import java.util.TreeMap;
+import java.util.concurrent.TimeUnit;
 import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.MigrationInfoService;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 /** Operator-only job. It never launches Spring MVC and never reads .env or exports data. */
 public final class CloudCatalogCli {
+    private String phase = "input";
+
     private CloudCatalogCli() { }
 
     public static void main(String[] args) {
+        var cli = new CloudCatalogCli();
+        // Diagnostics below deliberately never forward a server message, connection URL or exception stack.
+        if (org.slf4j.LoggerFactory.getLogger("org.flywaydb") instanceof ch.qos.logback.classic.Logger logger) {
+            logger.setLevel(ch.qos.logback.classic.Level.OFF);
+        }
+        // JUL loggers can include the certificate hostname even when the thrown exception is sanitized.
+        java.util.logging.LogManager.getLogManager().reset();
         try {
-            if (!run(args)) System.exit(2);
-        } catch (IllegalArgumentException rejected) {
-            System.err.println("Cloud catalog input rejected. Check the documented arguments, TLS configuration and snapshot.");
-            System.exit(2);
-        } catch (RuntimeException | IOException failure) {
-            // Driver and server exceptions may include the database username or request details.
-            System.err.println("Cloud catalog operation failed. Check connectivity, the migration history, the report path and database privileges.");
+            if (!cli.run(args)) System.exit(2);
+        } catch (RuntimeException | IOException | SQLException failure) {
+            System.err.println(CloudCatalogDiagnostics.describe(cli.phase, failure));
             System.exit(2);
         }
     }
 
-    private static boolean run(String[] args) throws IOException {
+    private boolean run(String[] args) throws IOException, SQLException {
         if (args.length == 2 && args[0].equals("verify")) {
             byte[] bytes = readSnapshot(Path.of(args[1]));
             verifyAssets(new SharedDataCodec().parse(bytes));
@@ -39,16 +48,18 @@ public final class CloudCatalogCli {
         }
         String action = args.length == 0 ? "" : args[0];
         int required = switch (action) {
-            case "inspect", "migrate" -> 2;
+            case "diagnose", "inspect", "migrate" -> 2;
             case "preview" -> 4;
             case "apply" -> 5;
             default -> throw new IllegalArgumentException();
         };
         if (args.length != required) throw new IllegalArgumentException();
+        phase = "target-validation";
         String url = CloudDatabaseTarget.requireEnvironment("DB_URL");
         CloudDatabaseTarget target = CloudDatabaseTarget.parse(url);
         if (!target.identity().equals(args[1])) throw new IllegalArgumentException();
 
+        phase = "catalog-input";
         var codec = new SharedDataCodec();
         boolean importing = required >= 4;
         byte[] bytes = importing ? readSnapshot(Path.of(args[2])) : null;
@@ -60,23 +71,33 @@ public final class CloudCatalogCli {
             if (apply && !LocalityImporter.sha256(bytes).equals(args[4])) throw new IllegalArgumentException();
         }
 
+        boolean readOnly = action.equals("diagnose") || action.equals("inspect");
+        phase = "credentials-configuration";
         var datasource = new DriverManagerDataSource(url, CloudDatabaseTarget.requireEnvironment("DB_USER"),
                 CloudDatabaseTarget.requireEnvironment("DB_PASSWORD"));
         var properties = new Properties();
         properties.setProperty("connectTimeout", "8");
+        properties.setProperty("loginTimeout", "20");
         properties.setProperty("socketTimeout", "90");
+        if (readOnly) {
+            properties.setProperty("readOnly", "true");
+            properties.setProperty("readOnlyMode", "always");
+        }
         datasource.setConnectionProperties(properties);
         var jdbc = new JdbcTemplate(datasource);
-        String database = jdbc.queryForObject("SELECT current_database()", String.class);
-        boolean tls = Boolean.TRUE.equals(jdbc.queryForObject(
-                "SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()", Boolean.class));
-        if (!target.database().equals(database) || !tls) throw new IllegalStateException();
+        verifyConnection(datasource, target, readOnly);
 
+        phase = "flyway-inspection";
         var flyway = Flyway.configure().dataSource(datasource).cleanDisabled(true).baselineOnMigrate(false)
                 .ignoreMigrationPatterns("*:pending").load();
-        if (action.equals("inspect") || action.equals("migrate")) {
-            inspect(jdbc, flyway);
+        if (readOnly || action.equals("migrate")) {
+            var migrations = flyway.info();
+            printHistory(migrations);
+            if (action.equals("diagnose")) return true;
+            phase = "catalog-inspection";
+            inspectCounts(jdbc);
             if (action.equals("migrate")) {
+                phase = "flyway-migration";
                 // Flyway first validates existing checksums, then migrates under its database lock.
                 flyway.migrate();
                 RenderConfiguration.requireCurrent(flyway);
@@ -85,25 +106,82 @@ public final class CloudCatalogCli {
             return true;
         }
         RenderConfiguration.requireCurrent(flyway);
+        phase = "catalog-import";
         var report = new SharedDataService(jdbc).importData(bytes, apply, apply ? args[4] : null);
         var actions = new TreeMap<String, Integer>();
         for (var change : report.changes()) actions.merge(change.action(), 1, Integer::sum);
         System.out.printf("SHA-256: %s | ready=%s | applied=%s | %s%n",
                 report.datasetSha256(), report.ready(), report.applied(), actions);
+        phase = "report-output";
         Files.writeString(reportPath, codec.json(report) + "\n", StandardOpenOption.CREATE_NEW);
-        if (report.applied()) inspect(jdbc, flyway);
+        if (report.applied()) {
+            phase = "catalog-inspection";
+            printHistory(flyway.info());
+            inspectCounts(jdbc);
+        }
         return report.ready();
     }
 
-    private static void inspect(JdbcTemplate jdbc, Flyway flyway) {
-        var migrations = flyway.info();
-        System.out.println("PostgreSQL " + jdbc.queryForObject("SHOW server_version", String.class)
-                + " | migration history version=" + (migrations.current() == null ? "none" : migrations.current().getVersion())
-                + " | pending=" + migrations.pending().length + " | pg_trgm=" + jdbc.queryForObject(
-                    "SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname='pg_trgm')", Boolean.class));
+    private void verifyConnection(DriverManagerDataSource datasource, CloudDatabaseTarget target, boolean readOnly)
+            throws SQLException {
+        phase = "jdbc-connect";
+        long started = System.nanoTime();
+        try (var connection = datasource.getConnection()) {
+            // Only the client can attest to its TLS/SCRAM connection to Neon. pg_stat_ssl sees the compute's peer.
+            System.out.printf("pgJDBC=%s | TLS=verify-full | channel binding=require | connected in %d ms%n",
+                    connection.getMetaData().getDriverVersion(), TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started));
+            phase = "database-identity";
+            printDatabaseIdentity(connection, target.database(), readOnly);
+        }
+    }
+
+    static void printDatabaseIdentity(Connection connection, String database, boolean readOnly) throws SQLException {
+        try (var statement = connection.createStatement(); var row = statement.executeQuery("""
+                    SELECT pg_catalog.current_database() AS db,
+                        pg_catalog.current_setting('transaction_read_only')::boolean AS read_only,
+                        pg_catalog.current_setting('server_version_num')::integer AS server_version,
+                        pg_catalog.has_database_privilege(pg_catalog.current_database(), 'CONNECT') AS db_connect,
+                        pg_catalog.has_database_privilege(pg_catalog.current_database(), 'CREATE') AS db_create,
+                        pg_catalog.has_schema_privilege(pg_catalog.to_regnamespace('public'), 'USAGE') AS schema_usage,
+                        pg_catalog.has_schema_privilege(pg_catalog.to_regnamespace('public'), 'CREATE') AS schema_create,
+                        EXISTS (SELECT FROM pg_catalog.pg_available_extensions WHERE name='pg_trgm') AS trgm_available,
+                        EXISTS (SELECT FROM pg_catalog.pg_extension WHERE extname='pg_trgm') AS trgm_installed
+                """)) {
+            if (!row.next() || !database.equals(row.getString("db"))) {
+                throw new SQLException("Database identity mismatch", "3D000");
+            }
+            if (readOnly && !row.getBoolean("read_only")) {
+                throw new SQLException("Read-only session required", "25000");
+            }
+            System.out.printf("PostgreSQL server_version_num=%d | database identity=matched | read-only=%s%n",
+                    row.getInt("server_version"), row.getBoolean("read_only"));
+            System.out.printf("Database CONNECT=%s CREATE=%s | public USAGE=%s CREATE=%s | pg_trgm available=%s installed=%s%n",
+                    row.getBoolean("db_connect"), row.getBoolean("db_create"), row.getBoolean("schema_usage"),
+                    row.getBoolean("schema_create"), row.getBoolean("trgm_available"), row.getBoolean("trgm_installed"));
+        }
+        if (readOnly) System.out.println("PostgreSQL backend TLS (informational only)=" + backendTls(connection));
+    }
+
+    private static String backendTls(Connection connection) {
+        // Only an informational statistic. The client-to-proxy hop is independently enforced by pgJDBC.
+        try (var statement = connection.createStatement(); var row = statement.executeQuery(
+                "SELECT ssl FROM pg_catalog.pg_stat_ssl WHERE pid=pg_catalog.pg_backend_pid()")) {
+            if (row.next() && row.getObject(1) instanceof Boolean ssl) return ssl.toString();
+        } catch (SQLException unavailable) {
+            System.out.println(CloudCatalogDiagnostics.describe("optional-backend-tls-statistic", unavailable));
+        }
+        return "unknown";
+    }
+
+    private static void printHistory(MigrationInfoService migrations) {
+        System.out.println("Flyway history version=" + (migrations.current() == null ? "none" : migrations.current().getVersion())
+                + " | pending=" + migrations.pending().length);
         for (var row : migrations.all()) {
             System.out.printf("Migration %s %s%n", row.getVersion(), row.getState());
         }
+    }
+
+    private static void inspectCounts(JdbcTemplate jdbc) {
         for (String table : new String[]{"villages", "village_photos", "village_population", "village_history_events",
                 "village_landmarks", "village_agriculture", "village_facilities", "sources"}) {
             if (tableExists(jdbc, table)) System.out.println(table + "=" + jdbc.queryForObject("SELECT count(*) FROM " + table, Long.class));

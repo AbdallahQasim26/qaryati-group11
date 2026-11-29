@@ -46,18 +46,24 @@ if ((Get-FileHash -Algorithm SHA256 -LiteralPath $snapshot).Hash.ToLowerInvarian
 if ($LASTEXITCODE -ne 0) { throw 'Catalog or packaged asset verification failed' }
 ```
 
-After authorization, continue in the same PowerShell 7 session so it retains `$job`, `$snapshot` and `$approved`. Set the three database variables without placing credentials in command arguments or history. The expected target string is the **non-secret** direct hostname and database separated by a slash. Include the port in it only for a non-default port.
+After authorization, continue in the same PowerShell session so it retains `$job`, `$snapshot` and `$approved`. Enter the direct hostname and database from the Neon Console separately from the credentials. The example uses Neon's default port 5432. For another port, add it to the JDBC authority and the expected target.
 
 ```powershell
-$env:DB_URL = Read-Host 'Credential-free JDBC URL'
-$env:DB_USER = Read-Host 'Neon database role' -MaskInput
-$env:DB_PASSWORD = Read-Host 'Neon database password' -MaskInput
-$expectedTarget = Read-Host 'Reviewed direct Neon hostname/database'
+$neonHost = Read-Host 'Direct Neon hostname'
+$neonDatabase = Read-Host 'Neon database name'
+$expectedTarget = "$neonHost/$neonDatabase"
+$env:DB_URL = "jdbc:postgresql://${expectedTarget}?sslmode=verify-full&channelBinding=require&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory"
+$env:DB_USER = Read-Host 'Neon database role'
+$env:DB_PASSWORD = [Net.NetworkCredential]::new('', (Read-Host 'Neon password' -AsSecureString)).Password
+& java @job diagnose $expectedTarget
+if ($LASTEXITCODE -ne 0) { throw 'Cloud JDBC diagnosis failed' }
 & java @job inspect $expectedTarget
 if ($LASTEXITCODE -ne 0) { throw 'Cloud inspection failed' }
 ```
 
-Inspection prints PostgreSQL version, Flyway state, pending versions, extension state, and public row counts. It indicates whether protected tables have rows without exporting them. For an existing database, confirm the expected catalog and migration history and take a backup first. Stop on an unexpected schema, failed or unknown migration, or mismatched database. After reviewing the output, run:
+`diagnose` and `inspect` use the JAR's bundled pgJDBC driver in a read-only database session. `diagnose` verifies the connection, database identity, role capabilities and Flyway history. `inspect` also prints public counts and indicates whether protected tables have rows. A fresh database reports `history version=none` and the packaged migrations as pending without creating a history table. `PostgreSQL backend TLS` describes the database backend's own connection. pgJDBC enforces `verify-full` and required channel binding for the client connection to Neon independently.
+
+On failure, use the phase, category, exception and SQLState printed by the CLI. The PostgreSQL and driver messages are withheld because they may include a username, host or connection details. The operator CLI allows up to 8 seconds for socket connect and 20 seconds for login. For a timeout or unavailable compute, check the endpoint state and rerun the read-only check after Neon resumes. For an existing database, confirm the expected catalog and migration history and take a backup first. Stop on an unexpected schema, failed or unknown migration, or mismatched database. After reviewing the output, run:
 
 ```powershell
 & java @job migrate $expectedTarget
