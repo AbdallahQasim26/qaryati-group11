@@ -188,7 +188,7 @@ Create `.env` from `.env.example`, then:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-local.ps1
 ```
 
-Open <http://localhost:8081/>. The local runner checks `.env` for a loopback development database. Flyway installs pending schema migrations through V22 on application startup. V21 adds sourced geographic regions and the camp locality type. V22 stores independently reviewed locality photographs. Review the separate importer preview/apply instructions before adding data. If port 8081 already has your running application, the test runner preserves it and uses a disposable application on another port.
+Open <http://localhost:8081/>. The local runner checks `.env` for a loopback development database. Flyway installs pending migrations through V23 on application startup. V21 adds sourced geographic regions and the camp locality type. V22 stores independently reviewed locality photographs. V23 adds the community module. Review the separate importer preview/apply instructions before adding catalog data. If port 8081 already has your running application, the test runner preserves it and uses a disposable application on another port.
 
 Active administrators can use `/admin.html` for database statistics, user and
 contribution management, quality signals and audit history. See
@@ -234,3 +234,5 @@ Qaryati supports Arabic and English through the shared language switcher. See th
 ## Public HTTPS deployment
 
 See the [Render and Neon deployment guide](docs/DEPLOYMENT_GUIDE.md) for the isolated cloud profile, database initialization, reviewed public catalog import, and rollback procedure.
+
+[Qaryati Community](docs/COMMUNITY.md) describes locality discussions, consent-based messaging, moderation, V23 migration verification and the community API.

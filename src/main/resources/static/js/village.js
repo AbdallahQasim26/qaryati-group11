@@ -157,6 +157,7 @@ function renderActions(data) {
     actions.append(favoriteButton(data));
     if (located) actions.append(link('حدّد موقعها على الخريطة', '/map.html?village=' + id, 'btn outline'));
     actions.append(link('قارن مع تجمع آخر', '/compare.html?a=' + id, 'btn outline'));
+    actions.append(link('افتح مجتمع التجمع', '/community.html?village=' + id, 'btn outline'));
     // Anyone logged out may hold an editor account, so the link hides only from those known not to.
     const propose = link('اقترح تعديلًا', `/review.html?village=${id}#editorSection`, 'btn outline');
     const showPropose = () => {

@@ -17,7 +17,8 @@ const REVIEWERS = ['VERIFIER','ADMIN'];
 const EDITORS = ['VISITOR','EDITOR','VERIFIER','ADMIN'];
 const {definitions,evidenceFields} = QaryatiContributions;
 const requestedVillage = /^[1-9]\d*$/.test(new URLSearchParams(location.search).get('village') ?? '') ? new URLSearchParams(location.search).get('village') : null;
-const requestedCategory = new URLSearchParams(location.search).get('category');
+const initialQuery = new URLSearchParams(location.search);
+const requestedCategory = initialQuery.get('category') ?? (initialQuery.has('communityContent') ? 'HISTORY' : null);
 const sectionRoles = {'edit-request':EDITORS,'review-queue':REVIEWERS,permissions:['ADMIN']};
 const sectionTabs = new QaryatiSectionTabs($('main'), {
     defaultTab:'account',

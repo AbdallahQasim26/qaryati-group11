@@ -655,7 +655,12 @@ window.QaryatiContributionWizard = ({api, onSubmitted}) => {
         submit.textContent = 'جارٍ الإرسال…';
         report();
         try {
-            const result = await api('/api/v1/edit-requests', 'POST', proposal());
+            const route = new URLSearchParams(location.search);
+            const source = route.get('communityContent');
+            const endpoint = source && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(source)
+                ? '/api/v1/community/documentation/' + source + '?reply=' + (route.get('communityReply') === 'true')
+                : '/api/v1/edit-requests';
+            const result = await api(endpoint, 'POST', proposal());
             if (requestSession !== sessionVersion) return;
             reset();
             form.hidden = true;

@@ -545,6 +545,7 @@ window.Qaryati = (() => {
         {href: '/', label: 'الرئيسية'},
         {href: '/villages.html', label: 'استكشف التجمعات'},
         {href: '/map.html', label: 'خريطة التجمعات'},
+        {href: '/community.html', label: 'مجتمع قريتي'},
         {href: '/compare.html', label: 'مقارنة التجمعات'},
         {href: '/favorites.html', label: 'المفضلة'},
         {href: '/about.html', label: 'عن قريتي'},
@@ -576,6 +577,9 @@ window.Qaryati = (() => {
             if (item.roles && !item.roles.includes(role)) continue;
             const link = element('a', item.label);
             link.href = item.href;
+            if (item.href === '/community.html') {
+                QaryatiI18n.bind(link, () => { link.textContent = QaryatiI18n.t('community.navLabel'); });
+            }
             link.dataset.navPage = ({'/':'home','/villages.html':'discover','/map.html':'map','/compare.html':'compare','/favorites.html':'favorites','/about.html':'about','/review.html#accountSection':'account','/review.html#editorSection':'editor','/review.html#reviewSection':'review','/review.html#adminSection':'admin','/admin.html':'admin'})[item.href];
             if (isCurrent(item)) link.setAttribute('aria-current', 'page');
             const row = element('li');
