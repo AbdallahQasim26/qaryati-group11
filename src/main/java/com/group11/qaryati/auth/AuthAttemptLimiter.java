@@ -17,7 +17,7 @@ class AuthAttemptLimiter {
     private static final long SECOND = Duration.ofSeconds(1).toNanos();
     private static final int MAX_KEYS = 4096;
 
-    private enum Scope { REGISTRATION, LOGIN, LOGIN_IDENTITY }
+    private enum Scope { REGISTRATION, LOGIN, LOGIN_IDENTITY, PASSWORD_CHANGE }
     private record Key(Scope scope, String address, String email) { }
 
     private final LongSupplier ticker;
@@ -45,6 +45,10 @@ class AuthAttemptLimiter {
 
     synchronized void clearFailedLogins(String address, String email) {
         attempts.remove(new Key(Scope.LOGIN_IDENTITY, address, email));
+    }
+
+    synchronized void passwordChange(long user) {
+        take(new Key(Scope.PASSWORD_CHANGE,"",Long.toString(user)),5);
     }
 
     private void take(Key key, int limit) {

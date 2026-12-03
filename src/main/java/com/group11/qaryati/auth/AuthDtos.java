@@ -33,6 +33,11 @@ public final class AuthDtos {
         @Override public String toString() { return "LoginResponse[token redacted]"; }
     }
 
+    public record PasswordChange(@NotBlank @Size(max=72) String currentPassword,
+                                 @NotBlank @Size(max=72) String newPassword) {
+        @Override public String toString() { return "PasswordChange[credentials redacted]"; }
+    }
+
     public record SessionResponse(boolean authenticated, UserResponse user) { }
 
     public record ChangeRoleRequest(@NotBlank @Size(max=20) String role,

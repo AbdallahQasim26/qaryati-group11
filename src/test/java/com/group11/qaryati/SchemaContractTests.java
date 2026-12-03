@@ -167,6 +167,53 @@ class SchemaContractTests {
                 .isGreaterThanOrEqualTo(10);
     }
 
+    @Test void v24PreservesExistingCommunityAndAuthenticationRows() {
+        String schema = "upgrade_" + UUID.randomUUID().toString().replace("-", "");
+        var source = new DriverManagerDataSource(System.getenv("QARYATI_TEST_DB_URL"),"qaryati_test","");
+        org.flywaydb.core.Flyway.configure().dataSource(source).schemas(schema).defaultSchema(schema).target("23").load().migrate();
+        var upgrade = new JdbcTemplate(source);
+        String prefix=schema+".";
+        long user=upgrade.queryForObject("INSERT INTO "+prefix+"app_users(email,display_name,password_hash,role) "
+                +"VALUES ('v24@example.test','Synthetic fixture','unused-hash','VISITOR') RETURNING id",Long.class);
+        long village=upgrade.queryForObject("SELECT min(id) FROM "+prefix+"villages",Long.class);
+        upgrade.update("INSERT INTO "+prefix+"auth_sessions(token_hash,user_id,expires_at) VALUES (repeat('a',64),?,now()+interval '1 hour')",user);
+        upgrade.update("INSERT INTO "+prefix+"community_profiles(user_id,origin_id,bio,allow_contact) VALUES (?,?,?,true)",
+                user,village,"Existing synthetic bio");
+        upgrade.update("INSERT INTO "+prefix+"community_memberships(village_id,user_id) VALUES (?,?)",village,user);
+        var post = upgrade.queryForObject("INSERT INTO "+prefix+"community_posts(village_id,author_id,kind,category,title,body)"
+                +" VALUES (?,?,'MEMORY','HISTORY','Legacy note','Synthetic text') RETURNING id",UUID.class,village,user);
+        upgrade.update("INSERT INTO "+prefix+"community_replies(post_id,author_id,body) VALUES (?,?,'Synthetic reply')",post,user);
+        upgrade.update("INSERT INTO "+prefix+"community_reports(reporter_id,kind,target,reason) VALUES (?,'POST',?,'OTHER')",user,post);
+        upgrade.update("INSERT INTO "+prefix+"community_notifications(user_id,kind) VALUES (?,'REPLY')",user);
+        long peer=upgrade.queryForObject("INSERT INTO "+prefix+"app_users(email,display_name,password_hash,role) "
+                +"VALUES ('peer-v24@example.test','Synthetic peer','unused-hash','VERIFIER') RETURNING id",Long.class);
+        var contact=upgrade.queryForObject("INSERT INTO "+prefix
+                +"community_contacts(requester_id,recipient_id,village_id,topic,introduction,status)"
+                +" VALUES (?,?,?,'Topic','Synthetic introduction','ACCEPTED') RETURNING id",UUID.class,user,peer,village);
+        upgrade.update("INSERT INTO "+prefix+"community_conversations(id) VALUES (?)",contact);
+        upgrade.update("INSERT INTO "+prefix+"community_messages(conversation_id,sender_id,body) VALUES (?,?,'Synthetic message')",contact,user);
+        long contribution=upgrade.queryForObject("INSERT INTO "+prefix
+                +"edit_requests(village_id,editor_id,change_type,status,proposed_data) VALUES (?,?,'UPDATE','APPROVED','{}'::jsonb) RETURNING id",
+                Long.class,village,user);
+        upgrade.update("INSERT INTO "+prefix+"edit_reviews(request_id,reviewer_id,decision) VALUES (?,?,'APPROVED')",contribution,peer);
+        var tables=List.of("villages","sources","app_users","auth_sessions","community_memberships","community_posts",
+                "community_replies","community_reports","community_notifications","community_contacts",
+                "community_conversations","community_messages","edit_requests","edit_reviews");
+        var initial=tables.stream().map(table->rowFingerprints(upgrade,prefix,table)).toList();
+        org.flywaydb.core.Flyway.configure().dataSource(source).schemas(schema).defaultSchema(schema).load().migrate();
+        assertThat(tables.stream().map(table->rowFingerprints(upgrade,prefix,table)).toList()).isEqualTo(initial);
+        var profile=upgrade.queryForMap("SELECT bio,origin_id,allow_contact,public_profile,public_membership FROM "+prefix
+                +"community_profiles WHERE user_id=?",user);
+        assertThat(profile).containsEntry("bio","Existing synthetic bio").containsEntry("origin_id",village)
+                .containsEntry("allow_contact",true).containsEntry("public_profile",false).containsEntry("public_membership",false);
+        assertThat(upgrade.queryForObject("SELECT max(version::int) FROM "+prefix+
+                "flyway_schema_history WHERE success AND version IS NOT NULL",Integer.class)).isEqualTo(24);
+    }
+
+    private List<String> rowFingerprints(JdbcTemplate source,String prefix,String table) {
+        return source.queryForList("SELECT md5(to_jsonb(row)::text) FROM "+prefix+table+" AS row ORDER BY 1",String.class);
+    }
+
     private List<String> constraints(String table, String type) {
         return jdbc.queryForList("""
                 SELECT pg_get_constraintdef(c.oid)

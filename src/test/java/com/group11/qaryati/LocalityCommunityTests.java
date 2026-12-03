@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -37,6 +38,7 @@ class LocalityCommunityTests {
     @Autowired JdbcTemplate jdbc;
     @Autowired AppUserRepository users;
     @Autowired SessionService sessions;
+    @Autowired PasswordEncoder encoder;
     private String author,helper,stranger,admin,authorEmail;
     private long village;
 
@@ -161,7 +163,75 @@ class LocalityCommunityTests {
             .andExpect(status().isBadRequest());
         call("GET","/posts?size=51",null,null).andExpect(status().isBadRequest());
         jdbc.update("UPDATE app_users SET active=false WHERE email=?",authorEmail);
-        call("POST","/localities/"+village+"/posts",author,post("MEMORY")).andExpect(status().isForbidden());
+        call("POST","/localities/"+village+"/posts",author,post("MEMORY")).andExpect(status().isUnauthorized());
+    }
+
+    @Test void identityIsPrivateByDefaultAndPublicationRequiresTwoDistinctOptIns() throws Exception {
+        join(author);
+        call("GET","/identity",null,null).andExpect(status().isUnauthorized());
+        var input=new java.util.HashMap<String,Object>(Map.of("displayName","Synthetic identity","username","synthetic_profile",
+            "avatar","OLIVE","cover","GROVE","publicMembership",true,"connections",java.util.List.of(village),
+            "rootsDescription","Private roots","website","https://example.test"));
+        call("PUT","/identity",author,input).andExpect(status().isNoContent());
+        var own=call("GET","/identity",author,null).andExpect(jsonPath("$.connections[0].id").value(village)).andReturn();
+        String uuid=JsonPath.read(own.getResponse().getContentAsString(),"$.public_id");
+        String profile="/profiles/"+uuid;
+        String members="/localities/"+village+"/members";
+        call("GET",profile,null,null).andExpect(status().isNotFound());
+        call("GET",members,null,null).andExpect(jsonPath("$").isEmpty());
+        input.put("publicProfile",true);
+        call("PUT","/identity",author,input).andExpect(status().isNoContent());
+        call("GET",members,null,null).andExpect(jsonPath("$[0].public_id").value(uuid));
+        call("GET",profile,null,null).andExpect(status().isOk()).andExpect(jsonPath("$.username").value("synthetic_profile"))
+            .andExpect(jsonPath("$.roots_description").isEmpty()).andExpect(jsonPath("$.email").doesNotExist())
+            .andExpect(jsonPath("$.connections").doesNotExist()).andExpect(jsonPath("$.sessions").doesNotExist());
+        call("PUT","/identity",helper,input).andExpect(status().isConflict());
+    }
+
+    @Test void identityRejectsUnsafeLinksAndAvatarValuesAndRequiresCookieCsrf() throws Exception {
+        var input=new java.util.HashMap<String,Object>(Map.of("displayName","Synthetic identity","avatar","OLIVE",
+                "cover","GROVE","connections",java.util.List.of(),"website","javascript:alert(1)"));
+        call("PUT","/identity",author,input).andExpect(status().isBadRequest());
+        input.remove("website");
+        input.put("avatar","https://example.test/unsafe.svg");
+        call("PUT","/identity",author,input).andExpect(status().isBadRequest());
+        mvc.perform(request(org.springframework.http.HttpMethod.PUT,COMMUNITY+"/identity")
+             .cookie(new jakarta.servlet.http.Cookie("qaryati_session",author)).contentType(APPLICATION_JSON)
+             .content(json.writeValueAsString(input))).andExpect(status().isForbidden());
+    }
+
+    @Test void passwordChangeRevokesEverySessionAndOldCredentials() throws Exception {
+        String original="test-original-password";
+        String changed="test-changed-password";
+        String email="password-"+UUID.randomUUID()+"@example.test";
+        var owner=users.saveAndFlush(new AppUser(email,"Password fixture",encoder.encode(original),"VISITOR"));
+        String firstSession=sessions.issue(owner).accessToken();
+        String otherSession=sessions.issue(owner).accessToken();
+        var endpoint="/api/v1/auth/password";
+        call("POST",endpoint,firstSession,Map.of("currentPassword","incorrect","newPassword",changed)).andExpect(status().isUnauthorized());
+        call("GET","/identity",otherSession,null).andExpect(status().isOk());
+        call("POST",endpoint,firstSession,Map.of("currentPassword",original,"newPassword",changed)).andExpect(status().isNoContent());
+        call("GET","/identity",firstSession,null).andExpect(status().isUnauthorized());
+        call("GET","/identity",otherSession,null).andExpect(status().isUnauthorized());
+        call("POST","/api/v1/auth/login",null,Map.of("email",email,"password",original)).andExpect(status().isUnauthorized());
+        call("POST","/api/v1/auth/login",null,Map.of("email",email,"password",changed)).andExpect(status().isOk());
+    }
+
+    @Test void ambassadorApprovalRequiresAdministratorAndClearsOnMaterialEdit() throws Exception {
+        join(author);
+        call("PUT","/me",author,Map.of("volunteer",true)).andExpect(status().isNoContent());
+        var volunteer="/localities/"+village+"/ambassador";
+        var input=Map.of("expertise","History","languages","Arabic","introduction","Synthetic","available",true);
+        call("PUT",volunteer,author,input).andExpect(status().isNoContent());
+        var listing=call("GET",volunteer+"s",null,null).andExpect(jsonPath("$[0].approved").value(false)).andReturn();
+        String uuid=JsonPath.read(listing.getResponse().getContentAsString(),"$[0].public_id");
+        String approve="/api/v1/admin/community/ambassadors/"+village+"/"+uuid+"?approved=true";
+        call("PUT",approve,author,null).andExpect(status().isForbidden());
+        call("PUT",approve,admin,null).andExpect(status().isNoContent());
+        call("GET",volunteer+"s",null,null).andExpect(jsonPath("$[0].approved").value(true));
+        call("PUT",volunteer,author,Map.of("expertise","New biographical details","languages","Arabic","introduction","Synthetic","available",true))
+                .andExpect(status().isNoContent());
+        call("GET",volunteer+"s",null,null).andExpect(jsonPath("$[0].approved").value(false));
     }
 }
 

@@ -117,6 +117,9 @@ a:hover { color: var(--terracotta); }
 .account-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .account-name span { color: var(--muted); font-size: .75rem; }
 .account-box button { padding: var(--space-1) var(--space-3); min-height: 34px; font-size: var(--text-sm); }
+.account-box .account-shortcut { position:relative;min-inline-size:44px;min-block-size:44px;padding:.2rem;display:inline-grid;place-items:center;font-size:1.18rem; }
+.account-unread { position:absolute;inset-block-start:-.3rem;inset-inline-end:-.3rem;background:#283c2d;color:#fff;border:1px solid #f5f0e6;border-radius:1rem;padding-inline:.32rem;font-size:.69rem; }
+@media(max-width:600px) { .account-box {flex-wrap:wrap;gap:.35rem} }
 .menu-toggle { display: none; }
 .site-nav { max-width: var(--content-width); margin: auto; padding: 0 var(--space-3); }
 .site-nav ul { display: flex; flex-wrap: wrap; gap: 0 var(--space-1); list-style: none; margin: 0; padding: 0; }

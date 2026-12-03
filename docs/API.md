@@ -400,7 +400,7 @@ duplicates/stale state/constraint/concurrency conflicts use 409; rate-limited re
 
 ## Source verification and data quality (V16)
 
-Every endpoint under `/quality` needs an active VERIFIER or ADMIN account. `SessionService` caches valid session lookups for up to 30 seconds and `AdminService` evicts all cached sessions for a user immediately on role demotion or deactivation, so stale privileges are refused. Cookie requests that change data need `X-Qaryati-Request: 1` like every other write. Pages take `page` from 0 and `size` 1 to 100; other values, and unknown filter values, return 400. Unknown IDs return 404.
+Every endpoint under `/quality` needs an active VERIFIER or ADMIN account. `SessionService` checks the shared session table and current role on each authenticated request. Cookie requests that change data need `X-Qaryati-Request: 1` like every other write. Pages take `page` from 0 and `size` 1 to 100; other values, and unknown filter values, return 400. Unknown IDs return 404.
 
 **Nothing here publishes or edits a fact.** A published fact still changes only through an approved `CORRECT_FACT` request in the existing review workflow, under its existing rules.
 

@@ -523,7 +523,7 @@ window.Qaryati = (() => {
             return;
         }
         const name = element('a', '', 'account-name');
-        name.href = '/review.html#accountSection';
+        name.href = '/identity.html';
         name.dataset.navPage = 'account';
         // The accessible name is built from the visible text so it always contains what is shown.
         name.append(element('span', 'حسابي: ', 'visually-hidden'),
@@ -537,8 +537,49 @@ window.Qaryati = (() => {
             if (document.activeElement === document.body) accountBox.querySelector('a, button')?.focus();
         });
         accountBox.dataset.accountKey = key;
-        accountBox.replaceChildren(name, out);
+        const inbox = accountShortcut('messages','/community.html?view=messages','✉');
+        const notices = accountShortcut('notifications','/community.html?view=notifications','🔔︎');
+        accountBox.replaceChildren(name,inbox,notices,out);
+        updateAccountBadges();
+        loadPreferredLanguage(account.id);
     }
+
+    function loadPreferredLanguage(owner) {
+        try { if(localStorage.getItem('qaryati.language')!==null) return; } catch { return; }
+        void fetchJson('/api/v1/community/identity',{signal:AbortSignal.timeout(8000)}).then(profile=>{
+            if(auth.snapshot().user?.id===owner && (profile.preferred_language==='ar' || profile.preferred_language==='en')
+                    && localStorage.getItem('qaryati.language')===null) {
+                QaryatiI18n.setLanguage(profile.preferred_language);
+            }
+        }).catch(()=>{});
+    }
+
+    function accountShortcut(key, href, icon) {
+        const item=element('a','','btn outline account-shortcut');
+        item.href=href;
+        item.dataset.unread=key;
+        const glyph=element('span',icon);
+        glyph.setAttribute('aria-hidden','true');
+        const title=element('span','','visually-hidden');
+        item.append(glyph,title);
+        QaryatiI18n.bind(title,()=>{title.textContent=QaryatiI18n.t('community.'+key);});
+        return item;
+    }
+
+    function updateAccountBadges() {
+        const shortcuts=[...accountBox.querySelectorAll('[data-unread]')];
+        if (!shortcuts.length) return;
+        void fetchJson('/api/v1/community/unread',{signal:AbortSignal.timeout(8000)}).then(counts=>{
+            for (const shortcut of shortcuts) {
+                if (!shortcut.isConnected) continue;
+                shortcut.querySelector('.account-unread')?.remove();
+                const count=counts[shortcut.dataset.unread];
+                if(count>0) shortcut.append(element('bdi',QaryatiI18n.number(count),'account-unread'));
+            }
+        }).catch(()=>{});
+    }
+    document.addEventListener('qaryati:unread',updateAccountBadges);
+    window.addEventListener('focus',updateAccountBadges);
 
     /* ---------- Header and footer ---------- */
     const NAV_ITEMS = [

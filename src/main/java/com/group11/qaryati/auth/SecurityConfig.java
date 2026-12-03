@@ -72,7 +72,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.GET, "/", "/index.html", "/villages.html", "/village.html", "/review.html", "/map.html",
-                        "/compare.html", "/favorites.html", "/about.html", "/admin.html", "/community.html", "/images/**",
+                        "/compare.html", "/favorites.html", "/about.html", "/admin.html", "/community.html", "/identity.html", "/images/**",
                         "/favicon.ico", "/css/**", "/js/**", "/api/v1/villages/**", "/api/v1/statistics/overview",
                         "/api/v1/auth/session", "/actuator/health", "/actuator/info", "/healthz").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/register",
@@ -80,9 +80,11 @@ public class SecurityConfig {
                 .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/v1/community/localities", "/api/v1/community/localities/*",
                         "/api/v1/community/localities/*/ambassadors", "/api/v1/community/ambassadors", "/api/v1/community/posts",
-                        "/api/v1/community/posts/*/replies").permitAll()
+                        "/api/v1/community/posts/*/replies", "/api/v1/community/profiles/*",
+                        "/api/v1/community/localities/*/members").permitAll()
                 .requestMatchers("/api/v1/community/**").authenticated()
-                .requestMatchers("/api/v1/auth/me", "/api/v1/auth/logout", "/api/v1/edit-requests/**", "/api/v1/quality/**").authenticated()
+                .requestMatchers("/api/v1/auth/me", "/api/v1/auth/logout", "/api/v1/auth/password",
+                        "/api/v1/auth/sessions", "/api/v1/edit-requests/**", "/api/v1/quality/**").authenticated()
                 .anyRequest().denyAll())
                 .exceptionHandling(errors -> errors
                     .authenticationEntryPoint((req, res, ex) -> {

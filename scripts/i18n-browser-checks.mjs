@@ -18,6 +18,8 @@ export async function i18nChecks({base, newPage, check, until, api, login, regis
         ['compare', '/compare.html', 'Compare Palestinian localities'],
         ['favorites', '/favorites.html', 'Favorite localities'],
         ['about', '/about.html', 'The memory of a place,'],
+        ['community', '/community.html', 'Qaryati Community'],
+        ['identity', '/identity.html', 'My Qaryati identity'],
         ['account', '/review.html', 'Account and contributions'],
         ['registration', '/review.html?mode=register#accountSection', 'Account and contributions'],
         ['profile', '/village.html?id=1', null],

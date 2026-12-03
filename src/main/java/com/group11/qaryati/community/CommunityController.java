@@ -28,8 +28,9 @@ public class CommunityController {
     @GetMapping("/localities")
     public List<Map<String,Object>> discover(@AuthenticationPrincipal ApiPrincipal user,
             @RequestParam(defaultValue="") String name,@RequestParam(defaultValue="false") boolean joined,
-            @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size) {
-        return content.discover(name,viewer(user),joined,page,size);
+            @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size,
+            @RequestParam(defaultValue="") String region) {
+        return content.discover(name,viewer(user),joined,page,size,region);
     }
 
     @GetMapping("/localities/{village}")
@@ -219,6 +220,11 @@ public class CommunityController {
     public Map<String,Object> notifications(@AuthenticationPrincipal ApiPrincipal user,
             @RequestParam(defaultValue="0") int page,@RequestParam(defaultValue="20") int size) {
         return contact.notifications(user.id(),page,size);
+    }
+
+    @GetMapping("/unread")
+    public Map<String,Object> unread(@AuthenticationPrincipal ApiPrincipal user) {
+        return contact.unread(user.id());
     }
 
     @PutMapping("/notifications/read")
