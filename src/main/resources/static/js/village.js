@@ -66,7 +66,9 @@ function renderBadges(data) {
 }
 async function renderCover(data) {
     const images = await Qaryati.loadLocalityPhotos(data);
-    const asset = images[0];
+    const coverIndex = images.findIndex(image => image.coverEligible !== false);
+    if (images.length) renderGallery(images, coverIndex);
+    const asset = images[coverIndex];
     const fallback = $('photoFallback');
     if (!asset) { fallback.hidden = false; return; }
     const photo = $('villagePhoto');
@@ -75,10 +77,9 @@ async function renderCover(data) {
         fallback.hidden = false;
     }, {once: true});
     Qaryati.renderLocalityPhoto(photo, asset);
-    renderGallery(images);
 }
 
-function renderGallery(images) {
+function renderGallery(images, coverIndex) {
     const dialog = $('localityPhotoDialog');
     const image = dialog.querySelector('img');
     const large = dialog.querySelector('figure');
@@ -94,7 +95,7 @@ function renderGallery(images) {
         render(index);
         dialog.showModal();
     }
-    $('openCoverPhoto').addEventListener('click', () => open(0));
+    $('openCoverPhoto').addEventListener('click', () => open(coverIndex));
     $('photoPrevious').hidden = $('photoNext').hidden = images.length < 2;
     $('photoPrevious').addEventListener('click', () => render(active - 1));
     $('photoNext').addEventListener('click', () => render(active + 1));
@@ -104,7 +105,7 @@ function renderGallery(images) {
         const forward = QaryatiI18n.language === 'ar' ? 'ArrowLeft' : 'ArrowRight';
         render(active + (event.key === forward ? 1 : -1));
     });
-    if (images.length < 2) return;
+    if (images.length < 2 && coverIndex >= 0) return;
     for (const [index, photo] of images.entries()) {
         const item = element('li');
         const button = element('button', '', 'gallery-thumbnail');
@@ -114,7 +115,9 @@ function renderGallery(images) {
         thumbnail.toggleAttribute('data-i18n-original-alt', photo.displayOrder != null);
         thumbnail.addEventListener('error', () => { thumbnail.hidden = true; }, {once: true});
         thumbnail.src = photo.thumbnail || photo.src;
-        const caption = element('span', photo.photoKind === 'ARCHIVAL' ? 'أرشيفية · ' : '');
+        const caption = element('span');
+        const context = Qaryati.photoContextLabel(photo);
+        if (context) caption.append(element('span', context), ' · ');
         const title = element('bdi', [photo.caption ?? photo.alt, photo.takenWhen].filter(Boolean).join(' · '));
         caption.append(photo.displayOrder != null ? authored(title) : title);
         button.append(thumbnail, caption);

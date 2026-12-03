@@ -89,7 +89,7 @@
             image.alt = '';
             image.loading = 'lazy';
             image.decoding = 'async';
-            image.title = [photo.author, photo.license].filter(Boolean).join(' · ');
+            image.title = [Qaryati.photoContextLabel(photo), photo.takenWhen, photo.attribution, photo.license].filter(Boolean).join(' · ');
             image.addEventListener('error', () => image.remove(), {once:true});
             image.src = photo.src;
             figure.append(image);

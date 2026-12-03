@@ -2,6 +2,11 @@
 
 /* Qaryati interface messages. Keep keys in sync across locales. */
 window.QaryatiMessagesEn = Object.freeze({
+    "photo.conflict_documentation": "Conflict documentation",
+    "photo.surviving_site": "Modern photograph of site remains",
+    "photo.pre_2023_gaza": "Before the 2023 war",
+    "photo.no_verified_cover": "No verified cover photograph available yet.",
+    "photo.date_unknown": "Capture date unknown",
     "community.navLabel": "Community",
     "community.communityTitle": "Qaryati Community",
     "community.nav": "Community sections",

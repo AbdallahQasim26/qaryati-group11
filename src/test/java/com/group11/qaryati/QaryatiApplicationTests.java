@@ -80,6 +80,38 @@ class QaryatiApplicationTests {
         properties.add("logging.level.org.hibernate", () -> "WARN");
     }
 
+    @Test void conflictPhotosStayInTheArchiveAndTheNextEligibleCoverWins() throws Exception {
+        long village = jdbc.queryForObject("INSERT INTO villages(name_ar) VALUES ('Archive fixture') RETURNING id", Long.class);
+        long archiveOnly = jdbc.queryForObject("INSERT INTO villages(name_ar) VALUES ('Archive-only fixture') RETURNING id", Long.class);
+        long source = jdbc.queryForObject("INSERT INTO sources(title,url) VALUES ('Archive fixture','https://example.invalid/archive') RETURNING id", Long.class);
+        String conflict = "2aba2af20a0f5df41b937b155bd7e34c4fa95b4c163012f9ce53d52315e52610";
+        String historical = "76536908b98da9b0d9e0465e663c3d244321beb2192164c6f5b9dd9b66ee6d1b";
+        insertArchiveFixture(village, source, conflict, 0);
+        insertArchiveFixture(village, source, historical, 1);
+        insertArchiveFixture(archiveOnly, source, "9b9655c116af297b5e62c55d24a3183ee7987bb482e81a58f8ec9f13b99f6695", 0);
+
+        mvc.perform(get("/api/v1/villages/{id}/photos", village)).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].photoContext").value("CONFLICT_DOCUMENTATION"))
+                .andExpect(jsonPath("$[0].coverEligible").value(false))
+                .andExpect(jsonPath("$[1].photoContext").value("PRE_2023_GAZA"))
+                .andExpect(jsonPath("$[1].takenWhen").value("2008-10-09"));
+        mvc.perform(get("/api/v1/villages/{id}/photos", archiveOnly)).andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1));
+        mvc.perform(get("/api/v1/villages/photo-covers").param("ids", village + "," + archiveOnly))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].villageId").value(village))
+                .andExpect(jsonPath("$[0].src").value("/images/localities/" + historical + ".jpg"));
+    }
+
+    private void insertArchiveFixture(long village, long source, String asset, int order) {
+        jdbc.update("""
+                INSERT INTO village_photos(village_id, source_id, asset_key, title, author, original_url,
+                    license_url, license, alt_text, caption, taken_when, photo_kind, display_order, verified_on)
+                VALUES (?, ?, ?, 'Fixture', 'Fixture', ?, 'https://creativecommons.org/licenses/by/4.0/',
+                    'CC BY 4.0', 'Fixture', 'Fixture', '2008-10-09', 'DOCUMENTARY', ?, CURRENT_DATE)
+                """, village, source, asset, "https://example.invalid/" + asset, order);
+    }
+
     @Test void contextUsesOnlyCustomAuthenticationAndCurrentMigrations() {
         assertThat(context.getBeansOfType(UserDetailsService.class)).isEmpty();
         assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND version IS NOT NULL", Integer.class)).isEqualTo(23);

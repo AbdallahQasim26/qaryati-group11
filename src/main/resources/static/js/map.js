@@ -373,12 +373,15 @@ function renderDetails(village) {
 
     const cover = byId('detailCover');
     const picture = byId('detailImage');
+    const fallback = byId('detailPhotoFallback');
     cover.hidden = true;
+    fallback.hidden = false;
     picture.removeAttribute('src');
     const show = photo => {
         if (!photo || state.selectedId !== village.id) return;
-        picture.onerror = () => { cover.hidden = true; };
+        picture.onerror = () => { cover.hidden = true; fallback.hidden = false; };
         Qaryati.renderLocalityPhoto(cover, photo);
+        fallback.hidden = true;
     };
     show(Qaryati.localityPhoto(village));
     void Qaryati.loadLocalityCover(village).then(show);

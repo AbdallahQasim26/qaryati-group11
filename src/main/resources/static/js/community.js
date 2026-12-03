@@ -170,6 +170,7 @@
             const card = make('article','','community-card');
             const cover = covers.find(item=>item.villageId===row.id);
             if (cover) card.append(photo(cover));
+            else card.append(make('p','لم تتوفر صورة غلاف موثّقة بعد.','locality-photo-placeholder'));
             card.append(name('h2',row),make('p',QaryatiI18n.number(row.members),'community-meta'));
             card.lastChild.append(' ',label('span','members'));
             const title = link('openCommunity','/community.html?village='+row.id,'btn outline');
@@ -183,18 +184,27 @@
         const image = make('img');
         image.src = cover.thumbnail;
         image.alt = cover.alt;
+        image.setAttribute('data-i18n-original-alt', '');
         image.loading = 'lazy';
         const figure = make('figure');
         const credit = make('figcaption');
-        credit.append(Qaryati.sourceNode(cover.attribution,cover.creditUrl,''),
-            Qaryati.sourceNode(cover.license,cover.licenseUrl,''));
+        appendPhotoCredit(credit, cover);
         figure.append(image,credit);
+        image.onerror = () => figure.replaceWith(make('p','لم تتوفر صورة غلاف موثّقة بعد.','locality-photo-placeholder'));
         return figure;
+    }
+    function appendPhotoCredit(container, cover) {
+        const context = Qaryati.photoContextLabel(cover);
+        if (context) container.append(make('span', context), ' · ');
+        if (cover.takenWhen) container.append(make('bdi', cover.takenWhen), ' · ');
+        container.append(Qaryati.sourceNode(cover.attribution,cover.creditUrl,''), ' · ',
+            Qaryati.sourceNode(cover.license,cover.licenseUrl,''));
     }
     async function villageHeader() {
         const row = await request('/localities/'+village);
         initialVillage = row;
         const header = byId('communityHeader');
+        header.style.removeProperty('--community-cover');
         header.replaceChildren(label('p','communityTitle','kicker'),name('h1',row));
         const count = make('p',QaryatiI18n.number(row.members));
         count.append(' ',label('span','members'));
@@ -210,8 +220,7 @@
         if (cover && /^\/images\/[\w./-]+$/.test(cover.src)) {
             header.style.setProperty('--community-cover','url("'+cover.src+'")');
             const credit= make('div','','community-cover-credit');
-            credit.append(Qaryati.sourceNode(cover.attribution,cover.creditUrl,''),
-                Qaryati.sourceNode(cover.license,cover.licenseUrl,''));
+            appendPhotoCredit(credit, cover);
             header.append(credit);
         }
     }

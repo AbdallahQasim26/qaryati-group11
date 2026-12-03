@@ -761,14 +761,22 @@ window.Qaryati = (() => {
         const description = figure.querySelector('[data-photo-description]');
         if (description) {
             const parts = [
-                photo.photoKind === 'ARCHIVAL' && element('span', 'صورة أرشيفية'),
-                photo.takenWhen && authored(element('bdi', photo.takenWhen)),
+                photoContextLabel(photo) && element('span', photoContextLabel(photo)),
+                photo.takenWhen ? authored(element('bdi', photo.takenWhen))
+                    : photo.displayOrder != null && element('span', 'تاريخ التصوير غير معروف'),
                 photo.caption && authored(element('bdi', photo.caption)),
             ].filter(Boolean);
             description.replaceChildren(...parts.flatMap((part, index) => [...(index ? [' · '] : []), part]));
             description.hidden = !description.textContent;
         }
         figure.hidden = false;
+    }
+    function photoContextLabel(photo) {
+        return ({
+            CONFLICT_DOCUMENTATION: 'توثيق آثار الحرب',
+            SURVIVING_SITE: 'صورة حديثة لبقايا الموقع',
+            PRE_2023_GAZA: 'قبل حرب 2023'
+        })[photo.photoContext] || (photo.photoKind === 'ARCHIVAL' ? 'صورة أرشيفية' : '');
     }
     const coverRequests = new Map();
     const coverCache = new Map();
@@ -789,7 +797,8 @@ window.Qaryati = (() => {
         let approved = new Map();
         try {
             const photos = await fetchJson('/api/v1/villages/photo-covers?' + new URLSearchParams({ids: ids.join(',')}));
-            approved = new Map(photos.filter(approvedPhoto).map(photo => [photo.villageId, photo]));
+            approved = new Map(photos.filter(photo => approvedPhoto(photo) && photo.coverEligible !== false)
+                .map(photo => [photo.villageId, photo]));
             pending.forEach(([id]) => coverCache.set(id, approved.get(id) ?? null));
         } catch { /* Legacy covers remain available on installations without the extension. */ }
         for (const [id, waiters] of pending) waiters.forEach(resolve => resolve(approved.get(id) ?? null));
@@ -816,19 +825,22 @@ window.Qaryati = (() => {
         try {
             const data = await fetchJson('/api/v1/villages/' + encodeURIComponent(village.id) + '/photos');
             const photos = data.filter(approvedPhoto);
-            if (photos.length) return photos[0].displayOrder === 0 || !legacy ? photos : [legacy, ...photos];
+            if (photos.length) return photos.some(photo => photo.coverEligible !== false) || !legacy
+                ? photos : [legacy, ...photos];
         } catch { /* Render the already-supported locally sourced cover. */ }
         return legacy ? [legacy] : [];
     }
 
     function appendLocalityCover(target, village) {
         loadLocalityCover(village).then(photo => {
-            if (!photo || !target.isConnected) return;
+            if (!target.isConnected) return;
+            const noPhoto = () => target.prepend(element('p', 'لم تتوفر صورة غلاف موثّقة بعد.', 'locality-photo-placeholder'));
+            if (!photo) { noPhoto(); return; }
             const figure = element('figure', '', 'locality-card-photo');
             const img = element('img');
             img.loading = 'lazy';
             img.decoding = 'async';
-            img.addEventListener('error', () => figure.remove(), {once: true});
+            img.addEventListener('error', () => { figure.remove(); noPhoto(); }, {once: true});
             const caption = element('figcaption');
             const description = element('span');
             description.dataset.photoDescription = '';
@@ -843,5 +855,5 @@ window.Qaryati = (() => {
     }
     return {element, el:element, MISSING, missing:MISSING, governorateLabel, geographicRegionLabel, localityTypeLabel, historicalStatusLabel, regionLabel, populationTypeLabel, locationVerified, formatNumber, safeHttpUrl, sourceNode, sourceLink, link, applyCoverageOptions,
         fetchJson, json:fetchJson, showState, toast, favorites, favoriteButton, villageCard, localityPhoto,
-        renderLocalityPhoto, loadLocalityCover, loadLocalityPhotos, appendLocalityCover, confirmAction, arabicValidation, auth, recent, renderRecent, attachSuggestions};
+        renderLocalityPhoto, photoContextLabel, loadLocalityCover, loadLocalityPhotos, appendLocalityCover, confirmAction, arabicValidation, auth, recent, renderRecent, attachSuggestions};
 })();
