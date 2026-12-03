@@ -3,6 +3,8 @@
 Status: Accepted
 Date: 2026-11-27
 
+V24 amendment, 2026-12-03. The authentication session cache described below was removed. Authenticated requests verify their opaque token against the indexed shared session table. Password changes and global sign-out must take effect on subsequent requests to any application instance, including Vercel instances. Public and external-evidence read caches remain available. The historical measurements in this ADR predate the amendment.
+
 ## Context
 
 In our project, public endpoints such as `/api/v1/villages/map`, `/api/v1/villages/{id}/profile`, and `/api/v1/statistics/overview` receive most of the traffic. Before this change, every call to `/statistics/overview` ran several count and aggregate queries, every call to `/villages/{id}/profile` queried the database more than 12 times, and every authenticated API call queried `auth_sessions` joined with `app_users` even when the user was browsing page after page with the same cookie or bearer token. At the same time, public search, login, registration, and Wikidata proxy routes had no request quota protection against brute force or scraping bursts.

@@ -14,7 +14,7 @@ V12 changes search/filter functions and rebuilds those existing indexes; it adds
 no table, column, relationship or new index. V13 adds local sharing identity/history
 tables; V14 adds account activation/version fields, optional legacy role-change reasons,
 and account-state audit history. V15 adds private local Admin credential-change
-audit without storing password hashes or secrets. V16 adds source classification with its history, and conflict flags for human review. V17 adds admin activity time indexes. V18 adds typed agriculture and facility proposals. V19 adds pg_trgm GIN indexes for substring search. V20 extends locality_metadata, adds village_cultural_heritage, and adds region key indexes. V21 adds a constrained geographic region and extends the locality-type constraint. V22 adds reviewed photographs. V23 adds the community, moderation, and provenance tables. The diagram represents V1 through V23.
+audit without storing password hashes or secrets. V16 adds source classification with its history, and conflict flags for human review. V17 adds admin activity time indexes. V18 adds typed agriculture and facility proposals. V19 adds pg_trgm GIN indexes for substring search. V20 extends locality_metadata, adds village_cultural_heritage, and adds region key indexes. V21 adds a constrained geographic region and extends the locality-type constraint. V22 adds reviewed photographs. V23 adds the community, moderation, and provenance tables. V24 extends profile privacy and appearance, links optional heritage localities, and records ambassador approval. The diagram represents V1 through V24.
 This is the application schema produced in the disposable test database, not a
 claim that migrations were applied to the developer database. The diagram lists
 all application tables and every column; Flyway's bookkeeping table and V8
@@ -409,6 +409,19 @@ erDiagram
         boolean volunteer
         boolean allow_contact
         boolean notifications
+        varchar username
+        varchar avatar
+        varchar cover
+        varchar preferred_language
+        varchar website
+        varchar roots_description
+        boolean public_profile
+        boolean public_membership
+    }
+
+    community_heritage_connections {
+        bigint user_id PK,FK
+        bigint village_id PK,FK
     }
 
     community_memberships {
@@ -424,6 +437,8 @@ erDiagram
         varchar languages
         varchar introduction
         boolean available
+        bigint approved_by FK
+        timestamptz approved_at
     }
 
     community_posts {
@@ -537,9 +552,12 @@ erDiagram
     app_users ||--o| community_profiles : "user_id"
     villages |o--o{ community_profiles : "origin_id"
     villages |o--o{ community_profiles : "residence_id"
+    community_profiles ||--o{ community_heritage_connections : "user_id"
+    villages ||--o{ community_heritage_connections : "village_id"
     villages ||--o{ community_memberships : "village_id"
     app_users ||--o{ community_memberships : "user_id"
     community_memberships ||--o{ community_ambassadors : "village_id,user_id"
+    app_users |o--o{ community_ambassadors : "approved_by"
     villages ||--o{ community_posts : "village_id"
     app_users ||--o{ community_posts : "author_id"
     community_posts ||--o{ community_replies : "post_id"

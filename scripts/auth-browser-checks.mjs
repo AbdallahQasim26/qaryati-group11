@@ -190,7 +190,10 @@ export async function authChecks({base,api,newPage,check,until,results,workspace
             const storage=await view.evaluate(()=>JSON.stringify({...localStorage,...sessionStorage}));assert.ok(!storage.includes(cookie.value));assert.ok(!view.url().includes(cookie.value));
             assert.ok((await view.locator('#authAccount').textContent()).includes('زائر التجربة الآلية'));
             await view.reload();await view.locator('#authAccount').waitFor({state:'visible'});
-            await view.goto(base+'/villages.html');await view.locator('.account-name').waitFor();await view.locator('.account-name').click();await view.locator('#authAccount').waitFor({state:'visible'});
+            await view.goto(base+'/villages.html');await view.locator('.account-name').waitFor();await view.locator('.account-name').click();
+            await view.locator('#communityPanel input[name=displayName]').waitFor({state:'visible'});
+            assert.equal(await view.locator('#communityPanel input[name=displayName]').inputValue(),'زائر التجربة الآلية');
+            await view.goto(base+'/review.html#accountSection');await view.locator('#authAccount').waitFor({state:'visible'});
             assert.equal(await view.locator('#loginForm').isVisible(),false);assert.equal(await view.locator('#registerForm').isVisible(),false);
             await view.setViewportSize({width:390,height:844});assert.equal(await overflow(view),false);await shot(view,'account-mobile390');await view.setViewportSize({width:1440,height:1000});
         });
@@ -241,6 +244,8 @@ export async function authChecks({base,api,newPage,check,until,results,workspace
             const pending=race.waitForRequest(pattern);await race.goto(base+'/about.html',{waitUntil:'domcontentloaded'});await pending;
             // This focused state-machine race uses a synthetic login event; actual
             // server authentication/authorization are tested separately above.
+            await race.route('**/api/v1/community/unread',route=>route.fulfill({json:{messages:0,notifications:0}}));
+            await race.route('**/api/v1/community/identity',route=>route.fulfill({json:{preferred_language:null}}));
             await race.evaluate(()=>Qaryati.auth.set({id:999999,displayName:'Synthetic race event',email:'synthetic-race@example.invalid',role:'VISITOR'},{reason:'login'}));
             release();await pause(200);assert.equal(await race.evaluate(()=>Qaryati.auth.snapshot().user?.id),999999);
             await race.unroute(pattern);

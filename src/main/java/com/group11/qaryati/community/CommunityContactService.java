@@ -117,6 +117,16 @@ public class CommunityContactService {
             """,page,size,user,user,user);
     }
 
+    public Map<String,Object> unread(long user) {
+        return db.one("""
+            SELECT (SELECT count(*) FROM community_notifications n WHERE n.user_id=? AND n.read_at IS NULL) AS notifications,
+                   (SELECT count(*) FROM community_messages m JOIN community_contacts c ON c.id=m.conversation_id
+                    WHERE ? IN (c.requester_id,c.recipient_id) AND m.sender_id<>? AND m.read_at IS NULL)
+                   + (SELECT count(*) FROM community_contacts c WHERE c.recipient_id=?
+                          AND c.status='PENDING' AND c.expires_at>now()) AS messages
+            """,user,user,user,user);
+    }
+
     private void requireConversation(UUID id) {
         db.one("SELECT id FROM community_conversations WHERE id=?",id);
     }

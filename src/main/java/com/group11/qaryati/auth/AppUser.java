@@ -45,4 +45,5 @@ public class AppUser {
     public String getRole() { return role; }
     public boolean isActive() { return active; }
     public void setRole(String role) { this.role = role; }
+    void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
 }

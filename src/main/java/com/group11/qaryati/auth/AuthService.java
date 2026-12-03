@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import com.group11.qaryati.common.exception.ConflictException;
 import com.group11.qaryati.common.exception.UnauthorizedException;
 
@@ -78,7 +79,7 @@ public class AuthService {
         }
         limits.clearFailedLogins(address, email);
         existingCookieToken.ifPresent(sessions::revoke);
-        return sessions.issue(user);
+        return sessions.issueAfterVerification(user);
     }
 
     private static String emailKey(String email) {
@@ -108,4 +109,19 @@ public class AuthService {
     public void revokeSession(String token) {
         sessions.revoke(token);
     }
+
+    @Transactional
+    public void changePassword(long userId, AuthDtos.PasswordChange body) {
+        limits.passwordChange(userId);
+        PasswordPolicy.validate(body.newPassword());
+        AppUser user = users.activeForUpdate(userId).orElseThrow(UnauthorizedException::new);
+        if (body.currentPassword().getBytes(StandardCharsets.UTF_8).length>72
+                || !passwords.matches(body.currentPassword(),user.getPasswordHash()))
+            throw new UnauthorizedException("Current password is incorrect");
+        user.setPasswordHash(passwords.encode(body.newPassword()));
+        users.flush();
+        sessions.revokeAllForUser(userId);
+    }
+
+    public void revokeAll(long userId) { sessions.revokeAllForUser(userId); }
 }

@@ -18,27 +18,37 @@ public class CommunityService {
         this.db = db;
     }
 
-    public List<Map<String,Object>> discover(String name, Long viewer, boolean joined, int page, int size) {
+    public List<Map<String,Object>> discover(String name, Long viewer, boolean joined, int page, int size, String region) {
         if (name.length() > 180) throw new ValidationException("Community search is too long");
-        String search = "%" + name.replace("!", "!!").replace("%", "!%").replace("_", "!_") + "%";
+        if (!java.util.Set.of("","WEST_BANK","GAZA_STRIP","PALESTINE_1948").contains(region))
+            throw new ValidationException("Unknown geographic region");
         return db.page("""
+            WITH query AS (SELECT '%' || replace(replace(replace(qaryati_search_normalize(?),'!','!!'),'%','!%'),'_','!_')
+                                     || '%' AS pattern)
             SELECT v.id, v.name_ar, v.name_en, v.governorate,
+              qaryati_geographic_region(v.governorate,l.geographic_region,v.id) AS geographic_region,
               (SELECT count(*) FROM community_memberships m JOIN app_users u ON u.id=m.user_id
                WHERE m.village_id=v.id AND u.active) AS members,
               EXISTS (SELECT 1 FROM community_memberships m WHERE m.village_id=v.id AND m.user_id=?) AS joined
-            FROM villages v WHERE (v.name_ar ILIKE ? ESCAPE '!' OR v.name_en ILIKE ? ESCAPE '!')
+            FROM query q CROSS JOIN villages v LEFT JOIN locality_metadata l ON v.id=l.village_id
+            WHERE (qaryati_search_normalize(v.name_ar) LIKE q.pattern ESCAPE '!'
+                OR qaryati_search_normalize(v.name_en) LIKE q.pattern ESCAPE '!'
+                OR EXISTS(SELECT 1 FROM village_names n WHERE n.village_id=v.id
+                          AND qaryati_search_normalize(n.name) LIKE q.pattern ESCAPE '!'))
+              AND (?='' OR qaryati_geographic_region(v.governorate,l.geographic_region,v.id)=?)
               AND (NOT ? OR EXISTS (SELECT 1 FROM community_memberships m WHERE m.village_id=v.id AND m.user_id=?))
             ORDER BY joined DESC,v.name_ar,v.id
-            """, page,size,viewer,search,search,joined,viewer);
+            """, page,size,name,viewer,region,region,joined,viewer);
     }
 
     public Map<String,Object> locality(long village, Long viewer) {
         return db.one("""
             SELECT v.id,v.name_ar,v.name_en,v.governorate,
+              qaryati_geographic_region(v.governorate,l.geographic_region,v.id) AS geographic_region,
               (SELECT count(*) FROM community_memberships m JOIN app_users u ON u.id=m.user_id
                WHERE m.village_id=v.id AND u.active) AS members,
               EXISTS (SELECT 1 FROM community_memberships m WHERE m.village_id=v.id AND m.user_id=?) AS joined
-            FROM villages v WHERE v.id=?
+            FROM villages v LEFT JOIN locality_metadata l ON l.village_id=v.id WHERE v.id=?
             """,viewer,village);
     }
 
@@ -86,9 +96,9 @@ public class CommunityService {
     public List<Map<String,Object>> ambassadors(Long village,int page,int size) {
         return db.page("""
             SELECT p.public_id,a.village_id,v.name_ar,v.name_en,u.display_name,a.expertise,a.languages,a.introduction,a.available,
-                   (p.allow_contact AND a.available) AS accepts_contact,
+                   (p.allow_contact AND a.available) AS accepts_contact,(a.approved_at IS NOT NULL) AS approved,
                    o.name_ar AS origin_ar,o.name_en AS origin_en,r.name_ar AS residence_ar,r.name_en AS residence_en,
-                   CASE WHEN p.show_residence THEN p.diaspora END AS diaspora
+                   (p.show_residence AND p.diaspora IS NOT NULL) AS outside_palestine
             FROM community_ambassadors a JOIN community_profiles p USING(user_id)
             JOIN app_users u ON u.id=a.user_id
             JOIN villages v ON v.id=a.village_id
@@ -108,8 +118,34 @@ public class CommunityService {
             INSERT INTO community_ambassadors(village_id,user_id,expertise,languages,introduction,available)
             VALUES (?,?,?,?,?,?) ON CONFLICT (village_id,user_id) DO UPDATE SET expertise=excluded.expertise,
               languages=excluded.languages,introduction=excluded.introduction,available=excluded.available
+              ,approved_by=CASE WHEN (community_ambassadors.expertise,community_ambassadors.languages,community_ambassadors.introduction)
+                              IS DISTINCT FROM (excluded.expertise,excluded.languages,excluded.introduction) THEN NULL ELSE community_ambassadors.approved_by END
+              ,approved_at=CASE WHEN (community_ambassadors.expertise,community_ambassadors.languages,community_ambassadors.introduction)
+                              IS DISTINCT FROM (excluded.expertise,excluded.languages,excluded.introduction) THEN NULL ELSE community_ambassadors.approved_at END
             """,village,user,input.expertise(),input.languages(),input.introduction(),input.available());
         if (!input.available()) db.revokeContact(user,village);
+    }
+
+    List<Map<String,Object>> ambassadorReview(int page,int size) {
+        return db.page("""
+                SELECT p.public_id,a.village_id,v.name_ar,v.name_en,u.display_name,
+                       a.expertise,a.languages,a.introduction,(a.approved_at IS NOT NULL) AS approved
+                FROM community_ambassadors a JOIN app_users u ON a.user_id=u.id AND u.active
+                JOIN community_profiles p ON p.user_id=u.id AND p.volunteer JOIN villages v ON v.id=a.village_id
+                ORDER BY a.approved_at NULLS FIRST,v.name_ar,a.user_id
+                """,page,size);
+    }
+
+    @Transactional
+    void approveAmbassador(long admin,long village,UUID profile,boolean approved) {
+        var count=db.sql.update("""
+                UPDATE community_ambassadors a SET approved_by=CASE WHEN ? THEN ? END,
+                    approved_at=CASE WHEN ? THEN now() END
+                FROM community_profiles p,app_users u
+                WHERE a.user_id=p.user_id AND u.id=a.user_id AND u.active AND p.volunteer
+                  AND a.village_id=? AND p.public_id=? AND a.user_id<>?
+                """,approved,admin,approved,village,profile,admin);
+        if(count!=1) throw missing();
     }
 
     @Transactional

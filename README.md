@@ -105,6 +105,8 @@ Known limits: base map tiles require OpenFreeMap/network availability; the local
 
 Run the application and open <http://localhost:8081/>. Every feature is reachable from the shared navigation, which [`js/site.js`](src/main/resources/static/js/site.js) adds to each page together with the header, search box, mobile menu and footer. [`css/site.css`](src/main/resources/static/css/site.css) holds the shared design. There is no frontend server or framework: Spring Boot serves the static pages.
 
+See [personal identity and community](docs/PERSONAL_IDENTITY.md) for privacy controls, account security, and the guarded V24 upgrade procedure.
+
 | Navigation | Page | What it does |
 | --- | --- | --- |
 | الرئيسية | `/` | Introduction, search, links to each feature and a summary of recorded data |
