@@ -4890,3 +4890,1851 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/StatisticsOverviewResponse'
+  /community/localities:
+    get:
+      tags:
+        - Community
+      summary: Search locality communities
+      security:
+        - {}
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - name: name
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 180
+        - name: joined
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /community/localities/{village}:
+    get:
+      tags:
+        - Community
+      summary: Read locality community
+      security:
+        - {}
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: village
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            format: int64
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /community/localities/{village}/membership:
+    put:
+      tags:
+        - Community
+      summary: Join locality community
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: village
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            format: int64
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+    delete:
+      tags:
+        - Community
+      summary: Leave locality community
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: village
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            format: int64
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /community/me:
+    get:
+      tags:
+        - Community
+      summary: Read private community profile
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters: []
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+    put:
+      tags:
+        - Community
+      summary: Save private community profile
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                originId:
+                  type: integer
+                  minimum: 1
+                  format: int64
+                  nullable: true
+                residenceId:
+                  type: integer
+                  minimum: 1
+                  format: int64
+                  nullable: true
+                diaspora:
+                  type: string
+                  maxLength: 100
+                  nullable: true
+                bio:
+                  type: string
+                  maxLength: 500
+                interests:
+                  type: string
+                  maxLength: 200
+                showOrigin:
+                  type: boolean
+                showResidence:
+                  type: boolean
+                volunteer:
+                  type: boolean
+                allowContact:
+                  type: boolean
+                notifications:
+                  type: boolean
+  /community/ambassadors:
+    get:
+      tags:
+        - Community
+      summary: Browse opt-in volunteer ambassadors
+      security:
+        - {}
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /community/localities/{village}/ambassadors:
+    get:
+      tags:
+        - Community
+      summary: Browse opt-in volunteer ambassadors
+      security:
+        - {}
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: village
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            format: int64
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /community/localities/{village}/ambassador:
+    put:
+      tags:
+        - Community
+      summary: Save volunteer listing
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: village
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            format: int64
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                expertise:
+                  type: string
+                  maxLength: 200
+                languages:
+                  type: string
+                  maxLength: 100
+                introduction:
+                  type: string
+                  maxLength: 500
+                available:
+                  type: boolean
+              required:
+                - expertise
+                - languages
+                - introduction
+    delete:
+      tags:
+        - Community
+      summary: Withdraw volunteer listing
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: village
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            format: int64
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /community/posts:
+    get:
+      tags:
+        - Community
+      summary: Browse public memories and questions
+      security:
+        - {}
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - name: village
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            format: int64
+        - name: kind
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - MEMORY
+              - QUESTION
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /community/localities/{village}/posts:
+    post:
+      tags:
+        - Community
+      summary: Create community post
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: village
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            format: int64
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kind:
+                  type: string
+                  enum:
+                    - MEMORY
+                    - QUESTION
+                category:
+                  type: string
+                  enum:
+                    - HISTORY
+                    - TRADITIONS
+                    - HERITAGE
+                    - AGRICULTURE
+                    - PHOTOGRAPHS
+                    - LANDMARKS
+                    - ORAL_HISTORY
+                    - OTHER
+                title:
+                  type: string
+                  maxLength: 160
+                body:
+                  type: string
+                  maxLength: 6000
+                source:
+                  type: string
+                  maxLength: 500
+              required:
+                - kind
+                - category
+                - title
+                - body
+  /community/posts/{post}:
+    put:
+      tags:
+        - Community
+      summary: Edit own community post
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: post
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kind:
+                  type: string
+                  enum:
+                    - MEMORY
+                    - QUESTION
+                category:
+                  type: string
+                  enum:
+                    - HISTORY
+                    - TRADITIONS
+                    - HERITAGE
+                    - AGRICULTURE
+                    - PHOTOGRAPHS
+                    - LANDMARKS
+                    - ORAL_HISTORY
+                    - OTHER
+                title:
+                  type: string
+                  maxLength: 160
+                body:
+                  type: string
+                  maxLength: 6000
+                source:
+                  type: string
+                  maxLength: 500
+              required:
+                - kind
+                - category
+                - title
+                - body
+    delete:
+      tags:
+        - Community
+      summary: Hide own community post
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: post
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /community/posts/{post}/replies:
+    get:
+      tags:
+        - Community
+      summary: Read comments or answers
+      security:
+        - {}
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: post
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+    post:
+      tags:
+        - Community
+      summary: Write a comment or answer
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: post
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body:
+                  type: string
+                  maxLength: 3000
+              required:
+                - body
+  /community/posts/{post}/replies/{reply}:
+    put:
+      tags:
+        - Community
+      summary: Edit own reply
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: post
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: reply
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body:
+                  type: string
+                  maxLength: 3000
+              required:
+                - body
+    delete:
+      tags:
+        - Community
+      summary: Hide own reply
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: post
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: reply
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /community/posts/{post}/replies/{reply}/helpful:
+    put:
+      tags:
+        - Community
+      summary: Select a helpful answer or reopen the question
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: post
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: reply
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: selected
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /community/posts/{post}/reaction:
+    put:
+      tags:
+        - Community
+      summary: Set or clear a reaction
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: post
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: reply
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: selected
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /community/contacts:
+    get:
+      tags:
+        - Community
+      summary: List own contact requests
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+    post:
+      tags:
+        - Community
+      summary: Request consent to contact an available ambassador
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                recipient:
+                  type: string
+                  format: uuid
+                villageId:
+                  type: integer
+                  minimum: 1
+                  format: int64
+                topic:
+                  type: string
+                  maxLength: 160
+                introduction:
+                  type: string
+                  maxLength: 500
+              required:
+                - recipient
+                - villageId
+                - topic
+                - introduction
+  /community/contacts/{id}:
+    put:
+      tags:
+        - Community
+      summary: Accept, decline or cancel own pending request
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: decision
+          in: query
+          required: true
+          schema:
+            type: string
+            enum:
+              - ACCEPTED
+              - DECLINED
+              - CANCELLED
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /community/conversations:
+    get:
+      tags:
+        - Community
+      summary: List own approved conversations
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /community/conversations/{id}/messages:
+    get:
+      tags:
+        - Community
+      summary: Read history as a participant
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+    post:
+      tags:
+        - Community
+      summary: Send text as an eligible participant
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                body:
+                  type: string
+                  maxLength: 2000
+              required:
+                - body
+  /community/conversations/{id}/read:
+    put:
+      tags:
+        - Community
+      summary: Mark inbound messages as read
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /community/conversations/{id}/end:
+    put:
+      tags:
+        - Community
+      summary: End the conversation
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /community/blocks:
+    get:
+      tags:
+        - Community
+      summary: List own blocked accounts
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /community/blocks/{id}:
+    put:
+      tags:
+        - Community
+      summary: Block or unblock a community public identifier
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: selected
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /community/notifications:
+    get:
+      tags:
+        - Community
+      summary: List private notifications and unread count
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                  unread:
+                    type: integer
+                    minimum: 0
+                    format: int64
+                required:
+                  - items
+                  - unread
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /community/notifications/read:
+    put:
+      tags:
+        - Community
+      summary: Mark one notification or all as read
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uuid
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /community/reports:
+    post:
+      tags:
+        - Community
+      summary: Report visible content or a private item involving the caller
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kind:
+                  type: string
+                  enum:
+                    - POST
+                    - REPLY
+                    - CONTACT
+                    - MESSAGE
+                target:
+                  type: string
+                  format: uuid
+                reason:
+                  type: string
+                  enum:
+                    - SPAM
+                    - HARASSMENT
+                    - INAPPROPRIATE
+                    - PRIVACY
+                    - MISLEADING
+                    - OTHER
+              required:
+                - kind
+                - target
+                - reason
+  /community/documentation/{id}:
+    post:
+      tags:
+        - Community
+      summary: Submit the author’s community fact to independent review
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: reply
+          in: query
+          required: false
+          schema:
+            type: boolean
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "201":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitRequest"
+  /admin/community/reports:
+    get:
+      tags:
+        - Community
+      summary: "ADMIN only: list report metadata"
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: page
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 0
+            default: 0
+        - name: size
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 20
+        - name: reviewed
+          in: query
+          required: false
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: true
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /admin/community/reports/{id}/inspection:
+    post:
+      tags:
+        - Community
+      summary: "ADMIN only: inspect a single pending report and audit access"
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "200":
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  evidence:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: true
+                required:
+                  - evidence
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+  /admin/community/reports/{id}/decision:
+    post:
+      tags:
+        - Community
+      summary: "ADMIN only: record the report disposition"
+      security:
+        - bearerAuth: []
+        - cookieAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: X-Qaryati-Request
+          in: header
+          description: Required for cookie-authenticated writes
+          schema:
+            type: string
+            enum:
+              - "1"
+      responses:
+        "204":
+          description: Updated
+        "400":
+          description: Invalid request
+        "401":
+          description: Authentication required
+        "403":
+          description: Insufficient access
+        "404":
+          description: Resource not available to this caller
+        "409":
+          description: State conflict
+        "429":
+          description: Rate limit reached
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                decision:
+                  type: string
+                  enum:
+                    - REVIEWED
+                    - DISMISSED
+                    - HIDDEN
+                reason:
+                  type: string
+                  maxLength: 500
+              required:
+                - decision
+                - reason

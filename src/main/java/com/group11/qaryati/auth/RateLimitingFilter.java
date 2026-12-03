@@ -26,7 +26,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     static final int MAX_BUCKETS = 10_000;
 
     private enum Tier {
-        AUTH, EXTERNAL, SEARCH
+        AUTH, EXTERNAL, SEARCH, COMMUNITY
     }
 
     private static final class WindowCounter {
@@ -81,7 +81,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         int limit = switch (tier) {
             case AUTH -> properties.rateLimit().authPerMinute();
             case EXTERNAL -> properties.rateLimit().externalPerMinute();
-            case SEARCH -> properties.rateLimit().searchPerMinute();
+            case SEARCH, COMMUNITY -> properties.rateLimit().searchPerMinute();
         };
 
         Instant now = clock.instant();
@@ -107,6 +107,9 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         }
         if (path.startsWith("/api/v1/edit-requests/evidence/")) {
             return Tier.EXTERNAL;
+        }
+        if (path.startsWith("/api/v1/community/") || path.startsWith("/api/v1/admin/community/")) {
+            return Tier.COMMUNITY;
         }
         if ("GET".equalsIgnoreCase(method)
                 && (path.startsWith("/api/v1/villages") || "/api/v1/statistics/overview".equals(path))) {

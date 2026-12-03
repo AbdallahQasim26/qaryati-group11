@@ -17,6 +17,7 @@ import {adminChecks} from './admin-browser-checks.mjs';
 import {openSection,tabChecks} from './tab-browser-checks.mjs';
 import {academicApiChecks} from './academic-api-checks.mjs';
 import {i18nChecks} from './i18n-browser-checks.mjs';
+import {localityCommunityChecks} from './locality-community-browser.mjs';
 import {wizardMode,wizardCategory,wizardVillage,wizardNext,wizardSubmit,wizardRestart} from './contribution-wizard-controls.mjs';
 
 const workspace = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -58,6 +59,7 @@ const childEnv = Object.fromEntries(Object.entries(process.env).filter(([key]) =
 Object.assign(childEnv, {DB_URL:database, DB_USER:'qaryati_test', DB_PASSWORD:'',
     APP_BOOTSTRAP_ADMIN_EMAIL:adminEmail, APP_BOOTSTRAP_ADMIN_PASSWORD:password});
 const appLog = createWriteStream(join(results, 'application.log'));
+const startupStarted = performance.now();
 const app = spawn('java', ['-jar', join(workspace, 'target/locality-build/qaryati-0.0.1-SNAPSHOT.jar'),
     '--server.address=127.0.0.1', '--server.port=' + port, '--debug=false',
     '--spring.datasource.url=' + database, '--spring.datasource.username=qaryati_test', '--spring.datasource.password=',
@@ -222,6 +224,7 @@ try {
         await pause(200);
     }
     assert.ok(ready, 'Application startup timeout');
+    console.log('LOCAL APPLICATION READY '+((performance.now()-startupStarted)/1000).toFixed(2)+'s (process launch to first public API response)');
     if (demoOnly) {
         await academicApiChecks({base, check, runId, adminEmail, password, report: console.log});
         console.log('ACADEMIC DEMO VERIFIED: disposable PostgreSQL and loopback HTTP.');
@@ -327,7 +330,7 @@ async function runBrowserSuite() {
     await check('homepage and navigation reach every feature', async () => {
         await sitePage.goto(base);
         assert.equal(await sitePage.locator('h1').count(), 1);
-        assert.deepEqual(await navLabels(sitePage), ['الرئيسية','استكشف التجمعات','خريطة التجمعات','مقارنة التجمعات','المفضلة','عن قريتي']);
+        assert.deepEqual(await navLabels(sitePage), ['الرئيسية','استكشف التجمعات','خريطة التجمعات','مجتمع قريتي','مقارنة التجمعات','المفضلة','عن قريتي']);
         assert.equal(await sitePage.locator('#siteNav a[aria-current=page]').textContent(), 'الرئيسية');
         await until(() => sitePage.locator('#summaryTiles .tile').first().isVisible(), 'Home statistics');
         assert.ok((await sitePage.locator('#summaryTiles').textContent()).includes('5'));
@@ -1508,6 +1511,7 @@ async function runBrowserSuite() {
     if(!authOnly && !communityOnly)await tabChecks({base,api,newPage,check,until,audit,password,adminEmail,results,runId});
     if (!authOnly && !communityOnly) await academicApiChecks({base, check, runId, adminEmail, password});
     if (!authOnly && !communityOnly) await i18nChecks({base, newPage, check, until, api, login, register, adminEmail, results});
+    if (!authOnly && !communityOnly) await localityCommunityChecks({base,newPage,check,register,login,api,results,adminEmail,password,runId});
     await check('browser runtime and resource checks', async () => {
         assert.deepEqual(accessibilityProblems, []);
         assert.deepEqual(runtimeErrors, []); assert.deepEqual(unexpectedConsole, []); assert.deepEqual(unexpectedResponses, []);

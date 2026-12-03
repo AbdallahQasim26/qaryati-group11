@@ -1,0 +1,33 @@
+.community-main {max-inline-size:1280px;margin-inline:auto;padding-inline:clamp(1rem,4vw,3rem);padding-block:1.5rem 4rem}
+.community-hero {position:relative;isolation:isolate;display:grid;align-content:center;min-block-size:14rem;padding:clamp(1.25rem,5vw,3rem);background:#283c2d;color:#f5f0e6;border-radius:1.2rem;overflow:hidden}
+.community-hero::after {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#283c2d28,#283c2d),var(--community-cover,none) center/cover}
+[dir=ltr] .community-hero::after {background:linear-gradient(270deg,#283c2d28,#283c2d),var(--community-cover,none) center/cover}
+.community-hero h1,.community-hero p {color:inherit;margin-block:.35rem}
+.community-hero .kicker {color:#e4c88d}
+.community-hero .btn {justify-self:start;margin-block:.5rem}
+.community-nav,.community-actions {display:flex;flex-wrap:wrap;align-items:center;gap:.55rem;margin-block:1rem}
+.community-nav button[aria-current=true] {background:#283c2d;color:#fff}
+.community-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem;margin-block:1rem}
+.community-card,.community-thread {overflow-wrap:anywhere;background:#fffdf8;border:1px solid #ded4c0;border-radius:.85rem;padding:1.15rem}
+.community-card h2,.community-card h3,.community-thread h2 {margin:.1rem 0 .5rem}
+.community-card img {display:block;width:100%;aspect-ratio:16/8;object-fit:cover;border-radius:.45rem}
+.community-card figure {margin:0 0 .8rem}
+.community-card figcaption {font-size:.8rem;margin-block:.3rem;color:#57584c}
+.community-card figcaption p,.community-cover-credit p {display:inline;margin-inline-end:.65em}
+.community-cover-credit a {color:#fff3ce}
+.community-thread {margin-block:1rem}
+.community-thread .community-thread {background:#f5f0e6;margin-inline-start:clamp(.2rem,3vw,1.6rem)}
+.community-authored {white-space:pre-wrap;overflow-wrap:anywhere}
+.community-form {display:grid;gap:.85rem;max-inline-size:42rem;margin-block:1rem}
+.community-form label {display:grid;gap:.28rem;text-align:start}
+.community-form input[type=checkbox] {inline-size:1.16rem;block-size:1.16rem}
+.community-form .community-check {display:flex;align-items:center;gap:.6rem}
+.community-form button {justify-self:start}
+.community-form textarea {min-block-size:6rem;resize:vertical}
+.community-form input,.community-form textarea,.community-form select {max-inline-size:100%;box-sizing:border-box}
+.community-meta {color:#535549;font-size:.9rem}
+.community-status:empty,#communityStatus:empty {display:none}
+#communityDialog {max-inline-size:min(90vw,42rem);border:1px solid #d8c8a9;border-radius:1rem;padding:1.4rem;color:#283c2d;background:#fffdf8}
+#communityDialog::backdrop {background:#1f2e25b0}
+.community-private {border-inline-start:3px solid #788557;padding-inline-start:.8rem}
+

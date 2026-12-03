@@ -3,7 +3,7 @@
 Reviewed on 2026-11-06 for Qais's backend milestone against PostgreSQL 18.6
 with all fifteen migrations in an owned disposable cluster. Search changes add
 no tables, columns, relationships, constraints or indexes. Catalog verification
-still checks the complete 28-table diagram below, including every FK edge.
+still checks the complete diagram below, including every FK edge.
 Name/alias matches select locality IDs; they create no relationship between
 homonymous localities and impose no global name uniqueness.
 
@@ -14,7 +14,7 @@ V12 changes search/filter functions and rebuilds those existing indexes; it adds
 no table, column, relationship or new index. V13 adds local sharing identity/history
 tables; V14 adds account activation/version fields, optional legacy role-change reasons,
 and account-state audit history. V15 adds private local Admin credential-change
-audit without storing password hashes or secrets. V16 adds source classification with its history, and conflict flags for human review. V17 adds admin activity time indexes. V18 adds typed agriculture and facility proposals. V19 adds pg_trgm GIN indexes for substring search. V20 extends locality_metadata, adds village_cultural_heritage, and adds region key indexes. V21 adds a constrained geographic region and extends the locality-type constraint. V22 adds reviewed photographs. The diagram represents V1 through V22.
+audit without storing password hashes or secrets. V16 adds source classification with its history, and conflict flags for human review. V17 adds admin activity time indexes. V18 adds typed agriculture and facility proposals. V19 adds pg_trgm GIN indexes for substring search. V20 extends locality_metadata, adds village_cultural_heritage, and adds region key indexes. V21 adds a constrained geographic region and extends the locality-type constraint. V22 adds reviewed photographs. V23 adds the community, moderation, and provenance tables. The diagram represents V1 through V23.
 This is the application schema produced in the disposable test database, not a
 claim that migrations were applied to the developer database. The diagram lists
 all application tables and every column; Flyway's bookkeeping table and V8
@@ -396,6 +396,173 @@ erDiagram
     edit_requests |o--o{ fact_conflict_flags : optional_correction_request
     villages ||--o{ village_cultural_heritage : cultural_heritage
     sources |o--o{ village_cultural_heritage : optional_citation
+    community_profiles {
+        bigint user_id PK
+        uuid public_id
+        bigint origin_id FK
+        bigint residence_id FK
+        varchar diaspora
+        varchar bio
+        varchar interests
+        boolean show_origin
+        boolean show_residence
+        boolean volunteer
+        boolean allow_contact
+        boolean notifications
+    }
+
+    community_memberships {
+        bigint village_id FK
+        bigint user_id FK
+        timestamptz joined_at
+    }
+
+    community_ambassadors {
+        bigint village_id
+        bigint user_id
+        varchar expertise
+        varchar languages
+        varchar introduction
+        boolean available
+    }
+
+    community_posts {
+        uuid id PK
+        bigint village_id FK
+        bigint author_id FK
+        varchar kind
+        varchar category
+        varchar title
+        varchar body
+        varchar source
+        timestamptz created_at
+        timestamptz updated_at
+        boolean hidden
+    }
+
+    community_replies {
+        uuid id PK
+        uuid post_id FK
+        bigint author_id FK
+        varchar body
+        timestamptz created_at
+        timestamptz updated_at
+        boolean helpful
+        boolean hidden
+    }
+
+    community_post_reactions {
+        uuid post_id FK
+        bigint user_id FK
+    }
+
+    community_reply_reactions {
+        uuid reply_id FK
+        bigint user_id FK
+    }
+
+    community_blocks {
+        bigint blocker_id FK
+        bigint blocked_id FK
+    }
+
+    community_contacts {
+        uuid id PK
+        bigint requester_id FK
+        bigint recipient_id FK
+        bigint village_id FK
+        varchar topic
+        varchar introduction
+        varchar status
+        timestamptz created_at
+        timestamptz decided_at
+        timestamptz expires_at
+    }
+
+    community_conversations {
+        uuid id PK
+        timestamptz ended_at
+    }
+
+    community_messages {
+        uuid id PK
+        uuid conversation_id FK
+        bigint sender_id FK
+        varchar body
+        timestamptz created_at
+        timestamptz read_at
+    }
+
+    community_notifications {
+        uuid id PK
+        bigint user_id FK
+        varchar kind
+        timestamptz created_at
+        timestamptz read_at
+    }
+
+    community_reports {
+        uuid id PK
+        bigint reporter_id FK
+        varchar kind
+        uuid target
+        varchar reason
+        varchar decision
+        varchar decision_reason
+        bigint moderator_id FK
+        timestamptz created_at
+        timestamptz decided_at
+    }
+
+    community_write_limits {
+        bigint user_id FK
+        varchar action
+        timestamptz window_start
+        integer attempts
+    }
+
+    community_report_access {
+        bigint id PK
+        uuid report_id FK
+        bigint admin_id FK
+        timestamptz accessed_at
+    }
+
+    community_documentation {
+        bigint request_id PK
+        varchar kind
+        uuid target
+    }
+
+    app_users ||--o| community_profiles : "user_id"
+    villages |o--o{ community_profiles : "origin_id"
+    villages |o--o{ community_profiles : "residence_id"
+    villages ||--o{ community_memberships : "village_id"
+    app_users ||--o{ community_memberships : "user_id"
+    community_memberships ||--o{ community_ambassadors : "village_id,user_id"
+    villages ||--o{ community_posts : "village_id"
+    app_users ||--o{ community_posts : "author_id"
+    community_posts ||--o{ community_replies : "post_id"
+    app_users ||--o{ community_replies : "author_id"
+    community_posts ||--o{ community_post_reactions : "post_id"
+    app_users ||--o{ community_post_reactions : "user_id"
+    community_replies ||--o{ community_reply_reactions : "reply_id"
+    app_users ||--o{ community_reply_reactions : "user_id"
+    app_users ||--o{ community_blocks : "blocker_id"
+    app_users ||--o{ community_blocks : "blocked_id"
+    app_users ||--o{ community_contacts : "requester_id"
+    app_users ||--o{ community_contacts : "recipient_id"
+    villages ||--o{ community_contacts : "village_id"
+    community_contacts ||--o| community_conversations : "id"
+    community_conversations ||--o{ community_messages : "conversation_id"
+    app_users ||--o{ community_messages : "sender_id"
+    app_users ||--o{ community_notifications : "user_id"
+    app_users ||--o{ community_reports : "reporter_id"
+    app_users |o--o{ community_reports : "moderator_id"
+    app_users ||--o{ community_write_limits : "user_id"
+    community_reports ||--o{ community_report_access : "report_id"
+    app_users ||--o{ community_report_access : "admin_id"
+    edit_requests ||--o| community_documentation : "request_id"
 ```
 
 ## Keys, consistency and normalization
