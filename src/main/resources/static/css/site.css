@@ -466,3 +466,4 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .locality-card-photo { margin: 0 0 .65rem; min-width: 0; }
 .locality-card-photo img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; border-radius: .45rem; }
 .locality-card-photo figcaption { margin-top: .25rem; font-size: .75rem; overflow-wrap: anywhere; }
+.locality-photo-placeholder { margin: 0 0 .8rem; padding: .7rem .85rem; border: 1px dashed var(--line, #b7ad92); border-radius: .5rem; background: #f2ebdc; color: #414638; font-size: .84rem; }

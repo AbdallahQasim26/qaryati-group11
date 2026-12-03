@@ -313,6 +313,32 @@ export async function localityChecks({base,api,newPage,check,until,audit,workspa
         assert.equal(await page.locator('#timeline .profile-gap a').count(), 1);
         assert.match(await page.locator('#timeline .profile-gap a').getAttribute('href'), /[?&]category=HISTORY/);
     });
+    await check('Gaza conflict photographs open in the bilingual archive without becoming covers', async () => {
+        const data = await api('/api/v1/villages/search?geographicRegion=GAZA_STRIP&name=Gaza%20City');
+        const gaza = data.villages.find(row => row.nameEn === 'Gaza City');
+        assert.ok(gaza);
+        const photos = await api('/api/v1/villages/' + gaza.id + '/photos');
+        const archive = photos.find(row => row.photoContext === 'CONFLICT_DOCUMENTATION');
+        assert.ok(archive);
+        assert.equal(archive.coverEligible, false);
+        assert.deepEqual(await api('/api/v1/villages/photo-covers?ids=' + gaza.id), []);
+        await page.goto(base + '/village.html?id=' + gaza.id);
+        await page.locator('#photoFallback').waitFor({state: 'visible'});
+        await page.locator('#localityGallery img').first().waitFor();
+        await page.locator('#localityGallery img').first().scrollIntoViewIfNeeded();
+        await until(async () => await page.locator('#localityGallery img').first().evaluate(image => image.naturalWidth > 0),
+            'The archived photograph decodes');
+        assert.match(await page.locator('#localityGallery').innerText(), /توثيق آثار الحرب/);
+        await page.evaluate(() => QaryatiI18n.setLanguage('en'));
+        await until(async () => /conflict|war damage/i.test(await page.locator('#localityGallery').innerText()), 'English archive label');
+        assert.match(await page.locator('#localityGallery').innerText(), new RegExp(archive.takenWhen));
+        await page.setViewportSize({width: 390, height: 844});
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+        await page.locator('#localityGallery').scrollIntoViewIfNeeded();
+        await page.screenshot({path: join(results, 'gaza-photo-archive-mobile.png')});
+        await page.evaluate(() => QaryatiI18n.setLanguage('ar'));
+        await page.setViewportSize({width: 1280, height: 800});
+    });
     if(process.env.QARYATI_BROWSER_PORT==='8081') await check('localhost 8081 existing application read-only smoke',async()=>{
         const response=await fetch('http://localhost:8081/api/v1/statistics/overview');assert.equal(response.status,200);
         const smoke=spawnSync('node',[join(workspace,'scripts/verify-local.mjs')],{cwd:workspace,env:childEnv,windowsHide:true,encoding:'utf8',timeout:120000});

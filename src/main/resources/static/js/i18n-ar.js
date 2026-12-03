@@ -2,6 +2,11 @@
 
 /* Qaryati interface messages. Keep keys in sync across locales. */
 window.QaryatiMessagesAr = Object.freeze({
+    "photo.conflict_documentation": "توثيق آثار الحرب",
+    "photo.surviving_site": "صورة حديثة لبقايا الموقع",
+    "photo.pre_2023_gaza": "قبل حرب 2023",
+    "photo.no_verified_cover": "لم تتوفر صورة غلاف موثّقة بعد.",
+    "photo.date_unknown": "تاريخ التصوير غير معروف",
     "community.navLabel": "مجتمع قريتي",
     "community.communityTitle": "مجتمع قريتي",
     "community.nav": "أقسام المجتمع",
