@@ -167,7 +167,7 @@ class SchemaContractTests {
                 .isGreaterThanOrEqualTo(10);
     }
 
-    @Test void v24PreservesExistingCommunityAndAuthenticationRows() {
+    @Test void v23UpgradePreservesExistingCommunityAuthenticationAndCatalogPhotos() {
         String schema = "upgrade_" + UUID.randomUUID().toString().replace("-", "");
         var source = new DriverManagerDataSource(System.getenv("QARYATI_TEST_DB_URL"),"qaryati_test","");
         org.flywaydb.core.Flyway.configure().dataSource(source).schemas(schema).defaultSchema(schema).target("23").load().migrate();
@@ -176,6 +176,12 @@ class SchemaContractTests {
         long user=upgrade.queryForObject("INSERT INTO "+prefix+"app_users(email,display_name,password_hash,role) "
                 +"VALUES ('v24@example.test','Synthetic fixture','unused-hash','VISITOR') RETURNING id",Long.class);
         long village=upgrade.queryForObject("SELECT min(id) FROM "+prefix+"villages",Long.class);
+        long photoSource=upgrade.queryForObject("SELECT min(id) FROM "+prefix+"sources",Long.class);
+        upgrade.update("INSERT INTO "+prefix+"village_photos(village_id,source_id,asset_key,title,author,original_url,"
+                +"license_url,license,alt_text,caption,photo_kind,display_order,verified_on) VALUES "
+                +"(?,?,repeat('b',64),'Synthetic photo','Synthetic author','https://example.test/photo',"
+                +"'https://creativecommons.org/licenses/by/4.0/','CC BY 4.0','Synthetic alt','Synthetic caption','DOCUMENTARY',0,CURRENT_DATE)",
+                village,photoSource);
         upgrade.update("INSERT INTO "+prefix+"auth_sessions(token_hash,user_id,expires_at) VALUES (repeat('a',64),?,now()+interval '1 hour')",user);
         upgrade.update("INSERT INTO "+prefix+"community_profiles(user_id,origin_id,bio,allow_contact) VALUES (?,?,?,true)",
                 user,village,"Existing synthetic bio");
@@ -198,7 +204,7 @@ class SchemaContractTests {
         upgrade.update("INSERT INTO "+prefix+"edit_reviews(request_id,reviewer_id,decision) VALUES (?,?,'APPROVED')",contribution,peer);
         var tables=List.of("villages","sources","app_users","auth_sessions","community_memberships","community_posts",
                 "community_replies","community_reports","community_notifications","community_contacts",
-                "community_conversations","community_messages","edit_requests","edit_reviews");
+                "community_conversations","community_messages","edit_requests","edit_reviews","village_photos");
         var initial=tables.stream().map(table->rowFingerprints(upgrade,prefix,table)).toList();
         org.flywaydb.core.Flyway.configure().dataSource(source).schemas(schema).defaultSchema(schema).load().migrate();
         assertThat(tables.stream().map(table->rowFingerprints(upgrade,prefix,table)).toList()).isEqualTo(initial);
@@ -207,7 +213,7 @@ class SchemaContractTests {
         assertThat(profile).containsEntry("bio","Existing synthetic bio").containsEntry("origin_id",village)
                 .containsEntry("allow_contact",true).containsEntry("public_profile",false).containsEntry("public_membership",false);
         assertThat(upgrade.queryForObject("SELECT max(version::int) FROM "+prefix+
-                "flyway_schema_history WHERE success AND version IS NOT NULL",Integer.class)).isEqualTo(24);
+                "flyway_schema_history WHERE success AND version IS NOT NULL",Integer.class)).isEqualTo(25);
     }
 
     private List<String> rowFingerprints(JdbcTemplate source,String prefix,String table) {

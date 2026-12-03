@@ -215,8 +215,7 @@
     function photo(cover) {
         const image = make('img');
         image.src = cover.thumbnail || cover.src;
-        image.alt = cover.alt;
-        image.setAttribute('data-i18n-original-alt', '');
+        Qaryati.setPhotoAlt(image, cover);
         image.loading = 'lazy';
         const figure = make('figure');
         const credit = make('figcaption');
@@ -254,7 +253,7 @@
         if(generation!==headerSequence) return;
         const cover = covers[0];
         const verifiedCover=cover || Qaryati.localityPhoto({nameAr:row.name_ar,nameEn:row.name_en,governorate:row.governorate});
-        if (verifiedCover && /^\/images\/[\w./-]+$/.test(verifiedCover.src)) {
+        if (verifiedCover && (/^\/images\/[\w./-]+$/.test(verifiedCover.src) || Qaryati.approvedPhoto(verifiedCover))) {
             header.style.setProperty('--community-cover','url("'+verifiedCover.src+'")');
             const credit= make('div','','community-cover-credit');
             appendPhotoCredit(credit, verifiedCover);

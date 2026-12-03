@@ -29,6 +29,25 @@ class ReviewedPhotoTests {
         assertThat(photo(ORIGINAL + "?access=abcd", LICENSE, null).valid(PAGE, REVIEW_DAY)).isFalse();
     }
 
+    @Test
+    void institutionalRightsRequireAnExactCatalogAndDerivativePair() {
+        String page = "https://www.loc.gov/pictures/item/2019711521/";
+        var item = ReviewedArchive.item(page);
+        assertThat(archival(item, "1940-07", item.originalUrl()).valid(page, REVIEW_DAY)).isTrue();
+        assertThat(archival(item, "1900–1926", item.originalUrl()).valid(page, REVIEW_DAY)).isTrue();
+        assertThat(archival(item, "c. 1917", item.originalUrl()).valid(page, REVIEW_DAY)).isTrue();
+        assertThat(archival(item, "1926–1900", item.originalUrl()).valid(page, REVIEW_DAY)).isFalse();
+        assertThat(archival(item, "2026-12", item.originalUrl()).valid(page, REVIEW_DAY)).isFalse();
+        assertThat(archival(item, "1940", item.originalUrl() + "?file=other").valid(page, REVIEW_DAY)).isFalse();
+        assertThat(archival(item, "1940", item.originalUrl()).valid(page.replace("2019711521", "2019711524"), REVIEW_DAY)).isFalse();
+        assertThat(archival(item, "1940", item.originalUrl()).valid(page.replace("2019711521", "2019711520"), REVIEW_DAY)).isFalse();
+    }
+
+    private static ReviewedPhoto archival(ReviewedArchive.Item item, String date, String original) {
+        return new ReviewedPhoto("b".repeat(64), "Archive item", "Photographer", original, item.rightsUrl(),
+                item.rights(), "Documented subject", "Documented caption", date, "ARCHIVAL", 0, "archive");
+    }
+
     private static ReviewedPhoto photo(String original, String license, String date) {
         return new ReviewedPhoto("a".repeat(64), "Photo title", "Photographer", original, license,
                 "CC BY 4.0", "Documented subject", "Documented caption", date, "DOCUMENTARY", 0, "source");

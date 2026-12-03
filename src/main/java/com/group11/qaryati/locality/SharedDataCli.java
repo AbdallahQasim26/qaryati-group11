@@ -7,14 +7,15 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /** Routed through the existing locality CLI and its loopback-only connection guard. */
 final class SharedDataCli {
     static void execute(String[] args)throws Exception {
-        if(args.length==0||!Set.of("export","validate","import").contains(args[0]))throw SharedDataCodec.bad("Expected shared export, validate or import");
+        if(args.length==0||!Set.of("export","validate","import","photos").contains(args[0]))throw SharedDataCodec.bad("Expected shared export, validate, import or photos");
         String action=args[0];Map<String,String> options=new HashMap<>();boolean apply=false;
         for(int i=1;i<args.length;i++){
             if(args[i].equals("--apply"))apply=true;
             else if(Set.of("--file","--report","--approve-sha256").contains(args[i])&&i+1<args.length){if(options.put(args[i],args[++i])!=null)throw SharedDataCodec.bad("Repeated shared option");}
             else throw SharedDataCodec.bad("Unknown/missing shared option");
         }
-        if(!options.containsKey("--file")||!options.containsKey("--report")||apply&&!action.equals("import"))throw SharedDataCodec.bad("File/report required; apply is only valid for import");
+        if(!options.containsKey("--file")||!options.containsKey("--report")||apply&&!Set.of("import","photos").contains(action))
+            throw SharedDataCodec.bad("File/report required; apply is only valid for import or photos");
         Path file=Path.of(options.get("--file")).toAbsolutePath().normalize(),report=Path.of(options.get("--report")).toAbsolutePath().normalize();
         if(!file.toString().toLowerCase(Locale.ROOT).endsWith(".json")||file.equals(report)||Files.exists(file)&&Files.exists(report)&&Files.isSameFile(file,report))throw SharedDataCodec.bad("Use distinct dataset/report JSON paths");
         var codec=new SharedDataCodec();SharedDataset.Report result;
@@ -29,7 +30,8 @@ final class SharedDataCli {
                 result=new SharedDataset.Report(LocalityImporter.sha256(bytes),false,true,List.of());
                 System.out.println("Validated offline: no database connection or mutation.");
             } else {
-                result=service().importData(bytes,apply,options.get("--approve-sha256"));
+                result=action.equals("photos") ? service().importPhotos(bytes,apply,options.get("--approve-sha256"))
+                        : service().importData(bytes,apply,options.get("--approve-sha256"));
                 System.out.println(apply&&result.applied()?"Imported public data in one transaction.":"DRY RUN / CONFLICT: public data unchanged.");
             }
         }

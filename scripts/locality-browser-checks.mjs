@@ -295,6 +295,9 @@ export async function localityChecks({base,api,newPage,check,until,audit,workspa
         assert.ok(nablus);
         const photos = await api('/api/v1/villages/' + nablus.id + '/photos');
         assert.deepEqual(photos.map(photo => photo.displayOrder), [0, 1]);
+        const coverIndex = photos.findIndex(photo=>photo.primaryCover);
+        assert.equal(photos[coverIndex].takenWhen,'2017-04-05','The newer suitable Nablus photo is preferred');
+        assert.equal((await api('/api/v1/villages/photo-covers?ids='+nablus.id))[0].src,photos[coverIndex].src);
         const url = base + '/village.html?id=' + nablus.id;
         await page.goto(url);
         const cover = page.locator('#villagePhoto img');
@@ -302,14 +305,14 @@ export async function localityChecks({base,api,newPage,check,until,audit,workspa
         await page.locator('#openCoverPhoto').click();
         await page.locator('#localityPhotoDialog').waitFor({state: 'visible'});
         await page.locator('#photoNext').click();
-        assert.equal(await page.locator('#localityPhotoDialog img').getAttribute('src'), photos[1].src);
+        assert.equal(await page.locator('#localityPhotoDialog img').getAttribute('src'), photos[(coverIndex+1)%photos.length].src);
         await page.keyboard.press('Escape');
         await page.locator('#localityPhotoDialog').waitFor({state: 'hidden'});
         await page.locator('#localityGallery img').first().waitFor();
-        await page.route('**' + photos[0].src, route => route.abort());
+        await page.route('**' + photos[coverIndex].src, route => route.abort());
         await page.goto(url);
         await page.locator('#photoFallback').waitFor({state: 'visible'});
-        await page.unroute('**' + photos[0].src);
+        await page.unroute('**' + photos[coverIndex].src);
         assert.equal(await page.locator('#timeline .profile-gap a').count(), 1);
         assert.match(await page.locator('#timeline .profile-gap a').getAttribute('href'), /[?&]category=HISTORY/);
     });

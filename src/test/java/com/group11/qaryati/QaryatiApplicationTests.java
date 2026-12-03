@@ -112,9 +112,22 @@ class QaryatiApplicationTests {
                 """, village, source, asset, "https://example.invalid/" + asset, order);
     }
 
+    @Test void institutionalAerialLooksUpContextButDoesNotBecomeACover() throws Exception {
+        long village = jdbc.queryForObject("INSERT INTO villages(name_ar) VALUES ('Aerial policy fixture') RETURNING id", Long.class);
+        long source = jdbc.queryForObject("""
+                INSERT INTO sources(title,url) VALUES ('Aerial fixture','https://www.awm.gov.au/collection/C976011') RETURNING id
+                """, Long.class);
+        insertArchiveFixture(village, source, "f".repeat(64), 0);
+        mvc.perform(get("/api/v1/villages/{id}/photos", village)).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].photoContext").value("HISTORICAL_AERIAL"))
+                .andExpect(jsonPath("$[0].coverEligible").value(false));
+        mvc.perform(get("/api/v1/villages/photo-covers").param("ids", Long.toString(village)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
+    }
+
     @Test void contextUsesOnlyCustomAuthenticationAndCurrentMigrations() {
         assertThat(context.getBeansOfType(UserDetailsService.class)).isEmpty();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND version IS NOT NULL", Integer.class)).isEqualTo(24);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND version IS NOT NULL", Integer.class)).isEqualTo(25);
     }
 
     @Test void fiveVillagesAndRelationalProfileRemainPublic() throws Exception {

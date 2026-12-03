@@ -1,6 +1,6 @@
-param([string]$PostgresBin = 'C:\Program Files\PostgreSQL\18\bin', [switch]$BrowserTests, [switch]$AcademicDemo)
+param([string]$PostgresBin = 'C:\Program Files\PostgreSQL\18\bin', [switch]$BrowserTests, [switch]$AcademicDemo, [switch]$PhotoReview, [switch]$PhotoManagement)
 $ErrorActionPreference = 'Stop'
-if ($AcademicDemo -and $BrowserTests) { throw 'Choose either -AcademicDemo or -BrowserTests.' }
+if (@($AcademicDemo,$BrowserTests,$PhotoReview,$PhotoManagement).Where({$_}).Count -gt 1) { throw 'Choose one test mode.' }
 $workspace = [IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 foreach ($tool in @('initdb.exe','pg_ctl.exe','createdb.exe','pg_isready.exe','psql.exe')) {
     if (!(Test-Path -LiteralPath (Join-Path $PostgresBin $tool))) { throw "Missing PostgreSQL tool: $tool" }
@@ -67,11 +67,27 @@ try {
     Push-Location $workspace
     try {
         # Never run clean here: the live disposable database is inside target/.
+        if ($PhotoReview) {
+            & node scripts/preview-photo-archive.mjs --fixture
+            if ($LASTEXITCODE -ne 0) { throw 'Photo rehearsal fixture preparation failed' }
+            & .\mvnw.cmd -Plocality-tools -DskipTests package dependency:build-classpath '-Dmdep.outputFile=target/import-classpath.txt'
+            if ($LASTEXITCODE -ne 0) { throw 'Photo rehearsal packaging failed' }
+            & node scripts/preview-photo-archive.mjs
+            if ($LASTEXITCODE -ne 0) { throw 'Photo rehearsal failed' }
+            return
+        }
         if ($AcademicDemo) {
             & .\mvnw.cmd -Plocality-tools -DskipTests package
             if ($LASTEXITCODE -ne 0) { throw 'Maven packaging failed' }
             & node scripts/browser-smoke.mjs --academic-demo
             if ($LASTEXITCODE -ne 0) { throw 'Isolated academic demonstration failed' }
+            return
+        }
+        if ($PhotoManagement) {
+            & .\mvnw.cmd -DskipTests package
+            if ($LASTEXITCODE -ne 0) { throw 'Photo management packaging failed' }
+            & node scripts/browser-smoke.mjs --photo-management
+            if ($LASTEXITCODE -ne 0) { throw 'Isolated photo management browser verification failed' }
             return
         }
         & .\mvnw.cmd -Plocality-tools verify dependency:build-classpath '-Dmdep.outputFile=target/import-classpath.txt'

@@ -14,7 +14,7 @@ V12 changes search/filter functions and rebuilds those existing indexes; it adds
 no table, column, relationship or new index. V13 adds local sharing identity/history
 tables; V14 adds account activation/version fields, optional legacy role-change reasons,
 and account-state audit history. V15 adds private local Admin credential-change
-audit without storing password hashes or secrets. V16 adds source classification with its history, and conflict flags for human review. V17 adds admin activity time indexes. V18 adds typed agriculture and facility proposals. V19 adds pg_trgm GIN indexes for substring search. V20 extends locality_metadata, adds village_cultural_heritage, and adds region key indexes. V21 adds a constrained geographic region and extends the locality-type constraint. V22 adds reviewed photographs. V23 adds the community, moderation, and provenance tables. V24 extends profile privacy and appearance, links optional heritage localities, and records ambassador approval. The diagram represents V1 through V24.
+audit without storing password hashes or secrets. V16 adds source classification with its history, and conflict flags for human review. V17 adds admin activity time indexes. V18 adds typed agriculture and facility proposals. V19 adds pg_trgm GIN indexes for substring search. V20 extends locality_metadata, adds village_cultural_heritage, and adds region key indexes. V21 adds a constrained geographic region and extends the locality-type constraint. V22 adds reviewed photographs. V23 adds the community, moderation, and provenance tables. V24 extends profile privacy and appearance, links optional heritage localities, and records ambassador approval. V25 adds uploaded photo assets, independent photo submissions and audit history, legacy gallery settings and one optional cover per locality. The diagram represents V1 through V25.
 This is the application schema produced in the disposable test database, not a
 claim that migrations were applied to the developer database. The diagram lists
 all application tables and every column; Flyway's bookkeeping table and V8
@@ -101,6 +101,49 @@ erDiagram
         varchar photo_kind
         int display_order
         date verified_on
+    }
+    locality_photo_assets {
+        char asset_key PK
+        bytea full_jpeg
+        bytea thumbnail_jpeg
+        integer byte_count
+        timestamptz created_at
+    }
+    locality_photo_submissions {
+        uuid id PK
+        bigint village_id FK
+        char asset_key FK
+        bigint contributor_id FK
+        bigint reviewer_id FK
+        uuid supersedes FK
+        bigint legacy_supersedes FK
+        varchar status
+        jsonb metadata
+        boolean geographic_verified
+        boolean cover_eligible
+        integer display_order
+        timestamptz created_at
+        timestamptz reviewed_at
+    }
+    locality_photo_legacy_settings {
+        bigint photo_id PK,FK
+        boolean archived
+        boolean cover_disabled
+        integer display_order
+    }
+    locality_photo_covers {
+        bigint village_id PK,FK
+        uuid managed_id UK,FK
+        bigint legacy_id UK,FK
+    }
+    locality_photo_history {
+        bigint id PK
+        uuid managed_id FK
+        bigint legacy_id FK
+        bigint actor_id FK
+        varchar action
+        varchar reason
+        timestamptz occurred_at
     }
     village_history_events {
         bigint id PK
@@ -340,6 +383,19 @@ erDiagram
     villages ||--o{ village_names : names
     villages ||--o{ village_population : observations
     villages ||--o{ village_photos : ordered_photographs
+    villages ||--o{ locality_photo_submissions : photo_proposals
+    villages ||--o| locality_photo_covers : selected_photo
+    app_users ||--o{ locality_photo_submissions : submits_photo
+    app_users o|--o{ locality_photo_submissions : independently_reviews_photo
+    app_users ||--o{ locality_photo_history : acts_on_photo
+    locality_photo_assets ||--o{ locality_photo_submissions : stores_pixels
+    locality_photo_submissions o|--o{ locality_photo_submissions : previous_version
+    locality_photo_submissions o|--o| locality_photo_covers : managed_cover
+    locality_photo_submissions o|--o{ locality_photo_history : managed_activity
+    village_photos o|--o{ locality_photo_submissions : catalog_correction
+    village_photos o|--o| locality_photo_covers : catalog_cover
+    village_photos ||--o| locality_photo_legacy_settings : catalog_display
+    village_photos o|--o{ locality_photo_history : catalog_activity
     villages ||--o{ village_history_events : events
     villages ||--o{ village_landmarks : landmarks
     villages ||--o{ village_sources : source_links
@@ -590,7 +646,10 @@ erDiagram
 | `villages` | Identity PK is independent of names; no global name uniqueness. Arabic name required; English name and governorate nullable. Coordinates are nullable and range-checked. |
 | `village_names` | Unique `(village_id, name, language_code, name_kind)`. CURRENT/FORMER/ALTERNATIVE/TRANSLITERATION; source nullable for existing legacy names. New alias proposals cannot publish CURRENT names. |
 | `village_population` | Required nonnegative value, year 1800–2200 and source. Unique `(village_id, reference_year, source_id)` distinguishes source/year observations; observation type is CENSUS/ESTIMATE/PROJECTION/UNKNOWN. |
-| `village_photos` | Required source and verification date. Unique content digest, original URL, and `(village_id, display_order)`. Order zero is the reviewed cover. |
+| `village_photos` | Required source and verification date. Unique content digest, original URL, and `(village_id, display_order)`. Gallery order breaks ties after cover policy and any manual selection. |
+| `locality_photo_assets` | Content-addressed optimized pixels and separate size limits for the full image and thumbnail. |
+| `locality_photo_submissions`, `locality_photo_history` | Immutable proposal metadata per revision, separate contributors and reviewers, localized attribution, incremental audit events and no public pending image. |
+| `locality_photo_covers`, `locality_photo_legacy_settings` | One nullable manual choice per locality and reversible catalog display settings. Mutations lock the locality row. |
 | `village_history_events` | Required locality, title and source; year/description nullable in the legacy schema. New proposal service/typed table impose stronger description requirements without rewriting old rows. |
 | `village_landmarks`, `village_agriculture`, `village_facilities` | Typed descriptive fields and locality FKs; source nullable for legacy compatibility. New landmark contributions require evidence. No agriculture/facility contribution category is claimed. |
 | `sources`, `village_sources` | A source URL is unique when nonnull. A source may support many localities and facts; locality/source association is unique `(village_id, source_id)`. This explicit join table is the many-to-many relationship. |
