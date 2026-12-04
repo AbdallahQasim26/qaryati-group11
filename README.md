@@ -237,4 +237,6 @@ Qaryati supports Arabic and English through the shared language switcher. See th
 
 See the [Render and Neon deployment guide](docs/DEPLOYMENT_GUIDE.md) for the isolated cloud profile, database initialization, reviewed public catalog import, and rollback procedure.
 
+See the [controlled Render release runbook](docs/RENDER_RELEASE.md) for release-candidate verification, database writer isolation, migration approvals, and production health checks.
+
 [Qaryati Community](docs/COMMUNITY.md) describes locality discussions, consent-based messaging, moderation, V23 migration verification and the community API.

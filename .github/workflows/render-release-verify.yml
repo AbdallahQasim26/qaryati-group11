@@ -1,0 +1,71 @@
+name: Verify Render release candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full reviewed Git commit SHA
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: render-release-verification
+  cancel-in-progress: false
+
+jobs:
+  isolated-tests:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - name: Check out release procedures
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Select reviewed source
+        shell: pwsh
+        env:
+          REVIEWED_COMMIT: ${{ inputs.commit }}
+        run: |
+          if ($env:REVIEWED_COMMIT -cnotmatch '^[0-9a-f]{40}$') { throw 'A full Git SHA is required.' }
+          git merge-base --is-ancestor $env:REVIEWED_COMMIT origin/main
+          if ($LASTEXITCODE -ne 0) { throw 'The candidate must be on main.' }
+          git checkout --detach $env:REVIEWED_COMMIT
+          if ($LASTEXITCODE -ne 0 -or (git rev-parse HEAD) -cne $env:REVIEWED_COMMIT) { throw 'Candidate checkout failed.' }
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25.0.5'
+          cache: maven
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Install PostgreSQL and browser test dependencies
+        shell: pwsh
+        run: |
+          choco install postgresql18 --version=18.7.1 --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'PostgreSQL 18.7 installation failed.' }
+          $pg = Join-Path $env:ProgramFiles 'PostgreSQL/18/bin'
+          if ((& "$pg/postgres.exe" --version) -notmatch '\(PostgreSQL\) 18\.7(?:\s|$)') { throw 'Unexpected PostgreSQL version.' }
+          $env:PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = '1'
+          npm.cmd install --prefix target/browser-qa --no-save --ignore-scripts --no-audit --no-fund playwright@1.64.1 axe-core@4.11.0
+          if ($LASTEXITCODE -ne 0) { throw 'Browser dependencies could not be installed.' }
+      - name: Verify candidate with isolated PostgreSQL
+        shell: pwsh
+        run: |
+          $pg = Join-Path $env:ProgramFiles 'PostgreSQL/18/bin'
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-local.ps1 -PostgresBin $pg -BrowserTests
+          if ($LASTEXITCODE -ne 0) { throw 'Release verification failed.' }
+      - name: Verify reviewed catalog against the packaged application
+        shell: pwsh
+        run: |
+          .\mvnw.cmd -B -ntp '-Dmaven.test.skip=true' '-Dproject.build.outputTimestamp=2026-01-01T00:00:00Z' package
+          if ($LASTEXITCODE -ne 0) { throw 'Application packaging failed.' }
+          $jar = 'target/qaryati-0.0.1-SNAPSHOT.jar'
+          java '-Dloader.main=com.group11.qaryati.locality.CloudCatalogCli' -cp $jar org.springframework.boot.loader.launch.PropertiesLauncher verify data/shared/public.json
+          if ($LASTEXITCODE -ne 0) { throw 'Catalog verification failed.' }
+          "Candidate: $(git rev-parse HEAD)" >> $env:GITHUB_STEP_SUMMARY
+          "JAR SHA-256: $((Get-FileHash -Algorithm SHA256 -LiteralPath $jar).Hash)" >> $env:GITHUB_STEP_SUMMARY
