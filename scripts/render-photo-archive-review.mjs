@@ -22,11 +22,13 @@ function stagedImage(row) {
     if (digest(data)!==row.thumbnailSha256) throw Error('Changed derivative: '+row.fullSha256);
     return image(data,row.photo.altText);
 }
-function candidateCard(row) {
+function candidateCard(row, index) {
     const photo=row.photo;
-    return card(stagedImage(row),row.arabic,escape(photo.caption)+'<br><bdi>'
+    const id=(out.endsWith('photo-supplement')?'B':'A')+String(index+1).padStart(2,'0');
+    return card('<a href="assets/'+row.fullSha256+'.jpg">'+stagedImage(row)+'</a>',id+' · '+row.arabic,escape(photo.caption)+'<br><bdi>'
         +link(row.catalog,photo.title)+'<br>'+escape(photo.takenWhen)+' · '+escape(photo.author)
         +'<br>'+link(photo.licenseUrl,photo.license)+'</bdi><p>'+escape(row.evidence)+'</p>'
+        +'<bdi><small>'+escape(row.fullSha256)+'</small></bdi><br>'
         +(archiveOnly.has(row.context)?'<small>للمعرض فقط</small>':''));
 }
 const updated=inventory.localities.map(row=>{

@@ -24,6 +24,7 @@ import {wizardMode,wizardCategory,wizardVillage,wizardNext,wizardSubmit,wizardRe
 const workspace = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const demoOnly = process.argv.includes('--academic-demo');
 const photoOnly = process.argv.includes('--photo-management');
+const releaseFeatures = process.argv.includes('--release-features');
 const driver = join(workspace, 'target/browser-qa/node_modules/playwright/index.mjs');
 const database = process.env.QARYATI_TEST_DB_URL || '';
 const dataDirectory = process.env.QARYATI_TEST_DATA_DIR || '';
@@ -35,7 +36,8 @@ if (!/^jdbc:postgresql:\/\/127\.0\.0\.1:\d+\/qaryati_test_db$/.test(database)
     throw Error('Use scripts/test-local.ps1 to create an isolated database for browser verification.');
 }
 if (!demoOnly && !existsSync(driver)) throw Error('Install the optional Playwright driver under target/browser-qa first.');
-const results = join(workspace, demoOnly ? 'target/academic-demo' : photoOnly ? 'target/photo-management-browser' : 'target/browser-results');
+const results = join(workspace, demoOnly ? 'target/academic-demo' : releaseFeatures ? 'target/release-browser-results'
+    : photoOnly ? 'target/photo-management-browser' : 'target/browser-results');
 mkdirSync(demoOnly ? results : join(results, 'design'), {recursive:true});
 const requestedPort=Number(process.env.QARYATI_BROWSER_PORT || 0);
 assert.ok(Number.isInteger(requestedPort) && requestedPort>=0 && requestedPort<=65535,'Invalid browser test port');
@@ -63,7 +65,7 @@ Object.assign(childEnv, {DB_URL:database, DB_USER:'qaryati_test', DB_PASSWORD:''
 const appLog = createWriteStream(join(results, 'application.log'));
 const startupStarted = performance.now();
 function startApp() {
-    const jar = photoOnly ? 'target/qaryati-0.0.1-SNAPSHOT.jar' : 'target/locality-build/qaryati-0.0.1-SNAPSHOT.jar';
+    const jar = photoOnly || releaseFeatures ? 'target/qaryati-0.0.1-SNAPSHOT.jar' : 'target/locality-build/qaryati-0.0.1-SNAPSHOT.jar';
     const child = spawn('java', ['-jar', join(workspace, jar),
     '--server.address=127.0.0.1', '--server.port=' + port, '--debug=false',
     '--spring.datasource.url=' + database, '--spring.datasource.username=qaryati_test', '--spring.datasource.password=',
@@ -244,12 +246,15 @@ try {
     if (demoOnly) {
         await academicApiChecks({base, check, runId, adminEmail, password, report: console.log});
         console.log('ACADEMIC DEMO VERIFIED: disposable PostgreSQL and loopback HTTP.');
-    } else if (photoOnly) {
+    } else if (photoOnly || releaseFeatures) {
         const {chromium} = await import(pathToFileURL(driver).href);
         browser = await chromium.launch({channel:process.env.QARYATI_BROWSER_CHANNEL || 'msedge',headless:true,chromiumSandbox:true});
+        if (releaseFeatures) {
+            await localityCommunityChecks({base,newPage,check,register,login,api,results,adminEmail,password,runId});
+        }
         await managedPhotoChecks({base,newPage,check,register,login,api,results,adminEmail,restartPhotoApplication});
         assert.deepEqual([runtimeErrors,unexpectedConsole,unexpectedResponses],[[],[],[]]);
-        console.log('PHOTO BROWSER VERIFIED: '+passed+' checks passed. Disposable PostgreSQL only.');
+        console.log((releaseFeatures?'RELEASE':'PHOTO')+' BROWSER VERIFIED: '+passed+' checks passed. Disposable PostgreSQL only.');
     } else {
         await runBrowserSuite();
     }

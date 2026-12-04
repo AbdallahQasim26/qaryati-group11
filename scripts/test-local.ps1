@@ -1,6 +1,6 @@
-param([string]$PostgresBin = 'C:\Program Files\PostgreSQL\18\bin', [switch]$BrowserTests, [switch]$AcademicDemo, [switch]$PhotoReview, [switch]$PhotoManagement)
+param([string]$PostgresBin = 'C:\Program Files\PostgreSQL\18\bin', [switch]$BrowserTests, [switch]$AcademicDemo, [switch]$PhotoReview, [switch]$PhotoManagement, [switch]$ReleaseFeatures)
 $ErrorActionPreference = 'Stop'
-if (@($AcademicDemo,$BrowserTests,$PhotoReview,$PhotoManagement).Where({$_}).Count -gt 1) { throw 'Choose one test mode.' }
+if (@($AcademicDemo,$BrowserTests,$PhotoReview,$PhotoManagement,$ReleaseFeatures).Where({$_}).Count -gt 1) { throw 'Choose one test mode.' }
 $workspace = [IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 foreach ($tool in @('initdb.exe','pg_ctl.exe','createdb.exe','pg_isready.exe','psql.exe')) {
     if (!(Test-Path -LiteralPath (Join-Path $PostgresBin $tool))) { throw "Missing PostgreSQL tool: $tool" }
@@ -83,11 +83,12 @@ try {
             if ($LASTEXITCODE -ne 0) { throw 'Isolated academic demonstration failed' }
             return
         }
-        if ($PhotoManagement) {
-            & .\mvnw.cmd -DskipTests package
+        if ($PhotoManagement -or $ReleaseFeatures) {
+            & .\mvnw.cmd -DskipTests '-Dproject.build.outputTimestamp=2026-01-01T00:00:00Z' package
             if ($LASTEXITCODE -ne 0) { throw 'Photo management packaging failed' }
-            & node scripts/browser-smoke.mjs --photo-management
-            if ($LASTEXITCODE -ne 0) { throw 'Isolated photo management browser verification failed' }
+            $browserMode = if ($ReleaseFeatures) { '--release-features' } else { '--photo-management' }
+            & node scripts/browser-smoke.mjs $browserMode
+            if ($LASTEXITCODE -ne 0) { throw 'Isolated release browser verification failed' }
             return
         }
         & .\mvnw.cmd -Plocality-tools verify dependency:build-classpath '-Dmdep.outputFile=target/import-classpath.txt'

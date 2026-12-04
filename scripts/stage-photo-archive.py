@@ -108,7 +108,7 @@ def archive_photo(entry, cache, ffmpeg):
                 sourceKey=f"{entry['archive'].lower()}-{identifier}"), derivative(960), derivative(330)
 
 
-def main(selection, out, ffmpeg, day, prior_review=None):
+def main(selection, out, ffmpeg, day, prior_review=None, review_title=None):
     out.mkdir(parents=True, exist_ok=True)
     cache, assets = out / "downloads", out / "assets"
     cache.mkdir(exist_ok=True)
@@ -174,7 +174,7 @@ def main(selection, out, ffmpeg, day, prior_review=None):
                            thumbnailSha256=thumb_hash, photo=photo))
 
     package = out / "phase2.review.json"
-    write(package, dict(schemaVersion=1, title="Qaryati historical photography phase 2 — independent review",
+    write(package, dict(schemaVersion=1, title=review_title or "Qaryati historical photography phase 2 — independent review",
                         sources=list(sources.values()), localities=list(localities.values())))
     write(out / "phase2-manifest.json", dict(retrievedOn=day, reviewSha256=hashlib.sha256(package.read_bytes()).hexdigest(),
                                             staged=staged, held=held))
@@ -188,7 +188,8 @@ if __name__ == "__main__":
     parser.add_argument("--ffmpeg", required=True)
     parser.add_argument("--retrieved-on", required=True)
     parser.add_argument("--after-review", type=Path, help="Reserve gallery positions already allocated by another pending review")
+    parser.add_argument("--review-title", help="Label a review whose scope or cover policy changed")
     args = parser.parse_args()
     if not args.output.resolve().is_relative_to(ROOT / "target"):
         parser.error("Draft assets must remain inside target/")
-    main(args.selection, args.output, args.ffmpeg, args.retrieved_on, args.after_review)
+    main(args.selection, args.output, args.ffmpeg, args.retrieved_on, args.after_review, args.review_title)

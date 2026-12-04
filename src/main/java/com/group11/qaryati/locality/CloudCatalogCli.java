@@ -190,6 +190,7 @@ public final class CloudCatalogCli {
     }
 
     private static void inspectCounts(JdbcTemplate jdbc) {
+        System.out.println("database_bytes=" + jdbc.queryForObject("SELECT pg_database_size(current_database())", Long.class));
         for (String table : new String[]{"villages", "village_photos", "village_population", "village_history_events",
                 "village_landmarks", "village_agriculture", "village_facilities", "sources"}) {
             if (tableExists(jdbc, table)) System.out.println(table + "=" + jdbc.queryForObject("SELECT count(*) FROM " + table, Long.class));
@@ -216,9 +217,21 @@ public final class CloudCatalogCli {
                     """, Long.class));
         }
         for (String table : new String[]{"app_users", "auth_sessions", "edit_requests", "edit_reviews"}) {
-            if (tableExists(jdbc, table)) System.out.println(table + " has rows="
-                    + jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM " + table + ")", Boolean.class));
+            if (tableExists(jdbc, table)) {
+                long count = jdbc.queryForObject("SELECT count(*) FROM " + table, Long.class);
+                System.out.println(table + " has rows=" + (count > 0));
+                System.out.println(table + "=" + count);
+            }
         }
+        for (String table : new String[]{"community_profiles", "community_memberships", "community_posts",
+                "community_replies", "community_messages", "community_notifications", "community_reports",
+                "user_role_changes", "user_account_changes", "shared_data_runs", "locality_photo_history"}) {
+            if (tableExists(jdbc, table)) System.out.println(table + "=" + jdbc.queryForObject("SELECT count(*) FROM " + table, Long.class));
+        }
+        System.out.println("unvalidated_public_foreign_keys=" + jdbc.queryForObject("""
+                SELECT count(*) FROM pg_constraint
+                WHERE connamespace = to_regnamespace('public') AND contype='f' AND NOT convalidated
+                """, Long.class));
     }
 
     private static boolean tableExists(JdbcTemplate jdbc, String table) {

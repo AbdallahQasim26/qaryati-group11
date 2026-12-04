@@ -20,6 +20,7 @@ export async function localityCommunityChecks({base,newPage,check,register,login
             await list.locator('form button[type=submit]').click();
             await list.locator('a[href$="village='+village.id+'"]').click();
             await page.locator('#communityHeader h1').filter({hasText:village.nameAr}).waitFor();
+            await page.locator('#communityNav button').nth(3).waitFor();
             assert.equal(await page.locator('#communityNav').getByText('المحادثات الخاصة').count(),0);
             assert.equal(await page.locator('#communityNav button').count(),4);
             await page.mouse.move(0,0);
