@@ -112,9 +112,40 @@ class QaryatiApplicationTests {
                 """, village, source, asset, "https://example.invalid/" + asset, order);
     }
 
+    @Test void institutionalAerialLooksUpContextButDoesNotBecomeACover() throws Exception {
+        long village = jdbc.queryForObject("INSERT INTO villages(name_ar) VALUES ('Aerial policy fixture') RETURNING id", Long.class);
+        long source = jdbc.queryForObject("""
+                INSERT INTO sources(title,url) VALUES ('Aerial fixture','https://www.awm.gov.au/collection/C976011') RETURNING id
+                """, Long.class);
+        insertArchiveFixture(village, source, "f".repeat(64), 0);
+        mvc.perform(get("/api/v1/villages/{id}/photos", village)).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].photoContext").value("HISTORICAL_AERIAL"))
+                .andExpect(jsonPath("$[0].coverEligible").value(false));
+        mvc.perform(get("/api/v1/villages/photo-covers").param("ids", Long.toString(village)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
+    }
+
+    @Test void historicGazaViewsRemainInGalleryEvenWithoutAnEligibleCover() throws Exception {
+        long village = jdbc.queryForObject("""
+                INSERT INTO villages(name_ar,governorate) VALUES ('Gallery-only Gaza fixture','Gaza') RETURNING id
+                """, Long.class);
+        long east = jdbc.queryForObject("INSERT INTO sources(title,url) VALUES ('Fixture A09',?) RETURNING id",
+                Long.class,"https://www.loc.gov/pictures/item/2019698250/");
+        long west = jdbc.queryForObject("INSERT INTO sources(title,url) VALUES ('Fixture A10',?) RETURNING id",
+                Long.class,"https://www.loc.gov/pictures/item/2019692864/");
+        insertArchiveFixture(village,east,"9".repeat(64),0);
+        insertArchiveFixture(village,west,"a".repeat(64),1);
+        mvc.perform(get("/api/v1/villages/{id}/photos",village)).andExpect(status().isOk())
+                .andExpect(jsonPath("$[*].photoContext").value(org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is("HISTORICAL_DETAIL"))))
+                .andExpect(jsonPath("$[*].coverEligible").value(org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is(false))))
+                .andExpect(jsonPath("$.length()").value(2));
+        mvc.perform(get("/api/v1/villages/photo-covers").param("ids",Long.toString(village)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$").isEmpty());
+    }
+
     @Test void contextUsesOnlyCustomAuthenticationAndCurrentMigrations() {
         assertThat(context.getBeansOfType(UserDetailsService.class)).isEmpty();
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND version IS NOT NULL", Integer.class)).isEqualTo(24);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND version IS NOT NULL", Integer.class)).isEqualTo(25);
     }
 
     @Test void fiveVillagesAndRelationalProfileRemainPublic() throws Exception {

@@ -49,8 +49,8 @@ public final class CloudCatalogCli {
         String action = args.length == 0 ? "" : args[0];
         int required = switch (action) {
             case "diagnose", "inspect", "migrate" -> 2;
-            case "preview" -> 4;
-            case "apply" -> 5;
+            case "preview", "photo-preview" -> 4;
+            case "apply", "photo-apply" -> 5;
             default -> throw new IllegalArgumentException();
         };
         if (args.length != required) throw new IllegalArgumentException();
@@ -64,14 +64,16 @@ public final class CloudCatalogCli {
         boolean importing = required >= 4;
         byte[] bytes = importing ? readSnapshot(Path.of(args[2])) : null;
         Path reportPath = importing ? Path.of(args[3]).toAbsolutePath().normalize() : null;
-        boolean apply = action.equals("apply");
+        boolean apply = action.equals("apply") || action.equals("photo-apply");
+        boolean photoOnly = action.startsWith("photo-");
         if (importing) {
             if (Files.exists(reportPath) || !Files.isDirectory(reportPath.getParent())) throw new IllegalArgumentException();
             verifyAssets(codec.parse(bytes));
             if (apply && !LocalityImporter.sha256(bytes).equals(args[4])) throw new IllegalArgumentException();
         }
 
-        boolean readOnly = action.equals("diagnose") || action.equals("inspect");
+        boolean inspection = action.equals("diagnose") || action.equals("inspect");
+        boolean readOnly = inspection || action.equals("photo-preview");
         phase = "credentials-configuration";
         var datasource = new DriverManagerDataSource(url, CloudDatabaseTarget.requireEnvironment("DB_USER"),
                 CloudDatabaseTarget.requireEnvironment("DB_PASSWORD"));
@@ -90,8 +92,12 @@ public final class CloudCatalogCli {
         phase = "flyway-inspection";
         var flyway = Flyway.configure().dataSource(datasource).cleanDisabled(true).baselineOnMigrate(false)
                 .ignoreMigrationPatterns("*:pending").load();
-        if (readOnly || action.equals("migrate")) {
+        if (inspection || action.equals("migrate")) {
             var migrations = flyway.info();
+            if (inspection && migrations.current() != null) {
+                flyway.validate();
+                System.out.println("Applied migration checksums validated.");
+            }
             printHistory(migrations);
             if (action.equals("diagnose")) return true;
             phase = "catalog-inspection";
@@ -107,7 +113,9 @@ public final class CloudCatalogCli {
         }
         RenderConfiguration.requireCurrent(flyway);
         phase = "catalog-import";
-        var report = new SharedDataService(jdbc).importData(bytes, apply, apply ? args[4] : null);
+        var data = new SharedDataService(jdbc);
+        var report = photoOnly ? data.importPhotos(bytes, apply, apply ? args[4] : null)
+                : data.importData(bytes, apply, apply ? args[4] : null);
         var actions = new TreeMap<String, Integer>();
         for (var change : report.changes()) actions.merge(change.action(), 1, Integer::sum);
         System.out.printf("SHA-256: %s | ready=%s | applied=%s | %s%n",
@@ -177,14 +185,21 @@ public final class CloudCatalogCli {
         System.out.println("Flyway history version=" + (migrations.current() == null ? "none" : migrations.current().getVersion())
                 + " | pending=" + migrations.pending().length);
         for (var row : migrations.all()) {
-            System.out.printf("Migration %s %s%n", row.getVersion(), row.getState());
+            System.out.printf("Migration %s %s%n", row.getVersion(), row.getState().name());
         }
     }
 
     private static void inspectCounts(JdbcTemplate jdbc) {
+        System.out.println("database_bytes=" + jdbc.queryForObject("SELECT pg_database_size(current_database())", Long.class));
         for (String table : new String[]{"villages", "village_photos", "village_population", "village_history_events",
                 "village_landmarks", "village_agriculture", "village_facilities", "sources"}) {
             if (tableExists(jdbc, table)) System.out.println(table + "=" + jdbc.queryForObject("SELECT count(*) FROM " + table, Long.class));
+        }
+        if (tableExists(jdbc, "locality_photo_submissions")) {
+            System.out.println("managed_approved_photos=" + jdbc.queryForObject(
+                    "SELECT count(*) FROM locality_photo_submissions WHERE status='APPROVED'", Long.class));
+            System.out.println("stored_photo_bytes=" + jdbc.queryForObject(
+                    "SELECT coalesce(sum(byte_count),0) FROM locality_photo_assets", Long.class));
         }
         if (tableExists(jdbc, "locality_metadata") && Boolean.TRUE.equals(jdbc.queryForObject(
                 "SELECT to_regprocedure('qaryati_geographic_region(text,text,bigint)') IS NOT NULL", Boolean.class))) {
@@ -202,9 +217,21 @@ public final class CloudCatalogCli {
                     """, Long.class));
         }
         for (String table : new String[]{"app_users", "auth_sessions", "edit_requests", "edit_reviews"}) {
-            if (tableExists(jdbc, table)) System.out.println(table + " has rows="
-                    + jdbc.queryForObject("SELECT EXISTS (SELECT 1 FROM " + table + ")", Boolean.class));
+            if (tableExists(jdbc, table)) {
+                long count = jdbc.queryForObject("SELECT count(*) FROM " + table, Long.class);
+                System.out.println(table + " has rows=" + (count > 0));
+                System.out.println(table + "=" + count);
+            }
         }
+        for (String table : new String[]{"community_profiles", "community_memberships", "community_posts",
+                "community_replies", "community_messages", "community_notifications", "community_reports",
+                "user_role_changes", "user_account_changes", "shared_data_runs", "locality_photo_history"}) {
+            if (tableExists(jdbc, table)) System.out.println(table + "=" + jdbc.queryForObject("SELECT count(*) FROM " + table, Long.class));
+        }
+        System.out.println("unvalidated_public_foreign_keys=" + jdbc.queryForObject("""
+                SELECT count(*) FROM pg_constraint
+                WHERE connamespace = to_regnamespace('public') AND contype='f' AND NOT convalidated
+                """, Long.class));
     }
 
     private static boolean tableExists(JdbcTemplate jdbc, String table) {

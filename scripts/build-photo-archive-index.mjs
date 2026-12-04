@@ -74,7 +74,7 @@ const inventory = villages.map(({ key, values }) => {
     });
     const builtIn = research.legacyCovers.find(row => row.locality === en);
     if (builtIn && !existsSync(join(assets, builtIn.image))) throw Error('Missing legacy photo: ' + en);
-    const selectedCover = gallery.find(photo => photo.context !== 'CONFLICT_DOCUMENTATION') ?? builtIn ?? null;
+    const selectedCover = gallery.find(photo => !['CONFLICT_DOCUMENTATION','DOCUMENTARY_ONLY'].includes(photo.context)) ?? builtIn ?? null;
     const evidence = research.records.filter(row => row.locality === en);
     const screeningBatch = screening.batches.find(batch => batch.names.includes(en));
     const indexedSearch = screeningBatch ? {

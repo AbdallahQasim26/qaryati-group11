@@ -35,6 +35,7 @@ LICENSES = {
     for version in versions
 }
 LICENSES["CC0 1.0"] = "/publicdomain/zero/1.0/"
+LICENSES["CC BY-SA 2.5"] = "/licenses/by-sa/2.5/"
 
 
 def download(original, width, cache):

@@ -1,0 +1,497 @@
+{
+  "method": "Public index screening by catalog UUID, with Arabic and alternative spellings where documented. Batch results are research leads, not item verification or claims about full archive holdings.",
+  "batches": [
+    {
+      "localityKeys": [
+        "49c08544-7147-332c-a1cd-02a310e430a4",
+        "3a0ad53a-60af-3033-bf8b-be09af1c330a",
+        "e4586745-acb5-37b3-be80-0cae86829cfb",
+        "7d6d228f-4a1c-3efa-840a-253c77065adf"
+      ],
+      "queries": [
+        "(\"'Ajjur\" OR \"عجّور\") Hebron photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Abasan al-Kabira\" OR \"Abasan al-Kabera\" OR \"عبسان الكبيرة\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Abasan al-Saghira\" OR \"A’basan al Jadida\" OR \"عبسان الجديدة\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Al-Bassa\" OR \"البصة\") Acre photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org"
+      ],
+      "indexedHits": [
+        "Category:'Ajjur - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3A%27Ajjur)",
+        "Category:Al-Bassa - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAl-Bassa)",
+        "Category:Az-Zakariyya - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAz-Zakariyya)",
+        "File:Ajjur 1945.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3AAjjur_1945.jpg)",
+        "Category:Abasan al-Kabira - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAbasan_al-Kabira)",
+        "Category:Survey of Palestine 1944 1-250,000 maps - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ASurvey_of_Palestine_1944_1-250%2C000_maps)",
+        "Category:Acre: Palestinian Arab villages depopulated during the 1948 Arab-Israeli War - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAcre%3A_Palestinian_Arab_villages_depopulated_during_the_1948_Arab-Israeli_War)",
+        "Category:Details of 1:20,000 maps from Survey of Palestine (1940s) - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ADetails_of_1%3A20%2C000_maps_from_Survey_of_Palestine_%281940s%29)",
+        "interactive encyclopedia of the palestine question – palquest | 'ajjur (https://palquest.org/node/16787)",
+        "interactive encyclopedia of the palestine question – palquest | ensembles of villages sites - al-faluja (iii), al-bassa (ii), iqrit (iii), al-majdal, amqa (https://www.palquest.org/en/node/30744)"
+      ]
+    },
+    {
+      "localityKeys": [
+        "166134fd-8479-3ff5-8ee8-2e18b3a3e48c",
+        "e0250bc2-91bf-3040-8b94-16eda942cc16",
+        "9f9445ee-0eb1-3ff6-9263-fa6d5f747b92",
+        "531581bb-5bf4-3d4d-b100-835a4408ce79"
+      ],
+      "queries": [
+        "(\"Al-Bayuk\" OR \"An Naşr\" OR \"النصر، رفح\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Al-Birwa\" OR \"Al-Birweh\" OR \"البروة\") Acre photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Al-Dawayima\" OR \"Dawaymeh\" OR \"الدَوايمَة\") Hebron photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Al-Faluja\" OR \"الفالوجة\") Gaza photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org"
+      ],
+      "indexedHits": [
+        "File:Al Faluja.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3AAl_Faluja.jpg)",
+        "Category:Al-Dawayima - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAl-Dawayima)",
+        "File:Ad Dawayima 1894.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3AAd_Dawayima_1894.jpg)",
+        "Category:Al-Faluja - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAl-Faluja)",
+        "Category:Al-Birwa - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAl-Birwa)",
+        "0294.01.0140 (https://palarchive.org/index.php/Detail/objects/213697/view/pdf/export_format/_pdf_ca_objects_summary/lang/en_US#page=1)",
+        "Category:Sub-district of Gaza (British Mandate) - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ASub-district_of_Gaza_%28British_Mandate%29)",
+        "Category:Acre: Palestinian Arab villages depopulated during the 1948 Arab-Israeli War - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAcre%3A_Palestinian_Arab_villages_depopulated_during_the_1948_Arab-Israeli_War)",
+        "Category:Faluja pocket at the stonghold of Iraq Suedan - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AFaluja_pocket_at_the_stonghold_of_Iraq_Suedan)",
+        "interactive encyclopedia of the palestine question – palquest | al-dawayima (https://www.palquest.org/en/place/16803/al-dawayima)"
+      ]
+    },
+    {
+      "localityKeys": [
+        "f0324710-9756-36d2-a1a8-be64f7268a74",
+        "bc3df11c-67a4-350c-8e76-ad2937cb44d0",
+        "6a14a6a0-95d0-3ea9-a5d8-4e6ca50aab91",
+        "c73e7580-b356-3885-959a-a8f7b7a23731"
+      ],
+      "queries": [
+        "(\"Al-Fukhari\" OR \"Al Fukhkhārī\" OR \"الفخاري\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Al-Ghabisiyya\" OR \"الغابسية\") Acre photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Al-Musaddar\" OR \"Al Muşaddar\" OR \"المصدر\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Al-Qarara\" OR \"القرارة\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org"
+      ],
+      "indexedHits": [
+        "Category:Al-Ghabisiyya - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAl-Ghabisiyya)",
+        "interactive encyclopedia of the palestine question – palquest | al-ghabisiyya (https://www.palquest.org/en/place/16811/al-ghabisiyya)",
+        "Category:Acre: Palestinian Arab villages depopulated during the 1948 Arab-Israeli War - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAcre%3A_Palestinian_Arab_villages_depopulated_during_the_1948_Arab-Israeli_War)",
+        "Category:Al-Qarara - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAl-Qarara)",
+        "File:Father from Gaza and his children with some belongings for displacement.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3AFather_from_Gaza_and_his_children_with_some_belongings_for_displacement.jpg)",
+        "Category:Al-Ghabisiyya Mosque - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAl-Ghabisiyya_Mosque)",
+        "File:AcreNE1799.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3AAcreNE1799.jpg)",
+        "File:قرية الغابسيّة- فلسطين.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3A%D9%82%D8%B1%D9%8A%D8%A9_%D8%A7%D9%84%D8%BA%D8%A7%D8%A8%D8%B3%D9%8A%D9%91%D8%A9-_%D9%81%D9%84%D8%B3%D8%B7%D9%8A%D9%86.jpg)",
+        "Category:Al-Ghabisiyya — Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAl-Ghabisiyya?uselang=fr)",
+        "File:قرية الغابسية المهجّرة- فلسطين.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3A%D9%82%D8%B1%D9%8A%D8%A9_%D8%A7%D9%84%D8%BA%D8%A7%D8%A8%D8%B3%D9%8A%D8%A9_%D8%A7%D9%84%D9%85%D9%87%D8%AC%D9%91%D8%B1%D8%A9-_%D9%81%D9%84%D8%B3%D8%B7%D9%8A%D9%86.jpg)"
+      ]
+    },
+    {
+      "localityKeys": [
+        "52343b80-aeff-31c0-9917-2bb4780c3bd2",
+        "3e1d1ebd-81b9-3eba-ba8b-3f3e550fedd8",
+        "e9661c39-4487-37aa-b329-0c1dbeb0b322",
+        "17d30eb4-1ecf-3bb0-9f80-364661aa2e08"
+      ],
+      "queries": [
+        "(\"Al-Qubayba, Ramla\" OR \"القبيبة، الرملة\") Ramle photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Al-Shati refugee camp\" OR \"Ash Shati' Camp\" OR \"مخيم الشاطئ\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"al-Ubeidiya\" OR \"العبيدية\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Al-Zahra\" OR \"Madinat Ezahra\" OR \"الزهراء\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org"
+      ],
+      "indexedHits": [
+        "Category:Al-Qubayba, Ramle - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAl-Qubayba%2C_Ramle)",
+        "0091.01.0614 (https://palarchive.org/index.php/Detail/objects/203677/view/pdf/export_format/_pdf_ca_objects_summary/lang/en_US#page=1)",
+        "Category:Al-Ubeidiya - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAl-Ubeidiya)",
+        "Category:Al-'Ubaydiyya - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAl-%27Ubaydiyya)",
+        "File:إطلالة على مدينة القدس من قرية العبيدية.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3A%D8%A5%D8%B7%D9%84%D8%A7%D9%84%D8%A9_%D8%B9%D9%84%D9%89_%D9%85%D8%AF%D9%8A%D9%86%D8%A9_%D8%A7%D9%84%D9%82%D8%AF%D8%B3_%D9%85%D9%86_%D9%82%D8%B1%D9%8A%D8%A9_%D8%A7%D9%84%D8%B9%D8%A8%D9%8A%D8%AF%D9%8A%D8%A9.jpg)",
+        "Category:Unidentified Angiosperms in Palestine - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AUnidentified_Angiosperms_in_Palestine)",
+        "Category:Olea europaea in Palestine - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AOlea_europaea_in_Palestine)",
+        "Category:Ramle: Palestinian Arab villages depopulated during the 1948 Arab-Israeli War - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ARamle%3A_Palestinian_Arab_villages_depopulated_during_the_1948_Arab-Israeli_War)",
+        "Category:July 2024 al-Shati refugee camp massacre - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AJuly_2024_al-Shati_refugee_camp_massacre)",
+        "Category:Ismail al-Ghoul - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AIsmail_al-Ghoul)"
+      ]
+    },
+    {
+      "localityKeys": [
+        "ca26c8d7-41fd-327f-822c-105b13966bb7",
+        "e29e9727-97a1-37e8-95c3-0ed5af422f08",
+        "a2686412-7626-3bd1-8230-900581119a75",
+        "53bf16ea-3936-3a40-8664-14a7d0ab497a"
+      ],
+      "queries": [
+        "(\"Askar\" OR \"مخيم عسكر\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Ayn Ghazal\" OR \"عين غزال\") Haifa photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Az-Zawayda\" OR \"Az Zuwāydah\" OR \"الزوايدة\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Balad al-Sheikh\" OR \"بلد الشيخ\") Haifa photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org"
+      ],
+      "indexedHits": [
+        "Category:Ayn Ghazal - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAyn_Ghazal)",
+        "File:Balad al-Sheikh.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3ABalad_al-Sheikh.jpg)",
+        "Category:Askar (camp) - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAskar_%28camp%29)",
+        "File talk:The Muslim cemetery of Haifa in Nesher 2010.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File_talk%3AThe_Muslim_cemetery_of_Haifa_in_Nesher_2010.jpg)",
+        "interactive encyclopedia of the palestine question – palquest | 'ayn ghazal (https://www.palquest.org/en/place/16926/ayn-ghazal)",
+        "Category:PEF map of Western Palestine (details of sheet 8) - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3APEF_map_of_Western_Palestine_%28details_of_sheet_8%29)",
+        "File talk:The Muslim cemetery of Haifa in Nesher 2010.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File_talk%3AEntrance_Sheikh_cemetery.jpg)",
+        "Category:Balad ash-Sheikh - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ABalad_ash-Sheikh)",
+        "Category:Haifa: Palestinian Arab villages depopulated during the 1948 Arab-Israeli War - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AHaifa%3A_Palestinian_Arab_villages_depopulated_during_the_1948_Arab-Israeli_War)",
+        "interactive encyclopedia of the palestine question – palquest | al-sawamir (https://palquest.org/en/node/16888)"
+      ]
+    },
+    {
+      "localityKeys": [
+        "26ce52d4-8bc8-3b0f-a448-6eb8f0bad8a4",
+        "3ab22bb0-acf0-3470-a12c-dcbedf1530f4",
+        "95b290d7-1bb6-3817-b363-f0436f50640f",
+        "4b84d1c4-4380-3890-a2a5-9f529e70c0fb"
+      ],
+      "queries": [
+        "(\"Bani Suheila\" OR \"Banī Suhaylā\" OR \"بني سهيلا\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Bayt Jibrin\" OR \"Beit Jibrin\" OR \"بيت جبرين\") Hebron photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Bayt Mahsir\" OR \"بيت مَحسير\") Jerusalem photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Bayt Nabala\" OR \"بيت نبالا\") Ramle photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org"
+      ],
+      "indexedHits": [
+        "Category:Bayt Nabala - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ABayt_Nabala)",
+        "File:Bayt Mahsir 1948.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3ABayt_Mahsir_1948.jpg)",
+        "Category:Bayt Mahsir - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ABayt_Mahsir)",
+        "Southern Palestine. Mosaic of a villa [at Beit Jibrin] (https://www.loc.gov/item/2019696880/)",
+        "Category:Photographs by Frank Scholten of Mandatory Palestine - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3APhotographs_by_Frank_Scholten_of_Mandatory_Palestine)",
+        "Category:Bayt Jibrin - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ABayt_Jibrin)",
+        "File:93561 beit nabala PikiWiki Israel.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3A93561_beit_nabala_PikiWiki_Israel.jpg)",
+        "interactive encyclopedia of the palestine question – palquest | bayt nabala (https://palquest.org/en/place/16944/bayt-nabala)",
+        "Category:Az-Zakariyya - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAz-Zakariyya)",
+        "File:Bayt Nabala (997008136959405171.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3ABayt_Nabala_%28997008136959405171.jpg)"
+      ]
+    },
+    {
+      "localityKeys": [
+        "27294d8c-50d6-35d1-b165-3297a7cdbef5",
+        "f6617564-14d8-3a73-aa7a-8747a8087016",
+        "4160ba8f-d32e-30c4-a6c9-2da379ef1ced",
+        "be750ef7-e462-3b5f-a927-697e631ecb73"
+      ],
+      "queries": [
+        "(\"Beit Hanoun\" OR \"Bayt Ḩānūn\" OR \"بيت حانون\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Beit Lahia\" OR \"Bayt Lahiya\" OR \"بيت لاهيا\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Beit Ummar\" OR \"بيت أمر\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Bi'ina\" OR \"البعنة\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org"
+      ],
+      "indexedHits": [
+        "File:Beit Lahia 1931.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3ABeit_Lahia_1931.jpg)",
+        "Category:Beit Ummar - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ABeit_Ummar)",
+        "0091.01.0630 (https://palarchive.org/index.php/Detail/objects/203693/view/pdf/export_format/_pdf_ca_objects_summary/lang/en_US#page=1)",
+        "Category:Beit Hanun - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ABeit_Hanun)",
+        "Category:Beit Lahia - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ABeit_Lahia)",
+        "Category:Survey of Palestine 1944 1-250,000 maps - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ASurvey_of_Palestine_1944_1-250%2C000_maps)",
+        "Category:Details of 1:20,000 maps from Survey of Palestine (1930s) - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ADetails_of_1%3A20%2C000_maps_from_Survey_of_Palestine_%281930s%29)",
+        "Category:Dimra - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ADimra)",
+        "Category:Survey of Palestine village maps - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ASurvey_of_Palestine_village_maps)",
+        "File:20140805 beit hanun8.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3A20140805_beit_hanun8.jpg)"
+      ]
+    },
+    {
+      "localityKeys": [
+        "f37f50bb-9719-36bb-be72-531035701481",
+        "f95df7d8-ccc9-30b8-a53e-579cd3efcfcf",
+        "40c8d706-4b38-3619-8a67-ee0f669f12f3",
+        "0aaba757-4bcd-3a12-8894-83555f42c935"
+      ],
+      "queries": [
+        "(\"Deir al-Balah Camp\" OR \"مخيم دير البلح\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Deir Hanna\" OR \"دير حنا\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Deir Yassin\" OR \"دير ياسين\") Jerusalem photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Eilabun\" OR \"عيلبون\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org"
+      ],
+      "indexedHits": [
+        "Category:Historical images of Jerusalem - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AHistorical_images_of_Jerusalem)",
+        "Category:Deir al-Balah Camp - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ADeir_al-Balah_Camp)",
+        "File:DeirYassin1948.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3ADeirYassin1948.jpg)",
+        "Category:Jerusalem Mountains - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AJerusalem_Mountains)",
+        "Category:Survey of Palestine village maps - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ASurvey_of_Palestine_village_maps)",
+        "interactive encyclopedia of the palestine question – palquest | the deir yasin massacre, 9 april 1948 (https://www.palquest.org/en/highlight/21194/deir-yasin-massacre-9-april-1948)",
+        "Category:1955 in Israel - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3A1955_in_Israel)",
+        "Category:British Mandate of Palestine — Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ABritish_Mandate_of_Palestine?uselang=hy)",
+        "interactive encyclopedia of the palestine question – palquest | media (https://www.palquest.org/en/media/deir-yasin-1)",
+        "Category:Eilabun - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AEilabun)"
+      ]
+    },
+    {
+      "localityKeys": [
+        "c17a41ee-ee60-36b1-93d0-e632bf1ca926",
+        "724d83d2-aff4-3f6e-b553-266cf0f67287",
+        "4c96859e-5998-32ec-ab22-cc61134d31c9",
+        "c4d78f96-42c7-3310-bc91-e22770717588"
+      ],
+      "queries": [
+        "(\"Gaza City\" OR \"Ġazzah\" OR \"غزة\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Halhul\" OR \"حلحول\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Hamama\" OR \"حمامة\") Gaza photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Hiribya\" OR \"هربيا\") Gaza photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org"
+      ],
+      "indexedHits": [
+        "Category:Hiribya - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AHiribya)",
+        "Category:Historical images of Palestine - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AHistorical_images_of_Palestine)",
+        "Palestine disturbances 1936. In Halhul village, near Hebron. Interior of a house showing broken grain bins, said to have been wrecked by army in search of arms (https://www.loc.gov/pictures/collection/matpc/item/2019708920/)",
+        "Category:Gaza City in the 1930s - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AGaza_City_in_the_1930s)",
+        "File:Halhul, 1940.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3AHalhul%2C_1940.jpg)",
+        "Category:Gaza City in the 20th century - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AGaza_City_in_the_20th_century)",
+        "Category:1940 in the British Mandate of Palestine - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3A1940_in_the_British_Mandate_of_Palestine)",
+        "interactive encyclopedia of the palestine question – palquest | hiribya (https://www.palquest.org/en/place/16999/hiribya)",
+        "Category:Survey of Palestine village maps - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ASurvey_of_Palestine_village_maps)",
+        "Category:Halhul - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AHalhul)"
+      ]
+    },
+    {
+      "localityKeys": [
+        "6f9a10f7-9816-3560-967a-35effbf5ab0f",
+        "bc2dbc57-c8c8-3c61-93ac-55615bb73085",
+        "331d7ab3-45eb-3c20-a695-3937de98aad5",
+        "12c06a81-b59f-3821-bc12-b1b923f116f1"
+      ],
+      "queries": [
+        "(\"Hittin\" OR \"حطين\") Tiberias photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Ijzim\" OR \"اجْزِم\") Haifa photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Iqrit\" OR \"Ikrit\" OR \"إقرث\") Acre photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Iraq al-Manshiyya\" OR \"عراق المنشية\") Gaza photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org"
+      ],
+      "indexedHits": [
+        "Category:Iqrit - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AIqrit)",
+        "Category:Hittin - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AHittin)",
+        "Category:Ijzim - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AIjzim)",
+        "File:Ikrit 1.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3AIkrit_1.jpg)",
+        "Category:Arak el Menshiyeh - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AArak_el_Menshiyeh)",
+        "File:1948 Arab-Israeli War 997008137089705171.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3A1948_Arab-Israeli_War_997008137089705171.jpg)",
+        "interactive encyclopedia of the palestine question – palquest | 'iraq al-manshiyya (https://www.palquest.org/en/place/17012/iraq-al-manshiyya)",
+        "Category:Al-Faluja - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAl-Faluja)",
+        "interactive encyclopedia of the palestine question – palquest | hittin (https://palquest.org/node/17000)",
+        "Category:Survey of Israel 1950s 1:20,000 maps - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ASurvey_of_Israel_1950s_1%3A20%2C000_maps)"
+      ]
+    },
+    {
+      "localityKeys": [
+        "ae713558-cb1f-33b3-8758-98f0b9d50617",
+        "c842e9ad-43ce-347f-98d1-a95a2bd1c7e3",
+        "3e063b05-11ec-3518-88cc-53bd0de4b63c",
+        "f9506950-b27e-3652-9c04-13981d488560"
+      ],
+      "queries": [
+        "(\"Isdud\" OR \"إسدود\") Gaza photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Islin\" OR \"عسلين\") Jerusalem photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Jaba'\" OR \"جَبَع( حيفا)\") Haifa photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Jabalia\" OR \"جباليا\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org"
+      ],
+      "indexedHits": [
+        "Category:Jaba', Haifa Subdistrict - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AJaba%27%2C_Haifa_Subdistrict)",
+        "Category:Islin - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AIslin)",
+        "interactive encyclopedia of the palestine question – palquest | isdud (https://www.palquest.org/en/place/17014/isdud)",
+        "Category:Historical images of Isdud - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AHistorical_images_of_Isdud)",
+        "Category:Carmel, Haifa - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ACarmel%2C_Haifa)",
+        "Category:Jabalia - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AJabalia)",
+        "File:Jabalia Camp aerial images from 1956, 1967, and 1971.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3AJabalia_Camp_aerial_images_from_1956%2C_1967%2C_and_1971.jpg)",
+        "interactive encyclopedia of the palestine question – palquest | isdud (ii) (https://www.palquest.org/en/node/27337)",
+        "Category:Details of 1:20,000 maps from Survey of Palestine (1930s) - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ADetails_of_1%3A20%2C000_maps_from_Survey_of_Palestine_%281930s%29)",
+        "Category:Makam Sheikh Amir - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AMakam_Sheikh_Amir)"
+      ]
+    },
+    {
+      "localityKeys": [
+        "a96e561b-2796-3773-aa45-435d2297c977",
+        "b93f5476-9925-37f6-929a-4f399369f97a",
+        "6dcd04e3-bbba-3f18-b4ae-b757f6a3e7c1",
+        "50505160-e9ed-3b4b-a533-9d812b4a115b"
+      ],
+      "queries": [
+        "(\"Jabalia Refugee Camp\" OR \"Jabalia Camp\" OR \"مخيم جباليا\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Jatt\" OR \"جت\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Juhor ad-Dik\" OR \"جحر الديك\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Kafr Bir'im\" OR \"كفر برعم\") Safad photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org"
+      ],
+      "indexedHits": [
+        "Category:Bir'em - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ABir%27em)",
+        "File:Jabalia Camp aerial images from 1956, 1967, and 1971.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3AJabalia_Camp_aerial_images_from_1956%2C_1967%2C_and_1971.jpg)",
+        "Category:Historical images of Galilee - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AHistorical_images_of_Galilee)",
+        "File:The Arab village of Jatt (FL63492262).jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3AThe_Arab_village_of_Jatt_%28FL63492262%29.jpg)",
+        "Category:Nazlat 'Isa - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ANazlat_%27Isa)",
+        "interactive encyclopedia of the palestine question – palquest | kafr bir'im (https://palquest.org/en/place/17034/kafr-birim)",
+        "Category:PEF map of Western Palestine (details of sheet 4) - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3APEF_map_of_Western_Palestine_%28details_of_sheet_4%29)",
+        "Category:Anas Al-Sharif - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAnas_Al-Sharif)",
+        "Making Home(s) in Displacement (https://tile.loc.gov/storage-services/master/gdc/gdcebookspublic/20/21/75/89/73/2021758973/2021758973.pdf#page=125)",
+        "File:Jatt (997009157519005171.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3AJatt_%28997009157519005171.jpg)"
+      ]
+    },
+    {
+      "localityKeys": [
+        "87de60a7-61d8-3188-a900-2d6a0658e413",
+        "0c19e26d-f303-3e48-9c3f-27aa773b8c96",
+        "42b59d46-c2a2-37a4-99a5-788ca8a2d59a",
+        "0fd9d5e1-5888-3496-bccc-297aab2b6bfe"
+      ],
+      "queries": [
+        "(\"Kafr Yasif\" OR \"كفرياسيف\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Khan Yunis Camp\" OR \"مخيم خان يونس\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Khuza'a, Khan Yunis\" OR \"Khuzā‘ah\" OR \"خُزاعة\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Kuwaykat\" OR \"كويكات\") Acre photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org"
+      ],
+      "indexedHits": [
+        "File:Khan Yunis refugee camp 1955.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3AKhan_Yunis_refugee_camp_1955.jpg)",
+        "Category:Khan Yunis refugee camp - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AKhan_Yunis_refugee_camp)",
+        "interactive encyclopedia of the palestine question – palquest | ensembles of villages sites - kuwaykat (ii), al-lajjun (vi), qaddita, balad al-shaykh (v), majdal yaba (ii), al-manshiyya (acre) (https://www.palquest.org/en/node/30746)",
+        "Category:Khoza'a - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AKhoza%27a)",
+        "File:Kafr Yasif 1946.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3AKafr_Yasif_1946.jpg)",
+        "interactive encyclopedia of the palestine question – palquest | kuwaykat (https://www.palquest.org/en/place/17083/kuwaykat)",
+        "Category:Acre: Palestinian Arab villages depopulated during the 1948 Arab-Israeli War - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAcre%3A_Palestinian_Arab_villages_depopulated_during_the_1948_Arab-Israeli_War)",
+        "0366.01.0007 (https://palarchive.org/index.php/Detail/objects/268461/view/pdf/export_format/_pdf_ca_objects_summary/lang/en_US#page=1)",
+        "File:Kafr Yasif (997009452963605171.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3AKafr_Yasif_%28997009452963605171.jpg)",
+        "Category:Educators from Israel - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AEducators_from_Israel)"
+      ]
+    },
+    {
+      "localityKeys": [
+        "0b595a9f-3d87-3b22-b4a0-904d2085fdcd",
+        "f60c34f6-cc94-3f56-8231-421fc7304328",
+        "77e390f0-4e3b-30ac-a3b7-a3e61cac3c22",
+        "d088744d-dd05-362a-ae1c-adc05417ee5a"
+      ],
+      "queries": [
+        "(\"Lajjun\" OR \"Legune\" OR \"اللجون\") Jenin photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Lifta\" OR \"لفتا\") Jerusalem photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Lubya\" OR \"لوبيا\") Tiberias photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Maghazi\" OR \"Al-Maghazi\" OR \"المغازي\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org"
+      ],
+      "indexedHits": [
+        "B02386 (https://collection.awm.gov.au/C979620)",
+        "Category:Lajjun - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ALajjun)",
+        "Lifta[?] (https://www.loc.gov/pictures/item/2019703243/)",
+        "File:Lifta ST 04.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3ALifta_ST_04.jpg)",
+        "File:Lifta - panoramio.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3ALifta_-_panoramio.jpg)",
+        "interactive encyclopedia of the palestine question – palquest | lubya (https://www.palquest.org/en/place/17086/lubya)",
+        "Category:Lubya - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ALubya?uselang=pt)",
+        "Category:2018 in Jerusalem - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3A2018_in_Jerusalem)",
+        "Category:Survey of Palestine village maps - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ASurvey_of_Palestine_village_maps)",
+        "Category:Jerusalem District - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AJerusalem_District)"
+      ]
+    },
+    {
+      "localityKeys": [
+        "57188a15-0a22-37f2-b420-ababf321a525",
+        "713f57f4-b2af-3889-b66b-908b519b713e",
+        "b9b5019a-1b4c-38ab-80a7-74e130dc5a28",
+        "66c99ce7-6022-3817-be82-c1e7112c0706"
+      ],
+      "queries": [
+        "(\"Maghazi Camp\" OR \"Al Maghazi Camp\" OR \"مخيم المغازي\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Majd al-Krum\" OR \"مجد الكروم\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Nuseirat\" OR \"النصيرات\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Nuseirat Camp\" OR \"An Nuseirat Camp\" OR \"مخيم النصيرات\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org"
+      ],
+      "indexedHits": [
+        "040419 (https://collection.awm.gov.au/C13585)",
+        "Category:Nuseirat Camp - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ANuseirat_Camp)",
+        "024521 (https://collection.awm.gov.au/C8317)",
+        "Category:Maghazi Camp - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AMaghazi_Camp)",
+        "025231 (https://collection.awm.gov.au/C8997)",
+        "Category:Photographs produced by UNRWA - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3APhotographs_produced_by_UNRWA)",
+        "Category:Palestinian refugee camps in the Gaza Strip - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3APalestinian_refugee_camps_in_the_Gaza_Strip)",
+        "File:Palestinian martyrs by the Israeli bombing that continue on civilian homes in the Nuseirat camp, Gaza Strip 10.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3APalestinian_martyrs_by_the_Israeli_bombing_that_continue_on_civilian_homes_in_the_Nuseirat_camp%2C_Gaza_Strip_10.jpg)",
+        "Category:Palestine photographs taken on 2023-10-30 - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3APalestine_photographs_taken_on_2023-10-30)",
+        "File:Majd al-Krum house demolition, 1977.png - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3AMajd_al-Krum_house_demolition%2C_1977.png)"
+      ]
+    },
+    {
+      "localityKeys": [
+        "ea26dd6d-e128-3252-9251-4ec8ba7edfc8",
+        "14fc1a51-798f-32eb-bec9-67f974873058",
+        "17572430-3c4a-3b5a-875d-7bf04b3938dc",
+        "1bdd7fe2-7c85-36ad-bb65-4c2f85be13e5"
+      ],
+      "queries": [
+        "(\"Qalunya\" OR \"قالونيا\") Jerusalem photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Rafah Camp\" OR \"مخيم رفح\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Rameh\" OR \"الرامَة، عكا\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Reineh\" OR \"الرينة\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org"
+      ],
+      "indexedHits": [
+        "File:Qalunya.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3AQalunya.jpg)",
+        "interactive encyclopedia of the palestine question – palquest | media (https://www.palquest.org/en/media/%D9%85%D8%AE%D9%8A%D9%85-%D9%85%D8%A7%D8%B1-%D8%A7%D9%84%D9%8A%D8%A7%D8%B3)",
+        "Category:Reineh - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AReineh)",
+        "Category:Qalunya - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AQalunya)",
+        "museumجمعية غير ح (https://palarchive.org/index.php/Detail/objects/136352/view/pdf/export_format/_pdf_ca_objects_summary/lang/ar_PS#page=1)",
+        "Category:Rafah Camp - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ARafah_Camp)",
+        "Category:Old maps of Nazareth - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AOld_maps_of_Nazareth)",
+        "Category:Palestinian refugee camps in the Gaza Strip - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3APalestinian_refugee_camps_in_the_Gaza_Strip)",
+        "Refugees in the Gaza Strip, December 1948-May 1950 (https://palquest.org/sites/default/files/Refugees_in_the_Gaza_Strip_December_1948-May_1950_-_Beryl_Cheal.pdf#page=5)",
+        "Category:Jerusalem: Palestinian Arab villages depopulated during the 1948 Arab-Israeli War - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AJerusalem%3A_Palestinian_Arab_villages_depopulated_during_the_1948_Arab-Israeli_War)"
+      ]
+    },
+    {
+      "localityKeys": [
+        "376fd473-3008-33b1-962b-10d87bf8abe1",
+        "bff9434f-08a5-359f-bc6c-5705257b56a4",
+        "eb909ea8-7c41-3705-a698-56f6117fe2a1",
+        "fb30a5db-edb1-32bb-9807-1459dad3be83"
+      ],
+      "queries": [
+        "(\"Sa'sa'\" OR \"سعسع، فلسطين\") Safad photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Saffuriya\" OR \"صفورية\") Nazareth photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Safsaf\" OR \"صفصاف، فلسطين\") Safad photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Sakhnin\" OR \"Sachnin\" OR \"سخنين\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org"
+      ],
+      "indexedHits": [
+        "Category:Sa'sa' - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ASa%27sa%27)",
+        "Category:Safsaf - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ASafsaf)",
+        "Category:Saffuriya - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ASaffuriya)",
+        "interactive encyclopedia of the palestine question – palquest | safsaf (https://www.palquest.org/en/node/17131)",
+        "interactive encyclopedia of the palestine question – palquest | sa'sa' (https://palquest.org/en/node/17127)",
+        "Category:Sakhnin - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ASakhnin)",
+        "To Sinai via the Red Sea, Tor, and Wady Hebran. Ras Safsaf from Jebel Mousa (https://www.loc.gov/item/2019695765/)",
+        "Sinai. Ras Safsaf (Mt. Sinai), near view from Wady er-Raha / American Colony, Jerusalem. (https://www.loc.gov/item/2019698525/)",
+        "File:Two new Nahal settlements were established near the Arab village of Sakhnin in the Galilee (FL62814661).jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3ATwo_new_Nahal_settlements_were_established_near_the_Arab_village_of_Sakhnin_in_the_Galilee_%28FL62814661%29.jpg)",
+        "Category:Nadia Hathroubi-Safsaf - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ANadia_Hathroubi-Safsaf)"
+      ]
+    },
+    {
+      "localityKeys": [
+        "dd50c1c8-2ec6-3d97-a380-a64ecabeb705",
+        "d3c6ce0d-d870-3135-bef0-ffc0d10d6a4d",
+        "04abf1c6-f702-3c68-b796-4d17f1dd790c",
+        "34c1ce76-4bb1-3d7f-861d-befd4c76d880"
+      ],
+      "queries": [
+        "(\"Sha'ab\" OR \"شعب\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Shokat as-Sufi\" OR \"Al Shokat\" OR \"شوكة الصوفي\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Suhmata\" OR \"سحماتا\") Acre photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Taibe\" OR \"Tayibeh\" OR \"الطيبة، المثلث\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org"
+      ],
+      "indexedHits": [
+        "Category:Suhmata - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ASuhmata)",
+        "Category:Shokat as-Sufi - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AShokat_as-Sufi)",
+        "File:Taibe (997009157414405171).jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3ATaibe_%28997009157414405171%29.jpg)",
+        "File:Sha'ab being demolished, 1936.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3ASha%27ab_being_demolished%2C_1936.jpg)",
+        "File:Taibe (997009157407305171).jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3ATaibe_%28997009157407305171%29.jpg)",
+        "Category:Acre: Palestinian Arab villages depopulated during the 1948 Arab-Israeli War - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AAcre%3A_Palestinian_Arab_villages_depopulated_during_the_1948_Arab-Israeli_War)",
+        "Category:Sha'ab - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ASha%27ab)",
+        "Category:Tayibe - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3ATayibe)",
+        "interactive encyclopedia of the palestine question – palquest | suhmata (https://www.palquest.org/en/place/17152/suhmata)",
+        "Category:Isaac Herzog in 2021 - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AIsaac_Herzog_in_2021)"
+      ]
+    },
+    {
+      "localityKeys": [
+        "298c8985-9652-3afc-990f-2a0d635506ff",
+        "d54ee439-fe3d-315f-996d-100750fea843",
+        "5d0c6913-409d-3785-88dc-3fd2aa096fcb"
+      ],
+      "queries": [
+        "(\"Tantura\" OR \"الطنطورة\") Haifa photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Umm an Naşr\" OR \"Al-Qaraya al-Badawiya\" OR \"أم النصر\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org",
+        "(\"Wadi as-Salqa\" OR \"وادي السلقا\") Palestine photograph historical site:loc.gov OR site:palarchive.org OR site:palquest.org OR site:collection.awm.gov.au OR site:archives.iaa.org.il OR site:commons.wikimedia.org"
+      ],
+      "indexedHits": [
+        "File:Tantura 997009157498005171.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3ATantura_997009157498005171.jpg)",
+        "File:Tantura 997008137163005171.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3ATantura_997008137163005171.jpg)",
+        "File:1948 Arab-Israeli War (997008136345805171).jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3A1948_Arab-Israeli_War_%28997008136345805171%29.jpg)",
+        "File:חוף טנטורה 1927 - iרוזה גורדוןהשומר הצעירi btm3045.jpeg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3A%D7%97%D7%95%D7%A3_%D7%98%D7%A0%D7%98%D7%95%D7%A8%D7%94_1927_-_i%D7%A8%D7%95%D7%96%D7%94_%D7%92%D7%95%D7%A8%D7%93%D7%95%D7%9F%D7%94%D7%A9%D7%95%D7%9E%D7%A8_%D7%94%D7%A6%D7%A2%D7%99%D7%A8i_btm3045.jpeg)",
+        "File:Tantura (997008136821205171).jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3ATantura_%28997008136821205171%29.jpg)",
+        "File:Tantura (997008136821805171).jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3ATantura_%28997008136821805171%29.jpg)",
+        "File:Tantura (997009157622205171).jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3ATantura_%28997009157622205171%29.jpg)",
+        "File:Tantura (997008136822005171).jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3ATantura_%28997008136822005171%29.jpg)",
+        "File:Tantura 1938.jpg - Wikimedia Commons (https://commons.wikimedia.org/wiki/File%3ATantura_1938.jpg)",
+        "Category:Haifa: Palestinian Arab villages depopulated during the 1948 Arab-Israeli War - Wikimedia Commons (https://commons.wikimedia.org/wiki/Category%3AHaifa%3A_Palestinian_Arab_villages_depopulated_during_the_1948_Arab-Israeli_War)"
+      ]
+    }
+  ]
+}

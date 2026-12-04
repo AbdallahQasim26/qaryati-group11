@@ -50,7 +50,16 @@ public final class SharedDataService {
     }
 
     public SharedDataset.Report importData(byte[] bytes,boolean apply,String approval) {
+        return importData(bytes,apply,approval,false);
+    }
+
+    public SharedDataset.Report importPhotos(byte[] bytes,boolean apply,String approval) {
+        return importData(bytes,apply,approval,true);
+    }
+
+    private SharedDataset.Report importData(byte[] bytes,boolean apply,String approval,boolean photoOnly) {
         SharedDataset dataset=codec.parse(bytes);String checksum=LocalityImporter.sha256(bytes);
+        if(photoOnly) requirePhotoDelta(dataset);
         if(apply&&!checksum.equals(approval))throw SharedDataCodec.bad("Apply requires the reviewed dataset SHA-256");
         return transaction(!apply,()->{
             requireSchema();
@@ -94,6 +103,10 @@ public final class SharedDataService {
                         }
                     }
                 }
+                if(photoOnly && !action.equals("CONFLICT")) {
+                    String conflict = photoConflict(row, action, resolved);
+                    if (conflict != null) { action="CONFLICT"; reason=conflict; }
+                }
                 plans.add(new Plan(row,local,action,reason));resolved.put(row.key(),local);
                 if(local!=null&&!action.equals("CONFLICT")&&Set.of("sources","villages").contains(table.name()))nativeKeys.put(table.name()+"|"+local.localKey(),row.key());
             }
@@ -101,16 +114,53 @@ public final class SharedDataService {
             var report=report(checksum,apply&&ready,ready,plans);
             if(apply&&ready){
                 for(var plan:plans){
+                    if(photoOnly && plan.action().equals("UNCHANGED")) continue;
                     var table=SharedTables.get(plan.row().entity());Local local=plan.local();
                     if(plan.action().equals("NEW"))local=insert(plan.row(),resolved);
                     else if(plan.action().equals("UPDATE"))local=update(plan.row(),local,resolved);
                     resolved.put(plan.row().key(),local);
                     checkpoint(table,local.localKey(),plan.row().key(),union(local.known(),history(plan.row())));
                 }
-                audit("IMPORT",checksum,report);
+                if(!photoOnly || plans.stream().anyMatch(p->p.action().equals("NEW"))) audit("IMPORT",checksum,report);
             }
             return report;
         });
+    }
+
+    private static void requirePhotoDelta(SharedDataset dataset) {
+        var photos = dataset.records().stream().filter(row -> row.entity().equals("village_photos")).toList();
+        if(dataset.schemaVersion()!=3 || photos.isEmpty()) throw SharedDataCodec.bad("A V3 photo delta is required");
+        var villages = photos.stream().map(row -> row.values().get("village_id")).collect(java.util.stream.Collectors.toSet());
+        var sources = photos.stream().map(row -> row.values().get("source_id")).collect(java.util.stream.Collectors.toSet());
+        for(var row:dataset.records()) {
+            boolean referenced = switch(row.entity()) {
+                case "villages" -> villages.contains(row.key());
+                case "sources" -> sources.contains(row.key());
+                case "source_metadata" -> sources.contains(row.values().get("source_id"));
+                case "village_photos" -> true;
+                default -> false;
+            };
+            if(!referenced) throw SharedDataCodec.bad("Photo delta includes unrelated public data");
+        }
+    }
+
+    private String photoConflict(SharedDataset.Row row, String action, Map<String,Local> resolved) {
+        if(action.equals("UNCHANGED")) return null;
+        if(!action.equals("NEW") || row.entity().equals("villages"))
+            return "Photo deltas require unchanged locality anchors and never update existing rows";
+        if(row.entity().equals("sources") && Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS(SELECT 1 FROM sources WHERE url=?)", Boolean.class, row.values().get("url"))))
+            return "Photo source conflicts with an existing citation";
+        if(row.entity().equals("village_photos")) {
+            var village = resolved.get(row.values().get("village_id"));
+            if(village==null) return "Missing unchanged locality anchor";
+            if(Boolean.TRUE.equals(jdbc.queryForObject("""
+                    SELECT EXISTS(SELECT 1 FROM village_photos WHERE original_url=?
+                      OR (village_id=? AND display_order=?))
+                    """, Boolean.class, row.values().get("original_url"), village.raw().get("id"), row.values().get("display_order"))))
+                return "Photograph original or display order already exists";
+        }
+        return null;
     }
 
     private void requireSchema(){if(!Boolean.TRUE.equals(jdbc.queryForObject("SELECT to_regprocedure('qaryati_geographic_region(text,text,bigint)') IS NOT NULL",Boolean.class)))throw new IllegalStateException("V21 is required; migrate with the normal application setup first");}

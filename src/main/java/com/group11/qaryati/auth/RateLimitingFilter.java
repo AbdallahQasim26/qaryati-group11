@@ -26,7 +26,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     static final int MAX_BUCKETS = 10_000;
 
     private enum Tier {
-        AUTH, EXTERNAL, SEARCH, COMMUNITY
+        AUTH, EXTERNAL, SEARCH, COMMUNITY, PHOTO
     }
 
     private static final class WindowCounter {
@@ -82,6 +82,7 @@ public class RateLimitingFilter extends OncePerRequestFilter {
             case AUTH -> properties.rateLimit().authPerMinute();
             case EXTERNAL -> properties.rateLimit().externalPerMinute();
             case SEARCH, COMMUNITY -> properties.rateLimit().searchPerMinute();
+            case PHOTO -> 12;
         };
 
         Instant now = clock.instant();
@@ -101,6 +102,8 @@ public class RateLimitingFilter extends OncePerRequestFilter {
     }
 
     private Tier classify(String method, String path) {
+        if ("POST".equalsIgnoreCase(method) && (path.equals("/api/v1/photo-submissions")
+                || path.startsWith("/api/v1/photo-submissions/"))) return Tier.PHOTO;
         if ("POST".equalsIgnoreCase(method)
                 && ("/api/v1/auth/login".equals(path) || "/api/v1/auth/register".equals(path))) {
             return Tier.AUTH;

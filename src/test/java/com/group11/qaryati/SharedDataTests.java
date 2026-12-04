@@ -55,6 +55,57 @@ class SharedDataTests {
     private long count(Database db,String table){return db.jdbc.queryForObject("SELECT count(*) FROM "+table,Long.class);}
     private long village(Database db){return db.jdbc.queryForObject("SELECT id FROM villages WHERE name_en='Synthetic sharing locality'",Long.class);}
 
+    @Test void photoOnlyDeltaKeepsAnchorsAndRejectsDuplicatesAndUnrelatedRows() {
+        var db=database(false);
+        long village=fixture(db);
+        var baseline=codec.parse(db.service.exportData(null));
+        var anchor=baseline.records().stream().filter(row->"Synthetic sharing locality".equals(row.values().get("name_en"))).findFirst().orElseThrow();
+        String sourceKey=UUID.randomUUID().toString();
+        var sourceValues=new HashMap<String,Object>();
+        sourceValues.put("published_year",null);
+        sourceValues.put("publisher","Wikimedia Commons");
+        sourceValues.put("title","Synthetic test photograph");
+        sourceValues.put("url","https://commons.wikimedia.org/wiki/File:Synthetic_fixture.jpg");
+        var source=new SharedDataset.Row(sourceKey,"sources",sourceValues,List.of());
+        var photoValues=new HashMap<String,Object>();
+        photoValues.put("asset_key","be".repeat(32));
+        photoValues.put("village_id",anchor.key());
+        photoValues.put("source_id",sourceKey);
+        photoValues.put("title","Synthetic test photograph");
+        photoValues.put("author","Synthetic fixture");
+        photoValues.put("original_url","https://upload.wikimedia.org/wikipedia/commons/0/00/Synthetic_fixture.jpg");
+        photoValues.put("license_url","https://creativecommons.org/licenses/by/4.0/");
+        photoValues.put("license","CC BY 4.0");
+        photoValues.put("alt_text","Synthetic preview");
+        photoValues.put("caption","Synthetic preview");
+        photoValues.put("taken_when","2001");
+        photoValues.put("photo_kind","DOCUMENTARY");
+        photoValues.put("display_order",0);
+        photoValues.put("verified_on","2026-11-05");
+        var photo=new SharedDataset.Row(UUID.randomUUID().toString(),"village_photos",photoValues,List.of());
+        byte[] delta=codec.encode(new SharedDataset(3,"qaryati-public",List.of(anchor,source,photo)));
+        long sources=count(db,"sources"), runs=count(db,"shared_data_runs");
+        var plan=db.service.importPhotos(delta,false,null);
+        assertThat(plan.ready()).isTrue();
+        assertThat(count(db,"sources")).isEqualTo(sources);
+        assertThatThrownBy(()->db.service.importPhotos(delta,true,"wrong-hash")).isInstanceOf(IllegalArgumentException.class);
+        assertThat(db.service.importPhotos(delta,true,LocalityImporter.sha256(delta)).applied()).isTrue();
+        assertThat(count(db,"village_photos")).isEqualTo(1);
+        assertThat(db.jdbc.queryForObject("SELECT village_id FROM village_photos",Long.class)).isEqualTo(village);
+        assertThat(db.service.importPhotos(delta,true,LocalityImporter.sha256(delta)).changes())
+                .allMatch(row->row.action().equals("UNCHANGED"));
+        assertThat(count(db,"shared_data_runs")).isEqualTo(runs+1);
+
+        var otherValues=new HashMap<>(photoValues);
+        otherValues.put("asset_key","ec".repeat(32));
+        otherValues.put("original_url","https://upload.wikimedia.org/wikipedia/commons/0/00/Synthetic_other.jpg");
+        var duplicate=new SharedDataset.Row(UUID.randomUUID().toString(),"village_photos",otherValues,List.of());
+        byte[] conflict=codec.encode(new SharedDataset(3,"qaryati-public",List.of(anchor,source,duplicate)));
+        assertThat(db.service.importPhotos(conflict,false,null).ready()).isFalse();
+        assertThatThrownBy(()->db.service.importPhotos(codec.encode(baseline),false,null))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
     @Test void deterministicRoundTripRemapsAllForeignKeysAndNeverPromotesUnverifiedCoordinates(){
         var a=database(false);var b=database(true);long original=fixture(a);
         byte[] data=a.service.exportData(null);assertThat(a.service.exportData(codec.parse(data))).isEqualTo(data);

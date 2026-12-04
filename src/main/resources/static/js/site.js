@@ -787,17 +787,19 @@ window.Qaryati = (() => {
     }
     function renderLocalityPhoto(figure, photo) {
         const image = figure.querySelector('img');
-        Object.assign(image, {src: photo.src, alt: photo.alt});
-        image.toggleAttribute('data-i18n-original-alt', photo.displayOrder != null);
+        image.src = photo.src;
+        setPhotoAlt(image, photo);
         if (photo.width && photo.height) Object.assign(image, {width: photo.width, height: photo.height});
         else Object.assign(image, {width: 1280, height: 850});
         const author = figure.querySelector('[data-photo-credit]');
         author.textContent = photo.takenWhen || photo.displayOrder != null ? photo.attribution + ' · نسخة مصغّرة' : photo.attribution;
-        author.href = photo.creditUrl;
+        const origin = safeHttpUrl(photo.creditUrl);
+        if (origin) author.href = origin; else author.removeAttribute('href');
         author.rel = 'noopener noreferrer';
         const license = figure.querySelector('[data-photo-license]');
         license.textContent = photo.license;
-        license.href = photo.licenseUrl;
+        const rights = safeHttpUrl(photo.licenseUrl);
+        if (rights) license.href = rights; else license.removeAttribute('href');
         license.rel = 'noopener noreferrer';
         const description = figure.querySelector('[data-photo-description]');
         if (description) {
@@ -805,18 +807,39 @@ window.Qaryati = (() => {
                 photoContextLabel(photo) && element('span', photoContextLabel(photo)),
                 photo.takenWhen ? authored(element('bdi', photo.takenWhen))
                     : photo.displayOrder != null && element('span', 'تاريخ التصوير غير معروف'),
-                photo.caption && authored(element('bdi', photo.caption)),
+                photo.caption && photoCaption(photo),
             ].filter(Boolean);
             description.replaceChildren(...parts.flatMap((part, index) => [...(index ? [' · '] : []), part]));
             description.hidden = !description.textContent;
         }
         figure.hidden = false;
     }
+    function setPhotoAlt(image, photo) {
+        QaryatiI18n.unbind(image);
+        image.toggleAttribute('data-i18n-original-alt', photo.displayOrder != null);
+        image.alt = photo.alt || '';
+        if (photo.titleEn || photo.captionEn)
+            QaryatiI18n.nameNode(image, {nameAr: photo.alt, nameEn: photo.titleEn || photo.captionEn}, {attribute:'alt'});
+    }
+    function photoCaption(photo, includeDate = false) {
+        const text = (value) => [value, includeDate && photo.takenWhen].filter(Boolean).join(' · ');
+        const caption = element('bdi', text(photo.caption ?? photo.alt));
+        if (photo.captionEn) return QaryatiI18n.nameNode(caption, {nameAr:caption.textContent, nameEn:text(photo.captionEn)});
+        return photo.displayOrder != null ? authored(caption) : caption;
+    }
     function photoContextLabel(photo) {
         return ({
             CONFLICT_DOCUMENTATION: 'توثيق آثار الحرب',
             SURVIVING_SITE: 'صورة حديثة لبقايا الموقع',
-            PRE_2023_GAZA: 'قبل حرب 2023'
+            PRE_2023_GAZA: 'قبل حرب 2023',
+            DOCUMENTARY_ONLY: 'صورة توثيقية',
+            HISTORICAL_PHOTOGRAPH: 'صورة تاريخية',
+            HISTORICAL_DETAIL: 'تفصيل تاريخي',
+            HISTORICAL_AERIAL: 'صورة جوية تاريخية',
+            MODERN_LOCALITY: 'صورة معاصرة',
+            PRE_DEPOPULATION: 'قبل تهجير التجمع',
+            OTTOMAN: 'العهد العثماني',
+            BRITISH_MANDATE: 'الانتداب البريطاني'
         })[photo.photoContext] || (photo.photoKind === 'ARCHIVAL' ? 'صورة أرشيفية' : '');
     }
     const coverRequests = new Map();
@@ -824,6 +847,11 @@ window.Qaryati = (() => {
     let coverTimer;
 
     function approvedPhoto(photo) {
+        if (photo?.photoId && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(photo.photoId)) {
+            const prefix = '/api/v1/villages/photo-assets/' + photo.photoId;
+            return photo.src === prefix+'/full.jpg' && photo.thumbnail === prefix+'/thumb.jpg'
+                && (!photo.creditUrl || safeHttpUrl(photo.creditUrl)) && (!photo.licenseUrl || safeHttpUrl(photo.licenseUrl));
+        }
         return photo && /^\/images\/localities\/[a-f0-9]{64}\.jpg$/.test(photo.src)
             && photo.thumbnail === photo.src.replace(/\.jpg$/, '-330.jpg')
             && safeHttpUrl(photo.creditUrl) && safeHttpUrl(photo.licenseUrl);
@@ -896,5 +924,5 @@ window.Qaryati = (() => {
     }
     return {element, el:element, MISSING, missing:MISSING, governorateLabel, geographicRegionLabel, localityTypeLabel, historicalStatusLabel, regionLabel, populationTypeLabel, locationVerified, formatNumber, safeHttpUrl, sourceNode, sourceLink, link, applyCoverageOptions,
         fetchJson, json:fetchJson, showState, toast, favorites, favoriteButton, villageCard, localityPhoto,
-        renderLocalityPhoto, photoContextLabel, loadLocalityCover, loadLocalityPhotos, appendLocalityCover, confirmAction, arabicValidation, auth, recent, renderRecent, attachSuggestions};
+        renderLocalityPhoto, setPhotoAlt, photoCaption, photoContextLabel, approvedPhoto, loadLocalityCover, loadLocalityPhotos, appendLocalityCover, confirmAction, arabicValidation, auth, recent, renderRecent, attachSuggestions};
 })();

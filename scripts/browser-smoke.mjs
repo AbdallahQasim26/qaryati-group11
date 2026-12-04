@@ -18,10 +18,13 @@ import {openSection,tabChecks} from './tab-browser-checks.mjs';
 import {academicApiChecks} from './academic-api-checks.mjs';
 import {i18nChecks} from './i18n-browser-checks.mjs';
 import {localityCommunityChecks} from './locality-community-browser.mjs';
+import {managedPhotoChecks} from './photo-management-browser.mjs';
 import {wizardMode,wizardCategory,wizardVillage,wizardNext,wizardSubmit,wizardRestart} from './contribution-wizard-controls.mjs';
 
 const workspace = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const demoOnly = process.argv.includes('--academic-demo');
+const photoOnly = process.argv.includes('--photo-management');
+const releaseFeatures = process.argv.includes('--release-features');
 const driver = join(workspace, 'target/browser-qa/node_modules/playwright/index.mjs');
 const database = process.env.QARYATI_TEST_DB_URL || '';
 const dataDirectory = process.env.QARYATI_TEST_DATA_DIR || '';
@@ -30,10 +33,11 @@ if (!/^jdbc:postgresql:\/\/127\.0\.0\.1:\d+\/qaryati_test_db$/.test(database)
         || !/^[a-f0-9]{32}$/.test(runId)
         || resolve(dataDirectory) !== resolve(workspace, 'target', 'postgres-test-' + runId, 'data')
         || readFileSync(join(dirname(dataDirectory), 'test-run.id'), 'ascii').trim() !== runId) {
-    throw Error('Use scripts/test-local.ps1 with -BrowserTests or -AcademicDemo to create an isolated database.');
+    throw Error('Use scripts/test-local.ps1 to create an isolated database for browser verification.');
 }
 if (!demoOnly && !existsSync(driver)) throw Error('Install the optional Playwright driver under target/browser-qa first.');
-const results = join(workspace, demoOnly ? 'target/academic-demo' : 'target/browser-results');
+const results = join(workspace, demoOnly ? 'target/academic-demo' : releaseFeatures ? 'target/release-browser-results'
+    : photoOnly ? 'target/photo-management-browser' : 'target/browser-results');
 mkdirSync(demoOnly ? results : join(results, 'design'), {recursive:true});
 const requestedPort=Number(process.env.QARYATI_BROWSER_PORT || 0);
 assert.ok(Number.isInteger(requestedPort) && requestedPort>=0 && requestedPort<=65535,'Invalid browser test port');
@@ -60,12 +64,17 @@ Object.assign(childEnv, {DB_URL:database, DB_USER:'qaryati_test', DB_PASSWORD:''
     APP_BOOTSTRAP_ADMIN_EMAIL:adminEmail, APP_BOOTSTRAP_ADMIN_PASSWORD:password});
 const appLog = createWriteStream(join(results, 'application.log'));
 const startupStarted = performance.now();
-const app = spawn('java', ['-jar', join(workspace, 'target/locality-build/qaryati-0.0.1-SNAPSHOT.jar'),
+function startApp() {
+    const jar = photoOnly || releaseFeatures ? 'target/qaryati-0.0.1-SNAPSHOT.jar' : 'target/locality-build/qaryati-0.0.1-SNAPSHOT.jar';
+    const child = spawn('java', ['-jar', join(workspace, jar),
     '--server.address=127.0.0.1', '--server.port=' + port, '--debug=false',
     '--spring.datasource.url=' + database, '--spring.datasource.username=qaryati_test', '--spring.datasource.password=',
     '--app.bootstrap.enabled=true', '--logging.level.root=WARN', '--logging.level.org.springframework=WARN'],
-    {cwd:workspace,env:childEnv,windowsHide:true,stdio:['ignore','pipe','pipe']});
-app.stdout.pipe(appLog, {end:false}); app.stderr.pipe(appLog, {end:false});
+        {cwd:workspace,env:childEnv,windowsHide:true,stdio:['ignore','pipe','pipe']});
+    child.stdout.pipe(appLog, {end:false}); child.stderr.pipe(appLog, {end:false});
+    return child;
+}
+let app = startApp();
 // Also stop only our own child if an asynchronous driver failure exits Node
 // before the ordinary try/finally can run. No existing local application is targeted.
 process.once('exit', () => { if (app.exitCode === null) app.kill(); });
@@ -215,19 +224,37 @@ async function review(page, id, decision) {
     const response = await saved; assert.equal(response.status(), 200);
     assert.equal((await response.json()).status, decision);
 }
-try {
+async function awaitApp() {
     const deadline = Date.now() + 45000;
-    let ready = false;
     while (Date.now() < deadline) {
         if (app.exitCode !== null) throw Error('Application exited during startup');
-        try { const response = await fetch(base + '/api/v1/villages'); if (response.ok) { ready = true; break; } } catch {}
+        try { const response = await fetch(base + '/api/v1/villages'); if (response.ok) return; } catch {}
         await pause(200);
     }
-    assert.ok(ready, 'Application startup timeout');
+    throw Error('Application startup timeout');
+}
+async function restartPhotoApplication() {
+    const exited = once(app,'exit');
+    app.kill();
+    await exited;
+    app = startApp();
+    await awaitApp();
+}
+try {
+    await awaitApp();
     console.log('LOCAL APPLICATION READY '+((performance.now()-startupStarted)/1000).toFixed(2)+'s (process launch to first public API response)');
     if (demoOnly) {
         await academicApiChecks({base, check, runId, adminEmail, password, report: console.log});
         console.log('ACADEMIC DEMO VERIFIED: disposable PostgreSQL and loopback HTTP.');
+    } else if (photoOnly || releaseFeatures) {
+        const {chromium} = await import(pathToFileURL(driver).href);
+        browser = await chromium.launch({channel:process.env.QARYATI_BROWSER_CHANNEL || 'msedge',headless:true,chromiumSandbox:true});
+        if (releaseFeatures) {
+            await localityCommunityChecks({base,newPage,check,register,login,api,results,adminEmail,password,runId});
+        }
+        await managedPhotoChecks({base,newPage,check,register,login,api,results,adminEmail,restartPhotoApplication});
+        assert.deepEqual([runtimeErrors,unexpectedConsole,unexpectedResponses],[[],[],[]]);
+        console.log((releaseFeatures?'RELEASE':'PHOTO')+' BROWSER VERIFIED: '+passed+' checks passed. Disposable PostgreSQL only.');
     } else {
         await runBrowserSuite();
     }
@@ -237,7 +264,7 @@ try {
     // Assertion messages are written in this file and carry no request data.
     if (error.code === 'ERR_ASSERTION') console.error(error.message.slice(0, 1000));
     if (error.code === 'QARYATI_CHECK_TIMEOUT') console.error(error.message);
-    const location = error.stack?.split('\n').find(line => /(?:browser-(?:checks|smoke)|academic-api-checks)\.mjs:/.test(line));
+    const location = error.stack?.split('\n').find(line => /(?:browser-(?:checks|smoke)|academic-api-checks|photo-management-browser)\.mjs:/.test(line));
     if (location) console.error(location.trim());
     if (unexpectedResponses.length) console.error('Unexpected resource responses: ' + JSON.stringify(unexpectedResponses));
     process.exitCode = 1;
@@ -1512,6 +1539,7 @@ async function runBrowserSuite() {
     if (!authOnly && !communityOnly) await academicApiChecks({base, check, runId, adminEmail, password});
     if (!authOnly && !communityOnly) await i18nChecks({base, newPage, check, until, api, login, register, adminEmail, results});
     if (!authOnly && !communityOnly) await localityCommunityChecks({base,newPage,check,register,login,api,results,adminEmail,password,runId});
+    if (!authOnly && !communityOnly) await managedPhotoChecks({base,newPage,check,register,login,api,results,adminEmail,restartPhotoApplication});
     await check('browser runtime and resource checks', async () => {
         assert.deepEqual(accessibilityProblems, []);
         assert.deepEqual(runtimeErrors, []); assert.deepEqual(unexpectedConsole, []); assert.deepEqual(unexpectedResponses, []);
