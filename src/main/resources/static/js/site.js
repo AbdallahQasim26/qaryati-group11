@@ -2,6 +2,9 @@
 // Shared by every page. Loaded at the start of <body> so the header appears before the content.
 window.Qaryati = (() => {
     const {authored, bind, nameNode, name: localityName, number: formatNumber} = QaryatiI18n;
+    const assetPrefix = document.currentScript?.getAttribute('src')
+        ?.match(/^(\/assets\/[a-f0-9]{64})\/js\/site\.js$/)?.[1] ?? '';
+    const assetUrl = path => assetPrefix + path;
     const element = (tag, text, className) => {
         const node = document.createElement(tag);
         node.textContent = text ?? '';
@@ -942,7 +945,7 @@ window.Qaryati = (() => {
             target.prepend(figure);
         });
     }
-    return {element, el:element, MISSING, missing:MISSING, governorateLabel, geographicRegionLabel, localityTypeLabel, historicalStatusLabel, regionLabel, populationTypeLabel, locationVerified, formatNumber, safeHttpUrl, sourceNode, sourceLink, link, applyCoverageOptions,
+    return {element, el:element, assetUrl, MISSING, missing:MISSING, governorateLabel, geographicRegionLabel, localityTypeLabel, historicalStatusLabel, regionLabel, populationTypeLabel, locationVerified, formatNumber, safeHttpUrl, sourceNode, sourceLink, link, applyCoverageOptions,
         fetchJson, json:fetchJson, showState, toast, favorites, favoriteButton, villageCard, localityPhoto,
         renderLocalityPhoto, setPhotoAlt, photoCaption, photoContextLabel, approvedPhoto, loadLocalityCover, loadLocalityPhotos, appendLocalityCover, confirmAction, arabicValidation, auth, recent, renderRecent, attachSuggestions};
 })();

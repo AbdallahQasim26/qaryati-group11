@@ -239,4 +239,6 @@ See the [Render and Neon deployment guide](docs/DEPLOYMENT_GUIDE.md) for the iso
 
 See the [controlled Render release runbook](docs/RENDER_RELEASE.md) for release-candidate verification, database writer isolation, migration approvals, and production health checks.
 
+HTML is revalidated using an ETag derived from the served document. Spring inserts a fingerprint of the packaged CSS and JavaScript trees into asset URLs. Those URLs can be cached for a year, while the original CSS and JavaScript URLs remain available for old documents and require revalidation. The same fingerprint includes local fonts and map dependencies. Packaged photos keep their one-hour cache, managed public photos retain their separate cache policy, and authenticated API responses remain non-cacheable. The browser regression suite keeps the same browser profile while switching between two packaged releases on the same address.
+
 [Qaryati Community](docs/COMMUNITY.md) describes locality discussions, consent-based messaging, moderation, V23 migration verification and the community API.

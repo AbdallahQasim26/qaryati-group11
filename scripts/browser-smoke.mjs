@@ -20,6 +20,7 @@ import {i18nChecks} from './i18n-browser-checks.mjs';
 import {accountWorkspaceChecks} from './account-workspace-browser.mjs';
 import {localityCommunityChecks} from './locality-community-browser.mjs';
 import {managedPhotoChecks} from './photo-management-browser.mjs';
+import {cacheBrowserChecks} from './cache-browser-checks.mjs';
 import {wizardMode,wizardCategory,wizardVillage,wizardNext,wizardSubmit,wizardRestart} from './contribution-wizard-controls.mjs';
 
 const workspace = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -65,9 +66,10 @@ Object.assign(childEnv, {DB_URL:database, DB_USER:'qaryati_test', DB_PASSWORD:''
     APP_BOOTSTRAP_ADMIN_EMAIL:adminEmail, APP_BOOTSTRAP_ADMIN_PASSWORD:password});
 const appLog = createWriteStream(join(results, 'application.log'));
 const startupStarted = performance.now();
-function startApp() {
-    const jar = photoOnly || releaseFeatures ? 'target/qaryati-0.0.1-SNAPSHOT.jar' : 'target/locality-build/qaryati-0.0.1-SNAPSHOT.jar';
-    const child = spawn('java', ['-jar', join(workspace, jar),
+const applicationJar = join(workspace, photoOnly || releaseFeatures
+    ? 'target/qaryati-0.0.1-SNAPSHOT.jar' : 'target/locality-build/qaryati-0.0.1-SNAPSHOT.jar');
+function startApp(jar = applicationJar) {
+    const child = spawn('java', ['-jar', jar,
     '--server.address=127.0.0.1', '--server.port=' + port, '--debug=false',
     '--spring.datasource.url=' + database, '--spring.datasource.username=qaryati_test', '--spring.datasource.password=',
     '--app.bootstrap.enabled=true', '--logging.level.root=WARN', '--logging.level.org.springframework=WARN'],
@@ -234,11 +236,11 @@ async function awaitApp() {
     }
     throw Error('Application startup timeout');
 }
-async function restartPhotoApplication() {
+async function restartApplication(jar) {
     const exited = once(app,'exit');
     app.kill();
     await exited;
-    app = startApp();
+    app = startApp(jar);
     await awaitApp();
 }
 try {
@@ -253,7 +255,8 @@ try {
         if (releaseFeatures) {
             await localityCommunityChecks({base,newPage,check,register,login,api,results,adminEmail,password,runId});
         }
-        await managedPhotoChecks({base,newPage,check,register,login,api,results,adminEmail,restartPhotoApplication});
+        await managedPhotoChecks({base,newPage,check,register,login,api,results,adminEmail,
+            restartPhotoApplication:restartApplication});
         assert.deepEqual([runtimeErrors,unexpectedConsole,unexpectedResponses],[[],[],[]]);
         console.log((releaseFeatures?'RELEASE':'PHOTO')+' BROWSER VERIFIED: '+passed+' checks passed. Disposable PostgreSQL only.');
     } else {
@@ -277,6 +280,10 @@ try {
 
 async function runBrowserSuite() {
     const {chromium} = await import(pathToFileURL(driver).href);
+    if (!authOnly && !communityOnly) {
+        await cacheBrowserChecks({base,chromium,workspace,results,jar:applicationJar,restart:restartApplication,
+            check,adminEmail,password});
+    }
     browser = await chromium.launch({channel:process.env.QARYATI_BROWSER_CHANNEL || 'msedge',headless:true,chromiumSandbox:true});
     if(!authOnly&&!communityOnly) {
     const publicPage = await newPage();
@@ -1545,7 +1552,8 @@ async function runBrowserSuite() {
     if (!authOnly && !communityOnly) await i18nChecks({base, newPage, check, until, api, login, register, adminEmail, results});
     if (!authOnly && !communityOnly) await accountWorkspaceChecks({base,newPage,check,register,login,results,audit});
     if (!authOnly && !communityOnly) await localityCommunityChecks({base,newPage,check,register,login,api,results,adminEmail,password,runId});
-    if (!authOnly && !communityOnly) await managedPhotoChecks({base,newPage,check,register,login,api,results,adminEmail,restartPhotoApplication});
+    if (!authOnly && !communityOnly) await managedPhotoChecks({base,newPage,check,register,login,api,results,adminEmail,
+        restartPhotoApplication:restartApplication});
     await check('browser runtime and resource checks', async () => {
         assert.deepEqual(accessibilityProblems, []);
         assert.deepEqual(runtimeErrors, []); assert.deepEqual(unexpectedConsole, []); assert.deepEqual(unexpectedResponses, []);

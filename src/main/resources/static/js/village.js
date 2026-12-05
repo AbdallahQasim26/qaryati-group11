@@ -446,9 +446,9 @@ let miniMapLoading;
 async function loadMiniMap(data) {
     miniMapLoading ??= (async () => {
         await Promise.all([
-            loadAsset('link', {rel: 'stylesheet', href: '/css/vendor/leaflet/leaflet.css'}),
-            loadAsset('script', {src: '/js/vendor/leaflet/leaflet.js'}),
-            loadAsset('script', {src: '/js/basemap.js'})
+            loadAsset('link', {rel: 'stylesheet', href: Qaryati.assetUrl('/css/vendor/leaflet/leaflet.css')}),
+            loadAsset('script', {src: Qaryati.assetUrl('/js/vendor/leaflet/leaflet.js')}),
+            loadAsset('script', {src: Qaryati.assetUrl('/js/basemap.js')})
         ]);
     })();
     await miniMapLoading;
