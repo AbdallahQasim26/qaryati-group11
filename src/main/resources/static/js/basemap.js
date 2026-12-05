@@ -26,12 +26,12 @@ window.QaryatiBasemap = (() => {
 
     async function loadVectorAssets() {
         await Promise.all([
-            loadAsset('link', {rel: 'stylesheet', href: '/css/vendor/maplibre/maplibre-gl.css'}),
-            loadAsset('script', {src: '/js/vendor/maplibre/maplibre-gl.js'})
+            loadAsset('link', {rel: 'stylesheet', href: Qaryati.assetUrl('/css/vendor/maplibre/maplibre-gl.css')}),
+            loadAsset('script', {src: Qaryati.assetUrl('/js/vendor/maplibre/maplibre-gl.js')})
         ]);
         await Promise.all([
-            loadAsset('script', {src: '/js/vendor/maplibre/leaflet-maplibre-gl.js'}),
-            loadAsset('script', {src: '/js/map-hidden-places.js'})
+            loadAsset('script', {src: Qaryati.assetUrl('/js/vendor/maplibre/leaflet-maplibre-gl.js')}),
+            loadAsset('script', {src: Qaryati.assetUrl('/js/map-hidden-places.js')})
         ]);
     }
 
@@ -63,7 +63,7 @@ window.QaryatiBasemap = (() => {
         const style = useLocalizedLabels(await response.json());
         const names = style.layers.filter(layer => JSON.stringify(layer.layout?.['text-field'])?.includes('name:latin')).map(layer => layer.id);
         // The plugin may be registered once per page.
-        rtlPlugin ??= maplibregl.setRTLTextPlugin(new URL('/js/vendor/maplibre/mapbox-gl-rtl-text.js', location.href).href, true);
+        rtlPlugin ??= maplibregl.setRTLTextPlugin(new URL(Qaryati.assetUrl('/js/vendor/maplibre/mapbox-gl-rtl-text.js'), location.href).href, true);
         await rtlPlugin;
         signal?.throwIfAborted();
         const layer = L.maplibreGL({style, attributionControl:false}).addTo(map);
