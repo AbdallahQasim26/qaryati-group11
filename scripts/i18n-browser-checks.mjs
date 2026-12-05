@@ -207,6 +207,7 @@ export async function i18nChecks({base, newPage, check, until, api, login, regis
             assert.ok((await page.locator('#wizardSummary [data-i18n-editorial]').allTextContents()).includes('بحث'));
             await switchTo('ar');
             assert.ok((await page.locator('#wizardSummary [data-i18n-editorial]').allTextContents()).includes(original));
+            await page.locator('.account-menu > summary').click();
             await page.locator('#headerLogout').click();
             await until(async () => !(await page.locator('#headerLogout').count()), 'Visitor signed out');
             await login(page, adminEmail);

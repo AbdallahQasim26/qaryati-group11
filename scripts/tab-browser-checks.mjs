@@ -39,7 +39,7 @@ export async function tabChecks({base,api,newPage,check,until,audit,password,adm
             await openSection(page,'my-requests');await only('my-requests');assert.equal(new URL(page.url()).hash,'#my-requests');
             await page.goBack();await only('edit-request');assert.equal(await page.locator('#editForm [name=nameAr]').inputValue(),'مسودة محفوظة أثناء التنقل');
             await page.goForward();await only('my-requests');
-            await openSection(page,'account');await page.locator('#accountContributionLink').click();await only('edit-request');
+            await page.locator('#mineSection a[href="#edit-request"]').click();await only('edit-request');
             assert.equal(new URL(page.url()).hash,'#edit-request');
             assert.equal(await page.evaluate(()=>globalThis.tabPageMarker),'account-stays-loaded');
         });

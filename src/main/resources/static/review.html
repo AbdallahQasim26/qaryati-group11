@@ -15,6 +15,7 @@
 <title>قريتي | حسابي والمساهمات</title>
 <link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/darb.css">
 <link rel="stylesheet" href="/css/vendor/leaflet/leaflet.css"><link rel="stylesheet" href="/css/contribution-wizard.css">
+<link rel="stylesheet" href="/css/account-space.css">
 </head>
 <body class="auth-page">
 <script src="/js/site.js"></script>
@@ -24,6 +25,9 @@
  <p id="accessNotice" class="notice" role="alert" hidden></p>
  <nav id="accountTabs" class="account-tabs section-tabs" data-tab-list aria-label="أقسام الحساب"><a href="#account" data-tab-target="account">حسابي</a><a href="#edit-request" data-tab-target="edit-request" hidden>مساهمة جديدة</a><a href="#my-requests" data-tab-target="my-requests" hidden>مساهماتي</a><a href="#review-queue" data-tab-target="review-queue" hidden>مراجعة الطلبات</a><a href="#permissions" data-tab-target="permissions" hidden>الصلاحيات</a></nav>
  <noscript><p class="notice">فعّل JavaScript لاستخدام تسجيل الدخول وإنشاء الحساب وإدارة مساهماتك.</p></noscript>
+ <div class="account-layout">
+ <nav id="accountSidebar" class="account-sidebar" aria-label="Account" hidden></nav>
+ <div class="account-content">
  <div class="auth-split">
  <section class="auth-aside" aria-labelledby="authAsideTitle">
   <span class="auth-emblem" aria-hidden="true"></span>
@@ -190,13 +194,14 @@
    <div class="contribution-confirmation-actions"><a class="btn" href="#my-requests">عرض مساهماتي</a><button type="button" class="outline" id="wizardRestart">مساهمة أخرى</button></div>
   </section>
  </section>
- <section id="mineSection" class="card" data-tab-panel="my-requests" tabindex="-1" hidden><h2>مساهماتي</h2><button id="reloadMine" class="outline">تحديث المساهمات</button><div id="mineList"></div><div class="pager"><button id="minePrevious" class="secondary" disabled>السابق</button> <span id="minePage"></span> <button id="mineNext" class="secondary" disabled>التالي</button></div></section>
+ <section id="mineSection" class="card" data-tab-panel="my-requests" tabindex="-1" hidden><h2>مساهماتي</h2><a class="btn" href="#edit-request">مساهمة جديدة</a> <button id="reloadMine" class="outline">تحديث المساهمات</button><div id="mineList"></div><div class="pager"><button id="minePrevious" class="secondary" disabled>السابق</button> <span id="minePage"></span> <button id="mineNext" class="secondary" disabled>التالي</button></div></section>
  <section id="reviewSection" class="card" data-tab-panel="review-queue" tabindex="-1" hidden><h2>مراجعة الطلبات المعلقة</h2><button id="reloadPending" class="outline">تحديث القائمة</button><div id="pendingList"></div><div class="pager"><button id="pendingPrevious" class="secondary" disabled>السابق</button> <span id="pendingPage"></span> <button id="pendingNext" class="secondary" disabled>التالي</button></div></section>
  <section id="adminSection" class="card" data-tab-panel="permissions" tabindex="-1" hidden><h2>إدارة الصلاحيات</h2>
    <p><a class="btn" href="/admin.html">فتح لوحة الإدارة الكاملة</a></p>
    <form id="roleForm"><div class="grid"><div><label>رقم المستخدم <span class="required">(مطلوب)</span></label><input name="userId" type="number" min="1" required></div>
    <div><label>الصلاحية</label><select name="role"><option value="VISITOR">VISITOR</option><option value="EDITOR">EDITOR</option><option value="VERIFIER">VERIFIER</option><option value="ADMIN">ADMIN</option></select></div></div>
    <p><button>تغيير الصلاحية</button></p></form><p><button id="reloadUsers" class="outline">عرض المستخدمين</button></p><div id="userList"></div><div class="pager"><button id="usersPrevious" class="secondary" disabled>السابق</button> <span id="usersPage"></span> <button id="usersNext" class="secondary" disabled>التالي</button></div></section>
+ </div></div>
 </main>
 <script src="/js/section-tabs.js" defer></script>
 <script src="/js/auth.js" defer></script>
@@ -204,6 +209,7 @@
 <script src="/js/vendor/leaflet/leaflet.js" defer></script>
 <script src="/js/basemap.js" defer></script>
 <script src="/js/contribution-wizard.js" defer></script>
+<script src="/js/account-space.js" defer></script>
 <script src="/js/review.js" defer></script>
 </body>
 </html>

@@ -191,6 +191,7 @@ export async function authChecks({base,api,newPage,check,until,results,workspace
             assert.ok((await view.locator('#authAccount').textContent()).includes('زائر التجربة الآلية'));
             await view.reload();await view.locator('#authAccount').waitFor({state:'visible'});
             await view.goto(base+'/villages.html');await view.locator('.account-name').waitFor();await view.locator('.account-name').click();
+            await view.locator('.account-menu-link[href="/identity.html?tab=identity"]').click();
             await view.locator('#communityPanel input[name=displayName]').waitFor({state:'visible'});
             assert.equal(await view.locator('#communityPanel input[name=displayName]').inputValue(),'زائر التجربة الآلية');
             await view.goto(base+'/review.html#accountSection');await view.locator('#authAccount').waitFor({state:'visible'});
@@ -273,8 +274,8 @@ export async function authChecks({base,api,newPage,check,until,results,workspace
                 assert.equal(await account.locator('[data-tab-target="edit-request"]').isVisible(),true);
                 assert.equal(await account.locator('[data-tab-target="review-queue"]').isVisible(),['VERIFIER','ADMIN'].includes(fixture.role));
                 assert.equal(await account.locator('[data-tab-target="permissions"]').isVisible(),fixture.role==='ADMIN');
-                assert.equal(await account.locator('#siteNav a[href$="#editorSection"]').count(),1);
-                assert.equal(await account.locator('#siteNav a[href$="#reviewSection"]').count(),['VERIFIER','ADMIN'].includes(fixture.role)?1:0);
+                assert.equal(await account.locator('#accountTabs [data-tab-target="edit-request"]:visible').count(),1);
+                assert.equal(await account.locator('#accountSidebar a[href="/admin.html"]').count(),fixture.role==='ADMIN'?1:0);
                 await shot(account,'account-role-'+fixture.role.toLowerCase());await axe(account,'Account role '+fixture.role);
                 if(fixture.role==='EDITOR') {
                     await account.goto(base+'/review.html#editorSection');await account.locator('#editorSection').waitFor({state:'visible'});await openSection(account,'my-requests');

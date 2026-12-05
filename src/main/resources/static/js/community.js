@@ -39,20 +39,26 @@
         return control;
     };
     const name = (tag, row) => QaryatiI18n.nameNode(make(tag), {nameAr:row.name_ar, nameEn:row.name_en});
-    const accountTabs = ['identity','activity','joined','myMemories','favoritePlaces','achievements','settings'];
+    const accountTabs = ['overview','identity','joined','myMemories','favoritePlaces','achievements','settings'];
     const localityTabs = ['all','memories','questions','ambassadors'];
     const inboxTabs = ['conversations','contacts'];
     const categories = ['HISTORY','TRADITIONS','HERITAGE','AGRICULTURE','PHOTOGRAPHS','LANDMARKS','ORAL_HISTORY','OTHER'];
     const reasons = ['SPAM','HARASSMENT','INAPPROPRIATE','PRIVACY','MISLEADING','OTHER'];
     const legacy = route.get('tab');
-    const inbox = !identityPage && (route.get('view') === 'messages' || inboxTabs.includes(legacy));
-    const notificationsPage = !identityPage && (route.get('view') === 'notifications' || legacy === 'notifications');
-    let tab = identityPage ? accountTabs.includes(legacy) ? legacy : 'identity'
-        : inbox ? legacy === 'contacts' ? 'contacts' : 'conversations'
-        : notificationsPage ? 'notifications' : village ? localityTabs.includes(legacy) ? legacy : 'all' : 'discover';
+    const inbox = !publicProfile && (route.get('view') === 'messages' || inboxTabs.includes(legacy));
+    const notificationsPage = !publicProfile && (route.get('view') === 'notifications' || legacy === 'notifications');
+    let tab = inbox ? legacy === 'contacts' ? 'contacts' : 'conversations'
+        : notificationsPage ? 'notifications'
+        : identityPage ? accountTabs.includes(legacy) ? legacy : 'identity' : village ? localityTabs.includes(legacy) ? legacy : 'all' : 'discover';
     let page = 0, sequence = 0, headerSequence = 0, started = false;
     let term = route.get('name') || '', region = route.get('region') || '', initialVillage;
+    let profileDirty = false;
+    let shellKey = '';
     let privateSession = Qaryati.auth.snapshot().user?.id;
+    if (identityPage && !publicProfile && legacy === 'activity') {
+        location.replace('/review.html#my-requests');
+        return;
+    }
     if (!identityPage && ['settings','joined','blocks'].includes(legacy)) {
         location.replace('/identity.html?tab='+(legacy==='joined'?'joined':'settings')+(legacy==='blocks'?'#blockedAccounts':''));
         return;
@@ -73,14 +79,24 @@
             signal:AbortSignal.timeout(12000),
             headers:{Accept:'application/json',...Qaryati.auth.csrfHeaders,...(body ? {'Content-Type':'application/json'} : {})},
             body:body ? JSON.stringify(body) : undefined});
-        if (!res.ok) throw Object.assign(new Error('Community request failed'), {status:res.status});
+        if (!res.ok) {
+            const error = await res.json().catch(() => ({}));
+            throw Object.assign(new Error('Community request failed'), {status:res.status, detail:error.message});
+        }
         return res.status === 204 ? null : res.json();
     }
     const pageQuery = (index = page) => 'page=' + index + '&size=12';
     function tabs() {
         nav.replaceChildren();
-        const keys = publicProfile ? [] : identityPage && signedIn() ? accountTabs : inbox && signedIn() ? inboxTabs
-            : village && !inbox && !notificationsPage ? localityTabs : [];
+        const personal = (identityPage || inbox || notificationsPage) && !publicProfile;
+        const user = personal ? Qaryati.auth.snapshot().user : null;
+        const active = inbox ? 'messages' : notificationsPage ? 'notifications' : tab;
+        const key = [active, user?.id, user?.role].join('|');
+        if (key !== shellKey) QaryatiAccount.mount(byId('accountSidebar'), active, user);
+        shellKey = key;
+        panel.closest('main').classList.toggle('account-space', Boolean(user));
+        const keys = publicProfile ? [] : inbox && signedIn() ? inboxTabs
+            : village && !personal ? localityTabs : [];
         for (const key of keys) {
             const title = ({all:'overview',memories:'placeMemories',ambassadors:'people'})[key] || key;
             const choice = button(title, () => switchTab(key));
@@ -137,14 +153,15 @@
     }
     function formAt(root, key, submit) {
         const form = make('form','','community-form');
-        const save = label('button',key);
+        const save = make('button',message(key));
         save.type = 'submit';
         form.addEventListener('submit', event => {
             event.preventDefault();
             save.disabled = true;
+            form.setAttribute('aria-busy','true');
             void act(async () => {
                 try { await submit(new FormData(form)); }
-                finally { save.disabled = false; }
+                finally { save.disabled = false; form.removeAttribute('aria-busy'); }
             });
         });
         root.append(form);
@@ -395,6 +412,8 @@
             });
             await onSaved();
         });
+        form.classList.add('settings-editor','workspace-card');
+        form.prepend(label('h2','accountCommunitySettings'));
         await localityField(form,'origin',config.origin_id);
         await localityField(form,'residence',config.residence_id);
         field(form,'diaspora',{max:100,value:config.diaspora});
@@ -405,7 +424,7 @@
         }
         form.append(label('p','settingsNote','community-meta'),save);
         if (!identityPage) return;
-        const hidden = make('details','','identity-section');
+        const hidden = make('details','','identity-section workspace-card');
         hidden.id='blockedAccounts';
         hidden.append(label('summary','blocks'));
         if(location.hash==='#blockedAccounts') hidden.open=true;
@@ -413,7 +432,7 @@
         await blocks(listing);
         hidden.append(listing);
         root.append(hidden);
-        const security=make('section','','identity-section');
+        const security=make('section','','identity-section workspace-card');
         security.append(label('h2','accountSecurity'));
         const profile=await request('/identity');
         security.append(label('p','sessionCount'),make('p',QaryatiI18n.number(profile.sessions),'community-meta'));
@@ -438,7 +457,7 @@
         security.append(label('p','emailUnavailable','community-meta'));
         root.append(security);
     }
-    async function localityField(form,key,id) {
+    async function localityField(form,key,id,existingName) {
         const box=field(form,key,{type:'search',max:180});
         const selected=make('input');
         selected.type='hidden';
@@ -447,7 +466,8 @@
         box.removeAttribute('name');
         const choices=make('div','','community-actions');
         form.append(selected,choices);
-        if (id) box.value=QaryatiI18n.name((row=>({nameAr:row.name_ar,nameEn:row.name_en}))(await request('/localities/'+id).catch(()=>({}))))||'';
+        if (existingName) box.value=existingName;
+        else if (id) box.value=QaryatiI18n.name((row=>({nameAr:row.name_ar,nameEn:row.name_en}))(await request('/localities/'+id).catch(()=>({}))))||'';
         let generation=0, debounce;
         box.addEventListener('input',()=> {
             clearTimeout(debounce);
@@ -463,6 +483,7 @@
                         selected.value=row.id;
                         box.value=QaryatiI18n.name({nameAr:row.name_ar,nameEn:row.name_en});
                         choices.replaceChildren();
+                        selected.dispatchEvent(new Event('change', {bubbles:true}));
                         box.focus();
                     });
                     choice.replaceChildren(name('span',row));
@@ -478,48 +499,223 @@
         const avatar=make('span',Array.from(profile.display_name.trim())[0]?.toLocaleUpperCase() || 'ق','identity-avatar');
         avatar.dataset.avatar=profile.avatar;
         avatar.setAttribute('aria-hidden','true');
-        header.replaceChildren(avatar,written('h1',profile.display_name));
-        if(profile.username) header.append(written('bdi','@'+profile.username));
+        if(publicProfile) {
+            header.replaceChildren(avatar,written('h1',profile.display_name));
+            if(profile.username) header.append(written('bdi','@'+profile.username));
+        } else {
+            const text=make('div');
+            text.append(written('h1',profile.display_name),label('p','accountWelcome'));
+            header.classList.add('account-banner');
+            header.replaceChildren(avatar,text);
+        }
     }
-    async function identity(root) {
-        const profile=await request('/identity');
+    window.addEventListener('beforeunload', event => {
+        if (!profileDirty) return;
+        event.preventDefault();
+        event.returnValue = true;
+    });
+
+    function card(parent, key, css = '') {
+        const section = make('section', '', 'workspace-card ' + css);
+        section.append(label('h2', key));
+        parent.append(section);
+        return section;
+    }
+
+    async function ownProfile() {
+        const owner = Qaryati.auth.snapshot().user?.id;
+        const profile = await request('/identity');
+        if (!owner || owner !== Qaryati.auth.snapshot().user?.id) {
+            throw Object.assign(new Error('Session changed'), {status:401});
+        }
+        return profile;
+    }
+
+    async function overview(root) {
+        const profile = await ownProfile();
         paintIdentityHeader(profile);
+        const [recent, memberships, unread] = await Promise.all([
+            request('/mine?page=0&size=5','GET',null,'/api/v1/edit-requests').catch(() => null),
+            request('/localities?joined=true&page=0&size=12').catch(() => null),
+            request('/unread').catch(() => null)
+        ]);
+        root.append(label('h2', 'accountOverview'));
+        const grid = make('div', '', 'account-metrics');
+        for (const [key, href, value] of [
+            ['accountRecentCount','/review.html#my-requests', recent && (recent.length === 5 ? '5+' : recent.length)],
+            ['joined','/identity.html?tab=joined',memberships && (memberships.length === 12 ? '12+' : memberships.length)],
+            ['favoritePlaces','/identity.html?tab=favoritePlaces',Qaryati.favorites.list().length]
+        ]) {
+            const tile = link(key, href, 'account-metric');
+            const count = make('strong');
+            QaryatiI18n.bind(count, () => {
+                count.textContent = typeof value === 'number' ? QaryatiI18n.number(value) : value ?? '–';
+            });
+            tile.append(count);
+            grid.append(tile);
+        }
+        root.append(grid);
+        const quick = card(root, 'accountQuick');
+        const actions = make('div', '', 'workspace-actions');
+        actions.append(link('accountNew','/review.html#edit-request'),
+            link('communityTitle','/community.html'),
+            link('editIdentity','/identity.html?tab=identity'),
+            link('fullContributions','/review.html#my-requests'));
+        quick.append(actions);
+        const activity = card(root, 'accountRecent');
+        if (unread?.notifications > 0) {
+            const notifications = link('notifications', '/identity.html?view=notifications');
+            const count = make('bdi');
+            QaryatiI18n.bind(count, () => count.textContent = QaryatiI18n.number(unread.notifications));
+            notifications.append(' · ', count);
+            activity.append(notifications);
+        }
+        if (!recent?.length) {
+            activity.append(label('p', recent ? 'accountNoActivity' : 'failed', 'community-meta'));
+            return;
+        }
+        const statuses = {PENDING:'contributionPending', APPROVED:'contributionApproved', REJECTED:'contributionRejected'};
+        const list = make('ul', '', 'workspace-activity');
+        for (const entry of recent) {
+            const item = make('li');
+            item.append(entry.proposedName ? written('strong', entry.proposedName) : label('strong','contributionDetail'),
+                label('span', statuses[entry.status] || 'unavailable'));
+            const date = make('time');
+            date.dateTime = entry.createdAt;
+            QaryatiI18n.bind(date, () => date.textContent = QaryatiI18n.date(entry.createdAt, {dateStyle:'medium'}));
+            item.append(date);
+            list.append(item);
+        }
+        activity.append(list);
+    }
+
+    async function identity(root) {
+        const profile = await ownProfile();
+        paintIdentityHeader(profile);
+        const errors = new Map();
         const {form,save}=formAt(root,'save',async data=>{
             const connections=[...new Set(data.getAll('connection').map(Number).filter(Boolean))];
-            await request('/identity','PUT',{
-                displayName:data.get('displayName'),username:data.get('username')||null,avatar:data.get('avatar'),
-                cover:data.get('cover'),preferredLanguage:data.get('languagePreference')||null,
-                website:data.get('website')||null,rootsDescription:data.get('rootsDescription'),
-                publicProfile:data.has('publicProfile'),publicMembership:data.has('publicMembership'),connections
-            });
+            try {
+                await request('/identity','PUT',{
+                    displayName:data.get('displayName'),username:data.get('username')||null,avatar:data.get('avatar'),
+                    cover:data.get('cover'),preferredLanguage:data.get('languagePreference')||null,
+                    website:data.get('website')||null,rootsDescription:data.get('rootsDescription'),
+                    publicProfile:data.has('publicProfile'),publicMembership:data.has('publicMembership'),connections
+                });
+            } catch (error) {
+                if (error.status===409 && /username/i.test(error.detail || '')) { showError(username, 'accountUsernameTaken'); return; }
+                if (error.status===400 && /HTTPS website/i.test(error.detail || '')) { showError(website, 'accountWebsiteHint'); return; }
+                throw error;
+            }
+            profileDirty=false;
             if(data.get('languagePreference')) QaryatiI18n.setLanguage(data.get('languagePreference'));
             await Qaryati.auth.refresh();
             await onSaved();
+            panel.querySelector('.profile-saved')?.replaceChildren(label('span','saved'));
         });
-        root.prepend(label('h2','editIdentity'));
-        field(form,'displayName',{required:true,max:120,value:profile.display_name,autocomplete:'nickname'});
-        field(form,'username',{max:30,value:profile.username,pattern:'[a-z0-9_]{3,30}',autocomplete:'off'});
-        form.append(label('p','usernameHint','community-meta'));
-        for(const [key,choices] of [['avatar',['OLIVE','GOLD','CLAY']],['cover',['GROVE','IVORY','TATREEZ']]]) {
-            field(form,key,{options:choices,value:profile[key]}).value=profile[key];
+        form.classList.add('profile-editor');
+        form.addEventListener('input', () => {profileDirty = true;});
+        form.addEventListener('change', () => {profileDirty = true;});
+        function showError(control, key) {
+            const current = errors.get(control);
+            if (current) current.remove();
+            const message = label('span', key, 'field-error');
+            message.id = 'identity-error-' + control.name;
+            control.after(message);
+            control.setAttribute('aria-invalid','true');
+            control.setAttribute('aria-describedby', message.id);
+            errors.set(control, message);
+            control.focus();
         }
-        const language=field(form,'languagePreference',{options:['deviceLanguage','ar','en']});
+        function validate(control, key, invalid) {
+            control.addEventListener('invalid', () => showError(control,key));
+            control.addEventListener('input', () => {
+                errors.get(control)?.remove();
+                errors.delete(control);
+                control.removeAttribute('aria-invalid');
+                control.removeAttribute('aria-describedby');
+            });
+            if (invalid) {
+                control.addEventListener('change', () => control.setCustomValidity(invalid() ? QaryatiI18n.t('community.'+key) : ''));
+                control.addEventListener('input', () => control.setCustomValidity(''));
+            }
+        }
+        root.prepend(label('h2','accountProfile'));
+        const appearance=card(form,'accountAppearance');
+        const preview=make('div','','profile-preview');
+        const glyph=make('span','','identity-avatar');
+        const previewName=written('strong',profile.display_name);
+        glyph.setAttribute('aria-hidden','true');
+        preview.append(glyph,previewName);
+        const appearanceGrid=make('div','','profile-grid');
+        appearance.append(preview,appearanceGrid);
+        const avatar=field(appearanceGrid,'avatar',{options:['OLIVE','GOLD','CLAY'],value:profile.avatar});
+        const cover=field(appearanceGrid,'cover',{options:['GROVE','IVORY','TATREEZ'],value:profile.cover});
+        const basic=card(form,'accountBasic');
+        const grid=make('div','','profile-grid');
+        basic.append(grid);
+        const displayName=field(grid,'displayName',{required:true,max:120,value:profile.display_name,autocomplete:'nickname'});
+        const username=field(grid,'username',{max:30,value:profile.username,pattern:'[a-z0-9_]{3,30}',autocomplete:'off'});
+        const language=field(grid,'languagePreference',{options:['deviceLanguage','ar','en']});
         language.options[0].value='';
         language.value=profile.preferred_language||'';
-        field(form,'website',{type:'url',max:300,value:profile.website});
-        field(form,'publicProfile',{check:true,value:profile.public_profile});
-        field(form,'publicMembership',{check:true,value:profile.public_membership});
-        const roots=make('fieldset','','identity-section');
-        roots.append(label('legend','roots'),label('p','connectionsHint','community-meta'));
+        const website=field(grid,'website',{type:'url',max:300,value:profile.website});
+        website.placeholder='https://';
+        basic.append(label('p','usernameHint','community-meta'));
+        validate(displayName,'accountNameRequired');
+        validate(username,'usernameHint');
+        validate(website,'accountWebsiteHint',() => {
+            if (!website.value) return false;
+            try { const url = new URL(website.value); return url.protocol !== 'https:' || Boolean(url.username || url.password); }
+            catch { return true; }
+        });
+        const updatePreview=()=>{
+            glyph.dataset.avatar=avatar.value;
+            glyph.textContent=Array.from(displayName.value.trim())[0]?.toLocaleUpperCase() || 'ق';
+            preview.dataset.cover=cover.value;
+            previewName.textContent=displayName.value;
+        };
+        form.addEventListener('input',updatePreview);
+        form.addEventListener('change',updatePreview);
+        updatePreview();
+        const roots=card(form,'roots');
+        roots.append(label('p','connectionsHint','community-meta'));
         field(roots,'rootsDescription',{area:true,max:500,value:profile.roots_description});
         const connections=make('div');
-        for(const item of profile.connections) await localityField(connections,'connection',item.id);
-        roots.append(connections,button('addConnection',async ()=>{
-            if(connections.querySelectorAll('input[type=hidden]').length<5) await localityField(connections,'connection');
-        }));
-        form.append(roots,link('settings','/identity.html?tab=settings','btn outline'),save);
+        const add=button('addConnection',()=>addConnection());
+        async function addConnection(item) {
+            const row=make('div','','profile-connection');
+            connections.append(row);
+            const selected = await localityField(row,'connection',item?.id,item && QaryatiI18n.name({nameAr:item.name_ar,nameEn:item.name_en}));
+            if (item) {
+                const input = row.querySelector('input[type=search]');
+                QaryatiI18n.bind(input, () => {
+                    if (selected.value === String(item.id)) input.value = QaryatiI18n.name({nameAr:item.name_ar,nameEn:item.name_en});
+                });
+            }
+            row.append(button('accountRemoveConnection', () => {
+                row.remove();
+                add.hidden=false;
+                profileDirty=true;
+                add.focus();
+            }));
+            add.hidden=connections.children.length>=5;
+            if(!item) row.querySelector('input[type=search]').focus();
+        }
+        roots.append(connections,add);
+        for(const item of profile.connections) await addConnection(item);
+        const privacy=card(form,'accountPrivacy');
+        field(privacy,'publicProfile',{check:true,value:profile.public_profile});
+        field(privacy,'publicMembership',{check:true,value:profile.public_membership});
+        privacy.append(label('p','accountPrivacyHint','community-meta'));
+        const footer=make('div','','profile-footer');
+        footer.append(save);
         if(profile.public_profile && profile.public_id)
-            root.append(link('viewPublicProfile','/identity.html?profile='+profile.public_id,'btn outline'));
+            footer.append(link('viewPublicProfile','/identity.html?profile='+profile.public_id,'btn outline'));
+        const feedback=make('p','','profile-saved community-meta');
+        feedback.setAttribute('role','status');
+        feedback.setAttribute('aria-live','polite');
+        form.append(footer,feedback);
     }
     async function readPublicIdentity(root) {
         if (!/^[a-f0-9-]{36}$/i.test(publicProfile)) throw Object.assign(new Error(),{status:404});
@@ -555,21 +751,6 @@
         const profile=await request('/identity');
         root.append(label('p',profile.first_approved?'firstApproved':'noAchievements','identity-section'));
     }
-    async function activity(root) {
-        root.append(label('h2','activity'));
-        const entries=await request('/mine?'+pageQuery(),'GET',null,'/api/v1/edit-requests');
-        if(!entries.length) root.append(label('p','empty'));
-        const labels={PENDING:'contributionPending',APPROVED:'contributionApproved',REJECTED:'contributionRejected'};
-        for(const entry of entries) {
-            const item=make('article','','community-thread');
-            item.append(entry.proposedName ? written('h3',entry.proposedName) : label('h3','contributionDetail'),
-                label('p',labels[entry.status]||'unavailable','community-meta'),
-                make('time',QaryatiI18n.date(entry.createdAt,{dateStyle:'medium'}),'community-meta'));
-            root.append(item);
-        }
-        mainPager(entries,root);
-        root.append(link('fullContributions','/review.html#my-requests','btn outline'));
-    }
     function favoritePlaces(root) {
         root.append(label('h2','favoritePlaces'));
         const favorites=Qaryati.favorites.list();
@@ -582,7 +763,7 @@
             item.append(a);
             list.append(item);
         }
-        root.append(list,link('favoritePlaces','/favorites.html','btn outline'));
+        root.append(list,link('accountManageFavorites','/favorites.html','btn outline'));
     }
     async function ambassadors(root) {
         const rows=await request((village?'/localities/'+village+'/ambassadors':'/ambassadors')+'?'+pageQuery());
@@ -761,15 +942,19 @@
         panel.setAttribute('aria-busy','true');
         tabs();
         const root=make('div');
+        root.hidden=true;
+        // Keep translations live while this view awaits its data, without
+        // displaying a partial form or leaving the previous private view visible.
+        panel.replaceChildren(root);
         try {
             const views={discover,joined:discover,ambassadors,settings,contacts,conversations,notifications,
-                identity,myMemories,achievements,favoritePlaces,activity,
+                identity,myMemories,achievements,favoritePlaces,overview,
             };
             if(publicProfile) await readPublicIdentity(root);
             else if((identityPage||inbox||notificationsPage) && !signedIn()) {
                 root.append(link('signInRequired','/review.html?mode=login#accountSection','btn'));
             } else await (views[tab]||feed)(root);
-            if(generation===sequence) {panel.replaceChildren(root); notice();}
+            if(generation===sequence) {root.hidden=false; notice();}
         } catch (error) {
             if(generation===sequence) {panel.replaceChildren(button('retry',render)); throw error;}
         } finally {
@@ -780,11 +965,17 @@
         if(village && !inbox && !notificationsPage) await villageHeader();
         else {
             const header=byId('communityHeader');
-            const key=identityPage?'identity':inbox?'messages':notificationsPage?'notifications':'communityTitle';
+            header.classList.remove('account-banner');
+            delete header.dataset.cover;
+            const key=inbox?'messages':notificationsPage?'notifications':identityPage?'identity':'communityTitle';
             header.replaceChildren(label('p','brand','kicker'),label('h1',key));
-            if(!identityPage && !inbox && !notificationsPage) {
-                header.append(label('p','discoveryIntro'));
-                if(signedIn()) header.append(link('joined','/identity.html?tab=joined','btn outline'));
+            if(!identityPage && !inbox && !notificationsPage) header.append(label('p','discoveryIntro'));
+            if (signedIn() && !publicProfile && (identityPage || inbox || notificationsPage)
+                    && !['overview','identity'].includes(tab)) {
+                const user = Qaryati.auth.snapshot().user;
+                paintIdentityHeader({display_name:user.displayName, avatar:'OLIVE', cover:'GROVE'});
+                const own = await request('/identity').catch(() => null);
+                if (own && Qaryati.auth.snapshot().user?.id === user.id) paintIdentityHeader(own);
             }
         }
         await render();
@@ -794,6 +985,7 @@
         const user=Qaryati.auth.snapshot().user?.id;
         if (user===privateSession) return;
         privateSession=user;
+        profileDirty=false;
         ++sequence;
         panel.replaceChildren();
         if(dialog.open) dialog.close();
