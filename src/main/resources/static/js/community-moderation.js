@@ -100,5 +100,10 @@
     document.addEventListener('qaryati:auth-state',()=>{
         if(!allowed()){generation++;panel.replaceChildren();details.open=false;}
     });
+    const openLinkedModeration = () => {
+        if (allowed() && location.hash === '#communityModeration') details.open = true;
+    };
+    window.addEventListener('hashchange', openLinkedModeration);
+    void Qaryati.auth.ready.then(openLinkedModeration);
 })();
 

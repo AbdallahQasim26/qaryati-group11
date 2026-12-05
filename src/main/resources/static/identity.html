@@ -12,6 +12,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
 <link rel="stylesheet" href="/css/site.css"><link rel="stylesheet" href="/css/darb.css">
 <link rel="stylesheet" href="/css/i18n.css"><link rel="stylesheet" href="/css/community.css">
+<link rel="stylesheet" href="/css/account-space.css">
+<script src="/js/account-space.js" defer></script>
 <script src="/js/community.js" defer></script>
 </head>
 <body data-page="identity">
@@ -22,9 +24,13 @@
     <h1>هويتي في قريتي</h1>
 
   </header>
+  <div class="account-layout">
+  <nav id="accountSidebar" class="account-sidebar" aria-label="Account" hidden></nav>
+  <div class="account-content">
   <nav id="communityNav" class="community-nav" aria-label="أقسام المجتمع"></nav>
   <p id="communityStatus" role="status" aria-live="polite" tabindex="-1"></p>
   <section id="communityPanel" aria-label="المجتمع"></section>
+  </div></div>
   <dialog id="communityDialog"></dialog>
 </main>
 </body>

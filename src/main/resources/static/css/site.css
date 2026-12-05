@@ -470,3 +470,26 @@ dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .locality-card-photo img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; border-radius: .45rem; }
 .locality-card-photo figcaption { margin-top: .25rem; font-size: .75rem; overflow-wrap: anywhere; }
 .locality-photo-placeholder { margin: 0 0 .8rem; padding: .7rem .85rem; border: 1px dashed var(--line, #b7ad92); border-radius: .5rem; background: #f2ebdc; color: #414638; font-size: .84rem; }
+
+
+.account-menu { position: relative; min-inline-size: 0; }
+.account-menu > summary.account-name {
+    display: flex; flex-direction: row; align-items: center; gap: .35rem;
+    cursor: pointer; min-block-size: 44px; padding-inline: .6rem; border: 1px solid var(--line);
+    border-radius: var(--radius-sm); background: var(--paper); list-style: none;
+}
+.account-menu > summary::-webkit-details-marker { display: none; }
+.account-menu > summary::after { content: '⌄'; flex: none; }
+.account-menu-links {
+    display: grid; gap: .25rem; position: absolute; inset-block-start: calc(100% + .35rem);
+    inset-inline-end: 0; min-inline-size: 11rem; padding: .4rem; z-index: 8;
+    background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-lift);
+}
+.account-menu:not([open]) .account-menu-links { display: none; }
+.account-box .account-menu-links a.account-menu-link {
+    display: flex; align-items: center; min-block-size: 44px; padding-inline: .5rem;
+    color: var(--forest-deep); text-decoration: none; border-radius: var(--radius-sm);
+}
+.account-menu-link:hover { background: var(--forest-tint); }
+.account-menu-links #headerLogout { inline-size: 100%; text-align: start; }

@@ -522,12 +522,25 @@ window.Qaryati = (() => {
             button.textContent = state.pending ? 'جارٍ التنفيذ…' : 'خروج';
             return;
         }
-        const name = element('a', '', 'account-name');
-        name.href = '/identity.html';
-        name.dataset.navPage = 'account';
-        // The accessible name is built from the visible text so it always contains what is shown.
+        const menu = element('details', '', 'account-menu');
+        const name = element('summary', '', 'account-name');
         name.append(element('span', 'حسابي: ', 'visually-hidden'),
-            authored(element('strong', account.displayName), {label: false}), element('span', ' ' + ROLE_LABELS[account.role]));
+            authored(element('strong', account.displayName), {label: false}));
+        const actions = element('div', '', 'account-menu-links');
+        for (const [title, href] of [
+            ['accountOverview','/identity.html?tab=overview'],
+            ['accountProfile','/identity.html?tab=identity'],
+            ['accountSettings','/identity.html?tab=settings']
+        ]) {
+            const link = element('a', '', 'account-menu-link');
+            link.href = href;
+            QaryatiI18n.bind(link, () => { link.textContent = QaryatiI18n.t('community.' + title); });
+            actions.append(link);
+        }
+        menu.append(name, actions);
+        menu.addEventListener('keydown', event => {
+            if (event.key === 'Escape' && menu.open) { menu.open = false; name.focus(); }
+        });
         const out = element('button', state.pending ? 'جارٍ التنفيذ…' : 'خروج', 'outline');
         out.type = 'button';
         out.id = 'headerLogout';
@@ -537,12 +550,18 @@ window.Qaryati = (() => {
             if (document.activeElement === document.body) accountBox.querySelector('a, button')?.focus();
         });
         accountBox.dataset.accountKey = key;
-        const inbox = accountShortcut('messages','/community.html?view=messages','✉');
-        const notices = accountShortcut('notifications','/community.html?view=notifications','🔔︎');
-        accountBox.replaceChildren(name,inbox,notices,out);
+        const inbox = accountShortcut('messages','/identity.html?view=messages','✉');
+        const notices = accountShortcut('notifications','/identity.html?view=notifications','🔔︎');
+        actions.append(out);
+        accountBox.replaceChildren(menu,inbox,notices);
         updateAccountBadges();
         loadPreferredLanguage(account.id);
     }
+
+    document.addEventListener('pointerdown', event => {
+        const menu = accountBox.querySelector('.account-menu[open]');
+        if (menu && !menu.contains(event.target)) menu.open = false;
+    });
 
     function loadPreferredLanguage(owner) {
         try { if(localStorage.getItem('qaryati.language')!==null) return; } catch { return; }
@@ -558,6 +577,10 @@ window.Qaryati = (() => {
         const item=element('a','','btn outline account-shortcut');
         item.href=href;
         item.dataset.unread=key;
+        const view = new URLSearchParams(location.search).get('view');
+        if (['/identity.html','/community.html'].includes(location.pathname) && view === key) {
+            item.setAttribute('aria-current','page');
+        }
         const glyph=element('span',icon);
         glyph.setAttribute('aria-hidden','true');
         const title=element('span','','visually-hidden');
@@ -588,11 +611,8 @@ window.Qaryati = (() => {
         {href: '/map.html', label: 'خريطة التجمعات'},
         {href: '/community.html', label: 'مجتمع قريتي'},
         {href: '/compare.html', label: 'مقارنة التجمعات'},
-        {href: '/favorites.html', label: 'المفضلة'},
+        {href: '/favorites.html', label: 'المفضلة', guestsOnly: true},
         {href: '/about.html', label: 'عن قريتي'},
-        {href: '/review.html#editorSection', label: 'اقتراح تعديل', roles: ['VISITOR', 'EDITOR', 'VERIFIER', 'ADMIN']},
-        {href: '/review.html#reviewSection', label: 'مراجعة الطلبات', roles: ['VERIFIER', 'ADMIN']},
-        {href: '/admin.html', label: 'الإدارة', roles: ['ADMIN']},
     ];
     const SEARCHLESS_PAGES = ['/', '/index.html', '/villages.html', '/map.html'];
     const nav = element('nav', '', 'site-nav');
@@ -615,13 +635,13 @@ window.Qaryati = (() => {
         navSignature = signature;
         const list = element('ul');
         for (const item of NAV_ITEMS) {
-            if (item.roles && !item.roles.includes(role)) continue;
+            if (item.guestsOnly && role) continue;
             const link = element('a', item.label);
             link.href = item.href;
             if (item.href === '/community.html') {
                 QaryatiI18n.bind(link, () => { link.textContent = QaryatiI18n.t('community.navLabel'); });
             }
-            link.dataset.navPage = ({'/':'home','/villages.html':'discover','/map.html':'map','/compare.html':'compare','/favorites.html':'favorites','/about.html':'about','/review.html#accountSection':'account','/review.html#editorSection':'editor','/review.html#reviewSection':'review','/review.html#adminSection':'admin','/admin.html':'admin'})[item.href];
+            link.dataset.navPage = ({'/':'home','/villages.html':'discover','/map.html':'map','/community.html':'community','/compare.html':'compare','/favorites.html':'favorites','/about.html':'about'})[item.href];
             if (isCurrent(item)) link.setAttribute('aria-current', 'page');
             const row = element('li');
             row.append(link);

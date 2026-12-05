@@ -17,6 +17,7 @@ import {adminChecks} from './admin-browser-checks.mjs';
 import {openSection,tabChecks} from './tab-browser-checks.mjs';
 import {academicApiChecks} from './academic-api-checks.mjs';
 import {i18nChecks} from './i18n-browser-checks.mjs';
+import {accountWorkspaceChecks} from './account-workspace-browser.mjs';
 import {localityCommunityChecks} from './locality-community-browser.mjs';
 import {managedPhotoChecks} from './photo-management-browser.mjs';
 import {wizardMode,wizardCategory,wizardVillage,wizardNext,wizardSubmit,wizardRestart} from './contribution-wizard-controls.mjs';
@@ -1298,14 +1299,16 @@ async function runBrowserSuite() {
         assert.equal(await verifierPage.locator('[data-tab-target="edit-request"]').isVisible(), true);
     });
     await check('navigation follows the role, which never grants access', async () => {
-        const has = async (page, label) => (await navLabels(page)).includes(label);
-        assert.equal(await has(visitorPage, 'مراجعة الطلبات'), false); assert.equal(await has(visitorPage, 'الإدارة'), false);
-        assert.equal(await has(editorPage, 'مراجعة الطلبات'), false); assert.equal(await has(editorPage, 'الإدارة'), false);
-        assert.ok(await has(verifierPage, 'مراجعة الطلبات')); assert.equal(await has(verifierPage, 'الإدارة'), false);
-        assert.ok(await has(adminPage, 'مراجعة الطلبات')); assert.ok(await has(adminPage, 'الإدارة'));
-        await adminPage.locator('#siteNav').getByRole('link', {name:'الإدارة'}).click();
+        for (const [page, reviewer, admin] of [
+            [visitorPage,false,false], [editorPage,false,false], [verifierPage,true,false], [adminPage,true,true]
+        ]) {
+            assert.equal(await page.locator('#accountTabs [data-tab-target="review-queue"]').isVisible(), reviewer);
+            assert.equal(await page.locator('#accountSidebar a[href="/admin.html"]').count(), admin ? 1 : 0);
+            assert.equal(await page.locator('#siteNav a[href="/admin.html"]').count(),0);
+        }
+        await adminPage.locator('#accountSidebar a[href="/admin.html"]').click();
         await adminPage.locator('#adminSection').waitFor({state:'visible'});
-        assert.equal(await adminPage.locator('#loginForm').isVisible(), false);
+        assert.equal(await adminPage.locator('#loginForm').count(),0);
         // Legacy contribution/role forms remain supported alongside the dashboard.
         await adminPage.goto(base + '/review.html#review-queue');
         await adminPage.locator('#reviewSection').waitFor({state:'visible'});
@@ -1318,11 +1321,11 @@ async function runBrowserSuite() {
         await forged.goto(base + '/about.html');
         await forged.evaluate(() => sessionStorage.setItem('qaryati.account', JSON.stringify({displayName:'Forged',role:'ADMIN'})));
         await forged.reload();
-        await until(async () => !(await has(forged, 'الإدارة')) && await forged.evaluate(() => sessionStorage.getItem('qaryati.account') === null), 'Forged account cleared');
+        await until(async () => !(await forged.locator('.account-menu').count()) && await forged.evaluate(() => sessionStorage.getItem('qaryati.account') === null), 'Forged account cleared');
         await forged.context().addCookies([{name:'qaryati_session',value:'A'.repeat(43),domain:'127.0.0.1',path:'/api'}]);
         await forged.reload();
         await until(async () => (await forged.context().cookies()).every(cookie => cookie.name !== 'qaryati_session'), 'Forged cookie cleared by the server');
-        assert.equal(await has(forged, 'الإدارة'), false);
+        assert.equal(await forged.locator('.account-menu').count(),0);
         const denied = await forged.evaluate(async () => (await fetch('/api/v1/admin/users')).status);
         assert.equal(denied, 401);
         await forged.goto(base + '/review.html#adminSection');
@@ -1344,8 +1347,9 @@ async function runBrowserSuite() {
             await until(async () => (await verifierPage.locator('.account-name').textContent().catch(() => '')).includes('مستخدم اختبار verifier'), 'Account shown on ' + path);
             assert.equal(await verifierPage.locator('.account-box').getByRole('link', {name:'تسجيل الدخول'}).count(), 0);
         }
-        assert.ok((await navLabels(verifierPage)).includes('مراجعة الطلبات'));
-        await verifierPage.locator('#siteNav').getByRole('link', {name:'مراجعة الطلبات'}).click();
+        await verifierPage.locator('.account-menu > summary').click();
+        await verifierPage.locator('.account-menu a[href="/identity.html?tab=overview"]').click();
+        await verifierPage.locator('#accountSidebar a[href="/review.html#review-queue"]').click();
         await verifierPage.locator('#reviewSection').waitFor({state:'visible'});
         assert.equal(await verifierPage.locator('#loginForm').isVisible(), false);
         await verifierPage.reload();
@@ -1353,7 +1357,7 @@ async function runBrowserSuite() {
         const otherTab = await verifierPage.context().newPage();
         await otherTab.goto(base + '/review.html#review-queue');
         await otherTab.locator('#reviewSection').waitFor({state:'visible'});
-        assert.ok((await navLabels(otherTab)).includes('مراجعة الطلبات'));
+        assert.equal(await otherTab.locator('#accountTabs [data-tab-target="review-queue"]').isVisible(),true);
         await otherTab.close();
         // Other browsers and anonymous visitors see none of it.
         const stranger = await newPage();
@@ -1506,6 +1510,7 @@ async function runBrowserSuite() {
         const fresh = await register(page, 'journey');
         await login(page, fresh.email);
         await page.goto(base); await page.locator('.account-name').waitFor();
+        await page.locator('.account-menu > summary').click();
         await page.locator('#headerLogout').click();
         await page.locator('.account-box').getByRole('link', {name:'تسجيل الدخول'}).waitFor();
         await page.locator('.account-box').getByRole('link', {name:'تسجيل الدخول'}).click();
@@ -1538,6 +1543,7 @@ async function runBrowserSuite() {
     if(!authOnly && !communityOnly)await tabChecks({base,api,newPage,check,until,audit,password,adminEmail,results,runId});
     if (!authOnly && !communityOnly) await academicApiChecks({base, check, runId, adminEmail, password});
     if (!authOnly && !communityOnly) await i18nChecks({base, newPage, check, until, api, login, register, adminEmail, results});
+    if (!authOnly && !communityOnly) await accountWorkspaceChecks({base,newPage,check,register,login,results,audit});
     if (!authOnly && !communityOnly) await localityCommunityChecks({base,newPage,check,register,login,api,results,adminEmail,password,runId});
     if (!authOnly && !communityOnly) await managedPhotoChecks({base,newPage,check,register,login,api,results,adminEmail,restartPhotoApplication});
     await check('browser runtime and resource checks', async () => {

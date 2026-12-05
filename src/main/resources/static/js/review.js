@@ -102,6 +102,19 @@ function revealRequestedSection(key) {
     notice.hidden = !needs;
     if (needs) notice.textContent = Qaryati.auth.snapshot().user ? needs.denied : needs.login;
 }
+const accountMain = $('main');
+let accountNavigationKey;
+function renderAccountNavigation() {
+    const user = Qaryati.auth.snapshot().user;
+    const tab = accountMain.dataset.activeTab;
+    const key = [user?.id, user?.role, tab].join('|');
+    if (key === accountNavigationKey) return;
+    accountNavigationKey = key;
+    accountMain.classList.toggle('account-space', Boolean(user));
+    QaryatiAccount.mount($('accountSidebar'), tab, user, {contributionPage:true});
+}
+accountMain.addEventListener('qaryati:tabchange', renderAccountNavigation);
+document.addEventListener('qaryati:auth-state', renderAccountNavigation);
 function showSections(navigate = true) {
     sectionTabs.refresh({focus:navigate});
 }

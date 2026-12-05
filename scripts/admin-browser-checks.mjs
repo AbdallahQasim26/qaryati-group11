@@ -27,7 +27,7 @@ export async function adminChecks({base,api,newPage,check,until,audit,password,a
     let request;
     try {
         await check('admin dashboard uses database totals and privileged navigation',async()=>{
-            await login(page,adminEmail);await page.locator('#siteNav').getByRole('link',{name:'الإدارة',exact:true}).click();
+            await login(page,adminEmail);await page.locator('#accountSidebar a[href="/admin.html"]').click();
             await page.locator('#adminSection').waitFor({state:'visible'});await page.locator('#adminStats .admin-stat').first().waitFor();
             const totals=await api('/api/v1/admin/overview','GET',undefined,root.accessToken);
             const values=await page.locator('#adminStats strong').allTextContents();
@@ -41,8 +41,8 @@ export async function adminChecks({base,api,newPage,check,until,audit,password,a
             await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
             await until(async()=>Number((await page.locator('#adminStats strong').first().textContent()).replaceAll(',',''))===totals.users+1,'Overview refreshed after another account registered');
             assert.equal(await page.locator('.admin-nav a').count(),5);
-            assert.equal(await page.locator('#siteNav a[href="/admin.html"]').getAttribute('data-nav-page'),'admin');
-            assert.equal(await page.locator('#siteNav a[href="/admin.html"]').getAttribute('aria-current'),'page');
+            assert.equal(await page.locator('#siteNav a[href="/admin.html"]').count(),0);
+            assert.equal(await page.locator('#adminSection [data-tab-target=overview]').getAttribute('aria-selected'),'true');
         });
         await check('admin dashboard searches users and records role changes',async()=>{
             const row=await users();assert.equal(await page.locator('#adminUsers .admin-row').count(),1);
