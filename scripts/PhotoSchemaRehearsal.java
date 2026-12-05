@@ -12,6 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.MigrationState;
+import com.group11.qaryati.config.RenderConfiguration;
 
 /** Local encrypted restore only. Row fingerprints and record contents stay in memory. */
 class PhotoSchemaRehearsal {
@@ -73,6 +74,12 @@ class PhotoSchemaRehearsal {
                     .cleanDisabled(true).baselineOnMigrate(false).ignoreMigrationPatterns("*:pending").load();
             flyway.validate();
             verifyHistory(flyway,baseline);
+            try {
+                RenderConfiguration.requireCurrent(flyway);
+                throw new IllegalStateException("Production startup unexpectedly accepted a database with pending migrations.");
+            } catch (org.flywaydb.core.api.exception.FlywayValidateException pending) {
+                System.out.printf("Production startup guard rejected isolated V%d with V%d–V25 pending.%n", baseline, baseline+1);
+            }
             var beforeColumns = columns(client);
             var before = fingerprints(client,beforeColumns);
             require(newTables.keySet().stream().noneMatch(before::containsKey), "The restored baseline contains unexpected new tables.");
@@ -82,6 +89,8 @@ class PhotoSchemaRehearsal {
                     .cleanDisabled(true).baselineOnMigrate(false).ignoreMigrationPatterns(new String[0]).load();
             strict.validate();
             verifyHistory(strict,25);
+            RenderConfiguration.requireCurrent(strict);
+            System.out.println("Production startup guard accepted isolated V25.");
             var afterColumns = columns(client);
             var expectedTables = new java.util.HashSet<>(beforeColumns.keySet());
             expectedTables.addAll(newTables.keySet());
