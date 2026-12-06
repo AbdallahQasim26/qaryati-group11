@@ -13,7 +13,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.validation.BindException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
@@ -75,11 +75,9 @@ public class ApiErrorHandler {
         return buildProblem(HttpStatus.FORBIDDEN, "Forbidden", "Access denied", null, request);
     }
 
-    @ExceptionHandler(BindException.class)
-    public ResponseEntity<ProblemDetail> handleValidation(BindException ex, HttpServletRequest request) {
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ProblemDetail> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
         String message = ex.getBindingResult().getFieldErrors().stream()
-                .sorted(java.util.Comparator.comparing(org.springframework.validation.FieldError::getField)
-                        .thenComparing(error -> error.getDefaultMessage() == null ? "" : error.getDefaultMessage()))
                 .findFirst()
                 .map(e -> e.getField() + ": " + e.getDefaultMessage())
                 .orElse("Invalid request");
@@ -89,16 +87,11 @@ public class ApiErrorHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ProblemDetail> handleUnexpected(Exception ex, HttpServletRequest request) {
         if (ex instanceof org.springframework.web.ErrorResponse errorResponse) {
+            ProblemDetail body = errorResponse.getBody();
             HttpStatus resolved = HttpStatus.resolve(errorResponse.getStatusCode().value());
-            String title = resolved != null ? resolved.getReasonPhrase() : "Error";
-            // Framework ErrorResponse details can contain parser, binding, or server diagnostics.
-            // Keep the status contract while returning the same safe generic detail as other unknown failures.
-            if (errorResponse.getStatusCode().is5xxServerError()) {
-                log.error("Unhandled framework exception [path={}, correlationId={}]",
-                        request != null ? request.getRequestURI() : "",
-                        MDC.get(CorrelationIdFilter.MDC_KEY), ex);
-            }
-            return buildProblem(errorResponse.getStatusCode(), title, "Request failed", null, request);
+            String title = body.getTitle() != null ? body.getTitle()
+                    : (resolved != null ? resolved.getReasonPhrase() : "Error");
+            return buildProblem(errorResponse.getStatusCode(), title, body.getDetail(), body.getType(), request);
         }
         log.error("Unhandled exception [path={}, correlationId={}]",
                 request != null ? request.getRequestURI() : "",
