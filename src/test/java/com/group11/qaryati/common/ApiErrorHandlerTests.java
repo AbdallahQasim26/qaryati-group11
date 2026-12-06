@@ -13,6 +13,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.validation.BeanPropertyBindingResult;
+import org.springframework.web.ErrorResponseException;
 import org.springframework.web.server.ResponseStatusException;
 import com.group11.qaryati.common.exception.*;
 import static org.assertj.core.api.Assertions.*;
@@ -187,5 +189,30 @@ class ApiErrorHandlerTests {
         assertThat(response.getBody().getTitle()).isEqualTo("Error");
         assertThat(response.getBody().getDetail()).isEqualTo("Request failed");
         assertThat(response.getBody().getProperties()).doesNotContainKey("correlationId");
+    }
+
+    @Test
+    void frameworkErrorResponseKeepsStatusButDoesNotExposeDiagnosticDetails() {
+        String privateDiagnostic = "failed to parse column secret_value";
+        ProblemDetail frameworkBody = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, privateDiagnostic);
+        var ex = new ErrorResponseException(HttpStatus.INTERNAL_SERVER_ERROR, frameworkBody, null);
+
+        var response = handler.handleUnexpected(ex, request);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
+        assertThat(response.getBody().getDetail()).isEqualTo("Request failed");
+        assertThat(response.getBody().toString()).doesNotContain(privateDiagnostic);
+    }
+
+    @Test
+    void bindingValidationMessageIsStableRegardlessOfFieldErrorOrder() {
+        var binding = new BeanPropertyBindingResult(new Object(), "request");
+        binding.addError(new org.springframework.validation.FieldError("request", "zeta", "must not be blank"));
+        binding.addError(new org.springframework.validation.FieldError("request", "alpha", "must be longer"));
+
+        var response = handler.handleValidation(new org.springframework.validation.BindException(binding), request);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody().getDetail()).isEqualTo("alpha: must be longer");
     }
 }
