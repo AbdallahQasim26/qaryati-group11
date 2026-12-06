@@ -150,6 +150,7 @@ class BackendBenchmark {
             measure(size,"search-prefix","/api/v1/villages/search?name=Synthetic%20benchmark%20fixture-00004&match=PREFIX&size=20",false);
         }
         measure(size,"profile-20-population-20-events-20-landmarks","/api/v1/villages/"+profile+"/profile",false);
+        measure(size,"profile-history-page-5-of-20","/api/v1/villages/"+profile+"/history?limit=5&offset=5",false);
         measure(size,"pending-review-page","/api/v1/edit-requests/pending?size=20&page=0",true);
         // Identical logical lookup, captured with buffers and actual runtime rather than estimated cost.
         String baseline="SELECT v.id FROM villages v WHERE qaryati_search_normalize(v.name_ar) LIKE '%fixture-000042%' ESCAPE '!' OR qaryati_search_normalize(v.name_en) LIKE '%fixture-000042%' ESCAPE '!' OR EXISTS (SELECT 1 FROM village_names n WHERE n.village_id=v.id AND qaryati_search_normalize(n.name) LIKE '%fixture-000042%' ESCAPE '!') ORDER BY v.name_ar,v.id LIMIT 20";
@@ -337,6 +338,12 @@ class BackendBenchmark {
             var response=http.send(request.build(),HttpResponse.BodyHandlers.ofByteArray());
             long elapsed=System.nanoTime()-start;
             if(response.statusCode()!=200) throw new IllegalStateException(operation+" returned "+response.statusCode());
+            if(operation.equals("profile-history-page-5-of-20")) {
+                var page=JsonMapper.builder().build().readTree(response.body());
+                if(page.size()!=5) {
+                    throw new IllegalStateException(operation+" returned an incorrect page length");
+                }
+            }
             bytes=response.body().length;
             if(i>=0) { nanos[i]=elapsed;statements[i]=SQL_STATEMENTS.get()-queries; }
         }

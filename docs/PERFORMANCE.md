@@ -1,5 +1,27 @@
 # Backend performance evidence
 
+## Village detail section pagination — 7 December 2026
+
+Paginated village detail sections now apply `LIMIT` and `OFFSET` in PostgreSQL
+before DTO mapping. The endpoint contract and ordering remain the same. The
+benchmark uses the repository's verified, disposable loopback PostgreSQL runner;
+it makes 5 warmups and 20 measured HTTP requests for a history page of 5 rows
+from a synthetic 20-row history section. No production database is involved.
+
+| Synthetic localities | Before p50 / p95 (ms) | After p50 / p95 (ms) | Median SQL statements | Response bytes |
+| ---: | ---: | ---: | ---: | ---: |
+| 1,000 | 9.91 / 12.48 | 10.77 / 12.98 | 2 / 2 | 986 / 986 |
+| 10,000 | 8.71 / 10.47 | 7.25 / 8.29 | 2 / 2 | 986 / 986 |
+
+The 10,000-locality sample was about 17% lower at p50 and 21% lower at p95;
+the 1,000-locality sample was slightly slower after the change. These timings
+are small-sample HTTP measurements and do not establish a general latency win.
+The deterministic reduction is in database rows returned and DTOs mapped for
+this page: 20 to 5 (75%). The query count and JSON response size are unchanged.
+The benchmark asserts that every measured request still returns exactly five
+items. Raw runs are in `target/performance-profile-before.json` and
+`target/performance-profile-after.json`.
+
 ## Academic assessment · 26 November 2026
 
 Baseline application `38fac7e` and the assessment implementation ran with the same benchmark driver, migrations, fixtures, compiler, JVM and PostgreSQL configuration on one Windows 11 machine (Intel i7-12700H, 20 logical CPUs, about 15.6 GiB RAM, Temurin Java 25.0.5, PostgreSQL 18.1, k6 2.4.0). Both used separate disposable PostgreSQL clusters and loopback HTTP. Each fixture phase adds 1,000 or 10,000 synthetic localities to the migration data and analyzes the tables. The later mixed phase includes Arabic names, aliases, null names and region/classification filters. Sequential HTTP measurements use five warmups and 20 samples per operation. The load scenario ramps to 50 VUs over four seconds, holds for 15 seconds, ramps down over three seconds, and checks result counts for exact, prefix, substring and broad sorted pages.

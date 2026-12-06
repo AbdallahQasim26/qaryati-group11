@@ -69,7 +69,8 @@ public class VillageProfileService {
 
     public List<VillageProfileResponse.NameItem> getNames(Long villageId, Integer limit, int offset) {
         requireVillageExists(villageId);
-        return slice(queries.findNames(villageId), limit, offset);
+        validatePagination(limit, offset);
+        return queries.findNames(villageId, limit, offset);
     }
 
     public List<VillageProfileResponse.PopulationItem> getPopulation(Long villageId) {
@@ -78,7 +79,8 @@ public class VillageProfileService {
 
     public List<VillageProfileResponse.PopulationItem> getPopulation(Long villageId, Integer limit, int offset) {
         requireVillageExists(villageId);
-        return slice(queries.findPopulation(villageId), limit, offset);
+        validatePagination(limit, offset);
+        return queries.findPopulation(villageId, limit, offset);
     }
 
     public Optional<VillageProfileResponse.PopulationItem> getLatestPopulation(Long villageId) {
@@ -92,7 +94,8 @@ public class VillageProfileService {
 
     public List<VillageProfileResponse.HistoryItem> getHistory(Long villageId, Integer limit, int offset) {
         requireVillageExists(villageId);
-        return slice(queries.findHistory(villageId), limit, offset);
+        validatePagination(limit, offset);
+        return queries.findHistory(villageId, limit, offset);
     }
 
     public List<VillageProfileResponse.LandmarkItem> getLandmarks(Long villageId) {
@@ -101,7 +104,8 @@ public class VillageProfileService {
 
     public List<VillageProfileResponse.LandmarkItem> getLandmarks(Long villageId, Integer limit, int offset) {
         requireVillageExists(villageId);
-        return slice(queries.findLandmarks(villageId), limit, offset);
+        validatePagination(limit, offset);
+        return queries.findLandmarks(villageId, limit, offset);
     }
 
     public List<VillageProfileResponse.SourceItem> getSources(Long villageId) {
@@ -110,33 +114,31 @@ public class VillageProfileService {
 
     public List<VillageProfileResponse.SourceItem> getSources(Long villageId, Integer limit, int offset) {
         requireVillageExists(villageId);
-        return slice(queries.findSources(villageId), limit, offset);
+        validatePagination(limit, offset);
+        return queries.findSources(villageId, limit, offset);
     }
 
     public List<VillageProfileResponse.AgricultureItem> getAgriculture(Long villageId, Integer limit, int offset) {
         requireVillageExists(villageId);
-        return slice(queries.findAgriculture(villageId), limit, offset);
+        validatePagination(limit, offset);
+        return queries.findAgriculture(villageId, limit, offset);
     }
 
     public List<VillageProfileResponse.FacilityItem> getFacilities(Long villageId, Integer limit, int offset) {
         requireVillageExists(villageId);
-        return slice(queries.findFacilities(villageId), limit, offset);
+        validatePagination(limit, offset);
+        return queries.findFacilities(villageId, limit, offset);
     }
 
     public List<VillageProfileResponse.CulturalHeritageItem> getCulturalHeritage(Long villageId, Integer limit, int offset) {
         requireVillageExists(villageId);
-        return slice(queries.findCulturalHeritage(villageId), limit, offset);
+        validatePagination(limit, offset);
+        return queries.findCulturalHeritage(villageId, limit, offset);
     }
 
-    private static <T> List<T> slice(List<T> items, Integer limit, int offset) {
+    private static void validatePagination(Integer limit, int offset) {
         if (offset < 0 || (limit != null && (limit < 1 || limit > MAX_SECTION_LIMIT))) {
             throw new ValidationException("Invalid section pagination (limit 1-" + MAX_SECTION_LIMIT + ", offset >= 0)");
         }
-        if (limit == null && offset == 0) {
-            return items;
-        }
-        int start = Math.min(offset, items.size());
-        int end = limit == null ? items.size() : Math.min(items.size(), start + limit);
-        return items.subList(start, end);
     }
 }

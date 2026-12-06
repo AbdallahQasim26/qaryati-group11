@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -121,23 +122,31 @@ public class VillageProfileQueryRepository {
     }
 
     public List<VillageProfileResponse.NameItem> findNames(Long villageId) {
-        return jdbc.query("""
+        return findNames(villageId, null, 0);
+    }
+
+    public List<VillageProfileResponse.NameItem> findNames(Long villageId, Integer limit, int offset) {
+        return findPage("""
                 SELECT n.id, n.name, n.language_code, n.name_kind, s.title, s.url
                 FROM village_names n LEFT JOIN sources s ON s.id = n.source_id
                 WHERE n.village_id = ? ORDER BY n.id
                 """, (rs, i) -> new VillageProfileResponse.NameItem(
                 rs.getLong(1), rs.getString(2), rs.getString(3),
-                rs.getString(4), rs.getString(5), rs.getString(6)), villageId);
+                rs.getString(4), rs.getString(5), rs.getString(6)), villageId, limit, offset);
     }
 
     public List<VillageProfileResponse.PopulationItem> findPopulation(Long villageId) {
-        return jdbc.query("""
+        return findPopulation(villageId, null, 0);
+    }
+
+    public List<VillageProfileResponse.PopulationItem> findPopulation(Long villageId, Integer limit, int offset) {
+        return findPage("""
                 SELECT p.id, p.population_count, p.reference_year, s.title, s.url, p.notes, p.observation_type
                 FROM village_population p JOIN sources s ON s.id = p.source_id
                 WHERE p.village_id = ? ORDER BY p.reference_year DESC, p.id DESC
                 """, (rs, i) -> new VillageProfileResponse.PopulationItem(
                 rs.getLong(1), rs.getLong(2), rs.getObject(3, Integer.class),
-                rs.getString(4), rs.getString(5), rs.getString(6), rs.getString(7)), villageId);
+                rs.getString(4), rs.getString(5), rs.getString(6), rs.getString(7)), villageId, limit, offset);
     }
 
     public Optional<VillageProfileResponse.PopulationItem> findLatestPopulation(Long villageId) {
@@ -152,63 +161,87 @@ public class VillageProfileQueryRepository {
     }
 
     public List<VillageProfileResponse.HistoryItem> findHistory(Long villageId) {
-        return jdbc.query("""
+        return findHistory(villageId, null, 0);
+    }
+
+    public List<VillageProfileResponse.HistoryItem> findHistory(Long villageId, Integer limit, int offset) {
+        return findPage("""
                 SELECT h.id, h.event_year, h.title, h.description, s.title AS source_title, s.url AS source_url
                 FROM village_history_events h JOIN sources s ON s.id = h.source_id
                 WHERE h.village_id = ? ORDER BY h.id DESC
                 """, (rs, i) -> new VillageProfileResponse.HistoryItem(
                 rs.getLong(1), rs.getObject(2, Integer.class), rs.getString(3),
-                rs.getString(4), rs.getString(5), rs.getString(6)), villageId);
+                rs.getString(4), rs.getString(5), rs.getString(6)), villageId, limit, offset);
     }
 
     public List<VillageProfileResponse.LandmarkItem> findLandmarks(Long villageId) {
-        return jdbc.query("""
+        return findLandmarks(villageId, null, 0);
+    }
+
+    public List<VillageProfileResponse.LandmarkItem> findLandmarks(Long villageId, Integer limit, int offset) {
+        return findPage("""
                 SELECT l.id, l.name, l.category, l.description, s.title, s.url
                 FROM village_landmarks l LEFT JOIN sources s ON s.id = l.source_id
                 WHERE l.village_id = ? ORDER BY l.id ASC
                 """, (rs, i) -> new VillageProfileResponse.LandmarkItem(
                 rs.getLong(1), rs.getString(2), rs.getString(3),
-                rs.getString(4), rs.getString(5), rs.getString(6)), villageId);
+                rs.getString(4), rs.getString(5), rs.getString(6)), villageId, limit, offset);
     }
 
     public List<VillageProfileResponse.SourceItem> findSources(Long villageId) {
-        return jdbc.query("""
+        return findSources(villageId, null, 0);
+    }
+
+    public List<VillageProfileResponse.SourceItem> findSources(Long villageId, Integer limit, int offset) {
+        return findPage("""
                 SELECT s.id, s.title, s.publisher, s.url, r.reference_note
                 FROM village_sources r JOIN sources s ON s.id = r.source_id
                 WHERE r.village_id = ? ORDER BY r.id ASC
                 """, (rs, i) -> new VillageProfileResponse.SourceItem(
                 rs.getLong(1), rs.getString(2), rs.getString(3),
-                rs.getString(4), rs.getString(5)), villageId);
+                rs.getString(4), rs.getString(5)), villageId, limit, offset);
     }
 
     public List<VillageProfileResponse.AgricultureItem> findAgriculture(Long villageId) {
-        return jdbc.query("""
+        return findAgriculture(villageId, null, 0);
+    }
+
+    public List<VillageProfileResponse.AgricultureItem> findAgriculture(Long villageId, Integer limit, int offset) {
+        return findPage("""
                 SELECT a.id, a.item_name, a.description, s.title, s.url
                 FROM village_agriculture a LEFT JOIN sources s ON s.id = a.source_id
                 WHERE a.village_id = ? ORDER BY a.id
                 """, (rs, i) -> new VillageProfileResponse.AgricultureItem(
                 rs.getLong(1), rs.getString(2), rs.getString(3),
-                rs.getString(4), rs.getString(5)), villageId);
+                rs.getString(4), rs.getString(5)), villageId, limit, offset);
     }
 
     public List<VillageProfileResponse.FacilityItem> findFacilities(Long villageId) {
-        return jdbc.query("""
+        return findFacilities(villageId, null, 0);
+    }
+
+    public List<VillageProfileResponse.FacilityItem> findFacilities(Long villageId, Integer limit, int offset) {
+        return findPage("""
                 SELECT f.id, f.facility_name, f.facility_type, f.description, s.title, s.url
                 FROM village_facilities f LEFT JOIN sources s ON s.id = f.source_id
                 WHERE f.village_id = ? ORDER BY f.id
                 """, (rs, i) -> new VillageProfileResponse.FacilityItem(
                 rs.getLong(1), rs.getString(2), rs.getString(3),
-                rs.getString(4), rs.getString(5), rs.getString(6)), villageId);
+                rs.getString(4), rs.getString(5), rs.getString(6)), villageId, limit, offset);
     }
 
     public List<VillageProfileResponse.CulturalHeritageItem> findCulturalHeritage(Long villageId) {
-        return jdbc.query("""
+        return findCulturalHeritage(villageId, null, 0);
+    }
+
+    public List<VillageProfileResponse.CulturalHeritageItem> findCulturalHeritage(Long villageId, Integer limit, int offset) {
+        return findPage("""
                 SELECT ch.id, ch.heritage_type, ch.name, ch.description, s.title, s.url
                 FROM village_cultural_heritage ch LEFT JOIN sources s ON s.id = ch.source_id
                 WHERE ch.village_id = ? ORDER BY ch.id
                 """, (rs, i) -> new VillageProfileResponse.CulturalHeritageItem(
                 rs.getLong(1), rs.getString(2), rs.getString(3),
-                rs.getString(4), rs.getString(5), rs.getString(6)), villageId);
+                rs.getString(4), rs.getString(5), rs.getString(6)), villageId, limit, offset);
     }
 
     public List<VillageProfileResponse.ExternalId> findExternalIds(Long villageId) {
@@ -218,5 +251,16 @@ public class VillageProfileQueryRepository {
                 WHERE e.village_id = ? ORDER BY e.provider
                 """, (rs, i) -> new VillageProfileResponse.ExternalId(
                 rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4)), villageId);
+    }
+
+    private <T> List<T> findPage(String sql, RowMapper<T> mapper, Long villageId, Integer limit, int offset) {
+        if (limit == null && offset == 0) {
+            return jdbc.query(sql, mapper, villageId);
+        }
+        String pagedSql = sql + " LIMIT " + (limit == null ? "ALL" : "?") + " OFFSET ?";
+        Object[] arguments = limit == null
+                ? new Object[]{villageId, offset}
+                : new Object[]{villageId, limit, offset};
+        return jdbc.query(pagedSql, mapper, arguments);
     }
 }
