@@ -10,6 +10,8 @@
             "request": "launch",
             "mainClass": "com.group11.qaryati.QaryatiApplication",
             "projectName": "qaryati",
+            "preLaunchTask": "Qaryati: compile",
+            "classPaths": ["${workspaceFolder}/target/classes", "$Auto"],
             "cwd": "${workspaceFolder}",
             "envFile": "${workspaceFolder}/.env",
             "args": "--server.port=8081"
