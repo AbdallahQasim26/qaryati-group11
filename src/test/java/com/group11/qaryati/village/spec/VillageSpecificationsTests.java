@@ -49,6 +49,21 @@ class VillageSpecificationsTests {
     }
 
     @Test
+    void normalizedNameUsesFalsePredicateForRemovedMarks() {
+        CriteriaBuilder builder = mock(CriteriaBuilder.class);
+        Predicate noMatch = mock(Predicate.class);
+        when(builder.disjunction()).thenReturn(noMatch);
+        Root<Village> root = mock();
+        CriteriaQuery<?> query = mock();
+
+        for (String mode : java.util.List.of("EXACT", "PREFIX", "CONTAINS")) {
+            var spec = VillageSpecifications.withNormalizedName("\u200f\u064e", mode);
+            assertThat(spec.toPredicate(root, query, builder)).isSameAs(noMatch);
+        }
+        verifyNoInteractions(root, query);
+    }
+
+    @Test
     @DisplayName("withNormalizedName rejects invalid match mode eagerly")
     void normalizedNameRejectsInvalidMatchMode() {
         assertThatThrownBy(() -> VillageSpecifications.withNormalizedName("Term", "FUZZY"))

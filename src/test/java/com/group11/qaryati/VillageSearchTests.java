@@ -93,6 +93,30 @@ class VillageSearchTests {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.villages[0].id").value(second));
     }
 
+    @Test void unicodeWhitespaceActsLikeOmittedFiltersButRemovedMarksNeverMatchStoredText() throws Exception {
+        long id = village("Synthetic whitespace", "\uFFFF", "Synthetic whitespace region");
+        mvc.perform(get("/api/v1/villages/search")
+                .param("name", "\u00a0\u2003\u202f")
+                .param("governorate", "\u2003Synthetic whitespace region\u00a0")
+                .param("historicalDistrict", "\u202f"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.villages[0].id").value(id));
+
+        for (String mode : java.util.List.of("EXACT", "PREFIX", "CONTAINS")) {
+            mvc.perform(get("/api/v1/villages/search")
+                    .param("name", "\u200f\u064e").param("match", mode).param("page", "2"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.villages").isEmpty())
+                    .andExpect(jsonPath("$.page").value(2))
+                    .andExpect(jsonPath("$.size").value(6))
+                    .andExpect(jsonPath("$.totalElements").value(0))
+                    .andExpect(jsonPath("$.totalPages").value(0));
+        }
+        mvc.perform(get("/api/v1/villages/search").param("name", "\uFFFF").param("match", "EXACT"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.villages[0].id").value(id));
+    }
+
     @Test void oversizedTermsInvalidModesAndOverflowingOffsetsFailBeforeQuerying() throws Exception {
         mvc.perform(get("/api/v1/villages/search").param("name","x".repeat(181))).andExpect(status().isBadRequest());
         mvc.perform(get("/api/v1/villages/map").param("name","x".repeat(181))).andExpect(status().isBadRequest());

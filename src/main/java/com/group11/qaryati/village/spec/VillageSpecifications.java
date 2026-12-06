@@ -59,18 +59,17 @@ public final class VillageSpecifications {
             if (term == null || term.isBlank()) {
                 return cb.conjunction();
             }
+            if (normalized.isEmpty()) {
+                return cb.disjunction();
+            }
             if ("EXACT".equals(matchMode)) {
-                String exact = NameSearch.normalize(term);
-                if (!term.isEmpty() && exact.isEmpty()) {
-                    exact = "\uFFFF";
-                }
                 Subquery<Long> aliasSubquery = query.subquery(Long.class);
                 Root<VillageName> aliasRoot = aliasSubquery.from(VillageName.class);
                 aliasSubquery.select(aliasRoot.get("village").get("id"))
-                        .where(cb.equal(normalizeExpr(cb, aliasRoot.get("name")), exact));
+                        .where(cb.equal(normalizeExpr(cb, aliasRoot.get("name")), normalized));
                 return cb.or(
-                        cb.equal(normalizeExpr(cb, root.get("nameAr")), exact),
-                        cb.equal(normalizeExpr(cb, root.get("nameEn")), exact),
+                        cb.equal(normalizeExpr(cb, root.get("nameAr")), normalized),
+                        cb.equal(normalizeExpr(cb, root.get("nameEn")), normalized),
                         root.get("id").in(aliasSubquery)
                 );
             }

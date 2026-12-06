@@ -1,6 +1,7 @@
 package com.group11.qaryati.village;
 
 import java.util.List;
+import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
@@ -22,6 +23,7 @@ import com.group11.qaryati.village.spec.VillageSpecifications;
 public class VillageService {
 
     private static final int MAX_INDEXED_CANDIDATE_IDS = 2000;
+    private static final Pattern EDGE_WHITESPACE = Pattern.compile("(?U)^\\s+|\\s+$");
 
     private final VillageRepository villageRepository;
     private final QaryatiProperties properties;
@@ -94,7 +96,7 @@ public class VillageService {
             case "nameAr" -> Sort.by(PropertyPath.of((Village village) -> village.getNameAr())).ascending();
             case "nameEn" -> Sort.by(PropertyPath.of((Village village) -> village.getNameEn())).ascending();
             case "governorate" -> Sort.by(PropertyPath.of((Village village) -> village.getGovernorate())).ascending();
-            default -> throw new ValidationException("Invalid sort field");
+            case null, default -> throw new ValidationException("Invalid sort field");
         };
         if ("DESC".equalsIgnoreCase(direction)) order = order.descending();
         else if (!"ASC".equalsIgnoreCase(direction)) throw new ValidationException("Invalid sort direction (ASC, DESC)");
@@ -102,16 +104,19 @@ public class VillageService {
         PageRequest pageable = PageRequest.of(
                 page, size, sortBy.equals("id") ? order : order.and(Sort.by(PropertyPath.of((Village village) -> village.getId())).ascending()));
 
-        String search = NameSearch.clean(name, properties.search().maxNameLength(), "name");
-        String region = NameSearch.clean(governorate, 100, "governorate");
-        String district = NameSearch.clean(historicalDistrict, 100, "historicalDistrict");
+        String search = cleanSearchFilter(name, properties.search().maxNameLength(), "name");
+        String region = cleanSearchFilter(governorate, 100, "governorate");
+        String district = cleanSearchFilter(historicalDistrict, 100, "historicalDistrict");
+        NameSearch.pattern("", match);
+        String normalizedSearch = NameSearch.normalize(search);
+        if (!search.isEmpty() && normalizedSearch.isEmpty()) {
+            return new VillagePageResponse(List.of(), page, size, 0, 0);
+        }
 
         Specification<Village> nameSpec;
         if (search.isEmpty() || searchCandidates == null) {
             nameSpec = VillageSpecifications.withNormalizedName(search, match);
         } else {
-            // Validate match mode eagerly, then resolve matching IDs via 3-way indexed UNION.
-            NameSearch.pattern("", match);
             List<Long> candidateIds = searchCandidates.findCandidateVillageIds(search, match);
             if (candidateIds.isEmpty()) {
                 return new VillagePageResponse(List.of(), page, size, 0, 0);
@@ -143,6 +148,11 @@ public class VillageService {
 
     private static String clean(String value) {
         return InputSanitizer.trimOrEmpty(value);
+    }
+
+    private static String cleanSearchFilter(String value, int maximum, String field) {
+        String trimmed = EDGE_WHITESPACE.matcher(clean(value)).replaceAll("");
+        return NameSearch.clean(trimmed, maximum, field);
     }
 
     public static void validateClassification(String type, String status) {
