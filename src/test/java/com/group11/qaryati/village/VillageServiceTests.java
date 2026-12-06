@@ -3,6 +3,10 @@ package com.group11.qaryati.village;
 import com.group11.qaryati.config.QaryatiProperties;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentMatchers;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.web.server.ResponseStatusException;
 import static org.assertj.core.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -40,6 +44,18 @@ class VillageServiceTests {
                 .isInstanceOfSatisfying(ResponseStatusException.class,
                         ex -> assertThat(ex.getStatusCode().value()).isEqualTo(400));
         verifyNoInteractions(repository, candidates);
+    }
+
+    @Test void shortSubstringSkipsCandidateIdLookup() {
+        VillageSearchRepository candidates = mock(VillageSearchRepository.class);
+        VillageService indexed = new VillageService(repository, QaryatiProperties.defaults(), candidates);
+        when(repository.findAll(ArgumentMatchers.<Specification<Village>>any(), any(Pageable.class)))
+                .thenAnswer(call -> Page.<Village>empty(call.getArgument(1)));
+
+        assertThat(indexed.searchVillages("ab", "Nablus", 3, 5, "id"))
+                .isEqualTo(new VillagePageResponse(List.of(), 3, 5, 0, 0));
+        verifyNoInteractions(candidates);
+        verify(repository).findAll(ArgumentMatchers.<Specification<Village>>any(), any(Pageable.class));
     }
 
     @Test void missingVillageIs404() {

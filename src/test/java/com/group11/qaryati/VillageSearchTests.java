@@ -1,5 +1,7 @@
 package com.group11.qaryati;
 
+import com.group11.qaryati.village.VillageSearchRepository;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class VillageSearchTests {
     @Autowired MockMvc mvc;
     @Autowired JdbcTemplate jdbc;
+    @Autowired VillageSearchRepository candidates;
     @DynamicPropertySource static void database(DynamicPropertyRegistry properties) throws Exception { QaryatiApplicationTests.database(properties); }
 
     private long village(String ar,String en,String region) {
@@ -115,6 +118,59 @@ class VillageSearchTests {
         }
         mvc.perform(get("/api/v1/villages/search").param("name", "\uFFFF").param("match", "EXACT"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.villages[0].id").value(id));
+    }
+
+    @Test void candidateLimitCountsDistinctIdsAndNeverTruncatesFilteredPages() throws Exception {
+        String name = "Synthetic candidate limit";
+        jdbc.update("""
+                INSERT INTO villages(name_ar, name_en, governorate)
+                SELECT ?, ?, 'Candidate limit outside' FROM generate_series(1, 2004)
+                """, name, name);
+        long first = village(name, name, "Candidate limit inside");
+        long second = village(name, name, "Candidate limit inside");
+        jdbc.update("""
+                INSERT INTO village_names(village_id, name, language_code, name_kind)
+                VALUES (?, ?, 'en', 'ALTERNATIVE'), (?, ?, 'en', 'ALTERNATIVE')
+                """, first, name, second, name);
+
+        for (String mode : List.of("EXACT", "PREFIX", "CONTAINS")) {
+            assertThat(candidates.findCandidateVillageIds(name, mode, 2001))
+                    .hasSize(2001).doesNotHaveDuplicates();
+            mvc.perform(get("/api/v1/villages/search").param("name", name).param("match", mode)
+                    .param("size", "50").param("page", "40"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.villages.length()").value(6))
+                    .andExpect(jsonPath("$.totalElements").value(2006));
+            for (int page = 0; page < 3; page++) {
+                var response = mvc.perform(get("/api/v1/villages/search").param("name", name)
+                        .param("match", mode).param("governorate", "Candidate limit inside")
+                        .param("size", "1").param("page", Integer.toString(page)))
+                        .andExpect(status().isOk())
+                        .andExpect(jsonPath("$.totalElements").value(2))
+                        .andExpect(jsonPath("$.totalPages").value(2));
+                if (page < 2) {
+                    response.andExpect(jsonPath("$.villages[0].id").value(page == 0 ? first : second));
+                } else {
+                    response.andExpect(jsonPath("$.villages").isEmpty());
+                }
+            }
+        }
+    }
+
+    @Test void shortSubstringMatchesLiteralWildcardsInAliasesWithOtherFilters() throws Exception {
+        long id = village("Synthetic short literal", null, "Short substring inside");
+        long distractor = village("Synthetic short distractor", null, "Short substring inside");
+        long outside = village("Synthetic short outside", null, "Short substring outside");
+        jdbc.update("""
+                INSERT INTO village_names(village_id, name, language_code, name_kind)
+                VALUES (?, 'Alias %_', 'en', 'ALTERNATIVE'), (?, 'Alias xy', 'en', 'ALTERNATIVE'),
+                       (?, 'Another %_ alias', 'en', 'ALTERNATIVE')
+                """, id, distractor, outside);
+        mvc.perform(get("/api/v1/villages/search")
+                .param("name", "%_").param("governorate", "Short substring inside"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.villages[0].id").value(id));
     }
 
     @Test void oversizedTermsInvalidModesAndOverflowingOffsetsFailBeforeQuerying() throws Exception {

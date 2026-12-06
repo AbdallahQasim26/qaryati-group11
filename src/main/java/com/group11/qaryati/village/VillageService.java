@@ -114,10 +114,14 @@ public class VillageService {
         }
 
         Specification<Village> nameSpec;
-        if (search.isEmpty() || searchCandidates == null) {
+        // An unanchored pattern shorter than a trigram cannot narrow a GIN lookup.
+        // Apply name matching with the other predicates so PostgreSQL can filter and page together.
+        boolean shortSubstring = "CONTAINS".equals(match)
+                && normalizedSearch.codePointCount(0, normalizedSearch.length()) < 3;
+        if (search.isEmpty() || searchCandidates == null || shortSubstring) {
             nameSpec = VillageSpecifications.withNormalizedName(search, match);
         } else {
-            List<Long> candidateIds = searchCandidates.findCandidateVillageIds(search, match);
+            List<Long> candidateIds = searchCandidates.findCandidateVillageIds(search, match, MAX_INDEXED_CANDIDATE_IDS + 1);
             if (candidateIds.isEmpty()) {
                 return new VillagePageResponse(List.of(), page, size, 0, 0);
             }

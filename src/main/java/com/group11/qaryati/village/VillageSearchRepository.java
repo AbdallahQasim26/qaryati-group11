@@ -18,10 +18,11 @@ public class VillageSearchRepository {
         this.jdbc = jdbc;
     }
 
-    public List<Long> findCandidateVillageIds(String term, String matchMode) {
+    // The service falls back to an in-database predicate when the deduplicated set exceeds its budget.
+    public List<Long> findCandidateVillageIds(String term, String matchMode, int limit) {
         String normalized = NameSearch.normalize(term);
         if (!term.isEmpty() && normalized.isEmpty()) {
-            normalized = "\uFFFF";
+            return List.of();
         }
         if ("EXACT".equals(matchMode)) {
             return jdbc.queryForList("""
@@ -30,7 +31,8 @@ public class VillageSearchRepository {
                     SELECT id FROM villages WHERE qaryati_search_normalize(name_en) = ?
                     UNION
                     SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) = ?
-                    """, Long.class, normalized, normalized, normalized);
+                    LIMIT ?
+                    """, Long.class, normalized, normalized, normalized, limit);
         }
 
         if ("PREFIX".equals(matchMode)) {
@@ -42,7 +44,8 @@ public class VillageSearchRepository {
                     SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE ? ESCAPE '!'
                     UNION
                     SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE ? ESCAPE '!'
-                    """, Long.class, prefixPattern, prefixPattern, prefixPattern);
+                    LIMIT ?
+                    """, Long.class, prefixPattern, prefixPattern, prefixPattern, limit);
         }
 
         // Default backslash escaping preserves literal wildcards while keeping native PostgreSQL ~~
@@ -58,6 +61,7 @@ public class VillageSearchRepository {
                 SELECT id FROM villages WHERE qaryati_search_normalize(name_en) LIKE ?
                 UNION
                 SELECT village_id FROM village_names WHERE qaryati_search_normalize(name) LIKE ?
-                """, Long.class, pattern, pattern, pattern);
+                LIMIT ?
+                """, Long.class, pattern, pattern, pattern, limit);
     }
 }
