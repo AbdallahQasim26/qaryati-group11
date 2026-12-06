@@ -5,6 +5,7 @@ import com.group11.qaryati.common.InputSanitizer;
 import com.group11.qaryati.common.exception.ResourceNotFoundException;
 import com.group11.qaryati.common.exception.ValidationException;
 import com.group11.qaryati.config.CacheConfig;
+import com.group11.qaryati.village.NameSearch;
 import com.group11.qaryati.village.map.VillageMapDtos.LocationSource;
 import com.group11.qaryati.village.map.VillageMapDtos.MapResponse;
 import com.group11.qaryati.village.map.VillageMapDtos.MapVillage;
@@ -115,12 +116,13 @@ public class VillageMapService {
         }
         validateBoundingBox(minLat, maxLat, minLon, maxLon);
 
-        String search = com.group11.qaryati.village.NameSearch.clean(name, 180, "name");
-        String normalized = com.group11.qaryati.village.NameSearch.normalize(search);
-        if (!search.isEmpty() && normalized.isEmpty()) normalized = "\uFFFF";
-        String pattern = "%" + normalized.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
-        String filter = com.group11.qaryati.village.NameSearch.clean(governorate, 100, "governorate");
-        String district = com.group11.qaryati.village.NameSearch.clean(historicalDistrict, 100, "historicalDistrict");
+        String search = NameSearch.cleanDiscoveryFilter(name, 180, "name");
+        String filter = NameSearch.cleanDiscoveryFilter(governorate, 100, "governorate");
+        String district = NameSearch.cleanDiscoveryFilter(historicalDistrict, 100, "historicalDistrict");
+        String normalized = NameSearch.normalize(search);
+        if (!search.isEmpty() && normalized.isEmpty()) {
+            return new MapResponse(List.of(), 0, 0, listGovernorates(), false, offset, limit);
+        }
 
         StringBuilder where = new StringBuilder("""
                 WHERE 1=1
@@ -131,6 +133,7 @@ public class VillageMapService {
             args.add(coverage);
         }
         if (!search.isEmpty()) {
+            String pattern = "%" + normalized.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
             where.append(' ').append("""
                     AND v.id IN (
                         SELECT id FROM villages WHERE qaryati_search_normalize(name_ar) LIKE ? ESCAPE '\\'
@@ -184,11 +187,14 @@ public class VillageMapService {
                         + LOCATION_JOIN + where,
                 (rs, i) -> new int[]{rs.getInt(1), rs.getInt(2)},
                 args.toArray());
-        // Always the complete list, so narrowing a search cannot remove a filter option.
-        List<String> governorates = jdbc.queryForList(
-                "SELECT DISTINCT governorate FROM villages WHERE governorate IS NOT NULL ORDER BY governorate", String.class);
-        return new MapResponse(villages, counts[0], counts[1], governorates,
+        return new MapResponse(villages, counts[0], counts[1], listGovernorates(),
                 offset + villages.size() < counts[0], offset, limit);
+    }
+
+    private List<String> listGovernorates() {
+        // Always the complete list, so narrowing a search cannot remove a filter option.
+        return jdbc.queryForList(
+                "SELECT DISTINCT governorate FROM villages WHERE governorate IS NOT NULL ORDER BY governorate", String.class);
     }
 
     public NearbyResponse getNearbyVillages(Long villageId, double radiusKm) {

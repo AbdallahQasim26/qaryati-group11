@@ -94,7 +94,7 @@ public class VillageService {
             case "nameAr" -> Sort.by(PropertyPath.of((Village village) -> village.getNameAr())).ascending();
             case "nameEn" -> Sort.by(PropertyPath.of((Village village) -> village.getNameEn())).ascending();
             case "governorate" -> Sort.by(PropertyPath.of((Village village) -> village.getGovernorate())).ascending();
-            default -> throw new ValidationException("Invalid sort field");
+            case null, default -> throw new ValidationException("Invalid sort field");
         };
         if ("DESC".equalsIgnoreCase(direction)) order = order.descending();
         else if (!"ASC".equalsIgnoreCase(direction)) throw new ValidationException("Invalid sort direction (ASC, DESC)");
@@ -102,17 +102,24 @@ public class VillageService {
         PageRequest pageable = PageRequest.of(
                 page, size, sortBy.equals("id") ? order : order.and(Sort.by(PropertyPath.of((Village village) -> village.getId())).ascending()));
 
-        String search = NameSearch.clean(name, properties.search().maxNameLength(), "name");
-        String region = NameSearch.clean(governorate, 100, "governorate");
-        String district = NameSearch.clean(historicalDistrict, 100, "historicalDistrict");
+        String search = NameSearch.cleanDiscoveryFilter(name, properties.search().maxNameLength(), "name");
+        String region = NameSearch.cleanDiscoveryFilter(governorate, 100, "governorate");
+        String district = NameSearch.cleanDiscoveryFilter(historicalDistrict, 100, "historicalDistrict");
+        NameSearch.pattern("", match);
+        String normalizedSearch = NameSearch.normalize(search);
+        if (!search.isEmpty() && normalizedSearch.isEmpty()) {
+            return new VillagePageResponse(List.of(), page, size, 0, 0);
+        }
 
         Specification<Village> nameSpec;
-        if (search.isEmpty() || searchCandidates == null) {
+        // An unanchored pattern shorter than a trigram cannot narrow a GIN lookup.
+        // Apply name matching with the other predicates so PostgreSQL can filter and page together.
+        boolean shortSubstring = "CONTAINS".equals(match)
+                && normalizedSearch.codePointCount(0, normalizedSearch.length()) < 3;
+        if (search.isEmpty() || searchCandidates == null || shortSubstring) {
             nameSpec = VillageSpecifications.withNormalizedName(search, match);
         } else {
-            // Validate match mode eagerly, then resolve matching IDs via 3-way indexed UNION.
-            NameSearch.pattern("", match);
-            List<Long> candidateIds = searchCandidates.findCandidateVillageIds(search, match);
+            List<Long> candidateIds = searchCandidates.findCandidateVillageIds(search, match, MAX_INDEXED_CANDIDATE_IDS + 1);
             if (candidateIds.isEmpty()) {
                 return new VillagePageResponse(List.of(), page, size, 0, 0);
             }

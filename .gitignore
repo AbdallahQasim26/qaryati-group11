@@ -37,6 +37,7 @@ build/
 ### VS Code ###
 .vscode/*
 !.vscode/launch.json
+!.vscode/tasks.json
 .env
 .env.*
 !.env.example

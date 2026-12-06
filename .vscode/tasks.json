@@ -1,0 +1,15 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Qaryati: compile",
+            "type": "shell",
+            "command": "${workspaceFolder}/mvnw",
+            "windows": {"command": "${workspaceFolder}\\mvnw.cmd"},
+            "args": ["compile"],
+            "options": {"cwd": "${workspaceFolder}"},
+            "problemMatcher": ["$javac"],
+            "group": "build"
+        }
+    ]
+}
