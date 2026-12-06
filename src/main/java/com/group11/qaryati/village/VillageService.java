@@ -1,7 +1,6 @@
 package com.group11.qaryati.village;
 
 import java.util.List;
-import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Page;
@@ -23,7 +22,6 @@ import com.group11.qaryati.village.spec.VillageSpecifications;
 public class VillageService {
 
     private static final int MAX_INDEXED_CANDIDATE_IDS = 2000;
-    private static final Pattern EDGE_WHITESPACE = Pattern.compile("(?U)^\\s+|\\s+$");
 
     private final VillageRepository villageRepository;
     private final QaryatiProperties properties;
@@ -104,9 +102,9 @@ public class VillageService {
         PageRequest pageable = PageRequest.of(
                 page, size, sortBy.equals("id") ? order : order.and(Sort.by(PropertyPath.of((Village village) -> village.getId())).ascending()));
 
-        String search = cleanSearchFilter(name, properties.search().maxNameLength(), "name");
-        String region = cleanSearchFilter(governorate, 100, "governorate");
-        String district = cleanSearchFilter(historicalDistrict, 100, "historicalDistrict");
+        String search = NameSearch.cleanDiscoveryFilter(name, properties.search().maxNameLength(), "name");
+        String region = NameSearch.cleanDiscoveryFilter(governorate, 100, "governorate");
+        String district = NameSearch.cleanDiscoveryFilter(historicalDistrict, 100, "historicalDistrict");
         NameSearch.pattern("", match);
         String normalizedSearch = NameSearch.normalize(search);
         if (!search.isEmpty() && normalizedSearch.isEmpty()) {
@@ -152,11 +150,6 @@ public class VillageService {
 
     private static String clean(String value) {
         return InputSanitizer.trimOrEmpty(value);
-    }
-
-    private static String cleanSearchFilter(String value, int maximum, String field) {
-        String trimmed = EDGE_WHITESPACE.matcher(clean(value)).replaceAll("");
-        return NameSearch.clean(trimmed, maximum, field);
     }
 
     public static void validateClassification(String type, String status) {

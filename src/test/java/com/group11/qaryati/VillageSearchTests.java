@@ -157,6 +157,29 @@ class VillageSearchTests {
         }
     }
 
+    @Test void mapSearchSharesWhitespaceRulesAndKeepsFilterOptionsOnMarksOnlyInput() throws Exception {
+        String governorate = "Synthetic map whitespace region";
+        long id = village("Synthetic map whitespace", "\uFFFF", governorate);
+        mvc.perform(get("/api/v1/villages/map")
+                .param("name", "\u00a0\u2003\u202f")
+                .param("governorate", "\u2003" + governorate + "\u00a0")
+                .param("historicalDistrict", "\u202f"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.villages[0].id").value(id));
+
+        mvc.perform(get("/api/v1/villages/map").param("name", "\u200f\u064e")
+                .param("offset", "2").param("limit", "1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.villages").isEmpty())
+                .andExpect(jsonPath("$.total").value(0))
+                .andExpect(jsonPath("$.locatedCount").value(0))
+                .andExpect(jsonPath("$.offset").value(2))
+                .andExpect(jsonPath("$.limit").value(1))
+                .andExpect(jsonPath("$.truncated").value(false))
+                .andExpect(jsonPath("$.governorates").value(org.hamcrest.Matchers.hasItem(governorate)));
+    }
+
     @Test void shortSubstringMatchesLiteralWildcardsInAliasesWithOtherFilters() throws Exception {
         long id = village("Synthetic short literal", null, "Short substring inside");
         long distractor = village("Synthetic short distractor", null, "Short substring inside");
