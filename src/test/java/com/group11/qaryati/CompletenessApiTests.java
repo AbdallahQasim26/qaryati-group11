@@ -136,6 +136,71 @@ class CompletenessApiTests {
     }
 
     @Test
+    void localityWithOnlyBlankNameAndNoEvidenceScoresZeroAndMatchesInclusiveZeroFilter() throws Exception {
+        long emptyVillage = jdbc.queryForObject("""
+            INSERT INTO villages(name_ar,governorate) VALUES ('   ','   ') RETURNING id
+            """, Long.class);
+
+        JsonNode response = body(mvc.perform(as(get("/api/v1/quality/completeness/localities/{id}", emptyVillage), verifierToken))
+                .andExpect(status().isOk()).andReturn());
+        assertThat(response.path("score").asInt()).isZero();
+        assertThat(response.path("criteria").size()).isEqualTo(10);
+        for (JsonNode criterion : response.path("criteria")) {
+            assertThat(criterion.path("status").asText()).isEqualTo("MISSING");
+        }
+        assertThat(response.path("missingCategories").size()).isEqualTo(10);
+        assertThat(response.path("suggestions").size()).isEqualTo(10);
+        assertThat(response.path("sourceCoverage").path("references").asLong()).isZero();
+
+        JsonNode zeroScorePage = body(mvc.perform(as(get("/api/v1/quality/completeness/localities")
+                        .param("minScore", "0").param("maxScore", "0").param("size", "100"), verifierToken))
+                .andExpect(status().isOk()).andReturn());
+        assertThat(find(zeroScorePage.path("content"), "villageId", Long.toString(emptyVillage))).isNotNull();
+        for (JsonNode item : zeroScorePage.path("content")) {
+            assertThat(item.path("score").asInt()).isZero();
+        }
+
+        mvc.perform(as(get("/api/v1/quality/completeness/localities/{id}", 0), verifierToken))
+                .andExpect(status().isBadRequest());
+        mvc.perform(as(get("/api/v1/quality/completeness/localities").param("page", "-1"), verifierToken))
+                .andExpect(status().isBadRequest());
+        mvc.perform(as(get("/api/v1/quality/completeness/localities").param("size", "0"), verifierToken))
+                .andExpect(status().isBadRequest());
+        mvc.perform(as(get("/api/v1/quality/completeness/localities").param("size", "1"), verifierToken))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void partialLocalityScoresOnlyPresentCriteriaAndSeparatesPopulationFromCoordinateCompleteness() throws Exception {
+        long partialVillage = jdbc.queryForObject("""
+            INSERT INTO villages(name_ar,name_en,governorate,latitude)
+            VALUES ('محلة جزئية','   ','Synthetic Completeness',31.5) RETURNING id
+            """, Long.class);
+        jdbc.update("""
+            INSERT INTO village_population(village_id,population_count,reference_year,source_id,observation_type)
+            VALUES (?,0,2023,?,'CENSUS')
+            """, partialVillage, source);
+
+        JsonNode response = body(mvc.perform(as(get("/api/v1/quality/completeness/localities/{id}", partialVillage), verifierToken))
+                .andExpect(status().isOk()).andReturn());
+        assertThat(response.path("score").asInt()).isEqualTo(20);
+        assertThat(criterion(response, "ARABIC_NAME").path("status").asText()).isEqualTo("COMPLETE");
+        assertThat(criterion(response, "ENGLISH_NAME").path("status").asText()).isEqualTo("MISSING");
+        assertThat(criterion(response, "COORDINATES").path("status").asText()).isEqualTo("MISSING");
+        assertThat(criterion(response, "POPULATION").path("status").asText()).isEqualTo("COMPLETE");
+        assertThat(criterion(response, "POPULATION").path("evidenceCount").asLong()).isEqualTo(1);
+        assertThat(response.path("missingCategories").size()).isEqualTo(8);
+        assertThat(response.path("suggestions").size()).isEqualTo(9);
+        assertThat(response.path("suggestions").toString()).contains("source links");
+        assertThat(response.path("sourceCoverage").path("referencesWithoutValidSource").asLong()).isEqualTo(1);
+
+        JsonNode populationCoverage = find(response.path("sourceCoverage").path("byCategory"), "category", "POPULATION");
+        assertThat(populationCoverage).isNotNull();
+        assertThat(populationCoverage.path("references").asLong()).isEqualTo(1);
+        assertThat(populationCoverage.path("referencesWithoutValidSource").asLong()).isZero();
+    }
+
+    @Test
     void summaryGovernorateGroupsRangeFiltersAndStablePaginationAreConsistent() throws Exception {
         JsonNode summary = body(mvc.perform(as(get("/api/v1/quality/completeness/summary"), verifierToken))
                 .andExpect(status().isOk()).andReturn());
