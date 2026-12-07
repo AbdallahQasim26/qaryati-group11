@@ -81,6 +81,7 @@ public class LocalityExportService {
         return new ExportPage(data.size(), limit, offset, hasMore, categories, data);
     }
 
+    /** Parses requested categories; null selects all categories, and locality data is always included. */
     public static List<String> parseCategories(String requested) {
         if (requested == null) return ALL_CATEGORIES;
         if (requested.isBlank()) throw new ValidationException("At least one export category is required");

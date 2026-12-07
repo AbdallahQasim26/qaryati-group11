@@ -202,6 +202,18 @@ Create `.env` from `.env.example`, then:
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-local.ps1
 ```
 
+To launch directly with Maven, set `DB_URL`, `DB_USER`, and `DB_PASSWORD` in the environment first. The Maven command reads these variables; the local script above loads them from `.env` and checks that the database is local.
+
+```sh
+./mvnw -Plocality-tools spring-boot:run
+```
+
+On Windows:
+
+```powershell
+.\mvnw.cmd -Plocality-tools spring-boot:run
+```
+
 Open <http://localhost:8081/>. The local runner checks `.env` for a loopback development database. Flyway installs pending migrations through V23 on application startup. V21 adds sourced geographic regions and the camp locality type. V22 stores independently reviewed locality photographs. V23 adds the community module. Review the separate importer preview/apply instructions before adding catalog data. If port 8081 already has your running application, the test runner preserves it and uses a disposable application on another port.
 
 Active administrators can use `/admin.html` for database statistics, user and
