@@ -74,7 +74,9 @@ class OpenApiContractTests {
     void documentedOperationsInBothSpecificationsResolveToSpringHandlers() {
         assertDocumentedOperationsResolve(jsonSpec);
         assertDocumentedOperationsResolve(yamlSpec);
-        for (String path : List.of("/villages/search", "/villages/export", "/statistics/overview", "/auth/me")) {
+        for (String path : List.of("/villages/search", "/villages/export", "/statistics/overview", "/auth/me",
+                "/quality/completeness/localities/{villageId}", "/quality/completeness/summary",
+                "/quality/completeness/governorates", "/quality/completeness/localities")) {
             for (String method : methodsFor(jsonSpec, path).keySet()) {
                 Map<String, Object> jsonOperation = operation(jsonSpec, path, method);
                 Map<String, Object> yamlOperation = operation(yamlSpec, path, method);
@@ -117,7 +119,7 @@ class OpenApiContractTests {
         assertResponseMatchesBoth("/auth/me", "get", unauthenticated);
 
         AppUser user = users.saveAndFlush(new AppUser("openapi-contract@example.test", "Contract User",
-                "secret-password-hash-that-must-not-leak", "VISITOR"));
+                "secret-password-hash-that-must-not-leak", "VERIFIER"));
         String token = sessions.issue(user).accessToken();
         MvcResult currentUser = mvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk()).andReturn();
@@ -139,6 +141,31 @@ class OpenApiContractTests {
                 .andExpect(status().isBadRequest()).andReturn();
         assertResponseMatchesBoth("/villages/export", "get", invalidExport);
         assertSafeProblem(invalidExport.getResponse());
+
+        MvcResult score = mvc.perform(get("/api/v1/quality/completeness/localities/1")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andReturn();
+        assertResponseMatchesBoth("/quality/completeness/localities/{villageId}", "get", score);
+
+        MvcResult qualitySummary = mvc.perform(get("/api/v1/quality/completeness/summary")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andReturn();
+        assertResponseMatchesBoth("/quality/completeness/summary", "get", qualitySummary);
+
+        MvcResult governorates = mvc.perform(get("/api/v1/quality/completeness/governorates")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andReturn();
+        assertResponseMatchesBoth("/quality/completeness/governorates", "get", governorates);
+
+        MvcResult completenessPage = mvc.perform(get("/api/v1/quality/completeness/localities")
+                        .header("Authorization", "Bearer " + token).param("minScore", "0").param("maxScore", "100"))
+                .andExpect(status().isOk()).andReturn();
+        assertResponseMatchesBoth("/quality/completeness/localities", "get", completenessPage);
+
+        MvcResult invalidCompletenessRange = mvc.perform(get("/api/v1/quality/completeness/localities")
+                        .header("Authorization", "Bearer " + token).param("minScore", "80").param("maxScore", "10"))
+                .andExpect(status().isBadRequest()).andReturn();
+        assertResponseMatchesBoth("/quality/completeness/localities", "get", invalidCompletenessRange);
     }
 
     private void assertDocumentedOperationsResolve(Map<String, Object> specification) {

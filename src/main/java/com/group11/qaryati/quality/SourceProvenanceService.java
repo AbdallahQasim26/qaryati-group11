@@ -36,6 +36,8 @@ public class SourceProvenanceService {
         USAGE.put("names", "village_names");
         USAGE.put("agriculture", "village_agriculture");
         USAGE.put("facilities", "village_facilities");
+        USAGE.put("culturalHeritage", "village_cultural_heritage");
+        USAGE.put("photos", "village_photos");
         USAGE.put("locations", "village_location_sources");
         USAGE.put("contributionEvidence", "edit_requests");
     }
