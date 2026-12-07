@@ -151,6 +151,7 @@ public class VillageProfileQueryRepository {
                 rs.getString(4), rs.getString(5), rs.getString(6), rs.getString(7)), villageId, limit, offset);
     }
 
+    /** Finds the latest population while preserving the distinction between a missing village and no records. */
     public Optional<LatestPopulationLookup> findLatestPopulation(Long villageId) {
         return jdbc.query("""
                 SELECT latest.id AS population_id, latest.population_count, latest.reference_year,
