@@ -3,6 +3,8 @@ package com.group11.qaryati.village;
 import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,6 +28,12 @@ public class VillageController {
 
     @GetMapping("/{id}")
     @Operation(description = "Returns the locality identified by its ID.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Locality returned successfully."),
+            @ApiResponse(responseCode = "400", description = "The locality ID is invalid."),
+            @ApiResponse(responseCode = "404", description = "No locality exists with the requested ID."),
+            @ApiResponse(responseCode = "500", description = "An unexpected server error occurred.")
+    })
     public VillageResponse getVillageById(@PathVariable("id") Long id) {
         return villageService.getVillageById(id);
     }
