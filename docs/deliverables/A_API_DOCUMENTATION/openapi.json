@@ -3953,7 +3953,7 @@
       "get": {
         "tags": ["Villages"],
         "summary": "Export public locality data",
-        "description": "Downloads a bounded JSON or UTF-8 CSV page of published localities. Name matching includes Arabic and English canonical and alternative names. Coordinates are included only when their current source is verified. Draft proposals and account data are excluded. CSV category cells contain JSON arrays and formula-leading text is apostrophe escaped.",
+        "description": "Downloads a bounded JSON or UTF-8 CSV page of published localities. Name matching includes Arabic and English canonical and alternative names. Coordinates are included only when their current source record is verified. Related records are loaded in batched category queries; pending proposals and account data are excluded. CSV category cells contain JSON arrays and formula-leading text is apostrophe escaped.",
         "security": [],
         "parameters": [
           {"name": "format", "in": "query", "schema": {"type": "string", "enum": ["json", "csv"], "default": "json"}},
@@ -4012,9 +4012,18 @@
               "text/csv": {"description": "UTF-8 CSV with selected multi-record category arrays encoded as JSON cells.", "schema": {"type": "string"}}
             }
           },
-          "400": {"description": "Invalid format, category, filter, or pagination value."},
-          "413": {"description": "Export exceeds the related-record or response-size limit."},
-          "429": {"description": "Public API rate limit exceeded."}
+          "400": {
+            "description": "Invalid format, category, filter, or pagination value.",
+            "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}
+          },
+          "413": {
+            "description": "Export exceeds the related-record or response-size limit.",
+            "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}
+          },
+          "429": {
+            "description": "Public API rate limit exceeded.",
+            "content": {"application/problem+json": {"schema": {"$ref": "#/components/schemas/ErrorResponse"}}}
+          }
         }
       }
     },
@@ -4076,7 +4085,7 @@
           "404": {
             "description": "Village not found",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
@@ -4240,7 +4249,7 @@
           "400": {
             "description": "Invalid search parameters or unallowed filter enum value",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
@@ -5301,7 +5310,7 @@
           "401": {
             "description": "Unauthenticated or session expired",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ErrorResponse"
                 }
