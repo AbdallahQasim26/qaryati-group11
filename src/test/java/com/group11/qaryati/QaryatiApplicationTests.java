@@ -164,6 +164,11 @@ class QaryatiApplicationTests {
         mvc.perform(get("/api/v1/villages/" + empty + "/population/latest")).andExpect(status().isNoContent());
     }
 
+    @Test void missingLocalityPhotoGalleryReturnsNotFound() throws Exception {
+        mvc.perform(get("/api/v1/villages/999999/photos"))
+                .andExpect(status().isNotFound());
+    }
+
     @Test void documentedRecordsAreAllCited() throws Exception {
         assertThat(jdbc.queryForObject("""
                 SELECT count(*) FROM village_population p JOIN sources s ON s.id = p.source_id

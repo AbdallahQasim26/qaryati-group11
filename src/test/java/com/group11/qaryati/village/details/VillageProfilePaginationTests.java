@@ -9,6 +9,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class VillageProfilePaginationTests {
@@ -62,5 +63,23 @@ class VillageProfilePaginationTests {
 
         verify(queries).findLatestPopulation(42L);
         verify(queries, never()).existsById(42L);
+    }
+
+    @Test
+    void profileOperationsRejectNullAndNonPositiveLocalityIdsBeforeQuerying() {
+        var queries = mock(VillageProfileQueryRepository.class);
+        var service = new VillageProfileService(queries);
+
+        for (Long invalidId : new Long[] {null, 0L, -1L}) {
+            assertThatThrownBy(() -> service.getHistory(invalidId, 5, 0))
+                    .isInstanceOf(ValidationException.class)
+                    .hasMessageContaining("Locality ID");
+        }
+        assertThatThrownBy(() -> service.getProfile(null))
+                .isInstanceOf(ValidationException.class);
+        assertThatThrownBy(() -> service.getLatestPopulation(null))
+                .isInstanceOf(ValidationException.class);
+
+        verifyNoInteractions(queries);
     }
 }
