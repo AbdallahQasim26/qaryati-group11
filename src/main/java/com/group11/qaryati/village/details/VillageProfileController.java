@@ -38,6 +38,7 @@ public class VillageProfileController {
         return service.getPopulation(villageId, limit, offset);
     }
 
+    /** Returns the latest recorded population observation for the locality. */
     @GetMapping("/population/latest")
     public ResponseEntity<VillageProfileResponse.PopulationItem> latest(@PathVariable Long villageId) {
         return service.getLatestPopulation(villageId)
