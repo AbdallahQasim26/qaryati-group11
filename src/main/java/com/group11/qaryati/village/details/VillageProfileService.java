@@ -22,7 +22,7 @@ public class VillageProfileService {
 
     private void requireVillageExists(Long villageId) {
         validateVillageId(villageId);
-        if (!queries.existsById(villageId)) {
+        if (!queries.villageExistsById(villageId)) {
             throw new ResourceNotFoundException("Village not found");
         }
     }

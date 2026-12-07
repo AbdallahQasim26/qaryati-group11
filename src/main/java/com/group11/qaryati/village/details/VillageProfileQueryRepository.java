@@ -49,7 +49,7 @@ public class VillageProfileQueryRepository {
         this.jdbc = jdbc;
     }
 
-    public boolean existsById(Long villageId) {
+    public boolean villageExistsById(Long villageId) {
         return Boolean.TRUE.equals(jdbc.queryForObject(
                 "SELECT EXISTS(SELECT 1 FROM villages WHERE id = ?)",
                 Boolean.class, villageId));
