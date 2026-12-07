@@ -8,6 +8,7 @@ All paths below start with `/api/v1`. JSON request and response bodies use Engli
 | --- | --- | --- |
 | GET `/villages` | Public | Compatibility array, ordered by ID and capped at 1,000; use `/search` for complete enumeration |
 | GET `/villages/identity-candidates?name=&governorate=&limit=10` | Public | Exact normalized canonical/alias candidates, stable IDs, regions, coordinates, documented external IDs; limit 1 to 20; never merges/selects a target |
+| GET `/villages/export?format=json&name=&governorate=&categories=all&limit=1000&offset=0` | Public | Bounded JSON or UTF-8 CSV export of published localities and selected public detail categories; stable ID pagination |
 | GET `/villages/{villageId}/facts/{category}/{recordId}` | Public | Published typed fact, source ID and baseline; category POPULATION/HISTORY/LANDMARK/ALTERNATIVE_NAME/AGRICULTURE/FACILITY; scoped record ownership or 404 |
 | GET `/villages/search?name=&match=CONTAINS&governorate=&page=0&size=6&sortBy=nameAr` | Public | Canonical/alias Arabic/English search; EXACT, PREFIX or default CONTAINS; literal wildcards; page size 1 to 50 |
 | GET `/villages/{id}` | Public | Basic village DTO; missing village 404 |
@@ -80,6 +81,47 @@ Search contract verified on 2026-11-06:
   apply to an unchanged dataset; separate requests do not share a snapshot.
 
 See [the backend audit](QAIS_BACKEND_MILESTONE_AR.md) for verification and limits.
+
+### Public locality export
+
+`GET /api/v1/villages/export` returns an attachment in JSON (`application/json`)
+or CSV (`text/csv;charset=UTF-8`). Both formats set `Content-Disposition`; CSV
+includes a UTF-8 BOM for spreadsheet compatibility. The required locality fields
+are present in every row. Coordinates are `null` with `locationAvailable: false`
+unless the current coordinate pair has a verified citation. A real population
+observation of zero remains numeric `0`; a locality without observations has an
+empty `population` array.
+
+| Parameter | Default | Contract |
+| --- | --- | --- |
+| `format` | `json` | `json` or `csv`; other values return 400 |
+| `name` | empty | Case and Arabic-normalized substring across Arabic, English, and alternative names; maximum 150 characters |
+| `governorate` | empty | Normalized governorate filter; maximum 100 characters |
+| `categories` | `all` | Comma-separated `localities`, `names`, `population`, `history`, `sources`; `all` selects all categories. Locality identity fields are always included |
+| `limit` | `1000` | 1–1,000 localities per page |
+| `offset` | `0` | Nonnegative locality offset; rows are ordered by stable locality ID |
+
+JSON has `{count,limit,offset,hasMore,categories,data}`. CSV has one row per
+locality; selected multi-record categories (`names`, `population`, `history`,
+`sources`) are JSON arrays encoded in their respective CSV cells. This preserves
+one locality row while retaining every related public record and its citation.
+Unselected category arrays are empty and the `categories` field identifies what
+was requested. A page beyond the result set returns 200 with an empty `data` array.
+
+```http
+GET /api/v1/villages/export?format=json&name=بيت%20فوريك&governorate=Nablus&categories=names,population,history,sources&limit=100&offset=0
+```
+
+```sh
+curl -OJ 'http://localhost:8081/api/v1/villages/export?format=csv&governorate=Nablus&categories=localities,population,sources&limit=500'
+```
+
+Invalid format, category, or pagination returns 400. An export exceeding 20,000
+related records or 10 MiB returns 413. The API never reads draft requests,
+reviewer/account data, credentials, or sessions. CSV cells beginning with a
+spreadsheet formula character are prefixed with an apostrophe to prevent formula
+execution. Database reads use one repeatable-read snapshot and a fixed number of
+batched detail queries per selected category, rather than one query per locality.
 
 ### Locality extensions (V9)
 
