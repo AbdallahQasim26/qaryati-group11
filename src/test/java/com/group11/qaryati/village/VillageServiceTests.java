@@ -39,6 +39,7 @@ class VillageServiceTests {
         VillageService indexed = new VillageService(repository, QaryatiProperties.defaults(), candidates);
 
         assertThat(indexed.searchVillages("\u200f\u064e", "", 2, 6, "id"))
+                .as("formatting-only search terms should return an empty result page")
                 .isEqualTo(new VillagePageResponse(List.of(), 2, 6, 0, 0));
         assertThatThrownBy(() -> indexed.searchVillages("\u200f\u064e", "", 2, 6, "id", "", "", "", "FUZZY"))
                 .isInstanceOfSatisfying(ResponseStatusException.class,
@@ -62,6 +63,8 @@ class VillageServiceTests {
         when(repository.findById(999L)).thenReturn(java.util.Optional.empty());
         assertThatThrownBy(() -> service.getVillageById(999L))
                 .isInstanceOfSatisfying(ResponseStatusException.class,
-                        ex -> assertThat(ex.getStatusCode().value()).isEqualTo(404));
+                        ex -> assertThat(ex.getStatusCode().value())
+                                .as("an unknown locality ID should produce HTTP 404")
+                                .isEqualTo(404));
     }
 }
