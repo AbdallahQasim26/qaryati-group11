@@ -58,7 +58,7 @@ class VillageServiceTests {
         verify(repository).findAll(ArgumentMatchers.<Specification<Village>>any(), any(Pageable.class));
     }
 
-    @Test void missingVillageIs404() {
+    @Test void missingVillageLookupReturnsNotFound() {
         when(repository.findById(999L)).thenReturn(java.util.Optional.empty());
         assertThatThrownBy(() -> service.getVillageById(999L))
                 .isInstanceOfSatisfying(ResponseStatusException.class,

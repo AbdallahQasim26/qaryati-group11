@@ -2,6 +2,7 @@ package com.group11.qaryati.village;
 
 import java.util.List;
 
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -24,6 +25,7 @@ public class VillageController {
     }
 
     @GetMapping("/{id}")
+    @Operation(description = "Returns the locality identified by its ID.")
     public VillageResponse getVillageById(@PathVariable("id") Long id) {
         return villageService.getVillageById(id);
     }
