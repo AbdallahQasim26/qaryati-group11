@@ -15,7 +15,7 @@ public final class EditDtos {
 
     /** Village draft containing core geographical identity and optional historical locality classification. */
     public record VillageDraft(
-            @NotBlank @NoControlChars @Size(max = 150) String nameAr,
+            @NotBlank(message = "Arabic locality name is required") @NoControlChars @Size(max = 150) String nameAr,
             @NoControlChars @Size(max = 150) String nameEn,
             @NoControlChars @Size(max = 100) String governorate,
             @DecimalMin("-90") @DecimalMax("90") BigDecimal latitude,
@@ -66,7 +66,8 @@ public final class EditDtos {
     public record PopulationDraft(
             @NotNull @jakarta.validation.constraints.Min(0) Long populationCount,
             @NotNull @jakarta.validation.constraints.Min(1800) @jakarta.validation.constraints.Max(2200) Integer referenceYear,
-            @NotBlank @jakarta.validation.constraints.Pattern(regexp = "CENSUS|ESTIMATE|PROJECTION|UNKNOWN") String observationType,
+            @NotBlank @jakarta.validation.constraints.Pattern(regexp = "CENSUS|ESTIMATE|PROJECTION|UNKNOWN",
+                    message = "Observation type must be CENSUS, ESTIMATE, PROJECTION, or UNKNOWN") String observationType,
             @NoControlChars @Size(max = 10000) String notes) implements FactDraft { }
 
     public record HistoryDraft(
