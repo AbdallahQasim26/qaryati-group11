@@ -1,6 +1,6 @@
 # Qaryati backend architecture
 
-Updated 2026-11-27. This document describes the implementation in this
+Updated 2026-12-07. This document describes the implementation in this
 repository. See [Deliverable B System Architecture Report](deliverables/B_SYSTEM_DOCUMENTATION/SYSTEM_ARCHITECTURE_REPORT.md),
 [ADR-001](architecture/ADR-001-backend-architecture.md), [ADR-002](architecture/ADR-002-information-verification.md),
 [ADR-003](architecture/ADR-003-village-identity.md), [ADR-004](architecture/ADR-004-trigram-search-indexing.md),
@@ -111,6 +111,7 @@ The public API supplies data; review authority is always enforced on the server.
 | `auth` | Account/password policy, DB-backed sessions, cookie/CSRF filter, role administration and audit | Supplies `ApiPrincipal`; publication rechecks current role inside its transaction |
 | `village` | Stable locality identity, `NameSearch` spelling/validation rules, directory/search DTOs and repository | Never merges identities based on normalized names; directory/map share the domain helper without depending on the offline importer |
 | `village.details` | Published names/population/history/landmarks/source links and complete profile | Reads published tables, not pending proposals |
+| `export` | Public JSON/CSV locality export with name/governorate filters and optional published detail categories | One repeatable-read snapshot; paged identities and batched category queries; excludes proposal and account tables |
 | `village.map` | Bounded map/nearby queries and coordinate citation matching | A source applies only while stored coordinates match cited coordinates |
 | `review` | `EditRequestService` lifecycle/audit, `FactProposalService` typed fact persistence/conflicts and `EvidenceService` traceable citation resolution | Owns submission/review transaction; HTTP controllers delegate business decisions |
 | `source` | JPA source catalog read model | Facts reference source identities; evidence assessment belongs to review |
@@ -131,19 +132,32 @@ flowchart TB
     request[HTTP request] --> security[SecurityConfig / BearerTokenFilter]
     security --> http[REST controllers]
     http --> identity[VillageService / VillageProfileService]
+    http --> export[LocalityExportController / LocalityExportService]
     http --> review[EditRequestService and typed fact publication]
     http --> integration[External evidence service and adapter]
     security --> sessions[SessionService / SessionCookies]
     identity --> reads[VillageRepository and detail repositories]
     identity --> jdbc[JdbcTemplate]
+    export --> exportReads[LocalityExportRepository]
     review --> facts[FactProposalService / EvidenceService]
     facts --> jdbc
     review --> jdbc
     reads --> pg[(PostgreSQL)]
+    exportReads --> pg
     jdbc --> pg
     sessions --> pg
     integration --> external[Wikidata API]
 ```
+
+The public `GET /api/v1/villages/export` read model combines the locality's
+published identity with optional alternative names, population observations,
+history and public source references. Identity pages are capped at 1,000 rows;
+related rows are fetched in category batches with a 20,000-row combined ceiling
+and response bodies have a 10 MiB ceiling. CSV cells keep multi-record categories
+as JSON arrays. The endpoint does not query `edit_requests`, user or session
+tables, and coordinates are returned only when the current coordinate source
+record is verified. It adds no schema or migration dependency; see the [API
+contract](API.md#public-locality-export).
 
 ## Identity and persistence
 
