@@ -1,6 +1,8 @@
 package com.group11.qaryati.village.details;
 
+import com.group11.qaryati.common.exception.ResourceNotFoundException;
 import com.group11.qaryati.common.exception.ValidationException;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -34,5 +36,31 @@ class VillageProfilePaginationTests {
 
         verify(queries, never()).findHistory(42L, 201, 0);
         verify(queries, never()).findHistory(42L);
+    }
+
+    @Test
+    void latestPopulationUsesOneLookupForExistingLocalityWithoutPopulation() {
+        var queries = mock(VillageProfileQueryRepository.class);
+        when(queries.findLatestPopulation(42L))
+                .thenReturn(Optional.of(new VillageProfileQueryRepository.LatestPopulationLookup(null)));
+        var service = new VillageProfileService(queries);
+
+        assertThat(service.getLatestPopulation(42L)).isEmpty();
+
+        verify(queries).findLatestPopulation(42L);
+        verify(queries, never()).existsById(42L);
+    }
+
+    @Test
+    void latestPopulationTreatsAnAbsentLookupAsAnUnknownLocality() {
+        var queries = mock(VillageProfileQueryRepository.class);
+        when(queries.findLatestPopulation(42L)).thenReturn(Optional.empty());
+        var service = new VillageProfileService(queries);
+
+        assertThatThrownBy(() -> service.getLatestPopulation(42L))
+                .isInstanceOf(ResourceNotFoundException.class);
+
+        verify(queries).findLatestPopulation(42L);
+        verify(queries, never()).existsById(42L);
     }
 }

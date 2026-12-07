@@ -41,6 +41,8 @@ public class VillageProfileQueryRepository {
             BigDecimal landAreaDunums) {
     }
 
+    record LatestPopulationLookup(VillageProfileResponse.PopulationItem population) { }
+
     private final JdbcTemplate jdbc;
 
     public VillageProfileQueryRepository(JdbcTemplate jdbc) {
@@ -149,14 +151,28 @@ public class VillageProfileQueryRepository {
                 rs.getString(4), rs.getString(5), rs.getString(6), rs.getString(7)), villageId, limit, offset);
     }
 
-    public Optional<VillageProfileResponse.PopulationItem> findLatestPopulation(Long villageId) {
+    public Optional<LatestPopulationLookup> findLatestPopulation(Long villageId) {
         return jdbc.query("""
-                SELECT p.id, p.population_count, p.reference_year, s.title, s.url, p.notes, p.observation_type
-                FROM village_population p JOIN sources s ON s.id = p.source_id
-                WHERE p.village_id = ? ORDER BY p.reference_year DESC, p.id DESC LIMIT 1
-                """, (rs, i) -> new VillageProfileResponse.PopulationItem(
-                rs.getLong(1), rs.getLong(2), rs.getObject(3, Integer.class),
-                rs.getString(4), rs.getString(5), rs.getString(6), rs.getString(7)), villageId)
+                SELECT latest.id AS population_id, latest.population_count, latest.reference_year,
+                       latest.source_title, latest.source_url, latest.notes, latest.observation_type
+                FROM villages v
+                LEFT JOIN LATERAL (
+                    SELECT p.id, p.population_count, p.reference_year, s.title AS source_title,
+                           s.url AS source_url, p.notes, p.observation_type
+                    FROM village_population p JOIN sources s ON s.id = p.source_id
+                    WHERE p.village_id = v.id
+                    ORDER BY p.reference_year DESC, p.id DESC LIMIT 1
+                ) latest ON TRUE
+                WHERE v.id = ?
+                """, (rs, i) -> {
+            Long populationId = rs.getObject("population_id", Long.class);
+            VillageProfileResponse.PopulationItem population = populationId == null ? null
+                    : new VillageProfileResponse.PopulationItem(
+                            populationId, rs.getLong("population_count"), rs.getObject("reference_year", Integer.class),
+                            rs.getString("source_title"), rs.getString("source_url"), rs.getString("notes"),
+                            rs.getString("observation_type"));
+            return new LatestPopulationLookup(population);
+        }, villageId)
                 .stream().findFirst();
     }
 

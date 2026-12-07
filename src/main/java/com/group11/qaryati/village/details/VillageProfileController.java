@@ -48,7 +48,7 @@ public class VillageProfileController {
     @GetMapping("/history")
     public List<VillageProfileResponse.HistoryItem> history(
             @PathVariable Long villageId,
-            @RequestParam(name = "limit", required = false) Integer limit,
+            @RequestParam(name = "limit", defaultValue = "100") Integer limit,
             @RequestParam(name = "offset", defaultValue = "0") int offset) {
         return service.getHistory(villageId, limit, offset);
     }
