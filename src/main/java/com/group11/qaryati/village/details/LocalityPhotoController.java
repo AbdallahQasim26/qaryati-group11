@@ -1,5 +1,6 @@
 package com.group11.qaryati.village.details;
 
+import com.group11.qaryati.common.exception.ResourceNotFoundException;
 import com.group11.qaryati.locality.ReviewedArchive;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -95,6 +96,10 @@ public class LocalityPhotoController {
     public List<Photo> gallery(@PathVariable long villageId) {
         if (villageId <= 0) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid locality ID");
         var candidates = photos(List.of(villageId));
+        if (candidates.isEmpty() && !Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT EXISTS(SELECT 1 FROM villages WHERE id = ?)", Boolean.class, villageId))) {
+            throw new ResourceNotFoundException("Village not found");
+        }
         var cover = candidates.stream().filter(row -> row.photo().coverEligible()).min(COVER).orElse(null);
         return candidates.stream().sorted(Comparator.comparingInt(row -> row.photo().displayOrder()))
                 .map(row -> row == cover ? row.photo().asPrimary() : row.photo()).toList();

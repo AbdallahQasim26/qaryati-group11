@@ -21,6 +21,7 @@ public class VillageProfileService {
     }
 
     private void requireVillageExists(Long villageId) {
+        validateVillageId(villageId);
         if (!queries.existsById(villageId)) {
             throw new ResourceNotFoundException("Village not found");
         }
@@ -28,6 +29,7 @@ public class VillageProfileService {
 
     @Cacheable(cacheNames = CacheConfig.VILLAGE_PROFILES, key = "#villageId", condition = "@cacheGuard.shouldCache() && #villageId != null")
     public VillageProfileResponse getProfile(Long villageId) {
+        validateVillageId(villageId);
         VillageProfileQueryRepository.BaseProfileRow base = queries.findBaseProfile(villageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Village not found"));
         return new VillageProfileResponse(
@@ -84,6 +86,7 @@ public class VillageProfileService {
     }
 
     public Optional<VillageProfileResponse.PopulationItem> getLatestPopulation(Long villageId) {
+        validateVillageId(villageId);
         return Optional.ofNullable(queries.findLatestPopulation(villageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Village not found"))
                 .population());
@@ -140,6 +143,12 @@ public class VillageProfileService {
     private static void validatePagination(Integer limit, int offset) {
         if (offset < 0 || (limit != null && (limit < 1 || limit > MAX_SECTION_LIMIT))) {
             throw new ValidationException("Invalid section pagination (limit 1-" + MAX_SECTION_LIMIT + ", offset >= 0)");
+        }
+    }
+
+    private static void validateVillageId(Long villageId) {
+        if (villageId == null || villageId <= 0) {
+            throw new ValidationException("Locality ID must be a positive integer");
         }
     }
 }
