@@ -32,6 +32,7 @@ public class LocalityExportService {
         this.repository = repository;
     }
 
+    /** Returns a page of localities filtered by name and governorate with the requested related categories. */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public ExportPage export(String name, String governorate, String requestedCategories, int limit, int offset) {
         if (limit < 1 || limit > MAX_LIMIT || offset < 0) {
