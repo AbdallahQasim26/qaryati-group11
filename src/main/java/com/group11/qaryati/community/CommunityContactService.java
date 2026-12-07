@@ -162,7 +162,7 @@ public class CommunityContactService {
 
     @Transactional
     public void end(long user,UUID id) {
-        Pair pair=pair(user,id);
+        pair(user,id);
         db.active(user);
         requireConversation(id);
         db.sql.update("UPDATE community_conversations SET ended_at=now() WHERE id=? AND ended_at IS NULL",id);

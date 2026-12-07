@@ -9,6 +9,7 @@ import java.nio.file.StandardOpenOption;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Properties;
 import java.util.TreeMap;
 import java.util.concurrent.TimeUnit;
@@ -63,11 +64,10 @@ public final class CloudCatalogCli {
         var codec = new SharedDataCodec();
         boolean importing = required >= 4;
         byte[] bytes = importing ? readSnapshot(Path.of(args[2])) : null;
-        Path reportPath = importing ? Path.of(args[3]).toAbsolutePath().normalize() : null;
+        Path reportPath = importing ? newReportPath(Path.of(args[3])) : null;
         boolean apply = action.equals("apply") || action.equals("photo-apply");
         boolean photoOnly = action.startsWith("photo-");
         if (importing) {
-            if (Files.exists(reportPath) || !Files.isDirectory(reportPath.getParent())) throw new IllegalArgumentException();
             verifyAssets(codec.parse(bytes));
             if (apply && !LocalityImporter.sha256(bytes).equals(args[4])) throw new IllegalArgumentException();
         }
@@ -121,7 +121,7 @@ public final class CloudCatalogCli {
         System.out.printf("SHA-256: %s | ready=%s | applied=%s | %s%n",
                 report.datasetSha256(), report.ready(), report.applied(), actions);
         phase = "report-output";
-        Files.writeString(reportPath, codec.json(report) + "\n", StandardOpenOption.CREATE_NEW);
+        Files.writeString(Objects.requireNonNull(reportPath), codec.json(report) + "\n", StandardOpenOption.CREATE_NEW);
         if (report.applied()) {
             phase = "catalog-inspection";
             printHistory(flyway.info());
@@ -182,7 +182,8 @@ public final class CloudCatalogCli {
     }
 
     private static void printHistory(MigrationInfoService migrations) {
-        System.out.println("Flyway history version=" + (migrations.current() == null ? "none" : migrations.current().getVersion())
+        var current = migrations.current();
+        System.out.println("Flyway history version=" + (current == null ? "none" : current.getVersion())
                 + " | pending=" + migrations.pending().length);
         for (var row : migrations.all()) {
             System.out.printf("Migration %s %s%n", row.getVersion(), row.getState().name());
@@ -236,6 +237,15 @@ public final class CloudCatalogCli {
 
     private static boolean tableExists(JdbcTemplate jdbc, String table) {
         return Boolean.TRUE.equals(jdbc.queryForObject("SELECT to_regclass(?) IS NOT NULL", Boolean.class, "public." + table));
+    }
+
+    static Path newReportPath(Path path) {
+        Path report = path.toAbsolutePath().normalize();
+        Path parent = report.getParent();
+        if (parent == null || Files.exists(report) || !Files.isDirectory(parent)) {
+            throw new IllegalArgumentException("Report path must be a new file in an existing directory");
+        }
+        return report;
     }
 
     private static byte[] readSnapshot(Path file) throws IOException {

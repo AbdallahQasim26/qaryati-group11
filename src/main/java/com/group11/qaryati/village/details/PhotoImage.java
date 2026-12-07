@@ -28,7 +28,7 @@ final class PhotoImage {
     static Asset prepare(MultipartFile file) {
         if (file == null || file.isEmpty()) throw invalid("A photograph is required");
         if (file.getSize() > MAX_UPLOAD)
-            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Photograph exceeds 4 MB");
+            throw new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE, "Photograph exceeds 4 MB");
         if (!DECODERS.tryAcquire())
             throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "Image processing is busy. Try again shortly.");
         try (var source = file.getInputStream();

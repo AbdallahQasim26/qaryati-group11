@@ -110,17 +110,17 @@ class CompletenessApiTests {
         assertThat(response.path("notApplicableCategories").isEmpty()).isTrue();
         assertThat(response.path("criteria").size()).isEqualTo(10);
         JsonNode population = criterion(response, "POPULATION");
-        assertThat(population.path("status").asText()).isEqualTo("COMPLETE");
+        assertThat(population.path("status").stringValue()).isEqualTo("COMPLETE");
         assertThat(population.path("evidenceCount").asLong()).isEqualTo(1);
         assertThat(population.path("pointsAwarded").asInt()).isEqualTo(10);
         JsonNode coordinates = criterion(response, "COORDINATES");
-        assertThat(coordinates.path("status").asText()).isEqualTo("COMPLETE");
+        assertThat(coordinates.path("status").stringValue()).isEqualTo("COMPLETE");
         JsonNode sourceCoverage = response.path("sourceCoverage");
         assertThat(sourceCoverage.path("referencesWithoutValidSource").asLong()).isEqualTo(3);
         assertThat(sourceCoverage.path("validReferences").asLong()).isPositive();
         assertThat(response.path("factualAccuracyAssessed").asBoolean()).isFalse();
-        assertThat(response.path("accuracyLimit").asText()).contains("does not assess factual accuracy");
-        assertThat(response.path("applicabilityLimit").asText()).contains("no explicit not-applicable declaration");
+        assertThat(response.path("accuracyLimit").stringValue()).contains("does not assess factual accuracy");
+        assertThat(response.path("applicabilityLimit").stringValue()).contains("no explicit not-applicable declaration");
         assertThat(response.path("suggestions").toString()).contains("sourceCoverage");
     }
 
@@ -146,7 +146,7 @@ class CompletenessApiTests {
         assertThat(response.path("score").asInt()).isZero();
         assertThat(response.path("criteria").size()).isEqualTo(10);
         for (JsonNode criterion : response.path("criteria")) {
-            assertThat(criterion.path("status").asText()).isEqualTo("MISSING");
+            assertThat(criterion.path("status").stringValue()).isEqualTo("MISSING");
         }
         assertThat(response.path("missingCategories").size()).isEqualTo(10);
         assertThat(response.path("suggestions").size()).isEqualTo(10);
@@ -184,10 +184,10 @@ class CompletenessApiTests {
         JsonNode response = body(mvc.perform(as(get("/api/v1/quality/completeness/localities/{id}", partialVillage), verifierToken))
                 .andExpect(status().isOk()).andReturn());
         assertThat(response.path("score").asInt()).isEqualTo(20);
-        assertThat(criterion(response, "ARABIC_NAME").path("status").asText()).isEqualTo("COMPLETE");
-        assertThat(criterion(response, "ENGLISH_NAME").path("status").asText()).isEqualTo("MISSING");
-        assertThat(criterion(response, "COORDINATES").path("status").asText()).isEqualTo("MISSING");
-        assertThat(criterion(response, "POPULATION").path("status").asText()).isEqualTo("COMPLETE");
+        assertThat(criterion(response, "ARABIC_NAME").path("status").stringValue()).isEqualTo("COMPLETE");
+        assertThat(criterion(response, "ENGLISH_NAME").path("status").stringValue()).isEqualTo("MISSING");
+        assertThat(criterion(response, "COORDINATES").path("status").stringValue()).isEqualTo("MISSING");
+        assertThat(criterion(response, "POPULATION").path("status").stringValue()).isEqualTo("COMPLETE");
         assertThat(criterion(response, "POPULATION").path("evidenceCount").asLong()).isEqualTo(1);
         assertThat(response.path("missingCategories").size()).isEqualTo(8);
         assertThat(response.path("suggestions").size()).isEqualTo(9);
@@ -319,7 +319,7 @@ class CompletenessApiTests {
     private static JsonNode find(JsonNode array, String field, String value) {
         for (JsonNode item : array) {
             JsonNode fieldValue = item.path(field);
-            if (fieldValue.isNumber() && fieldValue.asText().equals(value) || fieldValue.asText().equals(value)) return item;
+            if (value.equals(fieldValue.asString(""))) return item;
         }
         return null;
     }

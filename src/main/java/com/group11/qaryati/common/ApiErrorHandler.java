@@ -1,6 +1,12 @@
 package com.group11.qaryati.common;
 
 import java.net.URI;
+import java.sql.SQLException;
+import java.util.ArrayDeque;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.Set;
+import java.util.regex.Pattern;
 import java.time.Instant;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
@@ -8,6 +14,7 @@ import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.dao.ConcurrencyFailureException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
@@ -28,11 +35,12 @@ import com.group11.qaryati.common.exception.BaseDomainException;
 public class ApiErrorHandler {
 
     private static final Logger log = LoggerFactory.getLogger(ApiErrorHandler.class);
+    private static final Pattern SQL_STATE = Pattern.compile("[0-9A-Z]{5}");
     private static final String GENERIC_SERVER_ERROR = "An unexpected internal error occurred";
 
     @ExceptionHandler(BaseDomainException.class)
     public ResponseEntity<ProblemDetail> handleDomainException(BaseDomainException ex, HttpServletRequest request) {
-        if (ex.getStatusCode().is5xxServerError()) {
+        if (ex.getStatusCode().is5xxServerError() && !logDatabaseFailure(ex, ex.getStatusCode().value())) {
             log.warn("Domain error [status={}, correlationId={}]: {}",
                     ex.getStatusCode().value(), MDC.get(CorrelationIdFilter.MDC_KEY), ex.getReason(), ex);
         }
@@ -43,7 +51,7 @@ public class ApiErrorHandler {
     public ResponseEntity<ProblemDetail> handleStatus(ResponseStatusException ex, HttpServletRequest request) {
         boolean serverError = ex.getStatusCode().is5xxServerError();
         boolean internalServerError = ex.getStatusCode().value() == HttpStatus.INTERNAL_SERVER_ERROR.value();
-        if (serverError) {
+        if (serverError && !logDatabaseFailure(ex, ex.getStatusCode().value())) {
             log.error("ResponseStatusException produced an HTTP server error [status={}, path={}, correlationId={}]",
                     ex.getStatusCode().value(), request != null ? request.getRequestURI() : "",
                     MDC.get(CorrelationIdFilter.MDC_KEY), ex);
@@ -63,15 +71,13 @@ public class ApiErrorHandler {
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ProblemDetail> handleIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
-        log.warn("Data integrity conflict [correlationId={}]: {}",
-                MDC.get(CorrelationIdFilter.MDC_KEY), ex.getMostSpecificCause().getMessage());
+        logDatabaseFailure(ex, 409);
         return buildProblem(HttpStatus.CONFLICT, "Conflict", "The operation conflicts with stored data", null, request);
     }
 
     @ExceptionHandler(ConcurrencyFailureException.class)
     public ResponseEntity<ProblemDetail> handleConcurrent(ConcurrencyFailureException ex, HttpServletRequest request) {
-        log.warn("Concurrency failure [correlationId={}]: {}",
-                MDC.get(CorrelationIdFilter.MDC_KEY), ex.getMessage());
+        logDatabaseFailure(ex, 409);
         return buildProblem(HttpStatus.CONFLICT, "Conflict", "Concurrent change detected; reload and retry", null, request);
     }
 
@@ -106,7 +112,7 @@ public class ApiErrorHandler {
             HttpStatusCode statusCode = errorResponse.getStatusCode();
             boolean serverError = statusCode.is5xxServerError();
             boolean internalServerError = statusCode.value() == HttpStatus.INTERNAL_SERVER_ERROR.value();
-            if (serverError) {
+            if (serverError && !logDatabaseFailure(ex, statusCode.value())) {
                 log.error("Server error response [status={}, path={}, correlationId={}]",
                         statusCode.value(), request != null ? request.getRequestURI() : "",
                         MDC.get(CorrelationIdFilter.MDC_KEY), ex);
@@ -118,11 +124,44 @@ public class ApiErrorHandler {
             var problem = buildProblem(statusCode, title, detail, internalServerError ? null : body.getType(), request);
             return ResponseEntity.status(statusCode).headers(errorResponse.getHeaders()).body(problem.getBody());
         }
-        log.error("Unhandled exception [path={}, correlationId={}]",
-                request != null ? request.getRequestURI() : "",
-                MDC.get(CorrelationIdFilter.MDC_KEY), ex);
+        if (!logDatabaseFailure(ex, 500)) {
+            log.error("Unhandled exception [path={}, correlationId={}]",
+                    request != null ? request.getRequestURI() : "",
+                    MDC.get(CorrelationIdFilter.MDC_KEY), ex);
+        }
         return buildProblem(HttpStatus.INTERNAL_SERVER_ERROR, "Internal Server Error",
                 GENERIC_SERVER_ERROR, null, request);
+    }
+
+    private static boolean logDatabaseFailure(Throwable failure, int status) {
+        var pending = new ArrayDeque<Throwable>();
+        Set<Throwable> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+        pending.add(failure);
+        Throwable databaseFailure = null;
+        String state = null;
+        while (!pending.isEmpty()) {
+            Throwable current = pending.removeFirst();
+            if (!seen.add(current)) continue;
+            if (current instanceof SQLException sql) {
+                databaseFailure = sql;
+                if (sql.getSQLState() != null && SQL_STATE.matcher(sql.getSQLState()).matches()) {
+                    state = sql.getSQLState();
+                    break;
+                }
+                if (sql.getNextException() != null) pending.add(sql.getNextException());
+            } else if (databaseFailure == null && (current instanceof DataAccessException
+                    || current instanceof jakarta.persistence.PersistenceException)) {
+                databaseFailure = current;
+            }
+            if (current.getCause() != null) pending.add(current.getCause());
+            Collections.addAll(pending, current.getSuppressed());
+        }
+        if (databaseFailure == null) return false;
+        log.atLevel(status >= 500 ? org.slf4j.event.Level.ERROR : org.slf4j.event.Level.WARN)
+                .log("Database failure [status={}, correlationId={}, type={}, sqlState={}]",
+                        status, MDC.get(CorrelationIdFilter.MDC_KEY),
+                        databaseFailure.getClass().getSimpleName(), state == null ? "unavailable" : state);
+        return true;
     }
 
     private ResponseEntity<ProblemDetail> buildProblem(HttpStatusCode status, String title, String detail, URI type, HttpServletRequest request) {

@@ -122,8 +122,9 @@ public class ManagedPhotoService {
     @Transactional
     public void decide(ApiPrincipal actor, UUID id, boolean approved, boolean verified, boolean cover, String reason) {
         Entry current = find(id);
-        long previousVillage = current.supersedes()!=null ? find(current.supersedes()).villageId()
-                : current.legacySupersedes()!=null ? legacyVillage(current.legacySupersedes()) : current.villageId();
+        Long previousLegacyId = current.legacySupersedes();
+        long previousVillage = current.supersedes() != null ? find(current.supersedes()).villageId()
+                : previousLegacyId != null ? legacyVillage(previousLegacyId) : current.villageId();
         lockVillages(current.villageId(), previousVillage);
         current = find(id);
         if (!"PENDING".equals(current.status())) throw conflict("The submission is no longer pending");
@@ -151,8 +152,8 @@ public class ManagedPhotoService {
                 if (previous.villageId() == current.villageId())
                     jdbc.update("UPDATE locality_photo_submissions SET display_order=? WHERE id=?", previous.displayOrder(), id);
             }
-            if (current.legacySupersedes()!=null) {
-                long legacyId=current.legacySupersedes();
+            Long legacyId = current.legacySupersedes();
+            if (legacyId != null) {
                 if (legacy(previousVillage).stream().noneMatch(item -> item.id()==legacyId && !item.archived()))
                     throw conflict("The original photograph has changed");
                 retainManual = cover && previousVillage==current.villageId()
@@ -229,10 +230,12 @@ public class ManagedPhotoService {
                 default -> throw failure(HttpStatus.BAD_REQUEST, "Unknown photograph action");
             }
         } else {
-            Legacy photo = legacy(village).stream().filter(item -> item.id() == legacy).findFirst().orElseThrow(ManagedPhotoService::missing);
+            long legacyId = Objects.requireNonNull(legacy);
+            Legacy photo = legacy(village).stream().filter(item -> item.id() == legacyId)
+                    .findFirst().orElseThrow(ManagedPhotoService::missing);
             switch (action) {
                 case "COVER" -> {
-                    if (photo.archived() || photo.coverDisabled() || !legacyIntrinsicEligible(legacy))
+                    if (photo.archived() || photo.coverDisabled() || !legacyIntrinsicEligible(legacyId))
                         throw conflict("Photograph is unavailable for cover selection");
                     setCover(village, null, legacy);
                 }

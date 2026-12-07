@@ -1,6 +1,5 @@
 package com.group11.qaryati.statistics;
 
-import java.util.List;
 
 public final class StatisticsDtos {
     private StatisticsDtos() { }
