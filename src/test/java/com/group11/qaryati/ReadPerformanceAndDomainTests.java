@@ -121,7 +121,7 @@ class ReadPerformanceAndDomainTests {
         assertThat(profile.id()).isEqualTo(sebastiaId);
 
         verify(profileRepo, times(1)).findBaseProfile(sebastiaId);
-        verify(profileRepo, never()).existsById(sebastiaId);
+        verify(profileRepo, never()).villageExistsById(sebastiaId);
     }
 
     @Test

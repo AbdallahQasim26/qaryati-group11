@@ -16,7 +16,7 @@ class VillageProfilePaginationTests {
     @Test
     void historyPageIsDelegatedToDatabaseInsteadOfLoadingWholeSection() {
         var queries = mock(VillageProfileQueryRepository.class);
-        when(queries.existsById(42L)).thenReturn(true);
+        when(queries.villageExistsById(42L)).thenReturn(true);
         var service = new VillageProfileService(queries);
 
         assertThat(service.getHistory(42L, 5, 10)).isEmpty();
@@ -28,7 +28,7 @@ class VillageProfilePaginationTests {
     @Test
     void invalidPageIsRejectedBeforeSectionRowsAreFetched() {
         var queries = mock(VillageProfileQueryRepository.class);
-        when(queries.existsById(42L)).thenReturn(true);
+        when(queries.villageExistsById(42L)).thenReturn(true);
         var service = new VillageProfileService(queries);
 
         assertThatThrownBy(() -> service.getHistory(42L, 201, 0))
@@ -49,7 +49,7 @@ class VillageProfilePaginationTests {
         assertThat(service.getLatestPopulation(42L)).isEmpty();
 
         verify(queries).findLatestPopulation(42L);
-        verify(queries, never()).existsById(42L);
+        verify(queries, never()).villageExistsById(42L);
     }
 
     @Test
@@ -62,7 +62,7 @@ class VillageProfilePaginationTests {
                 .isInstanceOf(ResourceNotFoundException.class);
 
         verify(queries).findLatestPopulation(42L);
-        verify(queries, never()).existsById(42L);
+        verify(queries, never()).villageExistsById(42L);
     }
 
     @Test
