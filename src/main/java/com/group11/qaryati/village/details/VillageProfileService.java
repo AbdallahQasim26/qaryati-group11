@@ -84,8 +84,9 @@ public class VillageProfileService {
     }
 
     public Optional<VillageProfileResponse.PopulationItem> getLatestPopulation(Long villageId) {
-        requireVillageExists(villageId);
-        return queries.findLatestPopulation(villageId);
+        return Optional.ofNullable(queries.findLatestPopulation(villageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Village not found"))
+                .population());
     }
 
     public List<VillageProfileResponse.HistoryItem> getHistory(Long villageId) {
