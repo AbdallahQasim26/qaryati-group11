@@ -44,7 +44,7 @@ public class ApiErrorHandler {
         boolean serverError = ex.getStatusCode().is5xxServerError();
         boolean internalServerError = ex.getStatusCode().value() == HttpStatus.INTERNAL_SERVER_ERROR.value();
         if (serverError) {
-            log.error("Server status exception [status={}, path={}, correlationId={}]",
+            log.error("ResponseStatusException produced an HTTP server error [status={}, path={}, correlationId={}]",
                     ex.getStatusCode().value(), request != null ? request.getRequestURI() : "",
                     MDC.get(CorrelationIdFilter.MDC_KEY), ex);
         }
