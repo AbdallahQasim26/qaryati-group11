@@ -54,6 +54,7 @@ class ApiErrorHandlerTests {
         assertThat(body.getType()).isEqualTo(URI.create("about:blank"));
         assertThat(body.getInstance()).isEqualTo(URI.create("/api/v1/test-endpoint"));
         assertThat(body.getProperties()).containsEntry("message", "Village not found");
+        assertThat(body.getProperties()).containsEntry("error", "Village not found");
         assertThat(body.getProperties()).containsEntry("correlationId", "test-corr-12345");
         assertThat(body.getProperties()).containsKey("time");
         assertThat(body.getProperties()).containsKey("timestamp");
@@ -88,6 +89,7 @@ class ApiErrorHandlerTests {
         assertThat(body.getTitle()).isEqualTo("Bad Request");
         assertThat(body.getDetail()).isEqualTo("Invalid page or size (1-100)");
         assertThat(body.getProperties()).containsEntry("message", "Invalid page or size (1-100)");
+        assertThat(body.getProperties()).containsEntry("error", "Invalid page or size (1-100)");
     }
 
     @Test
@@ -164,6 +166,32 @@ class ApiErrorHandlerTests {
         assertThat(body.getDetail()).doesNotContain("SQL");
         assertThat(body.getInstance()).isEqualTo(URI.create("/api/v1/test-endpoint"));
         assertThat(body.getProperties()).containsEntry("correlationId", "test-corr-12345");
+    }
+
+    @Test
+    void serverResponseStatusExceptionsDoNotExposeTheirReason() {
+        String privateDiagnostic = "SQL password_hash column is unavailable";
+
+        ResponseEntity<ProblemDetail> response = handler.handleStatus(
+                new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, privateDiagnostic), request);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
+        assertThat(response.getBody().getDetail()).isEqualTo("An unexpected internal error occurred");
+        assertThat(response.getBody().getProperties()).containsEntry("error", "An unexpected internal error occurred");
+        assertThat(response.getBody().toString()).doesNotContain(privateDiagnostic, "password_hash");
+    }
+
+    @Test
+    void frameworkErrorResponsesWithServerStatusDoNotExposeTheirDetail() {
+        String privateDiagnostic = "jdbc:postgresql://private-host/internal_schema";
+
+        ResponseEntity<ProblemDetail> response = handler.handleUnexpected(
+                new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, privateDiagnostic), request);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
+        assertThat(response.getBody().getStatus()).isEqualTo(500);
+        assertThat(response.getBody().getDetail()).isEqualTo("An unexpected internal error occurred");
+        assertThat(response.getBody().toString()).doesNotContain(privateDiagnostic, "private-host", "internal_schema");
     }
 
     @Test
