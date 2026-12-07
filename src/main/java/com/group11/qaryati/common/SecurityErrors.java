@@ -1,13 +1,13 @@
 package com.group11.qaryati.common;
 
 import java.io.IOException;
-import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.slf4j.MDC;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ProblemDetail;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -30,27 +30,18 @@ public final class SecurityErrors {
         HttpStatus resolved = HttpStatus.resolve(status);
         String title = resolved != null ? resolved.getReasonPhrase() : "Error";
         String safeMessage = message != null && !message.isBlank() ? message : title;
-        Instant now = Instant.now();
 
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("type", "about:blank");
-        body.put("title", title);
-        body.put("status", status);
-        body.put("detail", safeMessage);
-        if (request != null && request.getRequestURI() != null && !request.getRequestURI().isBlank()) {
-            body.put("instance", request.getRequestURI());
-        }
-        String correlationId = MDC.get(CorrelationIdFilter.MDC_KEY);
-        if (correlationId != null && !correlationId.isBlank()) {
-            body.put("correlationId", correlationId);
-        }
-        body.put("time", now.toString());
-        body.put("timestamp", now.toString());
-        body.put("message", safeMessage);
-        body.put("error", safeMessage);
+        ProblemDetail body = ApiErrorHandler.createProblem(HttpStatusCode.valueOf(status), title, safeMessage, null, request);
+        Map<String, Object> flattened = new LinkedHashMap<>();
+        flattened.put("type", body.getType().toString());
+        flattened.put("title", body.getTitle());
+        flattened.put("status", body.getStatus());
+        flattened.put("detail", body.getDetail());
+        if (body.getInstance() != null) flattened.put("instance", body.getInstance().toString());
+        if (body.getProperties() != null) flattened.putAll(body.getProperties());
 
         response.setStatus(status);
         response.setContentType("application/problem+json;charset=UTF-8");
-        response.getWriter().write(JSON.writeValueAsString(body));
+        response.getWriter().write(JSON.writeValueAsString(flattened));
     }
 }

@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.http.MediaType.APPLICATION_PROBLEM_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -207,7 +208,17 @@ class QaryatiApplicationTests {
         mvc.perform(get("/api/v1/villages/search").param("size", "500")).andExpect(status().isBadRequest());
         mvc.perform(get("/api/v1/villages/search").param("page", "-1")).andExpect(status().isBadRequest());
         mvc.perform(get("/api/v1/villages/search").param("sortBy", "passwordHash")).andExpect(status().isBadRequest());
-        mvc.perform(get("/api/v1/villages/999999/profile")).andExpect(status().isNotFound());
+        mvc.perform(get("/api/v1/villages/999999/profile")).andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.detail").value("Village not found"))
+                .andExpect(jsonPath("$.error").value("Village not found"));
+        mvc.perform(get("/api/v1/villages/no-such-api-resource/unknown"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.title").value("Resource Not Found"))
+                .andExpect(jsonPath("$.detail").value("The requested resource was not found"))
+                .andExpect(jsonPath("$.error").value("The requested resource was not found"));
         mvc.perform(get("/api/v1/villages/no-number")).andExpect(status().isBadRequest());
     }
 
@@ -227,9 +238,22 @@ class QaryatiApplicationTests {
     @Test void registrationAndMalformedJsonAreValidated() throws Exception {
         mvc.perform(post("/api/v1/auth/register").contentType(APPLICATION_JSON)
                 .content("{\"email\":\"invalid\",\"displayName\":\"\",\"password\":\"short\"}"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.detail").isNotEmpty())
+                .andExpect(jsonPath("$.message").exists())
+                .andExpect(jsonPath("$.error").exists());
         mvc.perform(post("/api/v1/auth/register").contentType(APPLICATION_JSON).content("{"))
-                .andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").exists());
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.type").value("about:blank"))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.detail").value("Invalid request format or parameter"))
+                .andExpect(jsonPath("$.message").value("Invalid request format or parameter"))
+                .andExpect(jsonPath("$.error").value("Invalid request format or parameter"))
+                .andExpect(jsonPath("$.time").exists())
+                .andExpect(jsonPath("$.timestamp").exists());
         String longUtf8 = "ع".repeat(37);
         mvc.perform(post("/api/v1/auth/register").contentType(APPLICATION_JSON)
                 .content("{\"email\":\"utf8@example.test\",\"displayName\":\"Test\",\"password\":\"" + longUtf8 + "\"}"))
@@ -256,7 +280,11 @@ class QaryatiApplicationTests {
         for (String email : List.of("login@example.test", "absent@example.test")) {
             mvc.perform(post("/api/v1/auth/login").contentType(APPLICATION_JSON)
                     .content("{\"email\":\"" + email + "\",\"password\":\"incorrect-password\"}"))
-                    .andExpect(status().isUnauthorized()).andExpect(jsonPath("$.message").value("Invalid email or password"));
+                    .andExpect(status().isUnauthorized())
+                    .andExpect(content().contentTypeCompatibleWith(APPLICATION_PROBLEM_JSON))
+                    .andExpect(jsonPath("$.status").value(401))
+                    .andExpect(jsonPath("$.message").value("Invalid email or password"))
+                    .andExpect(jsonPath("$.error").value("Invalid email or password"));
         }
     }
 

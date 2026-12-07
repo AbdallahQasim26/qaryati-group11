@@ -16,6 +16,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.server.ResponseStatusException;
 import com.group11.qaryati.common.exception.BaseDomainException;
 
@@ -27,6 +28,7 @@ import com.group11.qaryati.common.exception.BaseDomainException;
 public class ApiErrorHandler {
 
     private static final Logger log = LoggerFactory.getLogger(ApiErrorHandler.class);
+    private static final String GENERIC_SERVER_ERROR = "An unexpected internal error occurred";
 
     @ExceptionHandler(BaseDomainException.class)
     public ResponseEntity<ProblemDetail> handleDomainException(BaseDomainException ex, HttpServletRequest request) {
@@ -39,11 +41,24 @@ public class ApiErrorHandler {
 
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ProblemDetail> handleStatus(ResponseStatusException ex, HttpServletRequest request) {
-        String detail = ex.getReason() == null ? "Request failed" : ex.getReason();
+        boolean serverError = ex.getStatusCode().is5xxServerError();
+        boolean internalServerError = ex.getStatusCode().value() == HttpStatus.INTERNAL_SERVER_ERROR.value();
+        if (serverError) {
+            log.error("Server status exception [status={}, path={}, correlationId={}]",
+                    ex.getStatusCode().value(), request != null ? request.getRequestURI() : "",
+                    MDC.get(CorrelationIdFilter.MDC_KEY), ex);
+        }
+        String detail = internalServerError ? GENERIC_SERVER_ERROR
+                : (ex.getReason() == null ? "Request failed" : ex.getReason());
         HttpStatus status = HttpStatus.resolve(ex.getStatusCode().value());
         String title = status != null ? status.getReasonPhrase() : "Error";
         var problem = buildProblem(ex.getStatusCode(), title, detail, null, request);
         return ResponseEntity.status(problem.getStatusCode()).headers(ex.getHeaders()).body(problem.getBody());
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ProblemDetail> handleNoResource(NoResourceFoundException ex, HttpServletRequest request) {
+        return buildProblem(HttpStatus.NOT_FOUND, "Resource Not Found", "The requested resource was not found", null, request);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
@@ -88,20 +103,36 @@ public class ApiErrorHandler {
     public ResponseEntity<ProblemDetail> handleUnexpected(Exception ex, HttpServletRequest request) {
         if (ex instanceof org.springframework.web.ErrorResponse errorResponse) {
             ProblemDetail body = errorResponse.getBody();
-            HttpStatus resolved = HttpStatus.resolve(errorResponse.getStatusCode().value());
+            HttpStatusCode statusCode = errorResponse.getStatusCode();
+            boolean serverError = statusCode.is5xxServerError();
+            boolean internalServerError = statusCode.value() == HttpStatus.INTERNAL_SERVER_ERROR.value();
+            if (serverError) {
+                log.error("Server error response [status={}, path={}, correlationId={}]",
+                        statusCode.value(), request != null ? request.getRequestURI() : "",
+                        MDC.get(CorrelationIdFilter.MDC_KEY), ex);
+            }
+            HttpStatus resolved = HttpStatus.resolve(statusCode.value());
             String title = body.getTitle() != null ? body.getTitle()
                     : (resolved != null ? resolved.getReasonPhrase() : "Error");
-            return buildProblem(errorResponse.getStatusCode(), title, body.getDetail(), body.getType(), request);
+            String detail = internalServerError ? GENERIC_SERVER_ERROR : body.getDetail();
+            var problem = buildProblem(statusCode, title, detail, internalServerError ? null : body.getType(), request);
+            return ResponseEntity.status(statusCode).headers(errorResponse.getHeaders()).body(problem.getBody());
         }
         log.error("Unhandled exception [path={}, correlationId={}]",
                 request != null ? request.getRequestURI() : "",
                 MDC.get(CorrelationIdFilter.MDC_KEY), ex);
         return buildProblem(HttpStatus.INTERNAL_SERVER_ERROR, "Internal Server Error",
-                "An unexpected internal error occurred", null, request);
+                GENERIC_SERVER_ERROR, null, request);
     }
 
     private ResponseEntity<ProblemDetail> buildProblem(HttpStatusCode status, String title, String detail, URI type, HttpServletRequest request) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, detail != null ? detail : "Request failed");
+        return ResponseEntity.status(status).body(createProblem(status, title, detail, type, request));
+    }
+
+    static ProblemDetail createProblem(HttpStatusCode status, String title, String detail, URI type,
+            HttpServletRequest request) {
+        String safeDetail = detail != null ? detail : "Request failed";
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(status, safeDetail);
         problem.setTitle(title != null ? title : "Error");
         problem.setType(type != null ? type : URI.create("about:blank"));
         if (request != null) {
@@ -114,13 +145,15 @@ public class ApiErrorHandler {
         // RFC 7807 extension properties (flattened at root by Jackson via @JsonAnyGetter)
         problem.setProperty("time", now.toString());
         problem.setProperty("timestamp", now.toString());
-        problem.setProperty("message", detail != null ? detail : "Request failed");
+        problem.setProperty("message", safeDetail);
+        // Keep the legacy alias emitted by filter-level security errors on every REST error response.
+        problem.setProperty("error", safeDetail);
 
         String correlationId = MDC.get(CorrelationIdFilter.MDC_KEY);
         if (correlationId != null && !correlationId.isBlank()) {
             problem.setProperty("correlationId", correlationId);
         }
 
-        return ResponseEntity.status(status).body(problem);
+        return problem;
     }
 }
