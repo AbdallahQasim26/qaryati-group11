@@ -162,7 +162,7 @@ class ManagedPhotoTests {
         upload(contributor,METADATA,picture(0x283c2d),true).andExpect(status().isForbidden());
         upload(contributor,METADATA,"<svg><script/></svg>".getBytes(java.nio.charset.StandardCharsets.UTF_8),false)
                 .andExpect(status().isBadRequest());
-        upload(contributor,METADATA,new byte[4_000_001],false).andExpect(status().isPayloadTooLarge());
+        upload(contributor,METADATA,new byte[4_000_001],false).andExpect(status().isContentTooLarge());
         var bad=new java.util.HashMap<>(METADATA); bad.put("sourceUrl","javascript:alert(1)");
         upload(contributor,bad,picture(0x283c2d),false).andExpect(status().isBadRequest());
         var war=new java.util.HashMap<>(METADATA); war.put("context","CONFLICT_DOCUMENTATION");

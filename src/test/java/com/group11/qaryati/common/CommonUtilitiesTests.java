@@ -33,16 +33,16 @@ class CommonUtilitiesTests {
         assertThat(response.getStatus()).isEqualTo(403);
         assertThat(response.getContentType()).startsWith("application/problem+json");
         JsonNode root = JSON.readTree(response.getContentAsString());
-        assertThat(root.get("type").asText()).isEqualTo("about:blank");
-        assertThat(root.get("title").asText()).isEqualTo("Forbidden");
+        assertThat(root.get("type").stringValue()).isEqualTo("about:blank");
+        assertThat(root.get("title").stringValue()).isEqualTo("Forbidden");
         assertThat(root.get("status").asInt()).isEqualTo(403);
-        assertThat(root.get("detail").asText()).isEqualTo("Cross-site \"quote\" & \\slash refused");
-        assertThat(root.get("message").asText()).isEqualTo("Cross-site \"quote\" & \\slash refused");
-        assertThat(root.get("error").asText()).isEqualTo("Cross-site \"quote\" & \\slash refused");
-        assertThat(root.get("instance").asText()).isEqualTo("/api/v1/edit-requests");
-        assertThat(root.get("correlationId").asText()).isEqualTo("corr-sec-1");
-        assertThat(root.get("time").asText()).isNotBlank();
-        assertThat(root.get("timestamp").asText()).isNotBlank();
+        assertThat(root.get("detail").stringValue()).isEqualTo("Cross-site \"quote\" & \\slash refused");
+        assertThat(root.get("message").stringValue()).isEqualTo("Cross-site \"quote\" & \\slash refused");
+        assertThat(root.get("error").stringValue()).isEqualTo("Cross-site \"quote\" & \\slash refused");
+        assertThat(root.get("instance").stringValue()).isEqualTo("/api/v1/edit-requests");
+        assertThat(root.get("correlationId").stringValue()).isEqualTo("corr-sec-1");
+        assertThat(root.get("time").stringValue()).isNotBlank();
+        assertThat(root.get("timestamp").stringValue()).isNotBlank();
     }
 
     @Test

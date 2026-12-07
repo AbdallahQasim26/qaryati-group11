@@ -3,7 +3,6 @@ package com.group11.qaryati.auth;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
@@ -61,7 +60,7 @@ class AuthHardeningTests {
         assertThat(blocked.getHeader("Retry-After")).isEqualTo("45");
         JsonNode body = JSON.readTree(blocked.getContentAsString());
         assertThat(body.get("status").asInt()).isEqualTo(429);
-        assertThat(body.get("message").asText()).contains("Rate limit");
+        assertThat(body.get("message").stringValue()).contains("Rate limit");
 
         // Advancing into the next minute resets the fixed window cleanly.
         now.set(Instant.parse("2026-06-01T12:01:02Z"));
@@ -104,16 +103,12 @@ class AuthHardeningTests {
         }
     }
 
+    private record MultilineText(@NoControlChars(allowWhitespaceControls = true) String value) { }
+
     @Test
-    void controlCharacterValidatorRejectsIsoControlCharsExceptWhitespace() {
+    void controlCharacterValidatorRejectsIsoControlCharsExceptWhitespace() throws NoSuchFieldException {
         NoControlCharsValidator validator = new NoControlCharsValidator();
-        validator.initialize(new NoControlChars() {
-            @Override public Class<? extends java.lang.annotation.Annotation> annotationType() { return NoControlChars.class; }
-            @Override public String message() { return "invalid"; }
-            @Override public boolean allowWhitespaceControls() { return true; }
-            @Override public Class<?>[] groups() { return new Class<?>[0]; }
-            @Override public Class<? extends jakarta.validation.Payload>[] payload() { return new Class[0]; }
-        });
+        validator.initialize(MultilineText.class.getDeclaredField("value").getAnnotation(NoControlChars.class));
 
         assertThat(validator.isValid(null, null)).isTrue();
         assertThat(validator.isValid("قرية بيتا\nسطر ثاني\tملاحظة", null)).isTrue();

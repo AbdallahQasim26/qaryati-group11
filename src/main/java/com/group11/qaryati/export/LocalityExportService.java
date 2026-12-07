@@ -43,8 +43,9 @@ public class LocalityExportService {
         List<String> categories = parseCategories(requestedCategories);
         String pattern = cleanName.isEmpty() ? null : NameSearch.pattern(cleanName, "CONTAINS");
 
+        var budget = new ExportSizeBudget();
         List<LocalityExportRepository.LocalityRow> page = repository.findLocalities(
-                cleanGovernorate.isEmpty() ? null : cleanGovernorate, pattern, limit + 1, offset);
+                cleanGovernorate.isEmpty() ? null : cleanGovernorate, pattern, limit + 1, offset, budget);
         boolean hasMore = page.size() > limit;
         List<LocalityExportRepository.LocalityRow> localities = hasMore
                 ? page.subList(0, limit) : page;
@@ -59,22 +60,22 @@ public class LocalityExportService {
         List<Long> ids = List.copyOf(result.keySet());
         int remaining = MAX_RELATED_RECORDS;
         if (categories.contains("names")) {
-            var rows = repository.findNames(ids, remaining);
+            var rows = repository.findNames(ids, remaining, budget);
             remaining -= rows.size();
             rows.forEach(row -> result.get(row.villageId()).names.add(row.value()));
         }
         if (categories.contains("population")) {
-            var rows = repository.findPopulation(ids, remaining);
+            var rows = repository.findPopulation(ids, remaining, budget);
             remaining -= rows.size();
             rows.forEach(row -> result.get(row.villageId()).population.add(row.value()));
         }
         if (categories.contains("history")) {
-            var rows = repository.findHistory(ids, remaining);
+            var rows = repository.findHistory(ids, remaining, budget);
             remaining -= rows.size();
             rows.forEach(row -> result.get(row.villageId()).history.add(row.value()));
         }
         if (categories.contains("sources")) {
-            var rows = repository.findSources(ids, remaining);
+            var rows = repository.findSources(ids, remaining, budget);
             rows.forEach(row -> result.get(row.villageId()).sources.add(row.value()));
         }
         List<Locality> data = result.values().stream().map(MutableLocality::toDto).toList();

@@ -276,17 +276,15 @@ public class VillageMapService {
         if ((minLat == null) != (maxLat == null) || (minLon == null) != (maxLon == null)) {
             throw new ValidationException("Both minimum and maximum coordinate bounds are required");
         }
-        if (minLat != null) {
-            if (!Double.isFinite(minLat) || !Double.isFinite(maxLat)
-                    || minLat < -90.0 || maxLat > 90.0 || minLat > maxLat) {
-                throw new ValidationException("Invalid latitude bounds");
-            }
+        if (minLat != null && maxLat != null
+                && (!Double.isFinite(minLat) || !Double.isFinite(maxLat)
+                || minLat < -90.0 || maxLat > 90.0 || minLat > maxLat)) {
+            throw new ValidationException("Invalid latitude bounds");
         }
-        if (minLon != null) {
-            if (!Double.isFinite(minLon) || !Double.isFinite(maxLon)
-                    || minLon < -180.0 || maxLon > 180.0 || minLon > maxLon) {
-                throw new ValidationException("Invalid longitude bounds");
-            }
+        if (minLon != null && maxLon != null
+                && (!Double.isFinite(minLon) || !Double.isFinite(maxLon)
+                || minLon < -180.0 || maxLon > 180.0 || minLon > maxLon)) {
+            throw new ValidationException("Invalid longitude bounds");
         }
     }
 

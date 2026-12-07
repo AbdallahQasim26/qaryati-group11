@@ -9,7 +9,6 @@ import com.group11.qaryati.auth.AppUser;
 import com.group11.qaryati.auth.AppUserRepository;
 import com.group11.qaryati.auth.SessionService;
 import java.io.Reader;
-import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
@@ -31,8 +30,6 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
@@ -72,130 +69,99 @@ class OpenApiContractTests {
 
     @Test
     void documentedOperationsInBothSpecificationsResolveToSpringHandlers() {
-        assertDocumentedOperationsResolve(jsonSpec);
-        assertDocumentedOperationsResolve(yamlSpec);
-        for (String path : List.of("/villages/search", "/villages/export", "/statistics/overview", "/auth/me",
-                "/quality/completeness/localities/{villageId}", "/quality/completeness/summary",
-                "/quality/completeness/governorates", "/quality/completeness/localities")) {
-            for (String method : methodsFor(jsonSpec, path).keySet()) {
-                Map<String, Object> jsonOperation = operation(jsonSpec, path, method);
-                Map<String, Object> yamlOperation = operation(yamlSpec, path, method);
-                for (String descriptiveField : List.of("summary", "description")) {
-                    assertThat(yamlOperation.get(descriptiveField))
-                            .as("JSON and YAML %s match for %s %s", descriptiveField, method, path)
-                            .isEqualTo(jsonOperation.get(descriptiveField));
-                }
-                assertThat(yamlOperation.get("parameters"))
-                        .as("JSON and YAML request parameters match for %s %s", method, path)
-                        .isEqualTo(jsonOperation.get("parameters"));
-                assertThat(yamlOperation.get("responses"))
-                        .as("JSON and YAML response contracts match for %s %s", method, path)
-                        .isEqualTo(jsonOperation.get("responses"));
-                assertThat(yamlOperation.get("security"))
-                        .as("JSON and YAML security declaration matches for %s %s", method, path)
-                        .isEqualTo(jsonOperation.get("security"));
-            }
-        }
+        assertThat(yamlSpec).isEqualTo(jsonSpec);
+        var servers = collection(jsonSpec.get("servers"));
+        assertThat(servers).singleElement().satisfies(server -> assertThat(map(server, "OpenAPI server"))
+                .containsEntry("url", "https://qaryati-group11.onrender.com"));
+
+        Set<String> documented = new java.util.HashSet<>();
+        Set<String> operationIds = new java.util.HashSet<>();
+        child(jsonSpec, "paths").forEach((path, entry) -> map(entry, path).forEach((method, value) -> {
+            if (!Set.of("get", "post", "put", "patch", "delete").contains(method)) return;
+            assertThat(operationIds.add(map(value, path).get("operationId").toString())).isTrue();
+            documented.add(method.toUpperCase(java.util.Locale.ROOT) + " " + path);
+        }));
+        assertThat(documented).contains("GET /healthz", "GET /actuator/health", "GET /actuator/info").hasSize(120);
+        Set<String> runtime = new java.util.HashSet<>();
+        handlerMapping.getHandlerMethods().keySet().forEach(mapping ->
+                mapping.getPatternValues().stream()
+                        .filter(path -> path.startsWith("/api/v1/"))
+                        .map(OpenApiContractTests::normalizePath)
+                        .forEach(path -> mapping.getMethodsCondition().getMethods()
+                                .forEach(method -> runtime.add(method.name() + " " + path))));
+        assertThat(runtime).hasSize(117);
+        documented.removeAll(Set.of("GET /healthz", "GET /actuator/health", "GET /actuator/info"));
+        assertThat(documented).containsExactlyInAnyOrderElementsOf(runtime);
     }
 
     @Test
     void actualPublicProtectedAndExportResponsesMatchBothOpenApiContracts() throws Exception {
         MvcResult search = mvc.perform(get("/api/v1/villages/search").param("name", "سبسطية").param("page", "0").param("size", "3"))
                 .andExpect(status().isOk()).andReturn();
-        assertResponseMatchesBoth("/villages/search", "get", search);
+        assertResponseMatchesBoth("/api/v1/villages/search", "get", search);
         assertThat(search.getResponse().getContentAsString()).contains("سبسطية", "Sebastia");
 
         MvcResult invalidSearch = mvc.perform(get("/api/v1/villages/search").param("page", "not-a-number"))
                 .andExpect(status().isBadRequest()).andReturn();
-        assertResponseMatchesBoth("/villages/search", "get", invalidSearch);
+        assertResponseMatchesBoth("/api/v1/villages/search", "get", invalidSearch);
         assertSafeProblem(invalidSearch.getResponse());
 
         MvcResult statistics = mvc.perform(get("/api/v1/statistics/overview"))
                 .andExpect(status().isOk()).andReturn();
-        assertResponseMatchesBoth("/statistics/overview", "get", statistics);
+        assertResponseMatchesBoth("/api/v1/statistics/overview", "get", statistics);
 
         MvcResult unauthenticated = mvc.perform(get("/api/v1/auth/me"))
                 .andExpect(status().isUnauthorized()).andReturn();
-        assertResponseMatchesBoth("/auth/me", "get", unauthenticated);
+        assertResponseMatchesBoth("/api/v1/auth/me", "get", unauthenticated);
 
         AppUser user = users.saveAndFlush(new AppUser("openapi-contract@example.test", "Contract User",
                 "secret-password-hash-that-must-not-leak", "VERIFIER"));
         String token = sessions.issue(user).accessToken();
         MvcResult currentUser = mvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk()).andReturn();
-        assertResponseMatchesBoth("/auth/me", "get", currentUser);
+        assertResponseMatchesBoth("/api/v1/auth/me", "get", currentUser);
         assertThat(currentUser.getResponse().getContentAsString())
                 .doesNotContain("password", "passwordHash", "password_hash", "accessToken", "secret-password-hash");
 
         MvcResult jsonExport = mvc.perform(get("/api/v1/villages/export")
                         .param("format", "json").param("categories", "localities").param("limit", "2"))
                 .andExpect(status().isOk()).andReturn();
-        assertResponseMatchesBoth("/villages/export", "get", jsonExport);
+        assertResponseMatchesBoth("/api/v1/villages/export", "get", jsonExport);
 
         MvcResult csvExport = mvc.perform(get("/api/v1/villages/export")
                         .param("format", "csv").param("categories", "localities").param("limit", "2"))
                 .andExpect(status().isOk()).andReturn();
-        assertResponseMatchesBoth("/villages/export", "get", csvExport);
+        assertResponseMatchesBoth("/api/v1/villages/export", "get", csvExport);
 
         MvcResult invalidExport = mvc.perform(get("/api/v1/villages/export").param("format", "xml"))
                 .andExpect(status().isBadRequest()).andReturn();
-        assertResponseMatchesBoth("/villages/export", "get", invalidExport);
+        assertResponseMatchesBoth("/api/v1/villages/export", "get", invalidExport);
         assertSafeProblem(invalidExport.getResponse());
 
         MvcResult score = mvc.perform(get("/api/v1/quality/completeness/localities/1")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk()).andReturn();
-        assertResponseMatchesBoth("/quality/completeness/localities/{villageId}", "get", score);
+        assertResponseMatchesBoth("/api/v1/quality/completeness/localities/{villageId}", "get", score);
 
         MvcResult qualitySummary = mvc.perform(get("/api/v1/quality/completeness/summary")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk()).andReturn();
-        assertResponseMatchesBoth("/quality/completeness/summary", "get", qualitySummary);
+        assertResponseMatchesBoth("/api/v1/quality/completeness/summary", "get", qualitySummary);
 
         MvcResult governorates = mvc.perform(get("/api/v1/quality/completeness/governorates")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk()).andReturn();
-        assertResponseMatchesBoth("/quality/completeness/governorates", "get", governorates);
+        assertResponseMatchesBoth("/api/v1/quality/completeness/governorates", "get", governorates);
 
         MvcResult completenessPage = mvc.perform(get("/api/v1/quality/completeness/localities")
                         .header("Authorization", "Bearer " + token).param("minScore", "0").param("maxScore", "100"))
                 .andExpect(status().isOk()).andReturn();
-        assertResponseMatchesBoth("/quality/completeness/localities", "get", completenessPage);
+        assertResponseMatchesBoth("/api/v1/quality/completeness/localities", "get", completenessPage);
 
         MvcResult invalidCompletenessRange = mvc.perform(get("/api/v1/quality/completeness/localities")
                         .header("Authorization", "Bearer " + token).param("minScore", "80").param("maxScore", "10"))
                 .andExpect(status().isBadRequest()).andReturn();
-        assertResponseMatchesBoth("/quality/completeness/localities", "get", invalidCompletenessRange);
-    }
-
-    private void assertDocumentedOperationsResolve(Map<String, Object> specification) {
-        Map<String, Object> paths = child(specification, "paths");
-        String prefix = serverPrefix(specification);
-        for (var pathEntry : paths.entrySet()) {
-            String documentedPath = pathEntry.getKey();
-            String fullPath = documentedPath.equals(prefix) || documentedPath.startsWith(prefix + "/")
-                    ? documentedPath : prefix + documentedPath;
-            String normalizedPath = normalizePath(fullPath);
-            Map<String, Object> pathItem = map(pathEntry.getValue(), "path item " + documentedPath);
-            for (var methodEntry : pathItem.entrySet()) {
-                RequestMethod method;
-                try {
-                    method = RequestMethod.valueOf(methodEntry.getKey().toUpperCase(java.util.Locale.ROOT));
-                } catch (IllegalArgumentException extensionOrNonOperation) {
-                    continue;
-                }
-                boolean mapped = handlerMapping.getHandlerMethods().keySet().stream().anyMatch(mapping ->
-                        mappingPathPatterns(mapping).contains(normalizedPath)
-                                && (mapping.getMethodsCondition().getMethods().isEmpty()
-                                || mapping.getMethodsCondition().getMethods().contains(method)));
-                assertThat(mapped).as("documented %s %s resolves to a Spring handler", method, fullPath).isTrue();
-            }
-        }
-    }
-
-    private Set<String> mappingPathPatterns(RequestMappingInfo mapping) {
-        return mapping.getPatternValues().stream().map(OpenApiContractTests::normalizePath)
-                .collect(java.util.stream.Collectors.toSet());
+        assertResponseMatchesBoth("/api/v1/quality/completeness/localities", "get", invalidCompletenessRange);
     }
 
     private void assertResponseMatchesBoth(String path, String method, MvcResult result) throws Exception {
@@ -246,7 +212,7 @@ class OpenApiContractTests {
             switch (typeValue.toString()) {
                 case "object" -> assertThat(actual.isObject()).as("object at %s", location).isTrue();
                 case "array" -> assertThat(actual.isArray()).as("array at %s", location).isTrue();
-                case "string" -> assertThat(actual.isTextual()).as("string at %s", location).isTrue();
+                case "string" -> assertThat(actual.isString()).as("string at %s", location).isTrue();
                 case "integer" -> assertThat(actual.isIntegralNumber()).as("integer at %s", location).isTrue();
                 case "number" -> assertThat(actual.isNumber()).as("number at %s", location).isTrue();
                 case "boolean" -> assertThat(actual.isBoolean()).as("boolean at %s", location).isTrue();
@@ -254,10 +220,10 @@ class OpenApiContractTests {
             }
         }
         if ("date-time".equals(schema.get("format"))) {
-            assertThatCode(() -> java.time.OffsetDateTime.parse(actual.asText()))
+            assertThatCode(() -> java.time.OffsetDateTime.parse(actual.stringValue()))
                     .as("date-time format at %s", location).doesNotThrowAnyException();
         } else if ("date".equals(schema.get("format"))) {
-            assertThatCode(() -> java.time.LocalDate.parse(actual.asText()))
+            assertThatCode(() -> java.time.LocalDate.parse(actual.stringValue()))
                     .as("date format at %s", location).doesNotThrowAnyException();
         }
         if (schema.containsKey("enum")) {
@@ -307,26 +273,14 @@ class OpenApiContractTests {
         assertThat(baseMediaType(response.getContentType())).isEqualTo("application/problem+json");
         String body = response.getContentAsString();
         JsonNode problem = JSON.readTree(body);
-        assertThat(problem.path("detail").asText()).isNotBlank();
+        assertThat(problem.path("detail").stringValue()).isNotBlank();
         assertThat(body).doesNotContain("Exception", "SQLException", "password_hash", "org.springframework");
-    }
-
-    private static String serverPrefix(Map<String, Object> specification) {
-        List<?> servers = collection(specification.get("servers")).stream().toList();
-        assertThat(servers).isNotEmpty();
-        String url = map(servers.get(0), "OpenAPI server").get("url").toString();
-        String path = URI.create(url).getPath();
-        return path == null || path.isBlank() || path.equals("/") ? "" : path.replaceAll("/$", "");
     }
 
     private static Map<String, Object> operation(Map<String, Object> specification, String path, String method) {
         String normalizedMethod = method.toLowerCase(java.util.Locale.ROOT);
         Map<String, Object> pathItem = map(child(specification, "paths").get(path), "documented path " + path);
         return map(pathItem.get(normalizedMethod), "documented operation " + normalizedMethod + " " + path);
-    }
-
-    private static Map<String, Object> methodsFor(Map<String, Object> specification, String path) {
-        return map(child(specification, "paths").get(path), "documented path " + path);
     }
 
     private static String normalizePath(String path) {

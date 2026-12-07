@@ -13,7 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 @Repository
 public class LocalityExportRepository {
-    private static final int FETCH_SIZE = 250;
+    private static final int FETCH_SIZE = 64;
 
     public record LocalityRow(long id, String nameAr, String nameEn, String governorate,
             String localityType, String historicalStatus, String historicalDistrict,
@@ -30,7 +30,7 @@ public class LocalityExportRepository {
         this.jdbc = jdbc;
     }
 
-    public List<LocalityRow> findLocalities(String governorate, String namePattern, int take, int offset) {
+    public List<LocalityRow> findLocalities(String governorate, String namePattern, int take, int offset, ExportSizeBudget budget) {
         StringBuilder sql = new StringBuilder("""
                 SELECT v.id, v.name_ar, v.name_en, v.governorate, m.locality_type,
                        COALESCE(m.historical_status, 'UNKNOWN') AS historical_status,
@@ -71,33 +71,41 @@ public class LocalityExportRepository {
         sql.append(" ORDER BY v.id ASC LIMIT ? OFFSET ?");
         arguments.add(take);
         arguments.add(offset);
-        return jdbc.query(sql.toString(), (rs, _) -> {
-            String sourceTitle = rs.getString("location_source_title");
+        return jdbc.query(connection -> {
+            PreparedStatement statement = connection.prepareStatement(sql.toString());
+            statement.setFetchSize(FETCH_SIZE);
+            for (int index = 0; index < arguments.size(); index++) {
+                statement.setObject(index + 1, arguments.get(index));
+            }
+            return statement;
+        }, (rs, index) -> {
+            boolean emitted = index < take - 1;
+            String sourceTitle = budget.text(rs.getString("location_source_title"), emitted);
             LocalityExportDtos.LocationSource source = sourceTitle == null ? null
                     : new LocalityExportDtos.LocationSource(sourceTitle,
-                            rs.getString("location_source_publisher"), rs.getString("location_source_url"));
+                            budget.text(rs.getString("location_source_publisher"), emitted), budget.text(rs.getString("location_source_url"), emitted));
             BigDecimal latitude = rs.getBigDecimal("latitude");
             BigDecimal longitude = rs.getBigDecimal("longitude");
-            return new LocalityRow(rs.getLong("id"), rs.getString("name_ar"), rs.getString("name_en"),
-                    rs.getString("governorate"), rs.getString("locality_type"),
-                    rs.getString("historical_status"), rs.getString("historical_district"),
-                    rs.getString("geographic_region"), latitude, longitude,
+            return new LocalityRow(rs.getLong("id"), budget.text(rs.getString("name_ar"), emitted), budget.text(rs.getString("name_en"), emitted),
+                    budget.text(rs.getString("governorate"), emitted), budget.text(rs.getString("locality_type"), emitted),
+                    budget.text(rs.getString("historical_status"), emitted), budget.text(rs.getString("historical_district"), emitted),
+                    budget.text(rs.getString("geographic_region"), emitted), latitude, longitude,
                     latitude == null || longitude == null ? null : source);
-        }, arguments.toArray());
+        });
     }
 
-    public List<NameRow> findNames(List<Long> ids, int maximum) {
+    public List<NameRow> findNames(List<Long> ids, int maximum, ExportSizeBudget budget) {
         String sql = """
                 SELECT n.village_id, n.id, n.name, n.language_code, n.name_kind, s.title, s.url
                 FROM village_names n LEFT JOIN sources s ON s.id = n.source_id
                 WHERE n.village_id IN (%s) ORDER BY n.village_id, n.id LIMIT ?
                 """.formatted(placeholders(ids.size()));
         return queryChildren(sql, ids, maximum, (rs, _) -> new NameRow(rs.getLong(1),
-                new LocalityExportDtos.Name(rs.getLong(2), rs.getString(3), rs.getString(4),
-                        rs.getString(5), rs.getString(6), rs.getString(7))));
+                new LocalityExportDtos.Name(rs.getLong(2), budget.text(rs.getString(3), true), budget.text(rs.getString(4), true),
+                        budget.text(rs.getString(5), true), budget.text(rs.getString(6), true), budget.text(rs.getString(7), true))));
     }
 
-    public List<PopulationRow> findPopulation(List<Long> ids, int maximum) {
+    public List<PopulationRow> findPopulation(List<Long> ids, int maximum, ExportSizeBudget budget) {
         String sql = """
                 SELECT p.village_id, p.id, p.population_count, p.reference_year, p.observation_type,
                        p.notes, s.title, s.publisher, s.url
@@ -107,10 +115,10 @@ public class LocalityExportRepository {
                 """.formatted(placeholders(ids.size()));
         return queryChildren(sql, ids, maximum, (rs, _) -> new PopulationRow(rs.getLong(1),
                 new LocalityExportDtos.Population(rs.getLong(2), rs.getLong(3), rs.getInt(4),
-                        rs.getString(5), rs.getString(6), rs.getString(7), rs.getString(8), rs.getString(9))));
+                        budget.text(rs.getString(5), true), budget.text(rs.getString(6), true), budget.text(rs.getString(7), true), budget.text(rs.getString(8), true), budget.text(rs.getString(9), true))));
     }
 
-    public List<HistoryRow> findHistory(List<Long> ids, int maximum) {
+    public List<HistoryRow> findHistory(List<Long> ids, int maximum, ExportSizeBudget budget) {
         String sql = """
                 SELECT h.village_id, h.id, h.event_year, h.title, h.description,
                        s.title, s.publisher, s.url
@@ -118,18 +126,18 @@ public class LocalityExportRepository {
                 WHERE h.village_id IN (%s) ORDER BY h.village_id, h.id DESC LIMIT ?
                 """.formatted(placeholders(ids.size()));
         return queryChildren(sql, ids, maximum, (rs, _) -> new HistoryRow(rs.getLong(1),
-                new LocalityExportDtos.History(rs.getLong(2), (Integer) rs.getObject(3), rs.getString(4),
-                        rs.getString(5), rs.getString(6), rs.getString(7), rs.getString(8))));
+                new LocalityExportDtos.History(rs.getLong(2), (Integer) rs.getObject(3), budget.text(rs.getString(4), true),
+                        budget.text(rs.getString(5), true), budget.text(rs.getString(6), true), budget.text(rs.getString(7), true), budget.text(rs.getString(8), true))));
     }
 
-    public List<SourceRow> findSources(List<Long> ids, int maximum) {
+    public List<SourceRow> findSources(List<Long> ids, int maximum, ExportSizeBudget budget) {
         String sql = """
                 SELECT r.village_id, s.title, s.publisher, s.url, r.reference_note
                 FROM village_sources r JOIN sources s ON s.id = r.source_id
                 WHERE r.village_id IN (%s) ORDER BY r.village_id, r.id LIMIT ?
                 """.formatted(placeholders(ids.size()));
         return queryChildren(sql, ids, maximum, (rs, _) -> new SourceRow(rs.getLong(1),
-                new LocalityExportDtos.Source(rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5))));
+                new LocalityExportDtos.Source(budget.text(rs.getString(2), true), budget.text(rs.getString(3), true), budget.text(rs.getString(4), true), budget.text(rs.getString(5), true))));
     }
 
     private <T> List<T> queryChildren(String sql, List<Long> ids, int maximum, RowMapper<T> mapper) {
@@ -144,7 +152,7 @@ public class LocalityExportRepository {
             List<T> rows = new ArrayList<>();
             while (resultSet.next()) {
                 if (rows.size() == maximum) {
-                    throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE,
+                    throw new ResponseStatusException(HttpStatus.CONTENT_TOO_LARGE,
                             "Export exceeds the maximum number of related records");
                 }
                 rows.add(mapper.mapRow(resultSet, rows.size()));

@@ -3,7 +3,6 @@ package com.group11.qaryati.config;
 import java.time.Duration;
 import org.junit.jupiter.api.Test;
 import org.springframework.cache.Cache;
-import org.springframework.cache.CacheManager;
 import com.group11.qaryati.locality.LocalityPublishedEvent;
 import com.group11.qaryati.village.Village;
 import com.group11.qaryati.village.spec.VillageSpecifications;
@@ -56,21 +55,20 @@ class ReadCacheAndSpecTests {
     }
 
     @Test
-    @SuppressWarnings("unchecked")
     void exactSpecificationUsesEqualityPredicateInsteadOfLike() {
         Specification<Village> spec = VillageSpecifications.withNormalizedName("Battir", "EXACT");
-        Root<Village> root = mock(Root.class);
-        CriteriaQuery<?> query = mock(CriteriaQuery.class);
+        Root<Village> root = mock();
+        CriteriaQuery<?> query = mock();
         CriteriaBuilder cb = mock(CriteriaBuilder.class);
-        Subquery<Long> subquery = mock(Subquery.class);
-        Root<VillageName> aliasRoot = mock(Root.class);
-        Path<Object> nameAr = mock(Path.class);
-        Path<Object> nameEn = mock(Path.class);
-        Path<Object> idPath = mock(Path.class);
-        Path<Object> villagePath = mock(Path.class);
-        Path<Object> villageIdPath = mock(Path.class);
-        Path<Object> aliasName = mock(Path.class);
-        Expression<String> normExpr = mock(Expression.class);
+        Subquery<Long> subquery = mock();
+        Root<VillageName> aliasRoot = mock();
+        Path<String> nameAr = mock();
+        Path<String> nameEn = mock();
+        Path<Long> idPath = mock();
+        Path<Village> villagePath = mock();
+        Path<Long> villageIdPath = mock();
+        Path<String> aliasName = mock();
+        Expression<String> normExpr = mock();
         Predicate eqPred = mock(Predicate.class);
         Predicate inPred = mock(Predicate.class);
         Predicate orPred = mock(Predicate.class);
@@ -79,12 +77,12 @@ class ReadCacheAndSpecTests {
         when(subquery.from(VillageName.class)).thenReturn(aliasRoot);
         when(subquery.select(any())).thenReturn(subquery);
         when(subquery.where(any(Predicate.class))).thenReturn(subquery);
-        when(aliasRoot.get("village")).thenReturn((Path) villagePath);
-        when(villagePath.get("id")).thenReturn((Path) villageIdPath);
-        when(aliasRoot.get("name")).thenReturn((Path) aliasName);
-        when(root.get("nameAr")).thenReturn((Path) nameAr);
-        when(root.get("nameEn")).thenReturn((Path) nameEn);
-        when(root.get("id")).thenReturn((Path) idPath);
+        when(aliasRoot.<Village>get("village")).thenReturn(villagePath);
+        when(villagePath.<Long>get("id")).thenReturn(villageIdPath);
+        when(aliasRoot.<String>get("name")).thenReturn(aliasName);
+        when(root.<String>get("nameAr")).thenReturn(nameAr);
+        when(root.<String>get("nameEn")).thenReturn(nameEn);
+        when(root.<Long>get("id")).thenReturn(idPath);
         when(idPath.in(eq(subquery))).thenReturn(inPred);
         when(cb.function(eq("qaryati_search_normalize"), eq(String.class), any())).thenReturn(normExpr);
         when(cb.equal(eq(normExpr), eq("battir"))).thenReturn(eqPred);

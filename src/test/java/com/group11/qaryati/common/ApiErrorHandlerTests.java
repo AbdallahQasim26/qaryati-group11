@@ -40,6 +40,35 @@ class ApiErrorHandlerTests {
     }
 
     @Test
+    void logsSqlStateAndCorrelationWithoutDriverMessagesOrStackTraces() {
+        var logger = (ch.qos.logback.classic.Logger) org.slf4j.LoggerFactory.getLogger(ApiErrorHandler.class);
+        var capture = new ch.qos.logback.core.read.ListAppender<ch.qos.logback.classic.spi.ILoggingEvent>();
+        capture.start();
+        logger.addAppender(capture);
+        try {
+            String privateValue = "synthetic-private-row-value";
+            var driver = new java.sql.SQLException("Driver detail: " + privateValue, "23505");
+            var translated = new DataIntegrityViolationException("SQL detail: " + privateValue, driver);
+            var conflict = handler.handleIntegrity(translated, request);
+            var wrapped = handler.handleStatus(new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR,
+                    privateValue, translated), request);
+            var unexpected = handler.handleUnexpected(new IllegalStateException(privateValue, translated), request);
+
+            assertThat(conflict.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+            assertThat(wrapped.getBody().getDetail()).doesNotContain(privateValue);
+            assertThat(unexpected.getBody().getDetail()).doesNotContain(privateValue);
+            assertThat(capture.list).hasSize(3).allSatisfy(event -> {
+                assertThat(event.getFormattedMessage()).contains("23505", "test-corr-12345", "SQLException")
+                        .doesNotContain(privateValue);
+                assertThat(event.getThrowableProxy()).isNull();
+            });
+        } finally {
+            logger.detachAppender(capture);
+            capture.stop();
+        }
+    }
+
+    @Test
     @DisplayName("ResourceNotFoundException generates RFC 7807 ProblemDetail with 404")
     void testResourceNotFoundException() {
         ResourceNotFoundException ex = new ResourceNotFoundException("Village not found");

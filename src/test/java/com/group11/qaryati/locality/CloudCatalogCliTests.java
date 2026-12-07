@@ -7,13 +7,26 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class CloudCatalogCliTests {
+    @Test
+    void reportPathRejectsRootsAndRequiresANewFileInAnExistingDirectory(@TempDir Path directory) throws Exception {
+        Path report = directory.resolve("review.json");
+        assertEquals(report, CloudCatalogCli.newReportPath(report));
+        assertThrows(IllegalArgumentException.class, () -> CloudCatalogCli.newReportPath(directory.getRoot()));
+        assertThrows(IllegalArgumentException.class, () -> CloudCatalogCli.newReportPath(directory.resolve("missing/review.json")));
+        Files.createFile(report);
+        assertThrows(IllegalArgumentException.class, () -> CloudCatalogCli.newReportPath(report));
+    }
+
     @Test
     void inspectAcceptsFalseOrUnavailableBackendTlsStatisticsAfterVerifiedConnection() throws SQLException {
         var connection = mock(Connection.class);

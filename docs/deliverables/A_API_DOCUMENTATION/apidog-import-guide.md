@@ -2,7 +2,7 @@
 
 Advanced Software Engineering · Group 11 · Qaryati
 
-In Apidog, open **Settings → Import Data** and select either [OpenAPI YAML](openapi.yaml) or [OpenAPI JSON](openapi.json). Confirm the OpenAPI format and check the preview for 48 operations. Import one file per project to avoid duplicates. Select a local environment and set its server to `http://localhost:8081/api/v1`, or use the disposable application's actual loopback port. [Apidog import steps](https://docs.apidog.com/en/manual-import-633884m0) · [API reference](../../API.md)
+In Apidog, open **Settings → Import Data** and select either [OpenAPI YAML](openapi.yaml) or [OpenAPI JSON](openapi.json). Confirm the OpenAPI format and check the preview for 120 operations (117 application operations and three profile-specific health or information operations). Import one file per project to avoid duplicates. The default server is the public Render origin. Paths already include /api/v1 where applicable. Render exposes /healthz. The two /actuator routes describe other configured runtime profiles. For writes, select an isolated environment and set its server to the disposable application origin without /api/v1. [Apidog import steps](https://docs.apidog.com/en/manual-import-633884m0) · [API reference](../../API.md)
 
 Use an isolated PostgreSQL instance for examples that write data. The automated demo creates a new loopback database and administrator, prints each method, path and status, then stops its own application and database.
 
@@ -20,9 +20,9 @@ For a browser-style session, retain the `qaryati_session` cookie set by login an
 
 ## Reproducible workflow
 
-1. Call `GET /villages/search?name=Battir&match=EXACT`. Save the matching `villages` item's `id` as `villageId`.
-2. Register a unique fixture with `POST /auth/register` using `email`, `displayName` and `password`. Expect `201`. Log in with `POST /auth/login`. Expect `200`. Use the same browser-style cookie throughout the next submission.
-3. Submit the JSON below with `POST /edit-requests`. Replace the ID and give the synthetic name and URL a run-specific suffix. Without the marker expect `403`. With the marker expect `201` and `PENDING`. Save the returned proposal ID. `GET /villages/{{villageId}}/names` still omits the new name.
+1. Call `GET /api/v1/villages/search?name=Battir&match=EXACT`. Save the matching `villages` item's `id` as `villageId`.
+2. Register a unique fixture with `POST /api/v1/auth/register` using `email`, `displayName` and `password`. Expect `201`. Log in with `POST /api/v1/auth/login`. Expect `200`. Use the same browser-style cookie throughout the next submission.
+3. Submit the JSON below with `POST /api/v1/edit-requests`. Replace the ID and give the synthetic name and URL a run-specific suffix. Without the marker expect `403`. With the marker expect `201` and `PENDING`. Save the returned proposal ID. `GET /api/v1/villages/{{villageId}}/names` still omits the new name.
 
 ```json
 {
@@ -42,9 +42,9 @@ For a browser-style session, retain the `qaryati_session` cookie set by login an
 }
 ```
 
-4. Send `POST /edit-requests/{{proposalId}}/review` as the visitor with `{"decision":"APPROVED","comment":"Independent review fixture"}` and expect `403`. Use the separate admin's Bearer token to promote the contributor via `PATCH /admin/users/{{memberId}}/role` with `{"role":"VERIFIER","reason":"Demonstrate independent review","expectedVersion":0}`. The old token now returns `401` from `GET /auth/me`. Sign in as the promoted contributor and try to approve their own proposal. Expect `403` again, this time from the ownership check. As the separate admin, submit a blank comment and expect `400`, then submit the original review and expect `200`. Repeating the approved decision returns `409`.
-5. Read `GET /villages/{{villageId}}/names`, find the new name and note its returned `id` and source URL. Read `GET /villages/{{villageId}}/facts/ALTERNATIVE_NAME/{{recordId}}` to see the published record and baseline.
-6. Log out with `POST /auth/logout` using the promoted contributor's Bearer token. Expect `204`. A subsequent `GET /auth/me` with that token returns `401`.
+4. Send `POST /api/v1/edit-requests/{{proposalId}}/review` as the visitor with `{"decision":"APPROVED","comment":"Independent review fixture"}` and expect `403`. Use the separate admin's Bearer token to promote the contributor via `PATCH /api/v1/admin/users/{{memberId}}/role` with `{"role":"VERIFIER","reason":"Demonstrate independent review","expectedVersion":0}`. The old token now returns `401` from `GET /api/v1/auth/me`. Sign in as the promoted contributor and try to approve their own proposal. Expect `403` again, this time from the ownership check. As the separate admin, submit a blank comment and expect `400`, then submit the original review and expect `200`. Repeating the approved decision returns `409`.
+5. Read `GET /api/v1/villages/{{villageId}}/names`, find the new name and note its returned `id` and source URL. Read `GET /api/v1/villages/{{villageId}}/facts/ALTERNATIVE_NAME/{{recordId}}` to see the published record and baseline.
+6. Log out with `POST /api/v1/auth/logout` using the promoted contributor's Bearer token. Expect `204`. A subsequent `GET /api/v1/auth/me` with that token returns `401`.
 
 ## Related operations and errors
 
