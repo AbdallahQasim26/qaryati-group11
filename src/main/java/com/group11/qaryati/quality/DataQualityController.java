@@ -18,17 +18,38 @@ import com.group11.qaryati.quality.QualityDtos.*;
 @PreAuthorize("hasAnyRole('VERIFIER','ADMIN')")
 public class DataQualityController {
     private final DataQualityService quality;
+    private final CompletenessService completeness;
     private final SourceProvenanceService sources;
     private final ConflictDetectionService conflicts;
     private final LocalityVersionService versions;
 
-    public DataQualityController(DataQualityService quality, SourceProvenanceService sources,
+    public DataQualityController(DataQualityService quality, CompletenessService completeness, SourceProvenanceService sources,
             ConflictDetectionService conflicts, LocalityVersionService versions) {
-        this.quality = quality; this.sources = sources; this.conflicts = conflicts; this.versions = versions;
+        this.quality = quality; this.completeness = completeness; this.sources = sources; this.conflicts = conflicts; this.versions = versions;
     }
 
     @GetMapping("/summary")
     public Summary summary() { return quality.summary(); }
+
+    @GetMapping("/completeness/localities/{villageId}")
+    public CompletenessDtos.LocalityCompleteness completeness(@PathVariable Long villageId) {
+        return completeness.locality(villageId);
+    }
+
+    @GetMapping("/completeness/summary")
+    public CompletenessDtos.CatalogCompleteness completenessSummary() { return completeness.summary(); }
+
+    @GetMapping("/completeness/governorates")
+    public java.util.List<CompletenessDtos.GovernorateCompleteness> completenessByGovernorate() {
+        return completeness.byGovernorate();
+    }
+
+    @GetMapping("/completeness/localities")
+    public QualityDtos.Page<CompletenessDtos.LocalityCompletenessItem> completenessLocalities(
+            @RequestParam(defaultValue = "0") int minScore, @RequestParam(defaultValue = "100") int maxScore,
+            @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
+        return completeness.localities(minScore, maxScore, page, size);
+    }
 
     @GetMapping("/missing-sources")
     public Page<MissingSource> missingSources(@RequestParam(defaultValue = "") String category,

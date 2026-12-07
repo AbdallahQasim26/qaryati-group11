@@ -2673,6 +2673,125 @@ components:
       - sourcesWithProvenanceIssues
       - openConflicts
       - correctionRequestedConflicts
+    CompletenessCriterionResult:
+      type: object
+      properties:
+        code: {type: string, example: POPULATION}
+        label: {type: string, example: Population record}
+        status:
+          type: string
+          enum: [COMPLETE, MISSING, NOT_APPLICABLE]
+        weight: {type: integer, example: 10}
+        pointsAwarded: {type: integer, example: 10}
+        evidenceCount: {type: integer, format: int64, example: 1}
+      required: [code, label, status, weight, pointsAwarded, evidenceCount]
+    CompletenessSourceCategoryCoverage:
+      type: object
+      properties:
+        category: {type: string, example: AGRICULTURE}
+        references: {type: integer, format: int64, example: 4}
+        referencesWithoutValidSource: {type: integer, format: int64, example: 1}
+      required: [category, references, referencesWithoutValidSource]
+    CompletenessSourceCoverage:
+      type: object
+      properties:
+        references: {type: integer, format: int64, example: 12}
+        validReferences: {type: integer, format: int64, example: 10}
+        referencesWithoutValidSource: {type: integer, format: int64, example: 2}
+        byCategory:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompletenessSourceCategoryCoverage'
+      required: [references, validReferences, referencesWithoutValidSource, byCategory]
+    LocalityCompletenessResponse:
+      type: object
+      properties:
+        villageId: {type: integer, format: int64, example: 42}
+        nameAr: {type: string, example: ط¹ظٹظ† ظƒط§ط±ظ…}
+        nameEn: {type: string, nullable: true, example: Ein Karem}
+        governorate: {type: string, nullable: true, example: Jerusalem}
+        score: {type: integer, minimum: 0, maximum: 100, example: 70}
+        criteria:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompletenessCriterionResult'
+        missingCategories:
+          type: array
+          items: {type: string}
+        notApplicableCategories:
+          type: array
+          items: {type: string}
+          example: []
+        sourceCoverage:
+          $ref: '#/components/schemas/CompletenessSourceCoverage'
+        suggestions:
+          type: array
+          items: {type: string}
+        factualAccuracyAssessed: {type: boolean, example: false}
+        accuracyLimit: {type: string}
+        applicabilityLimit: {type: string}
+      required: [villageId, nameAr, nameEn, governorate, score, criteria, missingCategories, notApplicableCategories, sourceCoverage, suggestions, factualAccuracyAssessed, accuracyLimit, applicabilityLimit]
+    LocalityCompletenessItem:
+      type: object
+      properties:
+        villageId: {type: integer, format: int64}
+        nameAr: {type: string}
+        nameEn: {type: string, nullable: true}
+        governorate: {type: string, nullable: true}
+        score: {type: integer, minimum: 0, maximum: 100}
+        missingCategories:
+          type: array
+          items: {type: string}
+      required: [villageId, nameAr, nameEn, governorate, score, missingCategories]
+    CompletenessCriterionCoverage:
+      type: object
+      properties:
+        code: {type: string}
+        label: {type: string}
+        completeLocalities: {type: integer, format: int64}
+        missingLocalities: {type: integer, format: int64}
+        coveragePercent: {type: number, format: double, minimum: 0, maximum: 100}
+      required: [code, label, completeLocalities, missingLocalities, coveragePercent]
+    CompletenessCatalogResponse:
+      type: object
+      properties:
+        localities: {type: integer, format: int64}
+        averageScore: {type: number, format: double, minimum: 0, maximum: 100}
+        completeLocalities: {type: integer, format: int64}
+        incompleteLocalities: {type: integer, format: int64}
+        sourceReferences: {type: integer, format: int64}
+        referencesWithoutValidSource: {type: integer, format: int64}
+        criteria:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompletenessCriterionCoverage'
+        sourceCoverageByCategory:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompletenessSourceCategoryCoverage'
+      required: [localities, averageScore, completeLocalities, incompleteLocalities, sourceReferences, referencesWithoutValidSource, criteria, sourceCoverageByCategory]
+    GovernorateCompleteness:
+      type: object
+      properties:
+        governorate: {type: string}
+        localities: {type: integer, format: int64}
+        averageScore: {type: number, format: double, minimum: 0, maximum: 100}
+        completeLocalities: {type: integer, format: int64}
+      required: [governorate, localities, averageScore, completeLocalities]
+    CompletenessLocalityPageResponse:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/LocalityCompletenessItem'
+        number: {type: integer}
+        size: {type: integer}
+        totalElements: {type: integer, format: int64}
+        totalPages: {type: integer, format: int64}
+        first: {type: boolean}
+        last: {type: boolean}
+      required: [content, number, size, totalElements, totalPages, first, last]
     Version:
       type: object
       properties:
@@ -4594,6 +4713,166 @@ paths:
           description: Unauthenticated
         '403':
           description: Requires VERIFIER or ADMIN role
+  /quality/completeness/localities/{villageId}:
+    get:
+      tags:
+      - Quality
+      summary: Score one locality's data completeness
+      description: >-
+        Read-only score over published data. Ten equally weighted criteria contribute
+        10 points each: Arabic name, English name, complete coordinate pair, at least
+        one population observation, a historical overview or event, cultural heritage,
+        agriculture, public facilities, an approved photograph, and at least one
+        traceable locality source. A recorded population of zero and coordinates of
+        0,0 count as present. Only approved photographs and non-archived legacy
+        photographs count. Source references are checked for traceability and invalid
+        or insecure URLs, not for factual correctness. Empty categories are missing;
+        the database has no explicit not-applicable declaration. The score does not
+        assess factual accuracy.
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      parameters:
+      - name: villageId
+        in: path
+        required: true
+        schema: {type: integer, format: int64, minimum: 1}
+      responses:
+        '200':
+          description: Completeness criteria, source coverage, and suggested actions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LocalityCompletenessResponse'
+        '400':
+          description: Invalid locality ID
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Requires VERIFIER or ADMIN role
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Locality not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /quality/completeness/summary:
+    get:
+      tags:
+      - Quality
+      summary: Catalog completeness summary
+      description: Returns the mean score, fully complete locality count, per-criterion coverage, and published source-reference coverage. An empty catalog returns zero totals and zero-percent criterion coverage.
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Overall catalog completeness
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompletenessCatalogResponse'
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Requires VERIFIER or ADMIN role
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /quality/completeness/governorates:
+    get:
+      tags:
+      - Quality
+      summary: Completeness by governorate
+      description: Groups locality counts, mean score, and fully complete counts by governorate; a historical district is used when no governorate is recorded, otherwise the group is Unspecified.
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Governorate completeness aggregates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/GovernorateCompleteness'
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Requires VERIFIER or ADMIN role
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /quality/completeness/localities:
+    get:
+      tags:
+      - Quality
+      summary: Filter and page localities by completeness
+      description: Returns localities ordered by score descending and then stable locality ID ascending. The score range is inclusive.
+      security:
+      - bearerAuth: []
+      - cookieAuth: []
+      parameters:
+      - name: minScore
+        in: query
+        schema: {type: integer, minimum: 0, maximum: 100, default: 0}
+      - name: maxScore
+        in: query
+        schema: {type: integer, minimum: 0, maximum: 100, default: 100}
+      - name: page
+        in: query
+        schema: {type: integer, minimum: 0, default: 0}
+      - name: size
+        in: query
+        schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+      responses:
+        '200':
+          description: Stable page of locality completeness scores
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompletenessLocalityPageResponse'
+        '400':
+          description: Invalid score range or pagination
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Unauthenticated
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '403':
+          description: Requires VERIFIER or ADMIN role
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
   /quality/missing-sources:
     get:
       tags:
