@@ -69,6 +69,18 @@ Java 25 LTS, the Maven wrapper, and PostgreSQL 18 are the current project config
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-local.ps1 -DisableBootstrap
 ```
 
+Run Maven tests directly with the wrapper:
+
+```sh
+./mvnw test
+```
+
+On Windows:
+
+```powershell
+./mvnw.cmd test
+```
+
 Open <http://localhost:8081/> and use navigation to reach comparison, favorites, statistics, the map and account. Flyway validates and applies the V1 through V20 migrations at startup. If 8081 is occupied, inspect its process before restarting anything. No deployment is needed.
 
 Run the full Java tests and build safely against the identity-checked disposable cluster (never `.env` or Neon):
